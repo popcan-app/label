@@ -29,9 +29,9 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Tabs (toolbar tabs with indicator)                       | ✅     | device views, agent, inbox, settings           |
 | Select                                                   | 🟡     | idle timeout, system version, status, sort     |
 | Tooltip, Kbd                                             | 🟡     | icon buttons, shortcuts                        |
-| Pill, Tag, StatusDot, CountBadge                         | 🟡     | device state, levels, capabilities, unread     |
-| Meter, Progress                                          | 🟡     | storage, budgets, uploads, achievements        |
-| Skeleton, Empty, LoadError, AsyncView (status as a prop) | 🟡     | loading, empty and failed states on every page |
+| Pill, Tag, StatusDot, CountBadge                         | ✅     | device state, levels, capabilities, unread     |
+| Meter, Progress                                          | ✅     | storage, budgets, uploads, achievements        |
+| Skeleton, Empty, LoadError, AsyncView (status as a prop) | ✅     | loading, empty and failed states on every page |
 | DropdownMenu, ContextMenu, Popover                       | 🟡     | card menus, launcher tiles, stage "More"       |
 | Dialog, AlertDialog, InlineConfirm, Sheet (phones)       | 🟡     | delete/restore confirms, ConfirmItsYou         |
 | Toast (sonner)                                           | ⬜     | uninstall with undo, copy confirmations        |

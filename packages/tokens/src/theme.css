@@ -64,6 +64,7 @@
   --color-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
   --color-selected: color-mix(in oklab, var(--foreground) 9%, transparent);
   --color-glass: color-mix(in oklab, var(--surface) 72%, transparent);
+  --color-scrim: color-mix(in oklab, var(--stage) 55%, transparent);
   --color-stage: var(--stage);
   --color-stage-foreground: var(--stage-foreground);
   --color-paper: #ffffff;
@@ -88,4 +89,44 @@
   --shadow-indicator: 0 0 0 0.5px rgb(var(--shadow-tint) / 0.14), 0 1px 2px rgb(var(--shadow-tint) / 0.12);
 
   --blur-glass: 24px;
+}
+
+@theme {
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --animate-pop-in: pop-in 180ms var(--ease-enter);
+  --animate-pop-out: pop-out 140ms var(--ease-exit) forwards;
+  --animate-fade-in: fade-in 180ms var(--ease-enter);
+  --animate-fade-out: fade-out 140ms var(--ease-exit) forwards;
+  --animate-dialog-in: pop-in 280ms var(--ease-enter);
+  --animate-dialog-out: pop-out 140ms var(--ease-exit) forwards;
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translate(calc(var(--pop-x, 0px) * var(--motion-k, 1)), calc(var(--pop-y, 0px) * var(--motion-k, 1)))
+        scale(calc(1 - (1 - var(--pop-scale, 0.96)) * var(--motion-k, 1)));
+    }
+  }
+
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: translate(calc(var(--pop-x, 0px) * var(--motion-k, 1)), calc(var(--pop-y, 0px) * var(--motion-k, 1)))
+        scale(calc(1 - (1 - var(--pop-scale, 0.96)) * var(--motion-k, 1)));
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 }

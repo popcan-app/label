@@ -1,0 +1,17 @@
+{
+  "name": "@popcan/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./index.css": "./src/index.css",
+    "./tokens.css": "./src/tokens.css",
+    "./theme.css": "./src/theme.css",
+    "./base.css": "./src/base.css",
+    "./fonts.css": "./src/fonts.css"
+  }
+}

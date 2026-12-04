@@ -9,9 +9,12 @@ The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@p
 Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
 published to a registry.
 
-Status: redesign in progress. Foundations (looks, theme, corners, fonts, press motion) and `Button` are built;
-[docs/COMPONENTS.md](docs/COMPONENTS.md) is the list of what comes next. Molo's components are rebuilt here, not
-copied.
+Status: redesign in progress. Built: foundations (looks, theme, corners, fonts, press motion) and the motion
+primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, InlineConfirm, Sheet, ScrollArea); the
+window shell (AppWindow, sidebar, toolbar, inspector, status bar, command palette, PhoneLayout, AppearancePanel); the
+Activity zone; the device stage, launcher and device forms; data display (DataTable, viewers, DropZone). Not built:
+the section components, agents and work, widgets, settings and auth, brand.
+[docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. Molo's components are rebuilt here, not copied.
 
 ## Commands
 

@@ -58,3 +58,42 @@
   `formula check` asks for one per component file.
 - **Desktop cursors.** The maintainer approved changing UI-5 in formula: the pointer only for links, the arrow for
   buttons and every other control, so the window feels like a program. `base.css` follows it.
+
+## 2026-12-04: wave 1 of the component build
+
+- **Product areas get directories.** `data-display/`, `activity/`, `device/`, `launcher/` and `device-forms/` under
+  `packages/ui/src/components` each have a barrel that the root `index.ts` re-exports with `export *`. Pure helpers sit
+  in `.ts` files beside them with table tests. No exported names collided when the barrels were joined, so nothing was
+  renamed. `device/` keeps its geometry and text helpers internal. The shell exports that had landed in a stray
+  `packages/ui/index.ts` (outside the package's `exports`) moved into `src/index.ts`.
+- **Motion primitives handle reduced motion themselves** through `useReducedMotion`, because `MotionConfig` only
+  covers transforms and these animate height and opacity. Presets are pure functions in `motion/presets.ts`; exits use
+  `duration.fast`, enters `duration.base` or a spring token. `Tick` uses a tween (`duration.slow`) because `spring.ui`
+  overshoots on large jumps. `Collapse` unmounts when closed unless `keepMounted` (then `inert`, `aria-hidden`, height
+  0). `Crossfade` and `StageOverlay` stack children in one grid cell instead of `AnimatePresence mode="popLayout"`.
+  `IndicatorGroup` renders no element; the indicator's parent needs `relative isolate`.
+- **Select is for short, fixed lists** (MOD-13). Radix renders every item, so the only bound is the 20rem list height
+  with scrolling. Long lists go to `CommandPalette` or a paged list.
+- **Slider caps at two thumbs** and normalises every value (finite, snapped, clamped, sorted) before Radix sees it.
+- **Toast is controlled Radix Toast, not sonner.** The app owns the list; there is no global store (UI-2). The viewport
+  sits at the bottom end and lets clicks through.
+- **InlineConfirm:** Confirm calls `onConfirm` and closes; `confirming` keeps the pair open; focus moves only after the
+  user's own action.
+- **Sheet defaults to `side="end"`.** The app chooses `"bottom"` on phones; there is no automatic responsive mode.
+- **PhoneLayout picks narrow or wide with a container query**, never the window size; `mode` lets the app force it.
+- **DataTable never sorts or pages itself.** Sort cycles asc, desc, none through `nextSort`; paging is one 1-based
+  `paging` prop; select-all acts on the current page. Card stacking is CSS only.
+- **The kit never touches the clipboard.** `CopyButton`, `CopyField` and `CodeBlock` call `onCopy` and show a `copied`
+  prop; `CopyField masked` never puts the secret into the DOM.
+- **Untrusted text is shown, never interpreted.** `CodeBlock` and `DiffView` reveal bidi, zero-width and control
+  characters as `U+XXXX`; `StageBadge` strips them from agent names with a bounded scanner; `HeadersViewer` hides
+  credential headers by default.
+- **Times and numbers come in as props.** `ScheduleRow` takes `at`, `now` and an explicit `timeZone`; `formatCount`
+  takes an explicit locale; `DeviceInspector` formats retry times by hand in UTC.
+- **Activity, UpdateCard and SupportBanner collapse through `Collapse`**, not Radix Collapsible, whose `hidden` cuts
+  the exit animation.
+- **Launcher domain types follow Molo.** `DeviceMode` is `always-on | on-demand`, `DeviceControl` is `you | agent`,
+  economy stays a separate switch. `NewDeviceForm` uses `SegmentedControl` for up to four versions and `RadioGroup`
+  beyond. `AppIcon` tints come from 10 existing token pairs; `ok` and `warn` are soft-only.
+- **Token workarounds, no new tokens.** The device frame uses `bg-stage-foreground/6` and secondary stage text
+  `text-stage-foreground/70`; the activity header uses `bg-sidebar/85 backdrop-blur-sm`. See QUESTIONS.md.

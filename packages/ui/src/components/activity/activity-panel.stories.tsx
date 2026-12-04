@@ -1,0 +1,158 @@
+import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { NotebookPen, ShoppingBag } from "lucide-react"
+import { fn } from "storybook/test"
+import { ActivityPanel, ActivitySection } from "./activity-panel"
+import { QueueRow, ScheduleRow } from "./activity-row"
+import { LiveRunCard, type LiveRunStep } from "./live-run-card"
+import { LiveRunStack } from "./live-run-stack"
+import { SupportBanner } from "./support-banner"
+import { UpdateCard } from "./update-card"
+
+const steps: LiveRunStep[] = [
+  { id: "1", label: "Opening Greenleaf Market", detail: "launch app=Greenleaf" },
+  { id: "2", label: "Found 7 promotions on Offers", detail: 'tap text="Offers"' },
+  { id: "3", label: "Activating ‘Double points on dairy’", detail: "tap id=promo_dairy" },
+]
+
+const icons = { notes: <NotebookPen />, shop: <ShoppingBag /> }
+
+const lives = (
+  <LiveRunStack>
+    <LiveRunCard
+      skill="Greenleaf: activate promos"
+      agent="Claude via MCP"
+      device="Pixel-ish 6.1″"
+      steps={steps}
+      totalSteps={7}
+      onWatch={fn()}
+      onStop={fn()}
+    />
+    <LiveRunCard
+      skill="Parcelo: track parcels"
+      agent="Built-in agent"
+      device="Daily"
+      steps={steps.slice(0, 1)}
+      totalSteps={6}
+      onWatch={fn()}
+      onStop={fn()}
+    />
+  </LiveRunStack>
+)
+
+const upNext = (
+  <ActivitySection label="Up next">
+    <QueueRow icon={icons.notes} label="Notewise: weekly digest" description="Tablet 11″" position="next" />
+    <QueueRow icon={icons.shop} label="Test Shop: smoke test 0.9.0" description="Pixel-ish 6.1″" position="2nd" />
+    <ScheduleRow label="Daily backup" description="All devices" time="18:00" />
+    <ScheduleRow label="Update to image 16.2" description="Lab server" time="Tomorrow 04:00" />
+  </ActivitySection>
+)
+
+const update = (
+  <UpdateCard
+    kind="portal"
+    title="Portal 2.4 is available"
+    version="2.4.0"
+    changelogHref="https://popcan.app/changelog"
+    onUpdate={fn()}
+    onLater={fn()}
+    defaultOpen={false}
+  />
+)
+
+const support = (
+  <SupportBanner
+    title="Support Popcan"
+    description="Free, open and ad-free."
+    actionLabel="Support"
+    actionHref="#support"
+    onDismiss={fn()}
+  />
+)
+
+const meta = {
+  title: "Components/Activity/ActivityPanel",
+  component: ActivityPanel,
+  args: { counts: { live: 2, queued: 2, scheduled: 2 }, onOpenChange: fn() },
+  decorators: [
+    (Story) => <div className="max-h-[32rem] w-64 overflow-y-auto rounded-xl bg-sidebar px-2 pb-2">{Story()}</div>,
+  ],
+} satisfies Meta<typeof ActivityPanel>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {
+  render: (args) => (
+    <ActivityPanel {...args}>
+      {lives}
+      {upNext}
+      {update}
+      {support}
+    </ActivityPanel>
+  ),
+}
+
+export const Collapsed: Story = {
+  args: { defaultOpen: false },
+  render: (args) => <ActivityPanel {...args}>{lives}</ActivityPanel>,
+}
+
+export const Empty: Story = {
+  args: { counts: { live: 0, queued: 0, scheduled: 0 }, emptyDescription: "Tasks and agent runs show up here." },
+}
+
+export const EmptyWithUpdate: Story = {
+  args: { counts: { live: 0, queued: 0, scheduled: 0 } },
+  render: (args) => <ActivityPanel {...args}>{update}</ActivityPanel>,
+}
+
+export const ManyQueued: Story = {
+  args: { counts: { live: 0, queued: 40, scheduled: 0 } },
+  render: (args) => (
+    <ActivityPanel {...args}>
+      <ActivitySection label="Up next" maxItems={5} onShowAll={fn()}>
+        {many(40, (index) => (
+          <QueueRow key={index} icon={icons.notes} label={`Queued task ${index + 1}`} position={`#${index + 1}`} />
+        ))}
+      </ActivitySection>
+    </ActivityPanel>
+  ),
+}
+
+export const LongText: Story = {
+  args: { counts: { live: 1234, queued: 56789, scheduled: 1 }, title: text.long },
+  render: (args) => (
+    <Narrow width={200}>
+      <ActivityPanel {...args}>
+        <ActivitySection label={text.unbroken}>
+          <QueueRow label={text.unbroken} description={text.long} position={text.long} />
+        </ActivitySection>
+      </ActivityPanel>
+    </Narrow>
+  ),
+}
+
+const rtlLabels = { live: "مباشر", queued: "في الانتظار", scheduled: "مجدول" }
+
+export const RightToLeft: Story = {
+  render: (args) => (
+    <div dir="rtl">
+      <ActivityPanel {...args} title="النشاط" summaryLabels={rtlLabels}>
+        {upNext}
+      </ActivityPanel>
+    </div>
+  ),
+}
+
+export const AllLooks: Story = {
+  render: (args) => (
+    <LookGrid>
+      <ActivityPanel {...args}>
+        {lives}
+        {upNext}
+      </ActivityPanel>
+    </LookGrid>
+  ),
+}

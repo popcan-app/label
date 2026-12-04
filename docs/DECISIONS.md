@@ -34,3 +34,25 @@
   `FORMULA_DEPLOY_KEY` (formula's read-only deploy key) at the commit pinned in `siblings.toml` (REL-4), formula's head on the nightly run. The
   workflow is formula's `templates/ci.yml` without the Go-only vuln and fuzz jobs. Bump the pin in the same piece of
   work that needs a newer formula.
+
+## 2026-12-04: the kit is redesigned, not moved
+
+- **A desktop program, not a website.** The maintainer chose, through a series of demos, a window with a tinted
+  sidebar (brand, device list, an Activity zone of live agent runs, queue, schedules and notices), a toolbar with
+  tabs, a dark device stage, an inspector of grouped settings and a status bar, plus a command palette, context menus
+  and resizable panes. Molo's components are not copied; their features are rebuilt on this kit
+  ([COMPONENTS.md](COMPONENTS.md)).
+- **Seven looks.** Milk and Ink (Molo's palettes, retuned) plus Cola, Lime, Cherry, Tonic and Grape. A look is chosen
+  by `data-look` on any element; the app also sets `data-scheme` for the `dark:` variant (`applyLook()` in
+  `@popcan/tokens/looks`). There is no CSS fallback for an unset look besides Milk: the app sets it before first
+  paint. Every text pair is tested at 4.5:1.
+- **Corners.** Controls get `superellipse(2)` through `--corner-shape` (registered as non-inheriting), groups and cards
+  keep a round arc, app icons use a stronger superellipse. Chromium draws it natively; the app calls
+  `registerCorners()` (hyperellipse 1.0.5) once for Safari and Firefox, where pressed shadows do not animate.
+- **Press motion.** Interactive controls tilt toward the press point (3°, 5° for icon buttons), shrink to 96% and
+  lose their lift, then spring back (`spring.press`). Keyboard presses sink straight down; reduced motion keeps only
+  the shadow. Rows, cards and panels never tilt.
+- **Type.** Geist and Geist Mono replace Onest and JetBrains Mono; the base size is 14px with 13px for most chrome.
+- **Storybook helpers depend on tokens only.** `@popcan/storybook-kit` imports `@popcan/tokens` and never `@popcan/ui`,
+  so `packages/ui` can reference it for its stories without a cycle. Its own helpers have stories because
+  `formula check` asks for one per component file.

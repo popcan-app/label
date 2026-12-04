@@ -58,7 +58,7 @@ The same pattern Molo uses for `@holtdroid/device-screen` (`scripts/device-scree
   (locally and in CI) recomputes the tree hash of `web/vendor/label` and fails when it differs from the one in
   `LABEL_VERSION` or when the directory has untracked files, so a hand edit to the copy never passes. Only the vendor
   script, run by a person with access when bumping the pin, fetches this repository; CI never re-fetches it, so it
-  needs no `POPCAN_CHECKOUT_TOKEN` for the kit.
+  needs no access secret for the kit.
 - For local work the script can copy from the sibling `../label` checkout instead of the pinned commit.
 
 Versions stay equal: this repository pins exactly what Popcan resolves (React 19.3.1, Storybook 11.0.2, Vite 8.4.1,

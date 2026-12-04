@@ -3,9 +3,9 @@
 The Popcan UI kit: design tokens, dumb React components and the Storybook that shows them. Popcan
 ([popcan.app](https://popcan.app)) is the "Android phone on your server" product; its web panel consumes this kit.
 
-Status: an empty, working skeleton (stage 1, 2026-12-04). The workspace, the Storybook with its Introduction page, the
-story-coverage test and the gate are in place; there are no tokens and no components yet. Molo's tokens, motion and
-generic components move here in stage 2 ([docs/PLAN.md](docs/PLAN.md)). Nothing is published to a registry.
+Status: the redesign has started (2026-12-04). The seven looks, the Tailwind theme, corners, fonts, the press motion
+and `Button` are in place; [docs/COMPONENTS.md](docs/COMPONENTS.md) lists everything the kit has to show and the
+order it is built in. Nothing is published to a registry.
 
 The name: the label is the printed skin of a can, the part of Popcan people actually see.
 

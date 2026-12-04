@@ -14,30 +14,18 @@ The Bun workspace, the four packages with manifests, READMEs and placeholder ent
 Introduction page, oxlint and oxfmt with Molo's settings, strict `tsc -b`, the story-coverage test, the gate
 (`make check` with `formula check`) and CI. No code moved from Molo.
 
-## Stage 2: move Molo's generic UI
+## Stage 2: redesign the kit (in progress)
 
-Each step moves one layer from `molo/web/src` in one commit here and one in Molo, then deletes the Molo copy,
-switches Molo's imports to `@popcan/*` and runs `make check` in both repositories. Nobody edits the layer in Molo
-while it moves.
+The maintainer chose a new design instead of moving Molo's "Milk & Ink" components: a desktop-program window with
+seven looks, superellipse controls and press motion ([DECISIONS.md](DECISIONS.md)). Every component Molo needs is
+rebuilt here first, with stories for all its states, in the order of [COMPONENTS.md](COMPONENTS.md). Nothing is
+copied from Molo; its features and states are the checklist.
 
-1. **Tokens** into `@popcan/tokens`: the palette in light and dark from `theme.css` (`tokens.css`), the `@theme
-   inline` mapping, dark variant and corner utilities (`theme.css`), the base and cursor rules from `index.css`
-   (`base.css`), the fonts (`fonts.css`), and the contrast helper with its test against the palette. Fix the drift
-   between Molo's `design/STYLE.md` and `theme.css` on the way. Foundations pages (colours, type, radii, motion) in
-   `apps/storybook/src/foundations`.
-2. **`cn` and motion** into `@popcan/ui` (`src/lib`, `src/components/motion`, exported as `@popcan/ui/motion`), with
-   the motion tokens test. Motion comes before the primitives because `tabs` uses it.
-3. **The 18 shadcn primitives** (`radix-nova`) into `src/components/ui` with their stories, and Molo's coverage test
-   replaced by this repository's.
-4. **Generic kit components**: `Panel`, `Pill`, `Meter`, `PageHeader`, `SectionLabel`, `Mono`, `Muted`, `Empty`,
-   `AppIcon`, `ThemeSwitch`, an auth layout without the mascot. Molo-specific ones (`QueryView`, `LoadError`,
-   `EnvLock`, `useThemeChoice`) stay in the app or become props-only first.
-5. **Story helpers and decorators** into `@popcan/storybook-kit`: the theme toolbar, provider decorators, sample
-   text, `many`, narrow frames and loading, failed and loaded states, without any import of product fixtures.
-6. **Brand** (mascot, mark, wordmark) as its own package once Molo is renamed to Popcan, so the kit never carries the
-   old name.
+## Stage 3: move Popcan onto the kit
 
-Molo keeps its own Storybook for product stories that use its API fixtures.
+Once the shell, the primitives and the device pieces exist, Popcan's web panel switches to them screen by screen,
+consuming the kit as below, and deletes its own `components/ui`, `kit.tsx` and `motion`. Product stories that need
+API fixtures stay in Popcan's own Storybook.
 
 ## How Popcan consumes the kit
 

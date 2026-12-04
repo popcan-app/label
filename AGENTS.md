@@ -9,8 +9,9 @@ The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@p
 Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
 published to a registry.
 
-Status: empty skeleton (stage 1). No tokens, no components, nothing copied from Molo yet. Stage 2 moves them
-([docs/PLAN.md](docs/PLAN.md)).
+Status: redesign in progress. Foundations (looks, theme, corners, fonts, press motion) and `Button` are built;
+[docs/COMPONENTS.md](docs/COMPONENTS.md) is the list of what comes next. Molo's components are rebuilt here, not
+copied.
 
 ## Commands
 

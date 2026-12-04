@@ -1,9 +1,17 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/tokens" },
-    { "path": "packages/ui" },
-    { "path": "packages/storybook-kit" },
-    { "path": "apps/storybook" }
+    {
+      "path": "packages/tokens"
+    },
+    {
+      "path": "packages/storybook-kit"
+    },
+    {
+      "path": "packages/ui"
+    },
+    {
+      "path": "apps/storybook"
+    }
   ]
 }

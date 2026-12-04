@@ -1,0 +1,30 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { Corners } from "@popcan/storybook-kit"
+
+<Meta title="Foundations/Shape and depth" />
+
+# Shape and depth
+
+Controls (buttons, fields, tabs, menus) get superellipse corners: every `rounded-*` class sets
+`--corner-shape: superellipse(2)`. Chromium draws it natively through `corner-shape`; Safari and Firefox get it from
+the hyperellipse fallback, which the app starts once with `registerCorners()`. Groups and cards keep a plain arc
+(`corner-round`), app icons use `squircle-strong`, pills stay round.
+
+Radii: `rounded-sm` 5, `rounded-md` 7 (controls), `rounded-lg` 9, `rounded-xl` 12 (groups), `rounded-2xl` 14
+(overlays), `rounded-3xl` 20, `rounded-4xl` 40 (device frame).
+
+<Corners />
+
+## Depth
+
+- `shadow-raise`: controls that sit slightly above the surface. Its depth follows the `--lift` variable, which the
+  press motion lowers to 0 while the control is held.
+- `shadow-card`: raised cards such as live agent runs.
+- `shadow-float`: menus, popovers, the appearance panel.
+- `shadow-overlay`: the command palette and dialogs.
+
+## Press
+
+Buttons tilt toward the point of the press (3°, 5° for icon buttons), shrink to 96% and sink, then spring back
+(`spring.press` in `@popcan/ui/motion`). A keyboard press sinks straight down. With reduce motion on, only the shadow
+changes. Only interactive controls tilt; rows, cards and panels never do.

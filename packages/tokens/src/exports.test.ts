@@ -13,7 +13,7 @@ describe("@popcan/tokens exports", () => {
   test("index.css imports every other stylesheet", () => {
     const index = readFileSync(join(root, "src/index.css"), "utf8")
     const others = Object.values(manifest.exports)
-      .filter((target) => target !== "./src/index.css")
+      .filter((target) => target.endsWith(".css") && target !== "./src/index.css")
       .map((target) => target.replace("./src/", "./"))
     for (const file of others) expect(index).toContain(`@import "${file}"`)
   })

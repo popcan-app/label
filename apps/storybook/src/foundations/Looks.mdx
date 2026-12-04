@@ -1,0 +1,25 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+import { Swatches } from "@popcan/storybook-kit"
+
+<Meta title="Foundations/Looks" />
+
+# Looks
+
+Popcan has seven looks, each a flavour: Milk and Ink are the defaults for light and dark, then Cola, Lime, Cherry, Tonic
+and Grape. A look is a set of CSS custom properties chosen by `data-look` on any element, so a subtree can show another
+look. The app also sets `data-scheme` (light or dark) for the `dark:` variant; `applyLook()` from
+`@popcan/tokens/looks` sets both. Every text pair reaches 4.5:1 in every look (`packages/tokens/src/looks.test.ts`).
+
+Use the Look toolbar to switch the whole Storybook.
+
+<Swatches />
+
+## Tokens
+
+- `background`, `surface`, `surface-2`, `border`, `foreground`, `muted-foreground`: the neutral chrome.
+- `primary` (+ `-foreground`, `-soft`): selection and the main action.
+- `brand` (+ `-foreground`): the flavour colour; the sidebar is `background` with 8% of it.
+- `agent` (+ `-foreground`, `-soft`): anything an AI agent does, and nothing else.
+- `ok`, `warn`, `danger` (+ `-soft`): states, never the only cue.
+- `stage`: the dark area around a streamed device screen.
+- `hover`, `selected`, `glass`: translucent layers for rows, selection and frosted surfaces.

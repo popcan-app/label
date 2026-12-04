@@ -1,0 +1,91 @@
+@custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
+
+@utility squircle {
+  --corner-shape: superellipse(var(--squircle, 2));
+}
+
+@utility squircle-strong {
+  --corner-shape: superellipse(2.6);
+}
+
+@utility corner-round {
+  --corner-shape: round;
+}
+
+@theme inline {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.05rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.15rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.3rem;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-sidebar: color-mix(in oklab, var(--background), var(--brand) 8%);
+  --color-sidebar-foreground: var(--foreground);
+  --color-agent: var(--agent);
+  --color-agent-foreground: var(--agent-foreground);
+  --color-agent-soft: var(--agent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: color-mix(in oklab, var(--ok) 14%, var(--surface));
+  --color-warn: var(--warn);
+  --color-warn-soft: color-mix(in oklab, var(--warn) 14%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: color-mix(in oklab, var(--danger) 12%, var(--surface));
+  --color-destructive: var(--danger);
+  --color-border: var(--border);
+  --color-input: color-mix(in oklab, var(--border), var(--foreground) 10%);
+  --color-ring: var(--primary);
+  --color-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --color-selected: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --color-glass: color-mix(in oklab, var(--surface) 72%, transparent);
+  --color-stage: var(--stage);
+  --color-stage-foreground: var(--stage-foreground);
+  --color-paper: #ffffff;
+  --color-paper-foreground: #18181b;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.3125rem;
+  --radius-md: 0.4375rem;
+  --radius-lg: 0.5625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 2.5rem;
+
+  --shadow-raise:
+    0 0 0 0.5px rgb(var(--shadow-tint) / 0.14),
+    0 calc(var(--lift, 1) * 1px) calc(var(--lift, 1) * 2px) rgb(var(--shadow-tint) / calc(0.04 + var(--lift, 1) * 0.04)),
+    inset 0 1px 0 rgb(255 255 255 / var(--highlight));
+  --shadow-card: 0 1px 2px rgb(var(--shadow-tint) / 0.08), 0 8px 22px rgb(var(--shadow-tint) / 0.12);
+  --shadow-float: 0 16px 40px rgb(var(--shadow-tint) / 0.24), 0 1px 4px rgb(var(--shadow-tint) / 0.08);
+  --shadow-overlay: 0 24px 60px rgb(var(--shadow-tint) / 0.28), 0 2px 8px rgb(var(--shadow-tint) / 0.08);
+  --shadow-indicator: 0 0 0 0.5px rgb(var(--shadow-tint) / 0.14), 0 1px 2px rgb(var(--shadow-tint) / 0.12);
+
+  --blur-glass: 24px;
+}

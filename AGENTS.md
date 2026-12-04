@@ -101,5 +101,5 @@ to see Vite's transform errors).
   Storybook, Vite and Tailwind.
 - GitHub Actions are pinned by commit SHA with the version in a comment; workflows start from `permissions: {}`,
   grant per job, check out with `persist-credentials: false`, and reach private siblings through the
-  `POPCAN_CHECKOUT_TOKEN` secret.
+  `FORMULA_DEPLOY_KEY` secret (formula's read-only deploy key).
 - Commits: Conventional Commits, one line, no body, no trailers.

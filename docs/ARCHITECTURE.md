@@ -36,5 +36,5 @@ There is no build step for any package: consumers (Storybook here, Vite in Popca
 `make check` = oxfmt check, oxlint, `tsc -b`, `bun test`, Storybook build, then `formula check "$PWD"` (an installed
 `formula`, else `mise exec -C ../formula -- go run ./cmd/formula`, else a clear error). CI checks out this repository and
 `popcan-app/formula` side by side at the commit `siblings.toml` pins (`scripts/siblings-refs.sh`, written by
-`formula sync`; the nightly run takes formula's head instead), through `POPCAN_CHECKOUT_TOKEN`, and runs `make check`
+`formula sync`; the nightly run takes formula's head instead), through formula's read-only deploy key `FORMULA_DEPLOY_KEY`, and runs `make check`
 with the tools from `mise.toml`.

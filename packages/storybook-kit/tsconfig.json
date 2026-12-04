@@ -3,5 +3,10 @@
   "compilerOptions": {
     "outDir": "../../node_modules/.tsc/storybook-kit"
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../tokens"
+    }
+  ]
 }

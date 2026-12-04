@@ -7,6 +7,12 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "dependencies": {
+    "@popcan/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "11.0.2"
+  },
   "peerDependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"

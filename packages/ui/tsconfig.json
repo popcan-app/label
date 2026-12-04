@@ -2,8 +2,17 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "../../node_modules/.tsc/ui",
-    "paths": { "@popcan/ui/*": ["./src/*"] }
+    "paths": {
+      "@popcan/ui/*": ["./src/*"]
+    }
   },
-  "references": [{ "path": "../tokens" }],
+  "references": [
+    {
+      "path": "../tokens"
+    },
+    {
+      "path": "../storybook-kit"
+    }
+  ],
   "include": ["src"]
 }

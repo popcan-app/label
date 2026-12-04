@@ -1,7 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "../../node_modules/.tsc/ui"
+    "outDir": "../../node_modules/.tsc/ui",
+    "paths": { "@popcan/ui/*": ["./src/*"] }
   },
   "references": [{ "path": "../tokens" }],
   "include": ["src"]

@@ -44,13 +44,21 @@ Molo keeps its own Storybook for product stories that use its API fixtures.
 The same pattern Molo uses for `@holtdroid/device-screen` (`scripts/device-screen.sh`):
 
 - A script in Popcan copies `packages/tokens`, `packages/ui` (and later the brand package) from a pinned commit of
-  this repository into `web/vendor/label/*`, drops tests and stories, and writes the commit into a version file. The
-  copy is committed, so Popcan's Docker build and CI never need access to this private repository.
+  this repository into `web/vendor/label/*`, drops tests and stories, and writes `web/vendor/label/LABEL_VERSION`:
+  the commit plus a SHA-256 of the copied tree. The copy is committed, so Popcan's Docker build and CI never need
+  access to this private repository.
 - The vendored paths join Popcan's root `workspaces`; `web/package.json` depends on them with `workspace:*`.
+- Popcan's `images/Dockerfile` web stage copies `web/vendor/label/tokens/package.json` and
+  `web/vendor/label/ui/package.json` before `bun install --frozen-lockfile` (as it already does for
+  `web/vendor/device-screen/package.json`), and the Makefile's `node_modules:` target lists both files as
+  prerequisites; otherwise the frozen install fails because the lockfile names workspaces it cannot see.
 - Popcan's `index.css` imports `@popcan/ui/styles.css`, whose `@source` makes Tailwind scan the vendored components;
   without it their classes are purged.
-- Popcan's oxlint and oxfmt ignore `web/vendor/**`; its `make check` fails when the vendored copy differs from the
-  pinned commit or has untracked files.
+- Popcan's oxlint and oxfmt ignore `web/vendor/**`. Drift is caught without fetching this repository: `make check`
+  (locally and in CI) recomputes the tree hash of `web/vendor/label` and fails when it differs from the one in
+  `LABEL_VERSION` or when the directory has untracked files, so a hand edit to the copy never passes. Only the vendor
+  script, run by a person with access when bumping the pin, fetches this repository; CI never re-fetches it, so it
+  needs no `POPCAN_CHECKOUT_TOKEN` for the kit.
 - For local work the script can copy from the sibling `../label` checkout instead of the pinned commit.
 
 Versions stay equal: this repository pins exactly what Popcan resolves (React 19.3.1, Storybook 11.0.2, Vite 8.4.1,

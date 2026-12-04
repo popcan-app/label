@@ -15,7 +15,8 @@
 - `@popcan/storybook-kit` holds what stories share. Stories in `packages/*/src` may import it; product code never
   does.
 - `apps/storybook` is the only app. Its `preview.css` imports `tailwindcss`, `@popcan/tokens/index.css` and
-  `@popcan/ui/styles.css`; `main.ts` loads `src/**/*.mdx`, `src/**/*.stories.tsx` and
+  `@popcan/ui/styles.css`, and its `@source` lines point Tailwind at `apps/storybook/src` and every
+  `packages/*/src` (so `@popcan/storybook-kit` decorators keep their classes); `main.ts` loads `src/**/*.mdx`, `src/**/*.stories.tsx` and
   `packages/*/src/**/*.stories.tsx` with the docs and a11y addons and the React and Tailwind Vite plugins.
   Prop tables are off (`reactDocgen: false`) until docgen works with TypeScript 7.
 

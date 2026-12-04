@@ -51,9 +51,27 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Phone layout: list → detail push with back                                                        | 🟡     |
 | Appearance panel: look picker, glass toggle                                                       | ⬜     |
 
-Navigation in Molo besides devices: Tasks, Skills, Wallet, Schedules, Agent activity, Built-in agent, Inbox, Storage,
-Settings, Achievements, Support (with counts and working dots). Where they live in the new window is an open
-question (`docs/QUESTIONS.md`).
+Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
+canvas: Devices, Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
+variables, Backups, Inbox, Skills (a small TypeScript IDE with git), Tasks (scripts and AI agents on a schedule),
+Agent (the built-in agent: chats, connections, settings), Achievements, Support. Where Molo's remaining sections go
+is still open (`docs/QUESTIONS.md`).
+
+## 3a. Section components (from the canvas)
+
+| Piece                                                                                                     | Status |
+| --------------------------------------------------------------------------------------------------------- | ------ |
+| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                            | ⬜     |
+| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer    | ⬜     |
+| SchemaCards, SqlConsole (read-only copy)                                                                  | ⬜     |
+| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList | ⬜     |
+| VaultRow, SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag, ChangeHistory, BindingChips      | ⬜     |
+| FileTree, EditorTabs, CodeView, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList  | ⬜     |
+| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                           | ⬜     |
+| BackupStrip (30 days), BackupTable with inline confirm and restore progress, KPI tiles                    | ⬜     |
+| NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                | ⬜     |
+| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                       | ⬜     |
+| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                   | ⬜     |
 
 ## 4. Activity zone (sidebar bottom)
 

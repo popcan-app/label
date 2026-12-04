@@ -24,14 +24,11 @@ Open questions for the maintainer, each with a recommended answer.
    first components land in stage 2 (prop tables matter for a kit), keeping `tsc` on TypeScript 7; until then leave
    it off, as Molo does (the Storybook build prints a TypeScript 7 warning meanwhile).
 
-7. **Cursor in a desktop-style window.** UI-5 in formula asks for the pointer cursor on every interactive element;
-   desktop programs keep the arrow. **Recommended:** keep the pointer for links only and the arrow for controls,
-   changing UI-5 in formula, since the window is meant to feel like a program. Until then the kit follows UI-5.
-8. **Where the other sections go.** Molo's sidebar also lists Tasks, Skills, Wallet, Schedules, Agent activity, the
+7. **Where the other sections go.** Molo's sidebar also lists Tasks, Skills, Wallet, Schedules, Agent activity, the
    built-in agent, Inbox, Storage, Settings, Achievements and Support. **Recommended:** a short "Library" group in the
    sidebar above the devices (Tasks, Skills, Wallet, Schedules, Inbox, Storage) with counts, Settings and Appearance in
    the sidebar footer, Achievements and Support reached from the Activity zone and the command palette.
-9. **Confirmations.** Molo confirms inline (`role="alertdialog"` inside the card). **Recommended:** keep inline
+8. **Confirmations.** Molo confirms inline (`role="alertdialog"` inside the card). **Recommended:** keep inline
    confirms for reversible or local actions, and a dialog (a sheet on phones) for destructive ones and ConfirmItsYou.
-10. **Typeface.** Geist is the default after the demo comparison with Inter, IBM Plex Sans and Onest. **Recommended:**
-    keep Geist.
+9. **Typeface.** Geist is the default after the demo comparison with Inter, IBM Plex Sans and Onest. **Recommended:**
+   keep Geist.

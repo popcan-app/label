@@ -16,12 +16,12 @@ Status: empty skeleton (stage 1). No tokens, no components, nothing copied from 
 
 Tools come from `mise.toml`; prefix commands with `mise exec --`.
 
-| Command          | What                                                                                          |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| `make check`     | The gate: oxfmt check, oxlint, tsc, bun test, Storybook build, `formula check` (`../formula`) |
-| `make web`       | Everything in the gate except `formula check`                                                 |
-| `make storybook` | Storybook on :6006                                                                            |
-| `make fmt`       | oxfmt                                                                                         |
+| Command           | What                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `make check`      | The gate: oxfmt check, oxlint, tsc, bun test, Storybook build, `formula check` (`../formula`) |
+| `make check-fast` | oxfmt check, oxlint, tsc and tests over what changed (`scripts/check-fast.sh`)                |
+| `make storybook`  | Storybook on :6006                                                                            |
+| `make fmt`        | oxfmt                                                                                         |
 
 Done means `make check` is green.
 

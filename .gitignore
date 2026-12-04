@@ -1,8 +1,13 @@
+go.work
+go.work.sum
+bin/
 node_modules/
 dist/
 storybook-static/
 *.tsbuildinfo
-.DS_Store
 *.log
+.env
+.env.*
 AGENTS.local.md
 CLAUDE.local.md
+.DS_Store

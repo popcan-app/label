@@ -26,9 +26,11 @@
   TypeScript 7 does not ship (see QUESTIONS.md).
 - **Lint stricter than Molo's in one place**: `--deny-warnings`, so the gate fails on warnings. The placeholder
   barrels `export {}` need `unicorn/require-module-specifiers` off for `packages/*/src/index.ts`.
-- **Gate.** `make check` runs `bun run check` (oxfmt, oxlint, tsc, bun test, Storybook build) and `formula check`
-  from the sibling `../formula` with `go run`; `mise.toml` pins Go 1.27.2 for it. `formula.toml` sets
+- **Gate.** `make check` runs oxfmt, oxlint, tsc, bun test, the Storybook build and `formula check` from the sibling
+  `../formula` (formula's `templates/Makefile-ts`, plus `build-storybook`); `mise.toml` pins Go 1.27.2 for it. `formula.toml` sets
   `[checks] ui = true` for the UI-STORIES and UI-TOKENS checks.
 - **CI** (`.github/workflows/ci.yml`): actions pinned by SHA, `permissions: {}` with `contents: read` on the job,
   `persist-credentials: false`, `popcan-app/formula` checked out beside this repository through
-  `POPCAN_CHECKOUT_TOKEN`, no caches.
+  `POPCAN_CHECKOUT_TOKEN` at the commit pinned in `siblings.toml` (REL-4), formula's head on the nightly run. The
+  workflow is formula's `templates/ci.yml` without the Go-only vuln and fuzz jobs. Bump the pin in the same piece of
+  work that needs a newer formula.

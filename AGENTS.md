@@ -52,9 +52,9 @@ Done means `make check` is green.
 
 ## Cursor
 
-- Base styles give `pointer` to links, buttons and interactive roles, `text` to inputs and code, `not-allowed` to
-  disabled controls, `grab`/`grabbing` to draggable elements. Do not add `cursor-*` classes except for real
-  exceptions.
+- Cursors follow desktop programs (UI-5): base styles give `pointer` to links only, the arrow to buttons, tabs,
+  menu items and every other control, `text` to inputs and code, `not-allowed` to disabled controls, `grab`/`grabbing`
+  to draggable elements. Do not add `cursor-*` classes except for real exceptions.
 - Clickable things are `<button>` or `<a href>` (or a Radix part), never a `div` with `onClick`.
 - Do not disable a control with `pointer-events-none` (the `not-allowed` cursor disappears); write hover styles as
   `not-disabled:hover:`.

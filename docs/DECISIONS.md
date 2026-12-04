@@ -56,3 +56,5 @@
 - **Storybook helpers depend on tokens only.** `@popcan/storybook-kit` imports `@popcan/tokens` and never `@popcan/ui`,
   so `packages/ui` can reference it for its stories without a cycle. Its own helpers have stories because
   `formula check` asks for one per component file.
+- **Desktop cursors.** The maintainer approved changing UI-5 in formula: the pointer only for links, the arrow for
+  buttons and every other control, so the window feels like a program. `base.css` follows it.

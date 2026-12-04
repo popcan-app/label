@@ -3,3 +3,4 @@
 @import "@popcan/ui/styles.css";
 
 @source "../src";
+@source "../../../packages/*/src/**/*.{ts,tsx}";

@@ -19,7 +19,7 @@ Tools come from `mise.toml`; prefix commands with `mise exec --`.
 | Command           | What                                                                                          |
 | ----------------- | --------------------------------------------------------------------------------------------- |
 | `make check`      | The gate: oxfmt check, oxlint, tsc, bun test, Storybook build, `formula check` (`../formula`) |
-| `make check-fast` | oxfmt check, oxlint, tsc and tests over what changed (`scripts/check-fast.sh`)                |
+| `make check-fast` | oxfmt check, oxlint and bun test over what changed (`scripts/check-fast.sh`)                  |
 | `make storybook`  | Storybook on :6006                                                                            |
 | `make fmt`        | oxfmt                                                                                         |
 
@@ -40,7 +40,8 @@ Done means `make check` is green.
   that has its own.
 - **shadcn.** Add primitives from `packages/ui` with `bunx --bun shadcn@latest add <name>` (`components.json`, style
   `radix-nova`). The aliases name the package itself (`@popcan/ui/...`) so generated files never point at the
-  consumer's `@/`; rewrite the generated imports to relative ones before committing. Fix generated files only where
+  consumer's `@/`; `packages/ui/tsconfig.json` maps `@popcan/ui/*` to `./src/*` so the CLI knows where to write.
+  Vite has no such alias, so rewrite the generated imports to relative ones before committing. Fix generated files only where
   needed; `src/components/ui/**` is outside oxlint and oxfmt.
 - **Motion.** Through `motion/react` and the kit's motion primitives (once moved). Animate `opacity` and `transform`;
   height only through the kit's collapse primitives. Nothing animates on the first paint of data, chrome never

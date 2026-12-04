@@ -41,13 +41,13 @@ Status: ✅ built, 🟡 next, ⬜ later.
 
 | Piece                                                                                             | Status |
 | ------------------------------------------------------------------------------------------------- | ------ |
-| AppWindow layout: sidebar, main, inspector, status bar                                            | 🟡     |
-| Splitter (drag and arrow keys, sizes as props)                                                    | 🟡     |
-| Sidebar: brand header, SourceList (groups, rows, dot, count, selection, keyboard), footer actions | 🟡     |
-| Toolbar: title block, tabs, search trigger, icon actions                                          | 🟡     |
-| Inspector: Group, KeyValueRow, SwitchRow, SegmentedRow                                            | 🟡     |
-| StatusBar                                                                                         | 🟡     |
-| CommandPalette (combobox, sections, shortcuts)                                                    | 🟡     |
+| AppWindow layout: sidebar, main, inspector, status bar                                            | ✅     |
+| Splitter (drag and arrow keys, sizes as props)                                                    | ✅     |
+| Sidebar: brand header, SourceList (groups, rows, dot, count, selection, keyboard), footer actions | ✅     |
+| Toolbar: title block, tabs, search trigger, icon actions                                          | ✅     |
+| Inspector: Group, KeyValueRow, SwitchRow, SegmentedRow                                            | ✅     |
+| StatusBar                                                                                         | ✅     |
+| CommandPalette (combobox, sections, shortcuts)                                                    | ✅     |
 | Phone layout: list → detail push with back                                                        | 🟡     |
 | Appearance panel: look picker, glass toggle                                                       | ⬜     |
 

@@ -1,0 +1,234 @@
+import { describe, expect, test } from "bun:test"
+import {
+  convertSchedule,
+  formatTimeInput,
+  MAX_CRON_LENGTH,
+  nextRuns,
+  parseTimeInput,
+  splitCron,
+  toCron,
+  validateCron,
+  validateSchedule,
+  type Schedule,
+} from "./schedule"
+
+const now = Date.UTC(2026, 11, 4, 12, 30)
+const iso = (values: number[]) => values.map((value) => new Date(value).toISOString())
+
+describe("validateCron", () => {
+  const valid: [string, Record<string, number[]>][] = [
+    ["* * * * *", { minute: Array.from({ length: 60 }, (_, i) => i) }],
+    ["0 9 * * 1-5", { minute: [0], hour: [9], dayOfWeek: [1, 2, 3, 4, 5] }],
+    [
+      "*/15 8-20/4 1,15 */6 7",
+      { minute: [0, 15, 30, 45], hour: [8, 12, 16, 20], dayOfMonth: [1, 15], month: [1, 7], dayOfWeek: [0] },
+    ],
+    ["5/20 0 * * 0,7", { minute: [5, 25, 45], dayOfWeek: [0] }],
+    ["  30\t6   * * *  ", { minute: [30], hour: [6] }],
+  ]
+  test.each(valid)("accepts %p", (expression, expected) => {
+    const result = validateCron(expression)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    for (const [key, values] of Object.entries(expected)) {
+      expect(result.spec[key as keyof typeof result.spec]).toEqual(values)
+    }
+  })
+
+  const invalid: [string, string, string][] = [
+    ["", "expression", "empty"],
+    ["   ", "expression", "empty"],
+    ["* * * *", "expression", "fieldCount"],
+    ["* * * * * *", "expression", "fieldCount"],
+    ["60 * * * *", "minute", "range"],
+    ["* 24 * * *", "hour", "range"],
+    ["* * 0 * *", "dayOfMonth", "range"],
+    ["* * * 13 *", "month", "range"],
+    ["* * * * 8", "dayOfWeek", "range"],
+    ["5-1 * * * *", "minute", "range"],
+    ["*/0 * * * *", "minute", "step"],
+    ["*/61 * * * *", "minute", "step"],
+    ["MON * * * *", "minute", "syntax"],
+    ["* * * JAN *", "month", "syntax"],
+    ["-1 * * * *", "minute", "syntax"],
+    ["1-2-3 * * * *", "minute", "syntax"],
+    ["*/2/2 * * * *", "minute", "syntax"],
+    ["1,,2 * * * *", "minute", "syntax"],
+    ["L * * * *", "minute", "syntax"],
+    ["0x1 * * * *", "minute", "syntax"],
+    ["1e1 * * * *", "minute", "syntax"],
+    ["001 * * * *", "minute", "syntax"],
+    ["<script> * * * *", "minute", "syntax"],
+    ["‮1 * * * *", "expression", "syntax"],
+    ["1 * * * *\u0000", "expression", "syntax"],
+    ["1 * * *\n*", "expression", "syntax"],
+    [Array.from({ length: 25 }, (_, i) => i).join(",") + " * * * *", "minute", "tooMany"],
+    ["* ".repeat(MAX_CRON_LENGTH), "expression", "tooLong"],
+  ]
+  test.each(invalid)("rejects %p", (expression, field, code) => {
+    const result = validateCron(expression)
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.errors).toContainEqual({ field: field as never, code: code as never })
+  })
+
+  test("reports every bad field", () => {
+    const result = validateCron("99 99 * * *")
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.errors.map((error) => error.field)).toEqual(["minute", "hour"])
+  })
+
+  test("splits on spaces and tabs only", () => {
+    expect(splitCron(" a\tb  c ")).toEqual(["a", "b", "c"])
+    expect(splitCron("")).toEqual([])
+  })
+})
+
+describe("validateSchedule", () => {
+  const cases: [Schedule, string[]][] = [
+    [{ kind: "interval", every: 15, unit: "minutes" }, []],
+    [{ kind: "interval", every: 0, unit: "minutes" }, ["every"]],
+    [{ kind: "interval", every: 1.5, unit: "hours" }, ["every"]],
+    [{ kind: "interval", every: 25, unit: "hours" }, ["every"]],
+    [{ kind: "interval", every: Number.NaN, unit: "hours" }, ["every"]],
+    [{ kind: "daily", at: 480 }, []],
+    [{ kind: "daily", at: 1440 }, ["at"]],
+    [{ kind: "daily", at: -1 }, ["at"]],
+    [{ kind: "daily", at: Number.NaN }, ["at"]],
+    [{ kind: "weekly", days: [1], at: 0 }, []],
+    [{ kind: "weekly", days: [], at: 0 }, ["days"]],
+    [{ kind: "weekly", days: [7, -1, 2.5], at: Number.POSITIVE_INFINITY }, ["at", "days"]],
+    [{ kind: "cron", expression: "0 9 * * *" }, []],
+    [{ kind: "cron", expression: "nope" }, ["expression"]],
+  ]
+  test.each(cases)("%p", (schedule, fields) => {
+    expect(validateSchedule(schedule).map((error) => error.field)).toEqual(fields as never)
+  })
+})
+
+describe("nextRuns", () => {
+  test("daily in UTC, after now", () => {
+    expect(iso(nextRuns({ kind: "daily", at: 8 * 60 }, now, 0, 2))).toEqual([
+      "2026-12-05T08:00:00.000Z",
+      "2026-12-06T08:00:00.000Z",
+    ])
+    expect(iso(nextRuns({ kind: "daily", at: 13 * 60 }, now, 0, 1))).toEqual(["2026-12-04T13:00:00.000Z"])
+  })
+
+  test("a run exactly at now is not next", () => {
+    expect(iso(nextRuns({ kind: "daily", at: 12 * 60 + 30 }, now, 0, 1))).toEqual(["2026-12-05T12:30:00.000Z"])
+  })
+
+  test("applies the time zone offset", () => {
+    expect(iso(nextRuns({ kind: "daily", at: 8 * 60 }, now, 120, 1))).toEqual(["2026-12-05T06:00:00.000Z"])
+    expect(iso(nextRuns({ kind: "daily", at: 8 * 60 }, now, -300, 1))).toEqual(["2026-12-04T13:00:00.000Z"])
+    expect(iso(nextRuns({ kind: "daily", at: 23 * 60 }, Date.UTC(2026, 11, 4, 22, 30), -60, 1))).toEqual([
+      "2026-12-05T00:00:00.000Z",
+    ])
+  })
+
+  test("interval anchors to local midnight", () => {
+    expect(iso(nextRuns({ kind: "interval", every: 2, unit: "hours" }, now, 0, 3))).toEqual([
+      "2026-12-04T14:00:00.000Z",
+      "2026-12-04T16:00:00.000Z",
+      "2026-12-04T18:00:00.000Z",
+    ])
+    expect(
+      iso(nextRuns({ kind: "interval", every: 45, unit: "minutes" }, Date.UTC(2026, 11, 4, 23, 50), 0, 2)),
+    ).toEqual(["2026-12-05T00:00:00.000Z", "2026-12-05T00:45:00.000Z"])
+  })
+
+  test("weekly picks the listed days", () => {
+    expect(iso(nextRuns({ kind: "weekly", days: [1, 3], at: 9 * 60 }, now, 0, 3))).toEqual([
+      "2026-12-07T09:00:00.000Z",
+      "2026-12-09T09:00:00.000Z",
+      "2026-12-14T09:00:00.000Z",
+    ])
+  })
+
+  test("cron ORs day of month and day of week when both are set", () => {
+    expect(iso(nextRuns({ kind: "cron", expression: "0 0 13 * 5" }, now, 0, 3))).toEqual([
+      "2026-12-11T00:00:00.000Z",
+      "2026-12-13T00:00:00.000Z",
+      "2026-12-18T00:00:00.000Z",
+    ])
+  })
+
+  test("cron finds leap days and gives up on impossible dates", () => {
+    expect(iso(nextRuns({ kind: "cron", expression: "0 0 29 2 *" }, now, 0, 1))).toEqual(["2028-02-29T00:00:00.000Z"])
+    expect(nextRuns({ kind: "cron", expression: "0 0 31 2 *" }, now, 0, 5)).toEqual([])
+  })
+
+  test("is capped at five and handles bad input", () => {
+    expect(nextRuns({ kind: "cron", expression: "* * * * *" }, now, 0, 50)).toHaveLength(5)
+    expect(nextRuns({ kind: "daily", at: 60 }, now, 0, 0)).toEqual([])
+    expect(nextRuns({ kind: "daily", at: 60 }, now, 0, -3)).toEqual([])
+    expect(nextRuns({ kind: "daily", at: 60 }, now, 0, Number.NaN)).toEqual([])
+    expect(nextRuns({ kind: "daily", at: 60 }, Number.NaN, 0, 5)).toEqual([])
+    expect(nextRuns({ kind: "daily", at: 60 }, 1e20, 0, 5)).toEqual([])
+    expect(nextRuns({ kind: "daily", at: Number.NaN }, now, 0, 5)).toEqual([])
+    expect(nextRuns({ kind: "daily", at: 60 }, now, Number.NaN, 1)).toHaveLength(1)
+    expect(nextRuns({ kind: "daily", at: 60 }, now, 1e9, 1)).toHaveLength(1)
+  })
+
+  test("is deterministic", () => {
+    const schedule: Schedule = { kind: "cron", expression: "*/7 3-5 * * 1,3,5" }
+    expect(nextRuns(schedule, now, 90)).toEqual(nextRuns(schedule, now, 90))
+  })
+})
+
+describe("time input", () => {
+  test.each([
+    ["08:00", 480],
+    ["23:59", 1439],
+    ["00:00", 0],
+    ["08:00:30", 480],
+    ["24:00", Number.NaN],
+    ["8:5", Number.NaN],
+    ["", Number.NaN],
+    ["ab:cd", Number.NaN],
+    ["12:60", Number.NaN],
+    ["9:30", 570],
+    ["09:305", Number.NaN],
+    ["09:30x", Number.NaN],
+    ["09:30:6", Number.NaN],
+    ["09:30:60", Number.NaN],
+    ["09:30:00:", Number.NaN],
+    ["0930", Number.NaN],
+  ])("parses %p", (input, expected) => {
+    expect(parseTimeInput(input)).toBe(expected)
+  })
+
+  test("formats", () => {
+    expect(formatTimeInput(485)).toBe("08:05")
+    expect(formatTimeInput(Number.NaN)).toBe("")
+    expect(formatTimeInput(1440)).toBe("")
+  })
+})
+
+describe("convertSchedule and toCron", () => {
+  test("keeps the time across daily and weekly", () => {
+    expect(convertSchedule({ kind: "daily", at: 600 }, "weekly")).toEqual({ kind: "weekly", days: [1], at: 600 })
+    expect(convertSchedule({ kind: "weekly", days: [2], at: 75 }, "daily")).toEqual({ kind: "daily", at: 75 })
+  })
+
+  test("turns schedules into equivalent cron", () => {
+    expect(toCron({ kind: "daily", at: 8 * 60 + 5 })).toBe("5 8 * * *")
+    expect(toCron({ kind: "weekly", days: [5, 1, 1], at: 0 })).toBe("0 0 * * 1,5")
+    expect(toCron({ kind: "interval", every: 15, unit: "minutes" })).toBe("*/15 * * * *")
+    expect(toCron({ kind: "interval", every: 3, unit: "hours" })).toBe("0 */3 * * *")
+    expect(convertSchedule({ kind: "daily", at: 30 }, "cron")).toEqual({ kind: "cron", expression: "30 0 * * *" })
+  })
+
+  test("cron output always validates", () => {
+    const schedules: Schedule[] = [
+      { kind: "interval", every: 90, unit: "minutes" },
+      { kind: "interval", every: 24, unit: "hours" },
+      { kind: "interval", every: 0, unit: "hours" },
+      { kind: "daily", at: Number.NaN },
+      { kind: "weekly", days: [], at: 10 },
+    ]
+    for (const schedule of schedules) expect(validateCron(toCron(schedule)).ok).toBe(true)
+  })
+})

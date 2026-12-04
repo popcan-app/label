@@ -1,0 +1,28 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Introduction" />
+
+# label
+
+The Popcan UI kit. The label is the printed skin of a can: what people see of the product. This Storybook shows every
+token, primitive and component of the kit with all the states it supports.
+
+The kit is empty for now. Molo's tokens, motion and components move here in stage 2 (`docs/PLAN.md`).
+
+## Packages
+
+- `@popcan/tokens`: CSS custom properties for light and dark, the Tailwind v4 theme, base styles and fonts.
+- `@popcan/ui`: dumb React components, primitives from shadcn (`radix-nova`) and generic kit components.
+- `@popcan/storybook-kit`: decorators, toolbar globals and sample data shared by stories.
+
+## Adding a component
+
+1. Put it in `packages/ui/src/components/<area>/<name>.tsx`, one component or compound family per kebab-case file.
+2. Style it with token utilities only, put `data-slot="<name>"` on the root, accept `className` and spread the native
+   props.
+3. Add a sibling `<name>.stories.tsx` (CSF3, `satisfies Meta<typeof Name>`, `fn()` for callbacks) titled
+   `Primitives/<Name>` or `Components/<Name>`, covering default, variants, disabled, loading, empty, error and long
+   text.
+4. Export it from `packages/ui/src/index.ts`.
+5. Run `make check`: format, lint, types, tests (the story-coverage test fails without the story) and this
+   Storybook's build.

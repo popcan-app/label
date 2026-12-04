@@ -23,10 +23,10 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Piece                                                    | Status | Used for in Molo                               |
 | -------------------------------------------------------- | ------ | ---------------------------------------------- |
 | Button, IconButton                                       | ✅     | every action; icon-only needs `label`          |
-| Field (label, description, error), Input, Textarea       | 🟡     | every form                                     |
-| Switch, Checkbox, RadioGroup                             | 🟡     | device settings, consent, tokens, app blocks   |
-| SegmentedControl (sliding indicator)                     | 🟡     | device mode, traffic mode, filters             |
-| Tabs (toolbar tabs with indicator)                       | 🟡     | device views, agent, inbox, settings           |
+| Field (label, description, error), Input, Textarea       | ✅     | every form                                     |
+| Switch, Checkbox, RadioGroup                             | ✅     | device settings, consent, tokens, app blocks   |
+| SegmentedControl (sliding indicator)                     | ✅     | device mode, traffic mode, filters             |
+| Tabs (toolbar tabs with indicator)                       | ✅     | device views, agent, inbox, settings           |
 | Select                                                   | 🟡     | idle timeout, system version, status, sort     |
 | Tooltip, Kbd                                             | 🟡     | icon buttons, shortcuts                        |
 | Pill, Tag, StatusDot, CountBadge                         | 🟡     | device state, levels, capabilities, unread     |

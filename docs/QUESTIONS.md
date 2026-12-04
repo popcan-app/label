@@ -44,3 +44,13 @@ Open questions for the maintainer, each with a recommended answer.
 12. **Disabled controls that explain why.** A disabled button cannot take focus, so keyboard users never reach the
     reason in its title. **Recommended:** give `Button`/`IconButton` an `aria-disabled` mode (focusable, click
     guarded, no press motion) and use it in `StageControls` and wherever a reason is shown.
+13. **Tokens the wave 2 components work around.** There are no `--color-ok-foreground`, `--color-warn-foreground`,
+    `--color-brand-soft`, categorical calendar colours or achievement metal colours (`--tier-bronze/silver/gold`).
+    **Recommended:** add the ok/warn foregrounds and `brand-soft` in both themes now (solid widgets and tints then
+    need no fallback); leave calendar and tier colours on the existing tones until the brand is drawn.
+14. **Story sample data.** `files-sample.ts`, `calendar/story-events.ts` and `widgets/samples.ts` live in
+    `packages/ui` beside the stories. **Recommended:** move them into `@popcan/storybook-kit` the next time those
+    stories change, so the UI package carries no sample data.
+15. **Merging the wave 2 duplicates** listed in DECISIONS.md (timelines, countdowns, text sanitisers, hostname checks,
+    sparklines, avatar and pager). **Recommended:** one shared owner each, in `data-display/` or `src/lib`, done as a
+    separate change with their consumers updated together.

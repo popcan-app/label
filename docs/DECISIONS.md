@@ -97,3 +97,46 @@
   beyond. `AppIcon` tints come from 10 existing token pairs; `ok` and `warn` are soft-only.
 - **Token workarounds, no new tokens.** The device frame uses `bg-stage-foreground/6` and secondary stage text
   `text-stage-foreground/70`; the activity header uses `bg-sidebar/85 backdrop-blur-sm`. See QUESTIONS.md.
+
+## 2026-12-04: wave 2 of the component build
+
+- **Fifteen more areas.** `files/`, `data-browser/`, `calendar/`, `vault/`, `skills/`, `tasks/`, `agent/`,
+  `backups/`, `inbox/`, `engagement/`, `widgets/`, `settings/`, `auth/`, `comms/` and `network/` each have a barrel
+  re-exported from `src/index.ts`. Story-only sample data (`files-sample.ts`, `story-events.ts`, `widgets/samples.ts`)
+  stays beside the stories and out of the barrels.
+- **Renames when the barrels were joined.** `settings`' `MoneyFormat` became `CurrencyFormat` (engagement keeps
+  `MoneyFormat` for its minor-unit formatter); `data-browser`'s `previewText` became `previewCellText` (comms keeps
+  `previewText`). `comms` dropped its own `formatBytes` and uses `data-display`'s (MOD-10), so attachment sizes read
+  "2 KB", not "2.0 KB". Groups also renamed before joining: calendar (`calendarMonths`, `calendarWeekdays`,
+  `formatTimeOf`, `defaultEventStatusLabels`), tasks (`taskWeekdayNames`, `formatRunClock`, `defaultTaskStatusLabels`
+  and others), agent (`toolJson`, `defaultTaskStepLabels`), network (`formatFlowDuration`, `formatFlowTime`, ...).
+  Skills and inbox keep their `formatRunDuration` and `formatCountdown` internal.
+- **Known duplicates to merge** (MOD-10, a follow-up): tasks `RunTimeline` and agent `TaskTimeline`; tasks and skills
+  `formatRunDuration`; inbox `formatCountdown` and agent's countdown label; `displayText` (inbox), `previewText`
+  (comms), `sanitizeFlowText` (network), `clipText` (vault) and `capText` (data-browser); hostname checks in
+  `tasks/host.ts` and `network/rules.ts`; `Sparkline` (backups) and `WidgetChart` spark (widgets). `ContactAvatar`
+  and `LoadMore` live in `comms/` though they are generic.
+- **Time is always a prop.** Components take `now` (epoch ms) and an offset in minutes, an offset function, or an
+  explicit `timeZone`; nothing reads the clock or the machine locale during render. Calendar math is hand-written
+  civil-date arithmetic with offsets clamped to ±18 h; task schedules use a fixed offset (no DST); backups count
+  Today/Yesterday in calendar days of the zone.
+- **Untrusted text is sanitised, never parsed as HTML.** Mail bodies, agent messages, model option labels, traffic
+  hosts and methods, device names and caller numbers go through bounded hand-written scanners that drop or replace
+  control, zero-width and bidi characters. Agent text is plain text (no markdown). JSON previews use bounded scanners,
+  not `JSON.parse`. Validators (cron, hosts, DNS patterns, IPs, CSV, amounts, secret references) are regex-free.
+- **Fail closed.** Approval and owner-prompt expiry with a non-finite `expiresAt` or `now` counts as expired; unknown
+  capability ids on a token count as risky; AI provider keys are references only (`env:NAME` or `file:/abs/path`),
+  a pasted raw key is refused; `NewToken` shows a created secret once, never announces it and keeps no copy;
+  `SecretValue` puts nothing of a masked secret into the markup.
+- **Colour without new tokens.** Calendar events use seven tones; achievement tiers are told apart by text and badge
+  shape over warn, surface-2 and brand fills; contact avatars hash to token tones; widget accents set one CSS variable
+  per card and derive shades with `color-mix`, and solid ok/warn widgets fall back to tint because there is no
+  ok/warn foreground token. See QUESTIONS.md.
+- **Component shapes.** `EditorTabs` is a `nav` of buttons with `aria-current` (a close button inside a tablist breaks
+  its children rule); `FileTree` is a flat ARIA tree so it can be capped; `DataGrid` keeps focus on the grid with
+  `aria-activedescendant`; `ConfirmItsYou` is a dialog body, not a dialog; `BackupTable` shows restore progress in
+  the restoring row's actions cell because `DataTable` has no full-width rows.
+- **CSV parsing is lenient.** Text after a closing quote is appended to the cell, a quote inside an unquoted cell is
+  literal, blank lines are skipped, and the length cap counts UTF-16 units.
+- **Radix direction.** Radix Tabs, ToggleGroup and RadioGroup render `dir="ltr"` without a `dir` prop or a
+  `DirectionProvider`; kit components pass `dir` through and the app wraps itself in a `DirectionProvider`.

@@ -61,17 +61,55 @@ is still open (`docs/QUESTIONS.md`).
 
 | Piece                                                                                                     | Status |
 | --------------------------------------------------------------------------------------------------------- | ------ |
-| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                            | ⬜     |
-| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer    | ⬜     |
-| SchemaCards, SqlConsole (read-only copy)                                                                  | ⬜     |
-| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList | ⬜     |
-| VaultRow, SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag, ChangeHistory, BindingChips      | ⬜     |
-| FileTree, EditorTabs, CodeView, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList  | ⬜     |
-| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                           | ⬜     |
-| BackupStrip (30 days), BackupTable with inline confirm and restore progress, KPI tiles                    | ⬜     |
-| NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                | ⬜     |
-| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                       | ⬜     |
-| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                   | ⬜     |
+| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                            | ✅     |
+| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer    | ✅     |
+| SchemaCards, SqlConsole (read-only copy)                                                                  | ✅     |
+| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList | ✅     |
+| VaultRow, SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag, ChangeHistory, BindingChips      | ✅     |
+| FileTree, EditorTabs, CodeView, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList  | ✅     |
+| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                           | ✅     |
+| BackupStrip (30 days), BackupTable with inline confirm and restore progress, KPI tiles                    | ✅     |
+| NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                | ✅     |
+| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                       | ✅     |
+| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                   | ✅     |
+| DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)  | ✅     |
+| Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                            | ✅     |
+| VaultKindIcon; vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                         | ✅     |
+| OutputLog, ProblemList, RunList with RunResultPill, GitStatusMark, SkillList, SkillDetail                 | ✅     |
+| BackupLegend, Sparkline                                                                                   | ✅     |
+| OwnerPromptCard, inbox helpers (`countdown`, `formatClock`, `displayText`)                                | ✅     |
+| Persona fields, card view, entry-type picker, risk-acceptance dialog (vault)                              | ⬜     |
+| Calendar source toggles, event detail dialog (composed by the app from SwitchRow, Checkbox, Dialog)       | ⬜     |
+| Drag-and-drop upload, column resizing, cell copy, JSON tree in ValueViewer                                | ⬜     |
+| Achievement metal colours and the secret/platinum tier                                                    | ⬜     |
+
+## 3b. Files
+
+| Piece                                                                                                | Status |
+| ---------------------------------------------------------------------------------------------------- | ------ |
+| StorageTree (roots with usage, folders, system folders hidden)                                       | ✅     |
+| FileBrowser (FileList, FileGrid): filter, sort, select, paging, cap note, asleep notice              | ✅     |
+| Breadcrumbs, BulkBar, FilePreview (image, text with edit, PDF, APK, audio, folder)                   | ✅     |
+| FileIcon, FileThumb, FileActorIcon, FileActorName; helpers (`formatSize`, `fileKindOf`, `sortFiles`) | ✅     |
+| Copy, move, upload and new-folder dialogs (composed from Dialog and DropZone); 2-D grid arrow keys   | ⬜     |
+
+## 3c. Mail, calls and contacts
+
+| Piece                                                                                | Status |
+| ------------------------------------------------------------------------------------ | ------ |
+| MailFolderList, MessageList, MessageView (plain text only, never HTML), MailComposer | ✅     |
+| CallList, CallView with Dialpad, VoicemailPlayer                                     | ✅     |
+| ContactList, ContactCard, ContactAvatar, LoadMore                                    | ✅     |
+| SMS threads, HTML mail, alias/code/parcel cards, line and account settings           | ⬜     |
+
+## 3d. Network
+
+| Piece                                                                                         | Status |
+| --------------------------------------------------------------------------------------------- | ------ |
+| NetworkModeCard (direct, VPN, offline)                                                        | ✅     |
+| TrafficList (filters, paging), FlowDetail (headers, bounded body preview, binary placeholder) | ✅     |
+| DnsRuleList, BlockRuleList, CaptureWindow; rule and traffic helpers                           | ✅     |
+| VPN connection cards, routing-rule editor, DNS resolver picker, DNS stats                     | ⬜     |
 
 ## 4. Activity zone (sidebar bottom)
 
@@ -105,21 +143,21 @@ take over, release, stop; live feed; app blocks).
 
 | Piece                                                                                         | Status |
 | --------------------------------------------------------------------------------------------- | ------ |
-| TaskTimeline with expandable ToolCall (args, result)                                          | ⬜     |
-| AgentStatusStrip (on/off, backend sign-in, container, queue, usage), Stop with confirm        | ⬜     |
-| TaskRow and status pill; TaskDetail facts grid; HostList (allow)                              | ⬜     |
-| AgentChat (messages, composer, device select, busy reasons)                                   | ⬜     |
-| ApprovalCard (allow, deny, expiry), OwnerPromptCard (choose, confirm, input)                  | ⬜     |
-| Tasks: list with filters, notes (pin, clear, restore), observations with DiffView, runs table | ⬜     |
-| Skills: list and detail (source, capabilities, params, output with barcode, runs)             | ⬜     |
-| ScheduleCard (fields, approve, pause, resume, delete)                                         | ⬜     |
-| ActivityTable (time, agent, device, note, action)                                             | ⬜     |
-| NotificationRow (sender and level pills, actions, mute)                                       | ⬜     |
+| TaskTimeline with expandable ToolCall (args, result)                                          | ✅     |
+| AgentStatusStrip (on/off, backend sign-in, container, queue, usage), Stop with confirm        | ✅     |
+| TaskRow and status pill; TaskDetail facts grid; HostList (allow)                              | ✅     |
+| AgentChat (messages, composer, device select, busy reasons)                                   | ✅     |
+| ApprovalCard (allow, deny, expiry), OwnerPromptCard (choose, confirm, input)                  | ✅     |
+| Tasks: list with filters, notes (pin, clear, restore), observations with DiffView, runs table | ✅     |
+| Skills: list and detail (source, capabilities, params, output with barcode, runs)             | ✅     |
+| ScheduleCard (fields, approve, pause, resume, delete)                                         | ✅     |
+| ActivityTable (time, agent, device, note, action)                                             | ✅     |
+| NotificationRow (sender and level pills, actions, mute)                                       | ✅     |
 
 ## 7. Widgets and wallet
 
 WidgetCard with blocks (text, stat, progress, tier, list, line/bar/spark chart, barcode or QR on paper, image,
-button, row, divider, updated), WalletFace, DevicePicker, ActionForm. ⬜
+button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicker, ActionForm. ✅
 
 ## 8. Data display
 
@@ -131,7 +169,7 @@ button, row, divider, updated), WalletFace, DevicePicker, ActionForm. ⬜
 | DiffView and the `diffLines` helper                                                  | ✅     |
 | JsonViewer, HeadersViewer (sensitive headers hidden) for traffic                     | ✅     |
 | DropZone with per-file progress, accept/size/count checks                            | ✅     |
-| Request list with filters and flow detail (Traffic tab), built from the pieces above | ⬜     |
+| Request list with filters and flow detail (Traffic tab), built from the pieces above | ✅     |
 
 ## 9. Settings, identity and auth
 
@@ -140,12 +178,17 @@ once), CapabilityPicker (risky pills), DeviceScopePicker; AI providers (form, te
 variables, secrets and logins (forms, live TOTP, CSV import, agent requests); push notifications; passkeys and
 password; built-in agent settings (backend rows, sign-in flow with a user code). AuthLayout, sign-in (passkey and
 password), setup and recover steps, OAuth consent, ConfirmItsYou, RecoveryPhrase grid, PublicId, integration
-switches. ⬜
+switches. ✅ (SettingsLayout, SettingsGroup, SettingsRow, ServerFacts, McpEndpoint, TokenList, NewToken,
+CapabilityPicker, DeviceScopePicker, AiProviderForm, UsageMeter, PushSettings, PasskeyList, PasswordForm, AuthLayout,
+SignInForm, SetupSteps, RecoverSteps, OAuthConsent, ConfirmItsYou, RecoveryPhraseGrid, PublicId,
+IntegrationSwitches, VariablesForm, LoginForm, CsvImport with `parseCsv`). Agent requests for variables and the
+built-in agent settings page are composed from these and the agent components; not built as their own pieces. 🟡
 
 ## 10. Brand and engagement
 
 Popcan mark and wordmark (`@popcan/brand`), mascot poses, AchievementCard and the achievements page, the support page
-(amounts, custom amount, status) and the support reminder. ⬜ until the brand is drawn.
+(amounts, custom amount, status) and the support reminder. AchievementCard, LevelRing, SupportAmounts,
+SpendBreakdown and GoalMeter are built (section 3a); the mark, wordmark and mascot stay ⬜ until the brand is drawn.
 
 ## Build order
 
@@ -153,7 +196,8 @@ Popcan mark and wordmark (`@popcan/brand`), mascot poses, AchievementCard and th
 2. Primitives and motion primitives (sections 1–2, done).
 3. Window shell and the Activity zone (3–4, done), so the demo window can be assembled as a story.
 4. Device stage chrome and launcher (5, done), with the stream as a slot.
-5. Data display (8, done), then section components (3a), agents and work (6), widgets (7), settings and auth (9), brand (10).
+5. Data display (8), section components (3a–3d), agents and work (6), widgets (7), settings and auth (9): done.
+6. Brand (10) once it is drawn; merging the duplicates listed in `docs/DECISIONS.md`.
 
 Each step ends with stories for every state (default, variants, disabled, invalid, loading, empty, error, long text,
 many and zero items, every look) and a green `make check`.

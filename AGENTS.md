@@ -12,8 +12,10 @@ published to a registry.
 Status: redesign in progress. Built: foundations (looks, theme, corners, fonts, press motion) and the motion
 primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, InlineConfirm, Sheet, ScrollArea); the
 window shell (AppWindow, sidebar, toolbar, inspector, status bar, command palette, PhoneLayout, AppearancePanel); the
-Activity zone; the device stage, launcher and device forms; data display (DataTable, viewers, DropZone). Not built:
-the section components, agents and work, widgets, settings and auth, brand.
+Activity zone; the device stage, launcher and device forms; data display (DataTable, viewers, DropZone); the section
+areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
+engagement, widgets and wallet, settings, auth, mail/calls/contacts, network). Not built: the brand (mark, wordmark,
+mascot) and the smaller pieces left open in [docs/COMPONENTS.md](docs/COMPONENTS.md).
 [docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. Molo's components are rebuilt here, not copied.
 
 ## Commands

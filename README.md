@@ -29,7 +29,7 @@ Tools come from `mise.toml` (`mise install` once, then `mise exec -- <cmd>` when
 | `make build-storybook` | Storybook into `storybook-static/`                                             |
 | `make fmt`             | oxfmt                                                                          |
 
-`formula check` runs from the sibling checkout `../formula` (the rules repository); clone it next to this one.
+`formula check` uses an installed `formula`, else runs from the sibling checkout `../formula` (the rules repository; clone it next to this one, run `mise trust ../formula/mise.toml` once, or point `FORMULA_DIR` elsewhere). Without either, `make formula` stops with a message saying so.
 
 ## Docs
 

@@ -4,34 +4,56 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 2 * * *"
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: label
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: make check
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: label
           persist-credentials: false
+      - id: siblings
+        env:
+          SIBLINGS: ${{ github.event_name == 'schedule' && 'head' || 'pinned' }}
+        run: bash ./scripts/siblings-refs.sh >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: popcan-app/formula
+          ref: ${{ steps.siblings.outputs.formula }}
           path: formula
           token: ${{ secrets.POPCAN_CHECKOUT_TOKEN }}
           persist-credentials: false
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           working_directory: label
-          cache: false
-      - working-directory: label
-        run: make check
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+            ~/.bun/install/cache
+          key: deps-${{ runner.os }}-${{ hashFiles('label/bun.lock', 'formula/go.sum') }}
+          restore-keys: deps-${{ runner.os }}-
+      - run: mise exec -- make check

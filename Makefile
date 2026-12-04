@@ -1,22 +1,21 @@
-BUN     ?= bun
-GO      ?= go
-FORMULA ?= ../formula
+BUN ?= bun
+FORMULA_DIR ?= ../formula
 
-.PHONY: check web formula fmt lint typecheck test storybook build-storybook
+.PHONY: check check-fast install fmt-check lint typecheck test build-storybook storybook fmt formula
 
-check: web formula
+check: fmt-check lint typecheck test build-storybook formula
 
-node_modules: package.json bun.lock packages/*/package.json apps/*/package.json
-	$(BUN) install --frozen-lockfile && touch node_modules
+check-fast: node_modules
+	bash scripts/check-fast.sh
 
-web: node_modules
-	$(BUN) run check
+node_modules: package.json bun.lock $(wildcard packages/*/package.json apps/*/package.json)
+	$(BUN) install --frozen-lockfile
+	@touch node_modules
 
-formula:
-	$(GO) run -C $(FORMULA) ./cmd/formula check "$(CURDIR)"
+install: node_modules
 
-fmt: node_modules
-	$(BUN) run fmt
+fmt-check: node_modules
+	$(BUN) run fmt:check
 
 lint: node_modules
 	$(BUN) run lint
@@ -27,8 +26,16 @@ typecheck: node_modules
 test: node_modules
 	$(BUN) test
 
+build-storybook: node_modules
+	$(BUN) run build-storybook
+
 storybook: node_modules
 	$(BUN) run storybook
 
-build-storybook: node_modules
-	$(BUN) run build-storybook
+fmt: node_modules
+	$(BUN) run fmt
+
+formula:
+	@if command -v formula >/dev/null 2>&1; then formula check "$(CURDIR)"; \
+	elif [ -f "$(FORMULA_DIR)/cmd/formula/main.go" ]; then mise exec -C "$(FORMULA_DIR)" -- go run ./cmd/formula check "$(CURDIR)"; \
+	else echo "formula: not installed and no checkout at $(FORMULA_DIR); clone popcan-app/formula there or set FORMULA_DIR" >&2; exit 1; fi

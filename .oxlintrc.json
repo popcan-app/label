@@ -8,8 +8,11 @@
   },
   "rules": {
     "react/react-in-jsx-scope": "off",
+    "react/no-danger": "error",
     "react-hooks/exhaustive-deps": "warn",
     "react-hooks/rules-of-hooks": "error",
+    "no-eval": "error",
+    "no-new-func": "error",
     "import/no-unassigned-import": "off",
     "react-perf/jsx-no-new-function-as-prop": "off",
     "react-perf/jsx-no-new-object-as-prop": "off",

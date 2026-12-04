@@ -80,3 +80,88 @@ export {
   type PopoverContentProps,
 } from "./components/popover"
 export { Tooltip, type TooltipProps } from "./components/tooltip"
+export { AppWindow, type AppWindowProps } from "./components/app-window"
+export { CommandPalette, type CommandPaletteProps, type PaletteCommand } from "./components/command-palette"
+export {
+  InspectorGroup,
+  KeyValueList,
+  KeyValueRow,
+  SegmentedRow,
+  SwitchRow,
+  type InspectorGroupProps,
+  type KeyValueRowProps,
+  type SegmentedRowProps,
+  type SwitchRowProps,
+} from "./components/inspector"
+export { Sidebar, type SidebarProps } from "./components/sidebar"
+export {
+  SourceList,
+  SourceListGroup,
+  SourceListItem,
+  type SourceListGroupProps,
+  type SourceListItemProps,
+  type SourceListProps,
+} from "./components/source-list"
+export { Splitter, type SplitterProps } from "./components/splitter"
+export {
+  StatusBar,
+  StatusBarItem,
+  StatusBarSpacer,
+  type StatusBarItemProps,
+  type StatusBarProps,
+} from "./components/status-bar"
+export { SearchTrigger, Toolbar, type SearchTriggerProps, type ToolbarProps } from "./components/toolbar"
+export { filterCommands, score, type Command, type CommandGroup } from "./lib/match"
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  type SelectContentProps,
+  type SelectGroupProps,
+  type SelectItemProps,
+  type SelectLabelProps,
+  type SelectProps,
+  type SelectSeparatorProps,
+  type SelectTriggerProps,
+} from "./components/select"
+export { normalizeSliderValue, Slider, sliderBounds, type SliderBounds, type SliderProps } from "./components/slider"
+export { Separator, type SeparatorProps } from "./components/separator"
+export { ScrollArea, ScrollBar, type ScrollAreaProps, type ScrollBarProps } from "./components/scroll-area"
+export {
+  Toast,
+  ToastProvider,
+  ToastViewport,
+  toastSwipeDirection,
+  toastTones,
+  type ToastAction,
+  type ToastDirection,
+  type ToastProps,
+  type ToastProviderProps,
+  type ToastTone,
+} from "./components/toast"
+export { InlineConfirm, type InlineConfirmProps } from "./components/inline-confirm"
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+  sheetSides,
+  type SheetContentProps,
+  type SheetSide,
+} from "./components/sheet"
+export { AppearancePanel, type AppearanceLook, type AppearancePanelProps } from "./components/appearance-panel"
+export {
+  PhoneLayout,
+  type PhoneLayoutMode,
+  type PhoneLayoutProps,
+  type PhoneLayoutView,
+} from "./components/phone-layout"
+export * from "./components/data-display"
+export * from "./components/activity"
+export * from "./components/device"
+export * from "./components/launcher"
+export * from "./components/device-forms"

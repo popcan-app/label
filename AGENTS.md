@@ -1,0 +1,104 @@
+# label
+
+Read [docs/RULES.md](docs/RULES.md) first: the rules of every popcan repository, synced from `formula`. Then
+[docs/PLAN.md](docs/PLAN.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). [docs/DECISIONS.md](docs/DECISIONS.md)
+records what was decided and why; [docs/QUESTIONS.md](docs/QUESTIONS.md) lists what the maintainer still has to
+decide. Read `AGENTS.local.md` when it exists.
+
+The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@popcan/storybook-kit` and the
+Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
+published to a registry.
+
+Status: empty skeleton (stage 1). No tokens, no components, nothing copied from Molo yet. Stage 2 moves them
+([docs/PLAN.md](docs/PLAN.md)).
+
+## Commands
+
+Tools come from `mise.toml`; prefix commands with `mise exec --`.
+
+| Command          | What                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `make check`     | The gate: oxfmt check, oxlint, tsc, bun test, Storybook build, `formula check` (`../formula`) |
+| `make web`       | Everything in the gate except `formula check`                                                 |
+| `make storybook` | Storybook on :6006                                                                            |
+| `make fmt`       | oxfmt                                                                                         |
+
+Done means `make check` is green.
+
+## Rules for components
+
+- **Tokens only.** Colours, radii, shadows, fonts and durations come from `@popcan/tokens` through Tailwind
+  utilities (`bg-background`, `text-muted-foreground`, `rounded-lg`, `shadow-float`). No raw hex, rgb, oklch or
+  Tailwind palette colours, no arbitrary radii, no hand-rolled durations or springs. A missing token is added to
+  `packages/tokens` first, in both themes.
+- **Dumb components.** Props in, callbacks out. No fetching, query hooks, routing, `localStorage`, global stores or
+  timers that own data. Links come in as elements or `href`s, actions as `onX` callbacks. User-visible text comes
+  through props; English defaults only for generic labels ("Close").
+- **Shape.** One component or compound family per kebab-case file. `data-slot="<name>"` on the root element of every
+  part. Accept `className`, merge it with `cn`, spread the remaining native props. Radix primitives from `radix-ui`
+  for anything interactive. Imports inside the kit are relative: no `@/` alias, since the kit is vendored into an app
+  that has its own.
+- **shadcn.** Add primitives from `packages/ui` with `bunx --bun shadcn@latest add <name>` (`components.json`, style
+  `radix-nova`). The aliases name the package itself (`@popcan/ui/...`) so generated files never point at the
+  consumer's `@/`; rewrite the generated imports to relative ones before committing. Fix generated files only where
+  needed; `src/components/ui/**` is outside oxlint and oxfmt.
+- **Motion.** Through `motion/react` and the kit's motion primitives (once moved). Animate `opacity` and `transform`;
+  height only through the kit's collapse primitives. Nothing animates on the first paint of data, chrome never
+  bounces, exits are faster than enters, reduced motion is respected.
+- **Exports** go through `packages/ui/src/index.ts` (and the area barrels when they exist).
+- **No comments** unless the code is inexplicable without them.
+
+## Cursor
+
+- Base styles give `pointer` to links, buttons and interactive roles, `text` to inputs and code, `not-allowed` to
+  disabled controls, `grab`/`grabbing` to draggable elements. Do not add `cursor-*` classes except for real
+  exceptions.
+- Clickable things are `<button>` or `<a href>` (or a Radix part), never a `div` with `onClick`.
+- Do not disable a control with `pointer-events-none` (the `not-allowed` cursor disappears); write hover styles as
+  `not-disabled:hover:`.
+
+## Long text
+
+- Every flex or grid child that holds text has `min-w-0`. Names, ids and labels truncate on one line (`truncate` plus
+  `title` with the full text); sentences, notes and errors wrap (`[overflow-wrap:anywhere]` for ids and URLs).
+- Elements with text never get a fixed `h-*`; use `min-h-*` with padding. Fixed sizes are for icon squares, dots and
+  switches.
+- Rows of actions, chips and metadata use `flex-wrap` and gaps; buttons cap at `max-w-full` and truncate their label.
+- Logical utilities only (`ms-* me-* ps-* pe-* start-* end-* text-start text-end`); numbers use `tabular-nums`.
+
+## Accessibility (WCAG 2.2 AA)
+
+- Semantic HTML first; composite widgets follow the WAI-ARIA Authoring Practices (Radix does most of it).
+- Icon-only controls require an accessible name (make `label` / `aria-label` a required prop); decorative icons get
+  `aria-hidden`.
+- Every form control has a label; descriptions and errors are linked with `aria-describedby`; invalid fields set
+  `aria-invalid`.
+- Colour is never the only cue; async state changes are announced through live regions.
+- Focus is always visible, never trapped outside modals, and returns to the trigger. Pointer targets are at least
+  24×24px. The a11y addon fails a story on violations.
+
+## Stories
+
+- Every component file in `packages/ui/src` has a sibling `<name>.stories.tsx` (CSF3, `satisfies Meta<typeof X>`,
+  `fn()` from `storybook/test` for callbacks). `packages/ui/src/stories.test.ts` enforces it.
+- Titles: `Foundations/X` (pages in `apps/storybook/src`), `Primitives/X` (shadcn), `Components/X` (kit).
+- Cover the real states: default, variants, disabled and invalid, loading, empty, error, very long text and an
+  unbroken id in a narrow frame, many items and zero items, both themes.
+- Invented sample data only, from `@popcan/storybook-kit`; never the network, never product fixtures.
+
+## Verification
+
+Typecheck, lint, tests, the Storybook build and reasoning. Never open a browser, headless browser, Playwright or a
+Storybook screenshot to "check" UI. A running Storybook may be probed with `curl` (`/index.json`, or a story file URL
+to see Vite's transform errors).
+
+## Private repository
+
+- Every `package.json` is `"private": true` with `"license": "UNLICENSED"`; no LICENSE file, no `publishConfig`, no
+  publishing workflow, no CHANGELOG. A change to the kit updates its consumers in the same piece of work.
+- Versions are exact (`bunfig.toml` `exact = true`) and equal to Popcan's, so the kit and the app run the same React,
+  Storybook, Vite and Tailwind.
+- GitHub Actions are pinned by commit SHA with the version in a comment; workflows start from `permissions: {}`,
+  grant per job, check out with `persist-credentials: false`, and reach private siblings through the
+  `POPCAN_CHECKOUT_TOKEN` secret.
+- Commits: Conventional Commits, one line, no body, no trailers.

@@ -1,0 +1,37 @@
+# Architecture
+
+## Packages
+
+```
+@popcan/tokens  ◄──  @popcan/ui  ◄──  apps/storybook  ──►  @popcan/storybook-kit
+   (CSS)            (TSX source)     (Storybook 11)         (story helpers)
+```
+
+- `@popcan/tokens` is CSS only. `index.css` imports `fonts.css`, `tokens.css` (custom properties per theme),
+  `theme.css` (Tailwind v4 `@theme inline`) and `base.css` (base layer). It depends on nothing.
+- `@popcan/ui` exports TypeScript source (`"." → src/index.ts`) and `styles.css`, whose `@source "./"` points
+  Tailwind at the package's sources wherever it is installed or vendored. It depends on `@popcan/tokens`; React is a
+  peer dependency.
+- `@popcan/storybook-kit` holds what stories share. Stories in `packages/*/src` may import it; product code never
+  does.
+- `apps/storybook` is the only app. Its `preview.css` imports `tailwindcss`, `@popcan/tokens/index.css` and
+  `@popcan/ui/styles.css`; `main.ts` loads `src/**/*.mdx`, `src/**/*.stories.tsx` and
+  `packages/*/src/**/*.stories.tsx` with the docs and a11y addons and the React and Tailwind Vite plugins.
+  Prop tables are off (`reactDocgen: false`) until docgen works with TypeScript 7.
+
+There is no build step for any package: consumers (Storybook here, Vite in Popcan) compile the source.
+
+## Tooling
+
+- Bun workspaces (`packages/*`, `apps/*`), hoisted linker, exact versions, one `bun.lock`.
+- TypeScript 7 (native `tsc`), strict, project references from the root `tsconfig.json`; each package is a composite
+  project emitting declarations into `node_modules/.tsc/<name>` only to satisfy `tsc -b`.
+- oxlint type-aware (`--deny-warnings`) and oxfmt with Molo's settings (print width 120, no semicolons, double
+  quotes); shadcn's generated `src/components/ui/**` is excluded from both.
+- `bun test` runs the tokens exports test and the story-coverage test.
+
+## The gate
+
+`make check` = `make web` (`bun run check`: oxfmt check, oxlint, `tsc -b`, `bun test`, Storybook build) then
+`formula check "$PWD"` run from `../formula`. CI checks out this repository and `popcan-app/formula` side by side
+(through `POPCAN_CHECKOUT_TOKEN`) and runs `make check` with the tools from `mise.toml`.

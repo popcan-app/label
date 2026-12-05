@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@popcan/tokens/index.css";
 @import "@popcan/ui/styles.css";
+@import "@popcan/brand/styles.css";
 
 @source "../src";
 @source "../../../packages/*/src/**/*.{ts,tsx}";

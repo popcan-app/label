@@ -5,7 +5,7 @@ import { Dialog } from "../dialog"
 import { CardView } from "./card-view"
 import { EntryTypePicker } from "./entry-type-picker"
 import { addressText, personaCount, personaFieldKey, removeById, updateById, type Persona } from "./persona"
-import { emptyPersona, samplePersona } from "./persona-sample"
+import { emptyPersona, samplePersona } from "@popcan/storybook-kit"
 import { PersonaView } from "./persona-view"
 import { RiskAcceptBody } from "./risk-accept-dialog"
 import {
@@ -81,6 +81,8 @@ describe("note kind", () => {
   })
 })
 
+const masks = (markup: string) => markup.match(/data-state="masked"[\s\S]*?<\/span>/g)
+
 describe("PersonaView", () => {
   test("masks sensitive fields and shows the rest", () => {
     const markup = html(<PersonaView persona={samplePersona} onCopy={() => {}} />)
@@ -90,6 +92,18 @@ describe("PersonaView", () => {
     expect(markup).not.toContain("1990-04-12")
     expect(markup).toContain('aria-label="Copy Home"')
     expect(markup.match(/data-slot="secret-value"/g)?.length).toBe(2)
+  })
+
+  test("masks hide the length of sensitive values", () => {
+    const short: Persona = { ...samplePersona, emails: [], phones: [], addresses: [], name: "A" }
+    const persona = (value: string): Persona => ({
+      ...short,
+      extra: [{ id: "d", label: "PIN", value, sensitive: true }],
+    })
+    expect(masks(html(<PersonaView persona={persona("1234")} />))?.length).toBeGreaterThan(0)
+    expect(masks(html(<PersonaView persona={persona("1234")} />))).toEqual(
+      masks(html(<PersonaView persona={persona("1234567890")} />)),
+    )
   })
 
   test("edit mode renders inputs, add buttons and errors", () => {

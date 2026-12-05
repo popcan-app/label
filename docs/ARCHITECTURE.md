@@ -23,10 +23,11 @@
 - `@popcan/brand` exports TypeScript source: `<PopcanMark>`, `<PopcanWordmark>` and `<PopcanLogo>`. It depends on
   `cn` only (no `@popcan/ui`, so the kit stays product-neutral); colours come from token utilities and
   `currentColor`. React is a peer dependency.
-- `@popcan/storybook-kit` holds what stories share. Stories in `packages/*/src` may import it; product code never
-  does.
-- `apps/storybook` is the only app. Its `preview.css` imports `tailwindcss`, `@popcan/tokens/index.css` and
-  `@popcan/ui/styles.css`, and its `@source` lines point Tailwind at `apps/storybook/src` and every
+- `@popcan/storybook-kit` holds what stories share, sample data included. Stories and tests in `packages/*/src` may
+  import it; product code never does (`packages/ui/src/vendor-manifests.test.ts`). It imports `@popcan/ui` for the
+  types and calendar math of its samples.
+- `apps/storybook` is the only app. Its `preview.css` imports `tailwindcss`, `@popcan/tokens/index.css`,
+  `@popcan/ui/styles.css` and `@popcan/brand/styles.css`, and its `@source` lines point Tailwind at `apps/storybook/src` and every
   `packages/*/src` (so `@popcan/storybook-kit` decorators keep their classes); `main.ts` loads `src/**/*.mdx`, `src/**/*.stories.tsx` and
   `packages/*/src/**/*.stories.tsx` with the docs and a11y addons and the React and Tailwind Vite plugins.
   Prop tables are off (`reactDocgen: false`) until docgen works with TypeScript 7.

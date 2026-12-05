@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { isBranch, pathsToDepth, toJsonTree, type JsonNode } from "./json-tree"
+import { isBranch, pathsToDepth, resolveFocusPath, toJsonTree, type JsonNode } from "./json-tree"
 
 function branch(node: JsonNode) {
   if (!isBranch(node)) throw new Error("expected a branch")
@@ -118,5 +118,32 @@ describe("pathsToDepth", () => {
 
   test("scalars have no paths", () => {
     expect(pathsToDepth(toJsonTree(1), 5)).toEqual([])
+  })
+})
+
+const twoPerPage = (path: string) => (path ? 2 : 0)
+
+describe("resolveFocusPath", () => {
+  const tree = toJsonTree({ a: { b: { c: 1 } }, list: [1, 2, 3, 4, 5] }, { maxChildren: 4 })
+
+  test.each([
+    ["$.0.0.0", ["$", "$.0", "$.0.0"], "$.0.0.0"],
+    ["$.0.0.0", ["$", "$.0"], "$.0.0"],
+    ["$.0.0.0", ["$"], "$.0"],
+    ["$.0.0.0", [], "$"],
+    ["$.1.3", ["$", "$.1"], "$.1"],
+    ["$.1.1", ["$", "$.1"], "$.1.1"],
+    ["$.1#more", ["$", "$.1"], "$.1#more"],
+    ["$.9", ["$"], "$"],
+    ["elsewhere", ["$"], "$"],
+  ])("%p with %p open is %p", (target, open, expected) => {
+    expect(resolveFocusPath(tree, target, new Set(open), twoPerPage)).toBe(expected)
+  })
+
+  test("a loaded last page or a vanished note falls back to the branch", () => {
+    const open = new Set(["$", "$.1"])
+    expect(resolveFocusPath(tree, "$.1#more", open, () => 10)).toBe("$.1")
+    expect(resolveFocusPath(tree, "$.1#omitted", open, () => 10)).toBe("$.1#omitted")
+    expect(resolveFocusPath(tree, "$.1#omitted", open, () => 2)).toBe("$.1")
   })
 })

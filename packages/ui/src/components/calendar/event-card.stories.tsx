@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import type { EventTone } from "./calendar-tone"
 import { EventCard, type CalendarEvent } from "./event-card"
-import { storyAt, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 
 const base: CalendarEvent = {
   id: "review",

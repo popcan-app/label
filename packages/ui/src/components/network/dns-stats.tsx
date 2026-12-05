@@ -206,16 +206,16 @@ function DnsStats({
                 <IconButton
                   size="sm"
                   label={labels.previousPage}
-                  disabled={!info.hasPrevious}
-                  onClick={() => onPageChange(info.page - 1)}
+                  aria-disabled={!info.hasPrevious || undefined}
+                  onClick={() => info.hasPrevious && onPageChange(info.page - 1)}
                 >
                   <ChevronLeft aria-hidden className="rtl:rotate-180" />
                 </IconButton>
                 <IconButton
                   size="sm"
                   label={labels.nextPage}
-                  disabled={!info.hasNext}
-                  onClick={() => onPageChange(info.page + 1)}
+                  aria-disabled={!info.hasNext || undefined}
+                  onClick={() => info.hasNext && onPageChange(info.page + 1)}
                 >
                   <ChevronRight aria-hidden className="rtl:rotate-180" />
                 </IconButton>

@@ -2,7 +2,7 @@ import { LookGrid, many } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import type { CalendarEvent } from "./event-card"
-import { storyAt, storyEvents, storyNow, storyZone } from "./story-events"
+import { storyAt, storyEvents, storyNow, storyZone } from "@popcan/storybook-kit"
 import { YearGrid } from "./year-grid"
 
 const dense: CalendarEvent[] = many(300, (index) => ({

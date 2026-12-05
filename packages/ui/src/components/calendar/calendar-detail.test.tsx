@@ -10,7 +10,7 @@ import {
   eventWhenText,
   type CalendarEventDetail,
 } from "./event-detail-dialog"
-import { storyAt, storyNow, storyZone } from "./story-events"
+import { storyAt, storyNow, storyZone } from "@popcan/storybook-kit"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}

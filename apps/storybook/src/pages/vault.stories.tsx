@@ -306,6 +306,23 @@ const ENTRIES: Entry[] = [
     ],
   },
   {
+    id: "v11",
+    kind: "note",
+    name: "Delivery instructions",
+    slug: "delivery-note",
+    value: "Leave parcels at the side door. The code for the gate is on the intercom label.",
+    sites: [],
+    apps: ["P"],
+    devices: ["daily"],
+    note: "Pasted into courier apps by the parcel skill.",
+    by: ["you", ""],
+    at: "Dec 3, 08:15",
+    hist: [
+      ["skill", "parcelo/notes.ts", "Dec 3, 17:02", "Read for a delivery", "read"],
+      ["you", "", "Dec 3, 08:15", "Created", "create"],
+    ],
+  },
+  {
     id: "v7",
     kind: "password",
     name: "Bankly — a label long enough to show how truncation behaves in the list",
@@ -333,6 +350,7 @@ const FILTERS: [Filter, string][] = [
   ["variable", "Variables"],
   ["persona", "Personas"],
   ["card", "Cards"],
+  ["note", "Notes"],
 ]
 
 const READERS: [string, string][] = [
@@ -877,7 +895,6 @@ function VaultPage({
     (e) => (filter === "all" || e.kind === filter) && (!q || `${e.name}${e.slug}`.toLowerCase().includes(q)),
   )
   const entry = ENTRIES.find((e) => e.id === selected) ?? ENTRIES[0]
-  const passwords = ENTRIES.filter((e) => e.kind === "password").length
   const inspector = useMemo(() => (entry ? <HistoryPane key={entry.id} entry={entry} /> : undefined), [entry])
   const actions = useMemo(() => <NewEntry initialStep={newStep} initialKind={newKind} />, [newStep, newKind])
   return (
@@ -885,7 +902,7 @@ function VaultPage({
       section="vault"
       subtitle="Passwords, cards, personas and variables · not encrypted"
       actions={actions}
-      status={`${ENTRIES.length} entries · ${passwords} passwords`}
+      status="11 entries · 2 passwords"
       inspector={inspector}
       inspectorLabel="History"
     >

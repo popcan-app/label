@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import type { Persona, PersonaList } from "./persona"
-import { emptyPersona, samplePersona } from "./persona-sample"
+import { emptyPersona, samplePersona } from "@popcan/storybook-kit"
 import { PersonaView } from "./persona-view"
 
 const meta = {

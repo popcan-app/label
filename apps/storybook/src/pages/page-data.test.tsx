@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { createElement, type ComponentType, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { dayOf } from "@popcan/ui"
+import { now, sampleEvents, today, zone } from "./calendar-data"
 import { sectionOf, type SectionId } from "./sections"
 
 interface StoryLike {
@@ -50,6 +52,14 @@ describe("sidebar counts agree with the pages", () => {
     const [all, ...accounts] = numbers(await pageText("mail"), /aria-label="(\d+) unread"/g)
     expect(all).toBe(countOf("mail"))
     expect(accounts.reduce((a, b) => a + b, 0)).toBe(countOf("mail"))
+  })
+
+  test("calendar counts the events left today", async () => {
+    const todays = sampleEvents.filter((e) => dayOf(e.start, zone) === today)
+    const left = todays.filter((e) => e.end > now).length
+    expect(countOf("calendar")).toBe(left)
+    expect(sectionOf("calendar").countLabel).toBe(`${left} left today`)
+    expect(await pageText("calendar")).toContain(`${todays.length - left} earlier today`)
   })
 
   test("contacts missed calls", async () => {

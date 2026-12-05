@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import type { CalendarEvent } from "./event-card"
 import { PastDeck } from "./past-deck"
-import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 
 const today = storyEvents.filter(
   (event) => event.start >= storyAt(0, 0) && event.start < storyAt(1, 0) && !event.allDay,

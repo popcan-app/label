@@ -117,7 +117,6 @@ function PersonaValue({ value, label, fieldKey, sensitive, mono = false, onCopy,
         value={value}
         mono={mono}
         align="end"
-        maskLength={Math.min(12, Math.max(4, value.length))}
         onCopy={onCopy ? (text) => onCopy(text, fieldKey) : undefined}
         copied={copied}
         revealLabel={labels.reveal}

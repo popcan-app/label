@@ -1,5 +1,4 @@
-import type { FileEntry } from "./file-model"
-import type { StorageRoot } from "./storage-tree"
+import type { FileEntry, StorageRoot } from "@popcan/ui"
 
 const minute = 60_000
 const day = 86_400_000
@@ -7,19 +6,19 @@ const kb = 1024
 const mb = 1024 * 1024
 const gb = 1024 * 1024 * 1024
 
-export const sampleNow = Date.UTC(2026, 11, 4, 15, 0)
+export const sampleFilesNow = Date.UTC(2026, 11, 4, 15, 0)
 
 export const sampleEntries: FileEntry[] = [
-  { id: "documents", name: "Documents", kind: "folder", modifiedAt: sampleNow - 2 * 60 * minute },
-  { id: "photos", name: "Photos", kind: "folder", modifiedAt: sampleNow - day },
-  { id: "scans", name: "Scans", kind: "folder", modifiedAt: sampleNow - 2 * day },
-  { id: "android", name: "Android", kind: "folder", system: true, modifiedAt: sampleNow - 3 * minute },
+  { id: "documents", name: "Documents", kind: "folder", modifiedAt: sampleFilesNow - 2 * 60 * minute },
+  { id: "photos", name: "Photos", kind: "folder", modifiedAt: sampleFilesNow - day },
+  { id: "scans", name: "Scans", kind: "folder", modifiedAt: sampleFilesNow - 2 * day },
+  { id: "android", name: "Android", kind: "folder", system: true, modifiedAt: sampleFilesNow - 3 * minute },
   {
     id: "shopping",
     name: "shopping-list.md",
     kind: "text",
     size: 1.2 * kb,
-    modifiedAt: sampleNow - 50 * minute,
+    modifiedAt: sampleFilesNow - 50 * minute,
     madeBy: { kind: "agent", label: "Built-in agent" },
   },
   {
@@ -27,7 +26,7 @@ export const sampleEntries: FileEntry[] = [
     name: "trip-plan.txt",
     kind: "text",
     size: 3.4 * kb,
-    modifiedAt: sampleNow - day,
+    modifiedAt: sampleFilesNow - day,
     madeBy: { kind: "mcp", label: "Claude via MCP" },
   },
   {
@@ -35,30 +34,30 @@ export const sampleEntries: FileEntry[] = [
     name: "statement-2026-11.pdf",
     kind: "pdf",
     size: 182 * kb,
-    modifiedAt: sampleNow - day - 4 * 60 * minute,
+    modifiedAt: sampleFilesNow - day - 4 * 60 * minute,
   },
-  { id: "card", name: "greenleaf-card.png", kind: "image", size: 48 * kb, modifiedAt: sampleNow - 3 * day },
+  { id: "card", name: "greenleaf-card.png", kind: "image", size: 48 * kb, modifiedAt: sampleFilesNow - 3 * day },
   {
     id: "passport",
     name: "passport-scan.jpg",
     kind: "image",
     size: 1.8 * mb,
     sensitive: true,
-    modifiedAt: sampleNow - 83 * day,
+    modifiedAt: sampleFilesNow - 83 * day,
   },
-  { id: "apk", name: "testshop-0.9.0.apk", kind: "apk", size: 42 * mb, modifiedAt: sampleNow - 10 * minute },
+  { id: "apk", name: "testshop-0.9.0.apk", kind: "apk", size: 42 * mb, modifiedAt: sampleFilesNow - 10 * minute },
   {
     id: "logcat",
     name: "logcat-1402.txt",
     kind: "text",
     size: 88 * kb,
-    modifiedAt: sampleNow - 58 * minute,
+    modifiedAt: sampleFilesNow - 58 * minute,
     madeBy: { kind: "skill", label: "greenleaf/activate-promos.ts" },
   },
-  { id: "call", name: "call-clinic-1440.m4a", kind: "audio", size: 820 * kb, modifiedAt: sampleNow - 20 * minute },
+  { id: "call", name: "call-clinic-1440.m4a", kind: "audio", size: 820 * kb, modifiedAt: sampleFilesNow - 20 * minute },
 ]
 
-export const sampleText = "# Shopping\n\n- Milk\n- Bread\n- Coffee beans\n"
+export const sampleFileText = "# Shopping\n\n- Milk\n- Bread\n- Coffee beans\n"
 
 export const sampleRoots: StorageRoot[] = [
   {
@@ -109,6 +108,6 @@ export function sampleImages(count: number): FileEntry[] {
     name: `IMG_20261203_${String(1400 + index * 37)}.jpg`,
     kind: "image" as const,
     size: (2100 + index * 130) * kb,
-    modifiedAt: sampleNow - day - index * 60 * minute,
+    modifiedAt: sampleFilesNow - day - index * 60 * minute,
   }))
 }

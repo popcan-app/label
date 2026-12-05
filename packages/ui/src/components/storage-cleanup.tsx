@@ -3,6 +3,7 @@ import { useId, type ComponentProps, type ReactNode } from "react"
 import { useControllable } from "../lib/use-controllable"
 import { cn } from "../lib/utils"
 import { Checkbox } from "./checkbox"
+import { LoadMore } from "./comms/load-more"
 import { formatBytes } from "./data-display/files"
 import { InlineConfirm } from "./inline-confirm"
 import { Progress } from "./meter"
@@ -34,6 +35,7 @@ export interface StorageCleanupLabels {
   done: (freed: string) => string
   error: string
   more: (count: number) => string
+  loadMore: string
   progress: string
 }
 
@@ -51,7 +53,8 @@ export const defaultStorageCleanupLabels: StorageCleanupLabels = {
   running: "Cleaning up…",
   done: (freed) => `Freed ${freed}.`,
   error: "Cleanup failed.",
-  more: (count) => `${count} more not shown`,
+  more: (count) => `${count} more not shown and not cleaned up`,
+  loadMore: "Show more",
   progress: "Cleanup progress",
 }
 
@@ -82,6 +85,9 @@ export interface StorageCleanupProps extends Omit<ComponentProps<"section">, "ch
   description?: ReactNode
   framed?: boolean
   maxItems?: number
+  hasMore?: boolean
+  onLoadMore?: () => void
+  loadingMore?: boolean
   formatSize?: (bytes: number) => string
   labels?: Partial<StorageCleanupLabels>
 }
@@ -102,12 +108,16 @@ function StorageCleanup({
   description,
   framed = true,
   maxItems = defaultMaxCleanupItems,
+  hasMore = false,
+  onLoadMore,
+  loadingMore = false,
   formatSize = formatBytes,
   labels: labelOverrides,
   className,
   ...props
 }: StorageCleanupProps) {
   const titleId = useId()
+  const reasonId = useId()
   const labels = { ...defaultStorageCleanupLabels, ...labelOverrides }
   const cap = Number.isFinite(maxItems) ? Math.max(1, Math.trunc(maxItems)) : defaultMaxCleanupItems
   const shown = items.slice(0, cap)
@@ -193,7 +203,15 @@ function StorageCleanup({
               />
             ))}
           </ul>
-          {hiddenCount > 0 && <p className="text-xs text-muted-foreground tabular-nums">{labels.more(hiddenCount)}</p>}
+          <LoadMore
+            data-slot="storage-cleanup-more"
+            className="justify-start px-0 py-0"
+            summary={hiddenCount > 0 ? labels.more(hiddenCount) : undefined}
+            hasMore={hasMore}
+            onLoadMore={onLoadMore}
+            loading={loadingMore}
+            label={labels.loadMore}
+          />
         </>
       )}
       {running && (
@@ -220,11 +238,17 @@ function StorageCleanup({
           cancelLabel={labels.cancel}
           confirming={running}
           disabled={busy || blocked || selected.length === 0}
+          triggerDescribedBy={disabledReason ? reasonId : undefined}
           onConfirm={() => onCleanUp([...selected])}
         />
       </div>
       {disabledReason && (
-        <p dir="auto" className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+        <p
+          id={reasonId}
+          data-slot="storage-cleanup-reason"
+          dir="auto"
+          className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]"
+        >
           {disabledReason}
         </p>
       )}
@@ -311,7 +335,7 @@ function CleanupNotice({
       {...props}
     >
       <TriangleAlert aria-hidden />
-      <span dir="auto" title={message} className="min-w-0 flex-1 truncate">
+      <span dir="auto" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
         {message}
       </span>
       <b className="max-w-[45%] truncate font-semibold">{actionLabel}</b>

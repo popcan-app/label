@@ -228,7 +228,7 @@ export const sampleWidgets = {
         items: [
           { id: "g1", label: "Offers tab", failed: true, src: samplePng, action: "open-shot-1" },
           { id: "g2", label: "Coupon field", src: samplePng, action: "open-shot-2" },
-          { id: "g3", label: "Cart", src: "/shots/cart.png", action: "open-shot-3" },
+          { id: "g3", label: "Cart", src: "/media/shots/cart.png", action: "open-shot-3" },
           { id: "g4", label: "No image yet" },
         ],
       },

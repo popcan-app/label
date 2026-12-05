@@ -8,8 +8,11 @@ export interface RouteExit {
   icon?: ReactNode
 }
 
+export type RoutingConditionKind = "app" | "device" | "domain" | "geo" | "net" | "time"
+
 export interface RoutingCondition {
   id: string
+  kind?: RoutingConditionKind
   label: string
   value: string
   icon?: ReactNode

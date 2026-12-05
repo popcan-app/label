@@ -102,8 +102,8 @@
 
 - **Fifteen more areas.** `files/`, `data-browser/`, `calendar/`, `vault/`, `skills/`, `tasks/`, `agent/`,
   `backups/`, `inbox/`, `engagement/`, `widgets/`, `settings/`, `auth/`, `comms/` and `network/` each have a barrel
-  re-exported from `src/index.ts`. Story-only sample data (`files-sample.ts`, `story-events.ts`, `widgets/samples.ts`)
-  stays beside the stories and out of the barrels.
+  re-exported from `src/index.ts`. Story-only sample data lives in `@popcan/storybook-kit` (see "Vendored packages
+  carry no story data" below).
 - **Renames when the barrels were joined.** `settings`' `MoneyFormat` became `CurrencyFormat` (engagement keeps
   `MoneyFormat` for its minor-unit formatter); `data-browser`'s `previewText` became `previewCellText` (comms keeps
   `previewText`). `comms` dropped its own `formatBytes` and uses `data-display`'s (MOD-10), so attachment sizes read
@@ -280,3 +280,63 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
 - **A `note` vault kind.** The entry-type picker offers notes, so `VaultKind` gained `note` with its icon and label.
 - **Invented card numbers.** Card samples start with `0000`, outside issued ranges; the vault page's earlier test
   number was replaced.
+
+## 2026-12-05: the skills code editor is CodeMirror 6
+
+- **CodeMirror 6, not Monaco.** Skills are TypeScript modules edited in the browser panel, so the kit needs a real
+  editor: undo, search, bracket matching, indentation, highlighting, diagnostics. CodeMirror 6 is MIT, modular (the
+  kit takes only what it uses), runs without web workers or a worker loader in Vite, styles through one theme object
+  that can hold token variables, and works in a contenteditable with screen-reader support. Monaco is several
+  megabytes, needs workers and its own CSS and themes by hex colours, which the tokens rule forbids. A textarea
+  (`CodeView`'s editable mode) has none of the above.
+- **The dependency set.** `@codemirror/state`, `view`, `commands`, `language`, `lang-javascript` (TypeScript mode),
+  `lang-json`, `lint` (diagnostics), `search`, `autocomplete` (bracket closing and completion) and `@lezer/highlight`
+  (highlight tags), pinned exactly in `packages/ui/package.json` like the kit's other runtime dependencies. All MIT, by
+  the same maintainer; their only third-party dependencies are `crelt`, `style-mod`, `w3c-keyname` and
+  `@marijn/find-cluster-break` (MIT). None runs an install script when installed from the registry. No internal
+  dependency data existed for them yet.
+- **Markdown is plain, wrapped text for now.** `@codemirror/lang-markdown` pulls in `lang-html` and `lang-css`, which
+  is too much weight for skill READMEs; `language="markdown"` wraps lines and does not highlight. Revisit if skills
+  grow long Markdown documents.
+- **Type checking stays outside the kit.** The editor shows `diagnostics` it is given; running the TypeScript checker
+  (in the app or on the server) and turning its output into diagnostics is the app's job. `problemsToDiagnostics`
+  maps the line and column rows the Problems panel already uses.
+- **CodeView stays.** It is lighter for read-only views (skill detail, artifacts) and server-renders its text;
+  `CodeEditor` replaces it where the Skills page edits.
+- **SkillReview renders PermissionsDelta.** A proposed change shows its diff and the permission delta together, so the
+  owner sees what the code does and what it may do before applying it.
+- **Controlled, with a re-render.** The value effect compares the editor's document with `value` after every render,
+  so a parent that transforms or rejects an edit and re-renders gets its own text back. A parent that ignores
+  `onChange` and never re-renders keeps the edit on screen until its next render; the README says so.
+- **The way out of the editor is announced.** A writable editor captures Tab to indent; an `sr-only` hint ("Press
+  Escape, then Tab to leave the editor.", `escapeHint`) is linked to the content with `aria-describedby` (WCAG 2.1.2).
+
+## 2026-12-05: review fixes before Popcan pins the kit
+
+- **Vendored packages carry no story data and no dev manifests.** `packages/ui`, `brand` and `can` lost their
+  `devDependencies` (`@popcan/storybook-kit` is not vendored, and a `workspace:` link to it breaks Popcan's frozen
+  install; Storybook resolves through the hoisted linker and `apps/storybook`). The file, persona and calendar samples
+  moved to `@popcan/storybook-kit`, which now depends on `@popcan/ui` for their types and calendar math; `can`'s test
+  canvas is `fake-canvas.test-helper.ts`, which the vendor copy drops with tests and stories.
+  `packages/ui/src/vendor-manifests.test.ts` keeps both true.
+- **`@popcan/brand/styles.css`.** Like `@popcan/ui/styles.css`, an `@source "./"` the app imports, so no consumer
+  writes a path into its vendor folder.
+- **Versions stay in member manifests (EXC-3 for STYLE-6).** Third-party versions are declared in each package's own
+  `package.json`, not in a root `catalog`. The vendored packages join Popcan's workspace on their own; `catalog:`
+  entries would resolve against Popcan's root and silently pick whatever it declares. Exact pins, the frozen lockfile
+  and "versions equal to Popcan's" (PLAN) keep the duplicates in step.
+- **Cron from an interval is exact or a subset.** `toCron` used to emit a windowed cron that ran outside the window
+  and at other minutes than the preview. It now emits the exact expression when every hour of the plan has the same
+  minutes; otherwise the most common minute set over the hours that contain it, so the cron never runs at a time the
+  interval would not. `isExactCron` tells the editor which case it has.
+- **Widget images on the panel's origin need a prefix.** A relative image path made the panel send authenticated GET
+  requests to any of its routes. `safeImageUrl` now accepts same-origin paths only under `widgetImagePathPrefix`
+  (`/media/`, or `parseWidget(input, { imagePathPrefix })`) and refuses dot segments and encoded dots or slashes.
+- **Portal links are https or same-origin.** `safeHref` dropped `http:` and `#` links; `linkTarget` opens only
+  absolute links in a new tab.
+- **Pager buttons stay focusable at the ends.** "Next rows" and DNS "Next page" use `aria-disabled` with a guarded
+  click instead of `disabled`, so pressing them onto the last page keeps focus; `Button` styles `aria-disabled` like
+  `disabled` and skips the press motion.
+- **Survivors of the known duplicates.** Until they are merged, new code uses `RunTimeline` (tasks) over agent's
+  `TaskTimeline` and `WidgetChart`'s spark over backups' `Sparkline`; COMPONENTS.md marks the other two as
+  to-be-merged.

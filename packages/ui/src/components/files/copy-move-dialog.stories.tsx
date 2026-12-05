@@ -5,7 +5,7 @@ import { useState } from "react"
 import { fn } from "storybook/test"
 import { Button } from "../button"
 import { CopyMoveDialog, type ConflictPolicy } from "./copy-move-dialog"
-import { sampleRoots } from "./files-sample"
+import { sampleRoots } from "@popcan/storybook-kit"
 import type { StorageRoot, StorageSelection } from "./storage-tree"
 
 const icons: Record<string, StorageRoot["icon"]> = {

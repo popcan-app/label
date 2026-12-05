@@ -3,10 +3,10 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { JsonViewer, treeKeyAction } from "../data-display/json-viewer"
 import { cellCopyText } from "./cell-copy"
-import { makeTimeFormatter, type CellValue, type DataColumn } from "./cells"
+import { columnWidth, makeTimeFormatter, type CellValue, type DataColumn } from "./cells"
 import { clampWidth, resizeByDrag, resizeByKey, resolveWidths, withWidth } from "./column-resize"
 import { DataDropTarget } from "./data-drop-target"
-import { DataGrid } from "./data-grid"
+import { columnWidthItems, DataGrid } from "./data-grid"
 import { ValueViewer } from "./value-viewer"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -107,6 +107,20 @@ describe("DataGrid resize and copy", () => {
     expect(markup).toContain('aria-valuemax="400"')
     expect(markup).toContain('aria-label="Resize title"')
     expect(markup).toContain("width:64px")
+  })
+
+  test("offers a one-click width menu per column as an alternative to dragging", () => {
+    const markup = html(<DataGrid label="rows" columns={columns} rows={rows} resizable />)
+    expect(markup.match(/data-slot="data-grid-column-menu"/g)?.length).toBe(columns.length)
+    expect(markup).toContain('aria-label="Column title"')
+    const labels = { wider: "Wider", narrower: "Narrower", reset: "Reset width" }
+    const limits = { min: 48, max: 200 }
+    expect(columnWidthItems(100, { name: "a", type: "text" }, limits, labels).map((item) => item.width)).toEqual([
+      164,
+      48,
+      clampWidth(columnWidth({ type: "text" }), limits),
+    ])
+    expect(columnWidthItems(200, { name: "a", type: "text" }, limits, labels)[0]?.disabled).toBe(true)
   })
 
   test("has no separators unless resizable", () => {
@@ -211,5 +225,29 @@ describe("DataDropTarget", () => {
     expect(markup).toContain('data-slot="data-drop-target"')
     expect(markup).toContain("<p>Grid</p>")
     expect(markup).not.toContain("data-drop-target-overlay")
+    expect(markup).toMatch(/data-slot="data-drop-target-live" aria-live="assertive"[^>]*><\/div>/)
+  })
+
+  test("over shows the overlay without a drag", () => {
+    const markup = html(
+      <DataDropTarget onFiles={() => {}} title="Drop it" over>
+        <p>Grid</p>
+      </DataDropTarget>,
+    )
+    expect(markup).toContain('data-slot="data-drop-target-overlay"')
+    expect(markup).toContain("Drop it")
+  })
+
+  test("a rejected drop shows the error with a dismiss action", () => {
+    const markup = html(
+      <DataDropTarget onFiles={() => {}} error={hostile} onDismissError={() => {}}>
+        <p>Grid</p>
+      </DataDropTarget>,
+    )
+    expect(markup).not.toContain('role="alert"')
+    expect(markup.match(/aria-live=/g)?.length).toBe(1)
+    expect(markup).toMatch(/aria-live="assertive"[^>]*><div data-slot="data-drop-target-error"/)
+    expect(markup).toContain('aria-label="Dismiss"')
+    expect(markup).not.toContain("<img")
   })
 })

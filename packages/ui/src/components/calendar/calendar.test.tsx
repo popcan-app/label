@@ -5,7 +5,7 @@ import { CalendarList } from "./calendar-list"
 import { EventCard, type CalendarEvent } from "./event-card"
 import { MonthGrid } from "./month-grid"
 import { PastDeck } from "./past-deck"
-import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 import { WeekGrid } from "./week-grid"
 import { YearGrid } from "./year-grid"
 

@@ -601,7 +601,7 @@ function ContactsPage({ initialTab = "people", initialPerson = "c1" }: { initial
       title="Contacts and calls"
       subtitle="All your devices in one book"
       tabs={tabs}
-      status={`${PEOPLE.length} contacts on ${DEVICES.length} devices · ${CALLS.length} calls this week`}
+      status="10 contacts on 3 devices · 8 calls this week"
     >
       {tab === "people" ? <PeopleTab initialPerson={initialPerson} /> : tab === "calls" ? <CallsTab /> : <AccessTab />}
     </PageShell>

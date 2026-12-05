@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   IconButton,
+  LineCard,
   LineSettings,
   LineTag,
   MessageThread,
@@ -30,7 +31,7 @@ import {
   type ThreadMessage,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Bot, Cloud, KeyRound, MessageSquare, Phone, Plug, Plus, TriangleExclamationPoint } from "lucide-react"
+import { Bot, Cloud, KeyRound, Phone, Plug, Plus, TriangleExclamationPoint } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -198,8 +199,6 @@ const THREADS: Thread[] = [
 ]
 
 const warnIcon = <TriangleExclamationPoint />
-const callIcon = <Phone />
-const smsIcon = <MessageSquare />
 const PARCEL_STEPS = [
   { id: "label", label: "Label made", time: "Dec 2" },
   { id: "transit", label: "In transit", time: "Dec 3" },
@@ -482,79 +481,13 @@ function CallsTab() {
   )
 }
 
-const lineIconTone: Record<MailAccent, string> = {
-  primary: "bg-primary/16 text-primary",
-  ok: "bg-ok/16 text-ok",
-  warn: "bg-warn/16 text-warn",
-  agent: "bg-agent/16 text-agent",
-  danger: "bg-danger/16 text-danger",
-  brand: "bg-brand/16 text-brand",
-}
+const lineMenu = <DropdownMenuItem onSelect={fn()}>Show usage</DropdownMenuItem>
 
-function LineCard({ l }: { l: Line }) {
-  return (
-    <article
-      className={cn(
-        "grid min-w-0 content-start gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-3",
-        !l.on && "opacity-60",
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span
-          aria-hidden
-          className={cn(
-            "squircle grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:size-4",
-            lineIconTone[l.accent],
-          )}
-        >
-          {l.caps.includes("Voice") ? callIcon : smsIcon}
-        </span>
-        <div className="grid min-w-0 flex-1">
-          <span
-            dir="ltr"
-            className="min-w-0 truncate text-start font-mono text-base font-semibold tabular-nums"
-            title={l.num}
-          >
-            {l.num}
-          </span>
-          <span className="min-w-0 truncate text-2xs text-muted-foreground">
-            {l.label} · {l.prov}
-          </span>
-        </div>
-        <Switch aria-label={`Line ${l.label}`} defaultChecked={l.on} onCheckedChange={fn()} />
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
-        {l.caps.map((c) => (
-          <Tag key={c}>{c}</Tag>
-        ))}
-        {!l.on && <Tag tone="warn">Paused</Tag>}
-        <span className="ms-auto text-xs text-muted-foreground tabular-nums">{l.cost}</span>
-      </div>
-      <dl className="grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
-        <dt className="text-muted-foreground">Calls</dt>
-        <dd className="min-w-0 truncate" title={l.calls}>
-          {l.calls}
-        </dd>
-        <dt className="text-muted-foreground">SMS</dt>
-        <dd className="min-w-0 truncate" title={l.sms}>
-          {l.sms}
-        </dd>
-      </dl>
-      <div className="flex min-w-0 items-center justify-between gap-2">
-        <Button size="sm" variant="flat" onClick={fn()}>
-          Routing
-        </Button>
-        <MoreMenu label={`${l.label} menu`}>
-          <DropdownMenuItem onSelect={fn()}>Rename</DropdownMenuItem>
-          <DropdownMenuItem onSelect={fn()}>Show usage</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem tone="danger" onSelect={fn()}>
-            Release number
-          </DropdownMenuItem>
-        </MoreMenu>
-      </div>
-    </article>
-  )
+function lineDetails(l: Line) {
+  return [
+    { label: "Calls", value: l.calls },
+    { label: "SMS", value: l.sms },
+  ]
 }
 
 const services = [
@@ -603,7 +536,22 @@ function LinesTab() {
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2.5">
           {LINES.map((l) => (
-            <LineCard key={l.id} l={l} />
+            <LineCard
+              key={l.id}
+              number={l.num}
+              label={l.label}
+              provider={l.prov}
+              kind={l.caps.includes("Voice") ? "voice" : "sms"}
+              accent={l.accent}
+              capabilities={l.caps}
+              cost={l.cost}
+              details={lineDetails(l)}
+              enabled={l.on}
+              onEnabledChange={fn()}
+              onRouting={fn()}
+              onRelease={fn()}
+              menuItems={lineMenu}
+            />
           ))}
         </div>
       </section>
@@ -726,7 +674,7 @@ function NumbersPage({ initialTab = "sms", initialThread = "t1" }: { initialTab?
       title="Numbers"
       subtitle="SMS and calls on your own phone numbers"
       tabs={tabs}
-      status={`${LINES.filter((l) => l.on).length} lines on · ${THREADS.length} conversations · $7.42 this month`}
+      status="3 lines on · 5 conversations · $7.42 this month"
     >
       {tab === "sms" ? <MessagesTab initialThread={initialThread} /> : tab === "calls" ? <CallsTab /> : <LinesTab />}
     </PageShell>

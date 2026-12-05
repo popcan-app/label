@@ -54,6 +54,22 @@ describe("VpnConnectionCard", () => {
     expect(markup).toContain("tabular-nums")
   })
 
+  test("an error wraps instead of truncating", () => {
+    const long = "Handshake failed: ".concat("peer did not answer ".repeat(10))
+    const markup = html(
+      <VpnConnectionCard
+        name="Home"
+        endpoint="vpn.example.test"
+        status="error"
+        statusText={long}
+        onConnect={noop}
+        onDisconnect={noop}
+      />,
+    )
+    expect(markup).toMatch(/data-slot="vpn-connection-status"[^>]*overflow-wrap:anywhere/)
+    expect(markup).not.toMatch(/data-slot="vpn-connection-status"[^>]*truncate/)
+  })
+
   test("caps routes and escapes hostile names", () => {
     const markup = html(
       <VpnConnectionCard
@@ -124,6 +140,8 @@ describe("RoutingRuleEditor", () => {
     expect(markup).toContain('data-slot="routing-rule-default"')
     expect(markup).toContain('aria-label="Everything else: Direct"')
     expect(markup).toContain("Add a rule")
+    expect(markup).toMatch(/data-slot="routing-rule-editor-status" aria-live="polite"/)
+    expect(markup).not.toContain('data-slot="routing-rule-more"')
   })
 
   test("shows validation messages and links them to the rule", () => {
@@ -160,6 +178,8 @@ describe("RoutingRuleEditor", () => {
       />,
     )
     expect(markup.match(/data-slot="routing-rule"/g)?.length).toBe(2)
+    expect(markup).toContain('data-slot="routing-rule-more"')
+    expect(markup).toContain("1 more rule not shown")
     expect(markup).not.toContain("<img")
     expect(markup).toMatch(/disabled=""[^>]*>.*Add a rule/)
   })

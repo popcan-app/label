@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { DEFAULT_STATE, FLAVOURS, LID_IDS, chooseFlavour, type CanState, type FlavourChoice } from "./catalog"
-import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas"
+import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas.test-helper"
 import { PRINT_LENGTH } from "./geometry"
 import {
   BOTTOM_SIZE,

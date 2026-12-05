@@ -2,22 +2,27 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://popcan.app/schemas/widget.v1.json",
   "title": "Popcan widget definition and wallet pass, version 1",
+  "description": "Optional properties are omitted, never null. Strings are measured in Unicode code points.",
   "$ref": "#/$defs/widget",
   "$defs": {
     "id": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 128
+      "maxLength": 128,
+      "pattern": "^[\\x21-\\x7E]+$",
+      "description": "Printable ASCII without spaces (U+0021 to U+007E), at most 128 characters."
     },
     "label": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 160
+      "maxLength": 160,
+      "pattern": "\\S"
     },
     "text": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2000
+      "maxLength": 2000,
+      "pattern": "\\S"
     },
     "imageUrl": {
       "type": "string",
@@ -31,6 +36,11 @@
     },
     "count": {
       "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000000000
+    },
+    "integerCount": {
+      "type": "integer",
       "minimum": 0,
       "maximum": 1000000000000000
     },
@@ -215,8 +225,12 @@
               "maxItems": 177,
               "items": {
                 "type": "string",
-                "maxLength": 177
-              }
+                "minLength": 1,
+                "maxLength": 177,
+                "pattern": "^[01]+$"
+              },
+              "minItems": 1,
+              "description": "QR modules, one string of 0 and 1 per row; every row has the same length."
             },
             "label": {
               "$ref": "#/$defs/label"
@@ -238,7 +252,7 @@
               "type": "array",
               "maxItems": 1024,
               "items": {
-                "type": "number",
+                "type": "integer",
                 "minimum": 0,
                 "maximum": 8
               }
@@ -297,12 +311,12 @@
           "type": "object",
           "properties": {
             "have": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
               "maximum": 20
             },
             "of": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
               "maximum": 20
             },
@@ -474,7 +488,7 @@
               }
             },
             "maxItems": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
               "maximum": 50
             },
@@ -539,8 +553,12 @@
               "maxItems": 177,
               "items": {
                 "type": "string",
-                "maxLength": 177
-              }
+                "minLength": 1,
+                "maxLength": 177,
+                "pattern": "^[01]+$"
+              },
+              "minItems": 1,
+              "description": "QR modules, one string of 0 and 1 per row; every row has the same length."
             },
             "label": {
               "$ref": "#/$defs/label"
@@ -565,7 +583,7 @@
               "type": "array",
               "maxItems": 1024,
               "items": {
-                "type": "number",
+                "type": "integer",
                 "minimum": 0,
                 "maximum": 8
               }
@@ -630,7 +648,8 @@
               "maxItems": 64,
               "items": {
                 "$ref": "#/$defs/block"
-              }
+              },
+              "description": "At most 64 blocks in total, counted across nested rows; rows nest at most 3 deep. Blocks past either cap are dropped by the parser."
             }
           },
           "required": ["type", "blocks"],
@@ -653,7 +672,7 @@
               "const": "updated"
             },
             "at": {
-              "$ref": "#/$defs/count"
+              "$ref": "#/$defs/integerCount"
             },
             "by": {
               "$ref": "#/$defs/label"
@@ -849,14 +868,15 @@
           "$ref": "#/$defs/label"
         },
         "updatedAt": {
-          "$ref": "#/$defs/count"
+          "$ref": "#/$defs/integerCount"
         },
         "blocks": {
           "type": "array",
           "maxItems": 64,
           "items": {
             "$ref": "#/$defs/block"
-          }
+          },
+          "description": "At most 64 blocks in total, counted across nested rows; rows nest at most 3 deep. Blocks past either cap are dropped by the parser."
         }
       },
       "required": ["version", "id", "title"],
@@ -907,12 +927,12 @@
           "type": "object",
           "properties": {
             "have": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
               "maximum": 20
             },
             "of": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
               "maximum": 20
             },

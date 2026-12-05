@@ -1,6 +1,7 @@
-import { Upload } from "lucide-react"
+import { CircleAlert, Upload, X } from "lucide-react"
 import { useState, type ComponentProps, type DragEvent, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
+import { IconButton } from "../button"
 import { checkFiles, type Rejection } from "../data-display/files"
 
 export const databaseAccept = ".db,.sqlite,.sqlite3,.db3"
@@ -13,6 +14,10 @@ export interface DataDropTargetProps extends Omit<ComponentProps<"div">, "title"
   disabled?: boolean
   title?: ReactNode
   description?: ReactNode
+  over?: boolean
+  error?: ReactNode
+  onDismissError?: () => void
+  dismissLabel?: string
   children: ReactNode
 }
 
@@ -28,17 +33,23 @@ function DataDropTarget({
   disabled = false,
   title = "Drop a database to add it",
   description,
+  over: overProp,
+  error,
+  onDismissError,
+  dismissLabel = "Dismiss",
   className,
   children,
   ...props
 }: DataDropTargetProps) {
-  const [over, setOver] = useState(false)
+  const [dragging, setOver] = useState(false)
+  const over = overProp ?? dragging
+  const hasError = error !== undefined && error !== null && error !== false && error !== ""
 
   const enter = (event: DragEvent<HTMLDivElement>) => {
     if (!hasFiles(event)) return
     event.preventDefault()
     event.dataTransfer.dropEffect = disabled ? "none" : "copy"
-    if (!disabled && !over) setOver(true)
+    if (!disabled && !dragging) setOver(true)
   }
 
   return (
@@ -64,6 +75,28 @@ function DataDropTarget({
       {...props}
     >
       {children}
+      <div
+        data-slot="data-drop-target-live"
+        aria-live="assertive"
+        className="pointer-events-none absolute inset-x-3 top-3 z-20 grid min-w-0 empty:hidden"
+      >
+        {hasError && (
+          <div
+            data-slot="data-drop-target-error"
+            className="pointer-events-auto flex min-w-0 items-start gap-2 rounded-lg bg-danger-soft py-2 ps-3 pe-1.5 text-sm text-danger shadow-float [overflow-wrap:anywhere]"
+          >
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <p className="min-w-0 flex-1 py-px" dir="auto">
+              {error}
+            </p>
+            {onDismissError && (
+              <IconButton label={dismissLabel} size="sm" variant="ghost" onClick={onDismissError} className="shrink-0">
+                <X aria-hidden />
+              </IconButton>
+            )}
+          </div>
+        )}
+      </div>
       {over && (
         <div
           data-slot="data-drop-target-overlay"

@@ -81,10 +81,16 @@ describe("StorageCleanup", () => {
     expect(html(<StorageCleanup items={[]} onCleanUp={noop} />)).toContain("Nothing to clean up.")
     const capped = html(<StorageCleanup items={items} maxItems={2} onCleanUp={noop} />)
     expect(capped.match(/data-slot="storage-cleanup-item"/g)?.length).toBe(2)
-    expect(capped).toContain("2 more not shown")
+    expect(capped).toContain("2 more not shown and not cleaned up")
+    expect(capped).not.toContain("Show more")
+    const paged = html(<StorageCleanup items={items} maxItems={2} hasMore onLoadMore={noop} onCleanUp={noop} />)
+    expect(paged).toContain(">Show more<")
     const off = html(<StorageCleanup items={items} disabledReason="A backup is running." onCleanUp={noop} />)
     expect(off).toContain("A backup is running.")
     expect(off).toMatch(/data-slot="inline-confirm-trigger"[^>]*disabled=""/)
+    const reason = /<p id="([^"]+)" data-slot="storage-cleanup-reason"/.exec(off)?.[1]
+    expect(reason).toBeDefined()
+    expect(off).toMatch(new RegExp(`data-slot="inline-confirm-trigger"[^>]*aria-describedby="${reason}"`))
   })
 
   test("labels translate and hostile text stays text", () => {
@@ -107,6 +113,8 @@ describe("CleanupNotice", () => {
     const markup = html(<CleanupNotice message="Disk is 81% full" onClick={noop} />)
     expect(markup).toMatch(/^<button data-slot="cleanup-notice" type="button"/)
     expect(markup).toContain("Disk is 81% full")
+    expect(markup).not.toContain('truncate" title=')
+    expect(markup).toContain("[overflow-wrap:anywhere]")
     expect(markup).toContain(">Clean up<")
     expect(html(<CleanupNotice message={hostile} actionLabel="Libérer" />)).not.toContain("<img")
   })

@@ -173,7 +173,7 @@ const EXITS: readonly RouteExit[] = [
 
 const WHEN = {
   app: { icon: <AppIcon />, label: "App" },
-  dev: { icon: <Smartphone />, label: "Device" },
+  device: { icon: <Smartphone />, label: "Device" },
   geo: { icon: <Globe />, label: "Destination country" },
   domain: { icon: <Link />, label: "Domain" },
   net: { icon: <Network />, label: "IP range" },
@@ -183,7 +183,7 @@ const WHEN = {
 type WhenKind = keyof typeof WHEN
 
 function when(kind: WhenKind, value: string) {
-  return { id: `${kind}:${value}`, label: WHEN[kind].label, value, icon: WHEN[kind].icon }
+  return { id: `${kind}:${value}`, kind, label: WHEN[kind].label, value, icon: WHEN[kind].icon }
 }
 
 const RULES: readonly RoutingRule[] = [
@@ -204,7 +204,7 @@ const RULES: readonly RoutingRule[] = [
     note: "Both must match",
     hits: "96 today",
   },
-  { id: "r4", enabled: true, conditions: [when("dev", "Tablet 11″")], exitId: "mullvad-nl", hits: "3,102 today" },
+  { id: "r4", enabled: true, conditions: [when("device", "Tablet 11″")], exitId: "mullvad-nl", hits: "3,102 today" },
   {
     id: "r5",
     enabled: true,
@@ -223,7 +223,7 @@ const RULES: readonly RoutingRule[] = [
   {
     id: "r7",
     enabled: false,
-    conditions: [when("dev", "Daily"), when("time", "22:00–07:00")],
+    conditions: [when("device", "Daily"), when("time", "22:00–07:00")],
     exitId: "wg-home",
     hits: "Off",
   },
@@ -512,9 +512,9 @@ function VpnView({ rules }: { rules: readonly RoutingRule[] }) {
 function matchRule(rules: readonly RoutingRule[], device: string, app: string, address: string): number {
   const host = address.trim().toLowerCase()
   const matches = (c: RoutingRule["conditions"][number]) => {
-    const kind = c.id.slice(0, c.id.indexOf(":"))
+    const kind = c.kind
     if (kind === "app") return c.value === app
-    if (kind === "dev") return c.value === device
+    if (kind === "device") return c.value === device
     if (kind === "domain") return host.endsWith(c.value.replace("*", ""))
     if (kind === "geo") return host.endsWith(".us")
     if (kind === "net") return host.startsWith("10.") || host.startsWith("192.168.")

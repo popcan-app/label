@@ -9,7 +9,7 @@ import { Empty } from "../empty"
 import { LoadError } from "../load-error"
 import { FileBrowser } from "./file-browser"
 import type { FileEntry } from "./file-model"
-import { sampleEntries, sampleImages, sampleNow } from "./files-sample"
+import { sampleEntries, sampleImages, sampleFilesNow } from "@popcan/storybook-kit"
 
 const meta = {
   title: "Components/Files/FileBrowser",
@@ -17,7 +17,7 @@ const meta = {
   args: {
     label: "Files",
     entries: sampleEntries,
-    now: sampleNow,
+    now: sampleFilesNow,
     selectedId: "shopping",
     onSelect: fn(),
     onOpen: fn(),
@@ -70,7 +70,7 @@ function BrowsingDemo({ view }: { view: "list" | "grid" }) {
       label="Files"
       view={view}
       entries={sampleEntries}
-      now={sampleNow}
+      now={sampleFilesNow}
       selectedId={selectedId}
       onSelect={(entry) => setSelectedId(entry.id)}
       onOpen={fn()}
@@ -113,7 +113,7 @@ function PagedDemo() {
       label="Photos"
       view="grid"
       entries={photos}
-      now={sampleNow}
+      now={sampleFilesNow}
       paging={{ page, pageSize: 24, onPageChange: setPage }}
     />
   )
@@ -141,7 +141,7 @@ const longEntries: FileEntry[] = [
     name: text.long,
     kind: "text",
     size: 12,
-    modifiedAt: sampleNow,
+    modifiedAt: sampleFilesNow,
     sensitive: true,
     madeBy: { kind: "skill", label: text.long },
   },
@@ -150,7 +150,7 @@ const longEntries: FileEntry[] = [
     name: `${text.unbroken}.pdf`,
     kind: "pdf",
     size: 9_999_999_999,
-    modifiedAt: sampleNow - 400 * 86_400_000,
+    modifiedAt: sampleFilesNow - 400 * 86_400_000,
   },
   ...many(3, (index) => ({ id: `d${index}`, name: `${text.unbroken}-${index}`, kind: "folder" as const })),
 ]
@@ -180,10 +180,10 @@ const rtlEntries: FileEntry[] = [
     name: "قائمة التسوق.md",
     kind: "text",
     size: 1200,
-    modifiedAt: sampleNow - 3_600_000,
+    modifiedAt: sampleFilesNow - 3_600_000,
     madeBy: { kind: "agent", label: "الوكيل المدمج" },
   },
-  { id: "i", name: "صورة.jpg", kind: "image", size: 48_000, modifiedAt: sampleNow - 86_400_000 * 3 },
+  { id: "i", name: "صورة.jpg", kind: "image", size: 48_000, modifiedAt: sampleFilesNow - 86_400_000 * 3 },
 ]
 
 export const RightToLeft: Story = {

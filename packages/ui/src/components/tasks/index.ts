@@ -32,6 +32,7 @@ export {
   defaultScheduleWindow,
   formatTimeInput,
   isEventId,
+  isExactCron,
   MAX_EVENT_ID_LENGTH,
   MAX_CRON_LENGTH,
   MAX_CRON_PARTS,

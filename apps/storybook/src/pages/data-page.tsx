@@ -31,6 +31,7 @@ import {
   type DataTableColumn,
   type DropZoneItem,
   type GridCell,
+  type Rejection,
   type SchemaIndex,
   type Status,
 } from "@popcan/ui"
@@ -87,6 +88,7 @@ export interface DataImport {
   destination: string
   dropTitle: string
   dropDescription: string
+  dropRejected: (name: string) => string
 }
 
 export interface DataPageProps {
@@ -95,6 +97,8 @@ export interface DataPageProps {
   view?: DataView
   loading?: boolean
   importing?: boolean
+  dropping?: boolean
+  dropError?: string
   startCell?: GridCell
 }
 
@@ -311,10 +315,16 @@ function DataInspector({ config, stack, file, tableName, table, cell, view, copi
 function MainColumn({
   info,
   onFiles,
+  over,
+  error,
+  onDismissError,
   children,
 }: {
   info: DataImport | undefined
-  onFiles: (files: File[]) => void
+  onFiles: (accepted: File[], rejected: Rejection<File>[]) => void
+  over?: boolean
+  error?: string
+  onDismissError: () => void
   children: ReactNode
 }) {
   if (!info) return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
@@ -324,7 +334,10 @@ function MainColumn({
       title={info.dropTitle}
       description={info.dropDescription}
       maxSize={200 * mb}
-      onFiles={(accepted) => onFiles(accepted)}
+      over={over}
+      error={error}
+      onDismissError={onDismissError}
+      onFiles={onFiles}
     >
       {children}
     </DataDropTarget>
@@ -337,6 +350,8 @@ function DataPage({
   view: initialView = "data",
   loading = false,
   importing = false,
+  dropping,
+  dropError: initialDropError,
   startCell = firstCell,
 }: DataPageProps) {
   const stacks = config.groups.flatMap((g) => g.stacks)
@@ -350,6 +365,7 @@ function DataPage({
   const [copied, setCopied] = useState<string | null>(null)
   const [imports, setImports] = useState<DropZoneItem[]>(importing ? sampleImport : [])
   const [importOpen, setImportOpen] = useState(importing)
+  const [dropError, setDropError] = useState(initialDropError)
   const stack = stacks.find((s) => s.id === stackId) ?? stacks[0]
   const tables = stack ? config.tables(stack) : {}
   const names = Object.keys(tables)
@@ -365,6 +381,14 @@ function DataPage({
     if (!first) return
     setImports([{ id: first.name, name: first.name, size: first.size, status: "done" }])
     setImportOpen(true)
+  }
+
+  const dropFiles = (accepted: File[], rejected: Rejection<File>[]) => {
+    const refused = rejected[0]
+    setDropError(
+      accepted.length === 0 && refused && config.import ? config.import.dropRejected(refused.file.name) : undefined,
+    )
+    addFiles(accepted)
   }
 
   const pick = (next: DataStack) => {
@@ -455,7 +479,13 @@ function DataPage({
             })}
           </div>
         </div>
-        <MainColumn info={config.import} onFiles={addFiles}>
+        <MainColumn
+          info={config.import}
+          onFiles={dropFiles}
+          over={dropping}
+          error={dropError}
+          onDismissError={() => setDropError(undefined)}
+        >
           <div className="flex min-h-9.5 min-w-0 flex-wrap items-center gap-2.5 border-b border-border px-3 py-1.5">
             <span aria-hidden className="grid min-w-5 shrink-0 place-items-center [&>svg]:size-4">
               {stack.icon}

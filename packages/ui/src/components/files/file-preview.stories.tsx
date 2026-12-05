@@ -7,7 +7,7 @@ import { IconButton } from "../button"
 import { Empty } from "../empty"
 import type { FileEntry } from "./file-model"
 import { FilePreview } from "./file-preview"
-import { sampleEntries, sampleNow, sampleText } from "./files-sample"
+import { sampleEntries, sampleFilesNow, sampleFileText } from "@popcan/storybook-kit"
 
 const byId = (id: string): FileEntry =>
   sampleEntries.find((entry) => entry.id === id) ?? { id, name: id, kind: "other" }
@@ -20,7 +20,7 @@ const more = (
 
 const editing = {
   editing: false,
-  draft: sampleText,
+  draft: sampleFileText,
   onDraftChange: fn(),
   onEdit: fn(),
   onSave: fn(),
@@ -32,10 +32,10 @@ const meta = {
   component: FilePreview,
   args: {
     entry: byId("shopping"),
-    now: sampleNow,
+    now: sampleFilesNow,
     location: "Shared folder/",
     agentAccess: "Can read and write",
-    text: sampleText,
+    text: sampleFileText,
     textEditing: editing,
     onDownload: fn(),
     onCopyTo: fn(),
@@ -51,12 +51,12 @@ export const Text: Story = {}
 
 function EditingDemo() {
   const [isEditing, setEditing] = useState(true)
-  const [saved, setSaved] = useState(sampleText)
-  const [draft, setDraft] = useState(sampleText)
+  const [saved, setSaved] = useState(sampleFileText)
+  const [draft, setDraft] = useState(sampleFileText)
   return (
     <FilePreview
       entry={byId("shopping")}
-      now={sampleNow}
+      now={sampleFilesNow}
       location="Shared folder/"
       text={saved}
       textEditing={{

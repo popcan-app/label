@@ -139,12 +139,19 @@ describe("PlanTable", () => {
     const markup = html(<PlanTable caption="c" plans={[plan("a")]} disabled />)
     expect(markup).not.toContain("href=")
     expect(markup).toContain('data-disabled="true"')
+    const reasoned = html(<PlanTable caption="c" plans={[plan("a")]} disabled disabledReason="Finish setup first" />)
+    const id = /<p id="([^"]+)" data-slot="plan-table-reason"/.exec(reasoned)?.[1]
+    expect(id).toBeDefined()
+    expect(reasoned).toContain(`aria-describedby="${id}"`)
   })
 
   test("unsafe plan links become disabled buttons and names stay text", () => {
     const markup = html(<PlanTable caption="c" plans={[plan("a", { href: "javascript:alert(1)", name: hostile })]} />)
     expect(markup).not.toContain("javascript:")
     expect(markup).not.toContain("<img")
+    const id = /<span id="([^"]+)" class="sr-only">This plan cannot be ordered from here</.exec(markup)?.[1]
+    expect(id).toBeDefined()
+    expect(markup).toContain(`aria-describedby="${id}"`)
   })
 
   test("empty and capped", () => {
@@ -153,6 +160,22 @@ describe("PlanTable", () => {
     expect(html(<PlanTable caption="c" plans={many} maxPlans={4} />).match(/data-slot="plan-table-row"/g)?.length).toBe(
       4,
     )
+  })
+})
+
+describe("ProviderCard links", () => {
+  test("an unsafe link says why the button is disabled", () => {
+    const markup = html(<ProviderCard name="Larchbox" href="http://example.com" linkLabel="Visit" />)
+    expect(markup).not.toContain("href=")
+    const id = /<span id="([^"]+)"[^>]*>This link cannot be opened</.exec(markup)?.[1]
+    expect(id).toBeDefined()
+    expect(markup).toContain(`aria-describedby="${id}"`)
+  })
+
+  test("same-origin links stay in the tab", () => {
+    const markup = html(<ProviderCard name="Larchbox" href="/hosting/larchbox" linkLabel="Visit" />)
+    expect(markup).toContain('href="/hosting/larchbox"')
+    expect(markup).not.toContain('target="_blank"')
   })
 })
 

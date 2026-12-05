@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import type { CalendarEvent } from "./event-card"
 import { MonthGrid } from "./month-grid"
-import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 
 const busy: CalendarEvent[] = many(9, (index) => ({
   id: `b${index}`,

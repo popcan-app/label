@@ -17,8 +17,10 @@ areas in their own directories (files, data browser, calendar, vault, skills IDE
 engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, the popcan.app portal: news and hosting); `StorageCleanup`; `AchievementCan`; `@popcan/can`
 (`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
 can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, wordmark and logo lockup
-(`@popcan/brand`, `Brand/Logo`). Not built: the mascot and the smaller pieces left open in
-[docs/COMPONENTS.md](docs/COMPONENTS.md).
+(`@popcan/brand`, `Brand/Logo`, with its `styles.css`); the skills `CodeEditor` (CodeMirror 6) and `SkillReview`;
+`TextButton`. Not built: the mascot, and the page pieces still composed inside `Pages/*` stories, listed open in
+section 11 of [docs/COMPONENTS.md](docs/COMPONENTS.md) (wallet views, home server card and widget menu, a shared
+panel surface, icon tile, level select and access matrix, rename dialog, route test form, stacked charts).
 [docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. The earlier panel's components are rebuilt here,
 not copied.
 

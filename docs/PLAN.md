@@ -32,15 +32,20 @@ which are the design reference. Popcan keeps no Storybook of its own: every stor
 A vendored copy at a pinned commit, kept honest by a tree hash:
 
 - A script in Popcan copies `packages/tokens`, `packages/ui` and `packages/brand` from a pinned commit of this
-  repository into `web/vendor/label/*`, drops tests and stories, and writes `web/vendor/label/LABEL_VERSION`:
+  repository into `web/vendor/label/*`, drops tests, stories and test helpers (`*.test.ts(x)`, `*.stories.tsx`,
+  `*.test-helper.ts`), and writes `web/vendor/label/LABEL_VERSION`:
   the commit plus a SHA-256 of the copied tree. The copy is committed, so Popcan's Docker build and CI never need
   access to this private repository.
 - The vendored paths join Popcan's root `workspaces`; `web/package.json` depends on them with `workspace:*`.
 - Popcan's image build copies the `package.json` of every vendored package before `bun install --frozen-lockfile`,
   and the Makefile's `node_modules:` target lists them as prerequisites; otherwise the frozen install fails because
   the lockfile names workspaces it cannot see.
-- Popcan's `index.css` imports `@popcan/ui/styles.css`, whose `@source` makes Tailwind scan the vendored components,
-  and adds an `@source` for the vendored `brand/src`; without them their classes are purged.
+- The vendored manifests carry only runtime `dependencies` and `peerDependencies`: no `devDependencies`, and no
+  `workspace:` reference to a package Popcan does not vendor (`@popcan/storybook-kit`, the Storybook app). Sample data
+  for stories and tests lives in `@popcan/storybook-kit`, never in a vendored package.
+- Popcan's `index.css` imports `@popcan/ui/styles.css` and `@popcan/brand/styles.css`, whose `@source` lines make
+  Tailwind scan the vendored components; without them their classes are purged. App setup (CSS order, corners,
+  motion, looks) is in `packages/ui/README.md`, "Using the kit in an app".
 - Popcan's oxlint and oxfmt ignore `web/vendor/**`. Drift is caught without fetching this repository: `make check`
   (locally and in CI) recomputes the tree hash of `web/vendor/label` and fails when it differs from the one in
   `LABEL_VERSION` or when the directory has untracked files, so a hand edit to the copy never passes. Only the vendor

@@ -35,12 +35,13 @@ interface Device {
   id: DeviceId
   name: string
   icon: ReactNode
+  count: string
 }
 
 const devices: readonly Device[] = [
-  { id: "phone", name: "Phone 6.1″", icon: <Smartphone /> },
-  { id: "tablet", name: "Tablet 11″", icon: <Tablet /> },
-  { id: "daily", name: "Daily", icon: <Smartphone /> },
+  { id: "phone", name: "Phone 6.1″", icon: <Smartphone />, count: "6 backups" },
+  { id: "tablet", name: "Tablet 11″", icon: <Tablet />, count: "2 backups" },
+  { id: "daily", name: "Daily", icon: <Smartphone />, count: "3 backups" },
 ]
 
 const backup = (
@@ -243,7 +244,7 @@ function BackupsPage({
                 key={d.id}
                 name={d.name}
                 icon={d.icon}
-                count={`${backups[d.id].length} backups`}
+                count={d.count}
                 attempts={histories[d.id]}
                 today={today}
                 selected={d.id === selected}

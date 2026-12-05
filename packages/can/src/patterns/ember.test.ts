@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test"
 import { FLAVOURS } from "../catalog"
-import { createFakeCanvas, installFakeDom, resetFakeSerial } from "../fake-canvas"
+import { createFakeCanvas, installFakeDom, resetFakeSerial } from "../fake-canvas.test-helper"
 import { seeded } from "../random"
 import { ember } from "./ember"
 import { staticPattern } from "./static"

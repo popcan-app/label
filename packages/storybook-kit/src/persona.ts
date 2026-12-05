@@ -1,4 +1,4 @@
-import type { Persona } from "./persona"
+import type { Persona } from "@popcan/ui"
 
 export const samplePersona: Persona = {
   name: "Alex Example",

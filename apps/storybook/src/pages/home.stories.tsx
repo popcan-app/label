@@ -1,7 +1,9 @@
 import { sampleBars, sampleCleanupItems, sampleMatrix } from "@popcan/storybook-kit"
 import {
   Button,
+  type CalendarEvent,
   CleanupNotice,
+  type CleanupStatus,
   CountBadge,
   Dialog,
   DialogContent,
@@ -20,7 +22,9 @@ import {
   StatusDot,
   StorageCleanup,
   Tag,
+  TextButton,
   WalletFace,
+  type WidgetAccent,
   WidgetCaption,
   WidgetCard,
   WidgetChart,
@@ -30,20 +34,17 @@ import {
   WidgetGallery,
   WidgetIconStack,
   WidgetList,
+  type WidgetListItem,
   WidgetMiniBars,
   WidgetProgress,
   WidgetRing,
+  type WidgetShortcut,
   WidgetShortcuts,
+  type WidgetShot,
+  type WidgetSize,
   WidgetStat,
   WidgetSummary,
   WidgetText,
-  type CalendarEvent,
-  type CleanupStatus,
-  type WidgetAccent,
-  type WidgetListItem,
-  type WidgetShortcut,
-  type WidgetShot,
-  type WidgetSize,
   type WidgetTone,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -556,12 +557,7 @@ function SummaryRow() {
 
 const bellIcon = <Bell />
 const needsCount = (
-  <CountBadge
-    count={needs.length}
-    label={`${needs.length} need you`}
-    tone="agent"
-    className="ms-auto min-w-5 px-1.75"
-  />
+  <CountBadge count={needs.length} label="3 need you" tone="agent" className="ms-auto min-w-5 px-1.75" />
 )
 const emptyIcon = <LayoutGrid />
 const askButton = (
@@ -586,14 +582,10 @@ function NeedsYou() {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={fn()}
-        className="mt-0.5 inline-flex items-center gap-0.5 self-start rounded-sm py-1 text-xs font-semibold text-[color-mix(in_oklab,var(--color-agent)_80%,var(--color-foreground))] [&_svg]:size-3.5 rtl:[&_svg]:-scale-x-100"
-      >
+      <TextButton tone="agent" onClick={fn()} className="mt-0.5 self-start py-1 text-xs">
         Open Inbox
         <ChevronRight aria-hidden />
-      </button>
+      </TextButton>
     </WidgetCard>
   )
 }
@@ -816,7 +808,7 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
           <aside aria-label="Today and servers" className="grid min-w-0 content-start gap-2">
             <NeedsYou />
             <section aria-labelledby="home-servers" className="mt-2 grid min-w-0 gap-2">
-              <SectionTitle id="home-servers" side={`${servers.length} connected`}>
+              <SectionTitle id="home-servers" side="2 connected">
                 Servers
               </SectionTitle>
               {servers.map((s) => (

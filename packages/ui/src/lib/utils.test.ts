@@ -15,6 +15,12 @@ describe("cn", () => {
     expect(cn("text-xs", "text-title")).toBe("text-title")
   })
 
+  test("keeps a named elevation apart from a shadow colour", () => {
+    expect(cn("shadow-float", "shadow-primary")).toBe("shadow-float shadow-primary")
+    expect(cn("shadow-raise", "shadow-float")).toBe("shadow-float")
+    expect(cn("shadow-sm", "shadow-dialog")).toBe("shadow-dialog")
+  })
+
   test("merges the in-between radius steps with the scale", () => {
     expect(cn("rounded-xl", "rounded-lg-plus")).toBe("rounded-lg-plus")
     expect(cn("rounded-md-plus", "rounded-md")).toBe("rounded-md")

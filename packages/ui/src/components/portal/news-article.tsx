@@ -6,7 +6,7 @@ import { Callout } from "../callout"
 import { plainBody, previewText } from "../comms/comms-format"
 import { Tag } from "../tag"
 import type { NewsTag } from "./news-card"
-import { safeHref, type NewsBlock } from "./portal-format"
+import { linkTarget, safeHref, type NewsBlock } from "./portal-format"
 
 export interface NewsArticleProps extends Omit<ComponentProps<"article">, "title" | "children"> {
   title: string
@@ -94,8 +94,7 @@ function Block({ block }: { block: NewsBlock }) {
         <p className="min-w-0">
           <a
             href={href}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...linkTarget(href)}
             dir="auto"
             className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-3.5 [&_svg]:shrink-0"
           >

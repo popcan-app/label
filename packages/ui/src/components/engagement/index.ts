@@ -1,5 +1,13 @@
 export {
+  AchievementCan,
+  defaultAchievementCanLabels,
+  type AchievementCanLabels,
+  type AchievementCanProps,
+  type AchievementCanState,
+} from "./achievement-can"
+export {
   AchievementCard,
+  achievementTierFills,
   defaultAchievementLabels,
   type AchievementCardProps,
   type AchievementLabels,

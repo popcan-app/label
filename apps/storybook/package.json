@@ -11,13 +11,13 @@
   "dependencies": {
     "@fontsource/inter": "5.3.0",
     "@fontsource/unbounded": "5.3.0",
+    "@popcan/can": "workspace:*",
     "@popcan/storybook-kit": "workspace:*",
     "@popcan/tokens": "workspace:*",
     "@popcan/ui": "workspace:*",
     "lucide-react": "1.87.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "three": "0.147.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.0.2",
@@ -26,7 +26,6 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@types/three": "0.147.1",
     "@vitejs/plugin-react": "6.3.1",
     "storybook": "11.0.2",
     "tailwindcss": "4.3.5",

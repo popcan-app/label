@@ -72,6 +72,7 @@ is still open (`docs/QUESTIONS.md`).
 | NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                | ✅     |
 | ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                       | ✅     |
 | AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                   | ✅     |
+| AchievementCan (earned, locked, secret around a `can` slot); `<Can>` in `@popcan/can`                     | ✅     |
 | DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)  | ✅     |
 | Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                            | ✅     |
 | VaultKindIcon; vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                         | ✅     |
@@ -193,6 +194,7 @@ SpendBreakdown and GoalMeter are built (section 3a); the mark, wordmark and masc
 
 The can studio (`Brand/Can` in Storybook, `apps/storybook/src/brand/can/`) is built ✅: the app icon as a 3D can with
 twelve label flavours, soft-touch or gloss label, lid, tab and printed texts, plus the flat app icon it is drawn from.
+Its engine is `@popcan/can`, which also exports `<Can>` for live achievement cans (`Brand/Achievement can`).
 
 ## 11. Open pieces found by the pages
 

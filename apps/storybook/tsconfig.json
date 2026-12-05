@@ -6,6 +6,9 @@
   },
   "references": [
     {
+      "path": "../../packages/can"
+    },
+    {
       "path": "../../packages/ui"
     },
     {

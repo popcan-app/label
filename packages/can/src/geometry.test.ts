@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test"
 
 import { ICON_IDS, ICONS } from "./catalog"
-import { bottomUv, inPoly, lathe, PROFILE, pathPoints, rivetGeometry, tabGeometries, type Pt } from "./geometry"
+import { bottomUv, inPoly, lathe, PRINT_LENGTH, PROFILE, rivetGeometry, TAB, tabGeometries, type Pt } from "./geometry"
+import { pathPoints } from "./tab-icon"
 
 const allFinite = (values: ArrayLike<number>) => Array.from(values).every(Number.isFinite)
 
@@ -57,7 +58,7 @@ describe("inPoly", () => {
 
 describe("tabGeometries", () => {
   test.each(ICON_IDS)("%s builds finite, non-empty geometries", (id) => {
-    const geos = tabGeometries(id)
+    const geos = tabGeometries(ICONS[id])
     expect(geos).toHaveLength(4)
     for (const geo of geos) {
       const pos = geo.getAttribute("position")
@@ -70,9 +71,42 @@ describe("tabGeometries", () => {
   })
 
   test("is deterministic", () => {
-    const a = tabGeometries("heart").map((g) => Array.from(g.getAttribute("position").array))
-    const b = tabGeometries("heart").map((g) => Array.from(g.getAttribute("position").array))
+    const a = tabGeometries(ICONS.heart).map((g) => Array.from(g.getAttribute("position").array))
+    const b = tabGeometries(ICONS.heart).map((g) => Array.from(g.getAttribute("position").array))
     expect(a).toEqual(b)
+  })
+
+  test.each([
+    ["no icon", null],
+    ["garbage", "<script>"],
+    ["unclosed", "M4 4 L20 4 L12 20"],
+    ["out of bounds", "M0 0 L24 0 L12 20z"],
+    ["oversized", "M4 4" + " L20 4".repeat(400) + "z"],
+  ] as const)("%s falls back to a plain tab", (_name, d) => {
+    const geos = tabGeometries(d)
+    expect(geos).toHaveLength(3)
+    for (const geo of geos) {
+      expect(geo.getAttribute("position").count).toBeGreaterThan(0)
+      expect(allFinite(geo.getAttribute("position").array)).toBe(true)
+      geo.dispose()
+    }
+  })
+
+  test("a custom validated path is cut", () => {
+    const geos = tabGeometries("M6 6h12v12H6z")
+    expect(geos).toHaveLength(4)
+    for (const geo of geos) geo.dispose()
+  })
+})
+
+describe("measured constants", () => {
+  test("PRINT_LENGTH is the length of the print profile", () => {
+    expect(PRINT_LENGTH).toBeCloseTo(lathe(PROFILE.print, 220).length, 3)
+  })
+
+  test("TAB height is the distance between its ends", () => {
+    expect(TAB.height).toBeCloseTo(TAB.bottom - TAB.top, 12)
+    expect(TAB).toMatchObject({ topRadius: 0.25, bottomRadius: 0.27, iconY: 0.36, iconSize: 0.24 })
   })
 })
 

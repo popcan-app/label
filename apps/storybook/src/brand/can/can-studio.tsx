@@ -48,13 +48,23 @@ import {
   type LabelFinish,
   type LidId,
   type TabFinish,
-} from "./catalog"
-import { drawFlatIcon } from "./flat-icon"
+  createCanScene,
+  createSurface,
+  drawFlatIcon,
+  formatSerial,
+  nextSerial,
+  paintFlavourThumb,
+  serialDraft,
+  THUMB_SCRATCH_SIZE,
+  THUMB_SIZE,
+  tierName,
+  WEAR_MAX,
+  wearPlan,
+  WebGLUnavailableError,
+  type CanScene,
+  type CanView,
+} from "@popcan/can"
 import { canFonts, fontsNotReady } from "./fonts"
-import { createCanScene, WebGLUnavailableError, type CanScene, type CanView } from "./scene"
-import { createSurface } from "./surface"
-import { paintFlavourThumb, THUMB_SCRATCH_SIZE, THUMB_SIZE } from "./textures"
-import { formatSerial, nextSerial, serialDraft, tierName, WEAR_MAX, wearPlan } from "./wear"
 
 export interface CanStudioProps {
   initialState?: Partial<CanState>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { CAN_FONTS } from "./catalog"
+import { CAN_FONTS } from "@popcan/can"
 import { createFontsStore } from "./fonts"
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))

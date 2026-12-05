@@ -5,8 +5,9 @@ Introduction now, foundations later) and every `packages/*/src/**/*.stories.tsx`
 (`make storybook`); `make build-storybook` writes `storybook-static/` at the repository root and is part of
 `make check`. The a11y addon fails a story on violations (`a11y.test = "error"`).
 
-`src/brand/can/` is the can studio (`Brand/Can`): the app icon as a three.js can. It is the only page with
-dependencies of its own (`three` 0.147.0, `@fontsource/unbounded`, `@fontsource/inter`); see its README and
+`src/brand/can/` is the can studio (`Brand/Can`): the app icon as a three.js can, built on `@popcan/can`, and
+`Brand/Achievement can`, which puts `<Can>` into `AchievementCan`. The studio loads its fonts from
+`@fontsource/unbounded` and `@fontsource/inter`; three.js belongs to `@popcan/can`. See its README and
 `docs/DECISIONS.md`.
 
 `src/pages/` holds the app's screens (`Pages/<Section>`): every section of Popcan's window composed from kit components

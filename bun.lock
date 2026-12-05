@@ -18,13 +18,13 @@
       "dependencies": {
         "@fontsource/inter": "5.3.0",
         "@fontsource/unbounded": "5.3.0",
+        "@popcan/can": "workspace:*",
         "@popcan/storybook-kit": "workspace:*",
         "@popcan/tokens": "workspace:*",
         "@popcan/ui": "workspace:*",
         "lucide-react": "1.87.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "three": "0.147.0",
       },
       "devDependencies": {
         "@storybook/addon-a11y": "11.0.2",
@@ -33,11 +33,26 @@
         "@tailwindcss/vite": "4.3.5",
         "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
-        "@types/three": "0.147.1",
         "@vitejs/plugin-react": "6.3.1",
         "storybook": "11.0.2",
         "tailwindcss": "4.3.5",
         "vite": "8.4.1",
+      },
+    },
+    "packages/can": {
+      "name": "@popcan/can",
+      "version": "0.0.0",
+      "dependencies": {
+        "@types/three": "0.147.1",
+        "three": "0.147.0",
+      },
+      "devDependencies": {
+        "@storybook/react-vite": "11.0.2",
+        "storybook": "11.0.2",
+      },
+      "peerDependencies": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
       },
     },
     "packages/storybook-kit": {
@@ -339,6 +354,8 @@
     "@oxlint/binding-win32-ia32-msvc": ["@oxlint/binding-win32-ia32-msvc@1.96.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-Sl6tX5MdGZ886jSHmeg71ijhtsELauPl4ii4pfAtrQV3W7uj+v5QF1eAZB74KySWt6sdZuNDyjfhaKGaCf6NWA=="],
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.96.0", "", { "os": "win32", "cpu": "x64" }, "sha512-gLx6y/CsxfNZdfBfSLbVHB75AHDfV2/XdilDqPgh7oNRL6y72s75TCbMt500km+Mk5izFYNYXX8+LYR6U4n/zA=="],
+
+    "@popcan/can": ["@popcan/can@workspace:packages/can"],
 
     "@popcan/storybook": ["@popcan/storybook@workspace:apps/storybook"],
 

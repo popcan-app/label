@@ -54,6 +54,14 @@ export const Blob: Story = {
   args: { column: columns.banner, value: { type: "blob", size: 2458, mime: "image/png", bytes: pngHead } },
 }
 
+export const BlobWithPreview: Story = {
+  args: {
+    column: columns.banner,
+    value: { type: "blob", size: 2458, mime: "image/png", bytes: pngHead },
+    blobPreview: <span className="block h-15 w-24 rounded-lg bg-linear-135 from-ok to-primary shadow-card" />,
+  },
+}
+
 export const BlobCapped: Story = {
   args: { column: columns.banner, value: { type: "blob", size: bigBlob.length, bytes: bigBlob } },
 }

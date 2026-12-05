@@ -1,7 +1,8 @@
-import { LookGrid, many, Narrow, Row, text } from "@popcan/storybook-kit"
+import { LookGrid, many, Narrow, Row, Stack, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Bot, ShieldAlert } from "lucide-react"
-import { Pill, Tag } from "./tag"
+import { fn } from "storybook/test"
+import { Chip, Pill, Tag } from "./tag"
 
 const meta = {
   title: "Components/Tag",
@@ -57,6 +58,57 @@ export const WithIcon: Story = {
         Made by an agent
       </Pill>
     </Row>
+  ),
+}
+
+export const StatusPills: Story = {
+  render: () => (
+    <Row>
+      <Pill tone="ok">Succeeded</Pill>
+      <Pill tone="danger">Failed</Pill>
+      <Pill tone="agent" live>
+        Running
+      </Pill>
+      <Pill tone="warn">Waiting</Pill>
+      <Pill>Skipped</Pill>
+      <Tag mono>TEXT</Tag>
+      <Tag tone="primary">json</Tag>
+    </Row>
+  ),
+}
+
+export const Chips: Story = {
+  render: () => (
+    <Stack>
+      <Row>
+        <Chip pressed count={12} onClick={fn()}>
+          All
+        </Chip>
+        <Chip pressed={false} count={2} onClick={fn()}>
+          Passwords
+        </Chip>
+        <Chip pressed={false} count={0} onClick={fn()}>
+          Cards
+        </Chip>
+        <Chip pressed={false} disabled title="No notes yet">
+          Notes
+        </Chip>
+      </Row>
+      <Narrow width={200}>
+        <Row>
+          <Chip pressed={false}>{text.long}</Chip>
+          <Chip pressed={false}>{text.unbroken}</Chip>
+        </Row>
+      </Narrow>
+      <div dir="rtl">
+        <Row>
+          <Chip pressed count={4}>
+            الكل
+          </Chip>
+          <Chip pressed={false}>كلمات المرور</Chip>
+        </Row>
+      </div>
+    </Stack>
   ),
 }
 

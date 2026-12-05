@@ -1,4 +1,5 @@
 import {
+  AppIcon,
   Button,
   DataTable,
   Dialog,
@@ -194,80 +195,77 @@ function DeviceTag({ device }: { device: string }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid min-w-0 content-start gap-2">
-      <h3 className="min-w-0 truncate text-xs font-semibold text-muted-foreground">{title}</h3>
+    <section className="grid min-w-0 content-start gap-1.5 pt-0.5">
+      <h3 className="mx-1 min-w-0 truncate text-2xs font-semibold text-muted-foreground">{title}</h3>
       {children}
     </section>
   )
 }
 
-function Panel({ children }: { children: ReactNode }) {
-  return <div className="grid min-w-0 gap-3 rounded-xl bg-surface p-3 shadow-raise">{children}</div>
-}
-
 const mayUse = (
-  <span className="flex min-w-0 flex-wrap justify-end gap-1">
-    <Tag size="sm">Parcelo</Tag>
-    <Tag size="sm">Calendar</Tag>
+  <span className="flex min-w-0 items-center justify-end gap-1">
+    <AppIcon name="Parcelo" size="sm" />
+    <AppIcon name="Calendar" size="sm" />
+    <span className="text-muted-foreground">2 apps</span>
   </span>
 )
 
+function BudgetRow({ budget }: { budget: [number, number] }) {
+  const text = `$${budget[0].toFixed(2)} of $${budget[1]}`
+  return (
+    <div className="grid min-w-0 gap-1.5 border-t border-border p-2.5 text-sm">
+      <div className="flex min-w-0 justify-between gap-2.5">
+        <span className="min-w-0 truncate">Budget today</span>
+        <span className="shrink-0 tabular-nums">{text}</span>
+      </div>
+      <Meter label="Budget today" value={budget[0]} max={budget[1]} valueText={text} tone="agent" />
+    </div>
+  )
+}
+
 function TaskBody({ task }: { task: Task }) {
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(16.25rem,100%),1fr))] gap-x-4.5">
       <Section title={task.kind === "agent" ? "What the agent should do" : "What runs"}>
         {task.kind === "agent" ? (
           <>
             <Textarea aria-label="Instructions" dir="auto" rows={4} defaultValue={task.prompt} />
-            <Panel>
-              <KeyValueList>
-                <KeyValueRow label="Agent" value={task.backend} />
-                <KeyValueRow label="May use" value={mayUse} />
-                <KeyValueRow label="Risky steps" value="Ask me in Inbox" />
-              </KeyValueList>
-              {task.budget && (
-                <Meter
-                  label="Budget today"
-                  value={task.budget[0]}
-                  max={task.budget[1]}
-                  valueText={`$${task.budget[0].toFixed(2)} of $${task.budget[1].toFixed(2)}`}
-                  tone="agent"
-                />
-              )}
-            </Panel>
+            <KeyValueList className="mt-0.5">
+              <KeyValueRow label="Agent" value={task.backend} />
+              <KeyValueRow label="May use" value={mayUse} />
+              <KeyValueRow label="Risky steps" value="Ask me in Inbox" />
+              {task.budget && <BudgetRow budget={task.budget} />}
+            </KeyValueList>
           </>
         ) : (
           <>
-            <Panel>
-              <KeyValueList>
-                <KeyValueRow label="Skill" value={task.skill} mono />
-                <KeyValueRow label="Parameters" value="{ maxPromos: 20 }" mono />
-                <KeyValueRow label="On failure" value="Retry once, then tell me" />
-                <KeyValueRow label="Timeout" value="5 min" />
-              </KeyValueList>
-            </Panel>
-            <p className="text-xs text-muted-foreground">Runs without a model. No tokens are spent.</p>
+            <KeyValueList>
+              <KeyValueRow label="Skill" value={task.skill} mono />
+              <KeyValueRow label="Parameters" value="{ maxPromos: 20 }" mono />
+              <KeyValueRow label="On failure" value="Retry once, then tell me" />
+              <KeyValueRow label="Timeout" value="5 min" />
+            </KeyValueList>
+            <p className="text-sm text-muted-foreground">Runs without a model. No tokens are spent.</p>
           </>
         )}
       </Section>
       <Section title="When">
-        <Panel>
-          {task.schedule ? (
-            <ScheduleEditor
-              key={task.id}
-              defaultValue={task.schedule}
-              now={now}
-              offsetMinutes={60}
-              timeZoneLabel="UTC+1"
-              previewCount={4}
-              onValueChange={fn()}
-            />
-          ) : (
-            <KeyValueList>
-              <KeyValueRow label="Trigger" value={task.scheduleText} />
-            </KeyValueList>
-          )}
-        </Panel>
+        {task.schedule ? (
+          <ScheduleEditor
+            key={task.id}
+            defaultValue={task.schedule}
+            now={now}
+            offsetMinutes={60}
+            timeZoneLabel="UTC+1"
+            previewCount={4}
+            summary={task.scheduleText}
+            onValueChange={fn()}
+          />
+        ) : (
+          <KeyValueList>
+            <KeyValueRow label="Trigger" value={task.scheduleText} />
+          </KeyValueList>
+        )}
       </Section>
     </div>
   )
@@ -285,7 +283,7 @@ function runColumns(kind: TaskKind, runId: string, onOpen: (id: string) => void)
           aria-label={`Open run ${run.id}`}
           aria-current={run.id === runId ? "true" : undefined}
           onClick={() => onOpen(run.id)}
-          className="max-w-full truncate rounded-xs underline-offset-2 outline-none not-disabled:hover:underline focus-visible:outline-2 focus-visible:outline-ring aria-[current]:font-semibold aria-[current]:text-primary"
+          className="max-w-full truncate rounded-xs underline-offset-2 not-disabled:hover:underline"
         >
           {run.id}
         </button>
@@ -309,24 +307,41 @@ function runColumns(kind: TaskKind, runId: string, onOpen: (id: string) => void)
 
 function RunsTable({ task, runId, onOpen }: { task: Task; runId: string; onOpen: (id: string) => void }) {
   return (
-    <DataTable label="Runs" columns={runColumns(task.kind, runId, onOpen)} rows={runLog} getRowId={(run) => run.id} />
+    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
+      <DataTable
+        label="Runs"
+        columns={runColumns(task.kind, runId, onOpen)}
+        rows={runLog}
+        getRowId={(run) => run.id}
+        selectedIds={[runId]}
+      />
+    </div>
   )
 }
 
 function RunInspector({ run, kind }: { run: RunRow; kind: TaskKind }) {
+  const pill = useMemo(() => <TaskStatusPill status={run.status} />, [run.status])
   return (
-    <div className="grid min-w-0">
-      <InspectorGroup title={`Run ${run.id}`}>
-        <TaskStatusPill status={run.status} size="md" className="justify-self-start" />
+    <div className="grid min-w-0 content-start">
+      <div className="sticky top-0 z-10 flex min-h-9.5 min-w-0 items-center gap-2 border-b border-border bg-background/88 px-3 py-1.5 backdrop-blur-sm">
+        <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">
+          Run <span className="font-mono">{run.id}</span>
+        </h2>
+        {pill}
+      </div>
+      <InspectorGroup>
         <RunTimeline steps={stepsFor(run)} />
         {run.status === "failed" && (
-          <div role="note" className="flex min-w-0 items-start gap-2 rounded-lg bg-danger-soft p-3 text-sm">
-            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
-            <div className="grid min-w-0 gap-0.5">
+          <div
+            role="note"
+            className="mt-1 flex min-w-0 items-start gap-3 rounded-2xl bg-warn/8 px-3.5 py-3 inset-ring inset-ring-warn/20"
+          >
+            <span aria-hidden className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-warn/16 text-warn">
+              <TriangleAlert className="size-4" />
+            </span>
+            <div className="grid min-w-0 gap-0.5 pt-px text-xs">
               <b className="font-semibold">Stopped at step 3</b>
-              <p className="text-muted-foreground">
-                Parcelo showed a sign-in screen. The agent asked for help in Inbox.
-              </p>
+              <p className="text-foreground/80">Parcelo showed a sign-in screen. The agent asked for help in Inbox.</p>
             </div>
           </div>
         )}
@@ -466,12 +481,12 @@ function TasksPage({
       <div className="flex h-full min-h-0 min-w-0">
         <nav
           aria-label="Tasks"
-          className="w-80 max-w-[45%] min-w-0 shrink-0 overflow-y-auto border-e border-border bg-sidebar p-2"
+          className="w-80 max-w-[45%] min-w-0 shrink-0 overflow-y-auto border-e border-border bg-background p-1.5"
         >
           {shown.length === 0 ? (
             <Empty icon={listIcon} title="No tasks yet" description="Create one with New task." />
           ) : (
-            <ul className="grid min-w-0 gap-0.5">
+            <ul className="grid min-w-0 gap-px">
               {shown.map((t) => (
                 <li key={t.id} className="min-w-0">
                   <TaskRow
@@ -489,7 +504,7 @@ function TasksPage({
             </ul>
           )}
         </nav>
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5">
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4.5 py-4">
           {task ? (
             <TaskDetail
               name={task.name}
@@ -506,9 +521,9 @@ function TasksPage({
               }
             >
               <TaskBody task={task} />
-              <section className="grid min-w-0 gap-2">
+              <section className="mt-3 grid min-w-0 gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <h3 className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">Runs</h3>
+                  <h3 className="min-w-0 flex-1 truncate text-2xs font-semibold text-muted-foreground">Runs</h3>
                   <RunStrip label={`Last ${task.runs.length} runs`} runs={stripRuns(task.runs)} />
                 </div>
                 <RunsTable task={task} runId={runId} onOpen={setRunId} />

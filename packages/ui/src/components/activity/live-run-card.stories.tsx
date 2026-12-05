@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { Button } from "../button"
+import { AppIcon } from "../launcher/app-icon"
 import { LiveRunCard, type LiveRunStep } from "./live-run-card"
 
 const steps: LiveRunStep[] = [
@@ -15,7 +16,7 @@ const steps: LiveRunStep[] = [
   { id: "7", label: "Done: 6 promos, barcode saved", detail: "finish" },
 ]
 
-const app = { name: "Greenleaf Market" }
+const app = { name: "Greenleaf Market", icon: <AppIcon name="Greenleaf Market" color="green" size="sm" /> }
 
 const meta = {
   title: "Components/Activity/LiveRunCard",
@@ -25,10 +26,9 @@ const meta = {
     agent: "Claude via MCP",
     device: "Pixel-ish 6.1″",
     app,
-    steps: steps.slice(0, 3),
+    steps: steps.slice(0, 5),
     totalSteps: 7,
     onWatch: fn(),
-    onStop: fn(),
   },
   decorators: [(Story) => <div className="w-64 rounded-xl bg-sidebar p-2">{Story()}</div>],
 } satisfies Meta<typeof LiveRunCard>
@@ -38,7 +38,11 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const OneStep: Story = { args: { steps: steps.slice(0, 1) } }
+
 export const ManySteps: Story = { args: { steps: steps.slice(0, 6), maxSteps: 3 } }
+
+export const TextApp: Story = { args: { app: { name: "Greenleaf Market" } } }
 
 export const Done: Story = { args: { steps, status: "done" } }
 
@@ -46,7 +50,9 @@ export const Failed: Story = { args: { steps: steps.slice(0, 4), status: "failed
 
 export const Stopped: Story = { args: { steps: steps.slice(0, 2), status: "stopped" } }
 
-export const Stopping: Story = { args: { stopping: true } }
+export const WithStop: Story = { args: { onStop: fn() } }
+
+export const Stopping: Story = { args: { onStop: fn(), stopping: true } }
 
 export const UnknownTotal: Story = { args: { totalSteps: undefined, app: undefined } }
 
@@ -83,7 +89,7 @@ const longSteps: LiveRunStep[] = [
   { id: "a", label: text.long, detail: text.unbroken },
   { id: "b", label: text.unbroken, detail: text.unbroken },
 ]
-const longApp = { name: text.unbroken }
+const longApp = { name: text.unbroken, icon: <AppIcon name="Long" size="sm" /> }
 
 export const LongText: Story = {
   render: (args) => (

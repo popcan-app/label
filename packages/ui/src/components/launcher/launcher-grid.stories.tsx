@@ -11,10 +11,16 @@ const sections: LauncherSection[] = [
     id: "pinned",
     title: "Pinned",
     apps: [
-      { id: "market", name: "Greenleaf Market", running: true, activity: { label: "Agent", tone: "agent" } },
-      { id: "parcelo", name: "Parcelo", running: true },
-      { id: "chatter", name: "Chatter" },
-      { id: "notes", name: "Notes" },
+      {
+        id: "market",
+        name: "Greenleaf Market",
+        color: "green",
+        running: true,
+        activity: { label: "Agent", tone: "agent" },
+      },
+      { id: "parcelo", name: "Parcelo", color: "amber", running: true },
+      { id: "chatter", name: "Chatter", color: "blue" },
+      { id: "notes", name: "Notes", color: "yellow" },
     ],
   },
   {
@@ -47,6 +53,43 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
+
+const screenApps: LauncherSection[] = [
+  {
+    id: "home",
+    apps: [
+      { id: "g", name: "Greenleaf Market", color: "green" },
+      { id: "p", name: "Parcelo", color: "amber" },
+      { id: "c", name: "Chatterly", color: "blue" },
+      { id: "n", name: "Notewise", color: "yellow" },
+      { id: "b", name: "Bankly", color: "teal" },
+      { id: "k", name: "Calendar", color: "orange" },
+      { id: "f", name: "FitTrail", color: "pink" },
+    ],
+  },
+]
+
+export const OnScreen: Story = {
+  args: { variant: "screen", columns: 4, sections: screenApps },
+  decorators: [
+    (Story) => (
+      <div className="w-70 rounded-3xl bg-linear-160 from-wallpaper-from via-wallpaper-via via-60% to-wallpaper-to px-3 py-4.5 text-stage-foreground">
+        {Story()}
+      </div>
+    ),
+  ],
+}
+
+export const OnTabletScreen: Story = {
+  args: { variant: "screen", columns: 6, sections: screenApps },
+  decorators: [
+    (Story) => (
+      <div className="w-110 rounded-2xl bg-linear-160 from-wallpaper-from via-wallpaper-via via-60% to-wallpaper-to px-3 py-4.5 text-stage-foreground">
+        {Story()}
+      </div>
+    ),
+  ],
+}
 
 const emptyState = (
   <Empty

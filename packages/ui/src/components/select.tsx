@@ -12,39 +12,69 @@ function Select({ disabled, required, ...props }: SelectProps) {
   return <SelectPrimitive.Root disabled={field.disabled} required={field.required} {...props} />
 }
 
+const triggerTones = {
+  neutral: "bg-muted text-muted-foreground",
+  primary: "bg-primary-soft text-primary",
+  agent: "bg-agent-soft text-agent",
+  ok: "bg-ok-soft text-ok",
+  warn: "bg-warn-soft text-warn",
+  danger: "bg-danger-soft text-danger",
+} as const
+
+export type SelectTriggerTone = keyof typeof triggerTones
+
 export interface SelectTriggerProps extends Omit<ComponentProps<typeof SelectPrimitive.Trigger>, "children"> {
   placeholder?: ReactNode
   start?: ReactNode
+  variant?: "field" | "pill"
+  tone?: SelectTriggerTone
 }
 
-function SelectTrigger({ className, placeholder, start, ...props }: SelectTriggerProps) {
+function SelectTrigger({
+  className,
+  placeholder,
+  start,
+  variant = "field",
+  tone = "neutral",
+  ...props
+}: SelectTriggerProps) {
   const { labelId: _labelId, required: _required, ...field } = useFieldControl(props)
+  const pill = variant === "pill"
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
+      data-variant={variant}
+      data-tone={pill ? tone : undefined}
       {...props}
       {...field}
       className={cn(
-        "flex min-h-7 w-full min-w-0 items-center gap-1.5 rounded-md bg-surface ps-2.5 pe-1.5 text-start text-sm inset-ring inset-ring-input outline-none",
-        "focus-visible:inset-ring-ring focus-visible:ring-3 focus-visible:ring-ring/25 data-[state=open]:inset-ring-ring data-placeholder:text-muted-foreground",
-        "aria-invalid:inset-ring-danger aria-invalid:focus-visible:ring-danger/25 disabled:opacity-45",
-        "[&_svg]:size-4 [&_svg]:shrink-0",
+        "flex min-w-0 items-center text-start outline-none disabled:opacity-45 [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "focus-visible:ring-2 focus-visible:ring-ring aria-invalid:inset-ring aria-invalid:inset-ring-danger",
+        pill
+          ? cn(
+              "inline-flex min-h-6.5 max-w-full justify-between gap-1 rounded-full ps-2.25 pe-1.5 text-xs font-medium",
+              triggerTones[tone],
+            )
+          : "min-h-7 w-full gap-1.5 rounded-md bg-muted ps-2.5 pe-2 text-body text-foreground data-[state=open]:bg-selected data-placeholder:text-muted-foreground",
         className,
       )}
     >
       {start && (
-        <span data-slot="select-start" className="flex shrink-0 items-center text-muted-foreground">
+        <span data-slot="select-start" className={cn("flex shrink-0 items-center", !pill && "text-muted-foreground")}>
           {start}
         </span>
       )}
       <span
         data-slot="select-value"
-        className="flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1 *:truncate [&_svg]:text-muted-foreground"
+        className={cn(
+          "flex min-w-0 flex-1 items-center *:min-w-0 *:flex-1 *:truncate",
+          !pill && "[&_svg]:text-muted-foreground",
+        )}
       >
         <SelectPrimitive.Value dir="auto" placeholder={placeholder} />
       </span>
       <SelectPrimitive.Icon asChild>
-        <ChevronDown aria-hidden data-slot="select-icon" className="text-muted-foreground" />
+        <ChevronDown aria-hidden data-slot="select-icon" className={pill ? "opacity-70" : "text-muted-foreground"} />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

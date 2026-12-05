@@ -41,7 +41,7 @@ function defaultMarkText(mark: LineMark) {
 
 const noProblems: readonly CodeProblem[] = []
 
-const lineTop = (line: number) => `calc(${line - 1} * 1.5rem + 0.5rem)`
+const lineTop = (line: number) => `calc(${line - 1} * 1.25rem + 0.625rem)`
 
 function CodeView({
   label,
@@ -87,19 +87,19 @@ function CodeView({
         aria-label={editable ? undefined : label}
         aria-describedby={!editable && marks.length > 0 ? summaryId : undefined}
         tabIndex={editable ? undefined : 0}
-        className="min-h-0 min-w-0 flex-1 overflow-auto font-mono text-xs leading-6 outline-none [scrollbar-width:thin] focus-visible:inset-ring-2 focus-visible:inset-ring-ring"
+        className="min-h-0 min-w-0 flex-1 overflow-auto font-mono text-xs leading-5 outline-none [scrollbar-width:thin] focus-visible:inset-ring-2 focus-visible:inset-ring-ring"
       >
         <div dir="ltr" className="relative grid min-h-full w-max min-w-full grid-cols-[auto_minmax(0,1fr)]">
           <div
             data-slot="code-view-gutter"
             aria-hidden
-            className="sticky start-0 z-10 bg-surface ps-5 pe-3 text-end text-muted-foreground tabular-nums select-none"
-            style={{ minWidth: `calc(${digits}ch + 2rem)` }}
+            className="sticky start-0 z-10 bg-surface ps-3.5 pe-2.5 text-end text-muted-foreground tabular-nums select-none"
+            style={{ minWidth: `calc(${digits}ch + 1.5rem)` }}
           >
-            <pre className="m-0 py-2 font-mono">{numbers}</pre>
+            <pre className="m-0 py-2.5 font-mono">{numbers}</pre>
             {current !== null && (
               <span
-                className="absolute end-3 bg-surface ps-1 font-medium text-foreground"
+                className="absolute end-2.5 bg-surface ps-1 font-medium text-foreground"
                 style={{ top: lineTop(current) }}
               >
                 {current}
@@ -111,7 +111,7 @@ function CodeView({
                 data-slot="code-view-mark"
                 data-severity={mark.severity}
                 title={markText(mark)}
-                className="absolute start-1.5 grid h-6 w-2.5 place-items-center"
+                className="absolute start-1 grid h-5 w-2.5 place-items-center"
                 style={{ top: lineTop(mark.line) }}
               >
                 <span className={cn("size-2", markTones[mark.severity], markShapes[mark.severity])} />
@@ -123,7 +123,7 @@ function CodeView({
               <div
                 data-slot="code-view-current-line"
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 h-6 bg-selected"
+                className="pointer-events-none absolute inset-x-0 h-5 bg-selected"
                 style={{ top: lineTop(current) }}
               />
             )}
@@ -141,7 +141,7 @@ function CodeView({
                 autoComplete="off"
                 autoCorrect="off"
                 dir="ltr"
-                className="relative block min-h-full w-full min-w-full resize-none overflow-hidden bg-transparent py-2 ps-3 pe-4 font-mono text-xs leading-6 whitespace-pre outline-none field-sizing-content focus-visible:inset-ring-2 focus-visible:inset-ring-ring"
+                className="relative block min-h-full w-full min-w-full resize-none overflow-hidden bg-transparent py-2.5 ps-3.5 pe-3.5 font-mono text-xs leading-5 whitespace-pre outline-none field-sizing-content focus-visible:inset-ring-2 focus-visible:inset-ring-ring"
                 onChange={(event) => onValueChange?.(event.currentTarget.value)}
                 onSelect={reportLine}
               />
@@ -149,7 +149,7 @@ function CodeView({
               <pre
                 data-slot="code-view-text"
                 dir="ltr"
-                className="relative m-0 py-2 ps-3 pe-4 font-mono whitespace-pre"
+                className="relative m-0 py-2.5 ps-3.5 pe-3.5 font-mono whitespace-pre"
               >
                 {shown?.lines.join("\n")}
               </pre>

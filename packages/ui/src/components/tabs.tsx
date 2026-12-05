@@ -32,7 +32,10 @@ function TabsList({ className, ...props }: TabsListProps) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("flex max-w-full min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]", className)}
+      className={cn(
+        "inline-flex max-w-full min-w-0 items-stretch self-start overflow-x-auto rounded-lg bg-hover p-0.5 [scrollbar-width:none]",
+        className,
+      )}
       {...props}
     />
   )
@@ -47,7 +50,7 @@ function TabsTrigger({ className, children, value, ...props }: TabsTriggerProps)
       data-slot="tabs-trigger"
       value={value}
       className={cn(
-        "relative isolate inline-flex min-h-7 max-w-full shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground",
+        "relative isolate inline-flex min-h-6 max-w-full shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground",
         "data-[state=active]:text-foreground not-disabled:hover:text-foreground disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
@@ -59,7 +62,7 @@ function TabsTrigger({ className, children, value, ...props }: TabsTriggerProps)
           transition={spring.indicator}
           aria-hidden
           data-slot="tabs-indicator"
-          className="absolute inset-0 -z-10 rounded-md bg-selected"
+          className="absolute inset-0 -z-10 rounded-md bg-surface shadow-indicator"
         />
       )}
       {typeof children === "string" ? <span className="truncate">{children}</span> : children}

@@ -1,5 +1,6 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { KeyRound, X } from "lucide-react"
 import { fn } from "storybook/test"
 import { OptionPrompt } from "./option-prompt"
 
@@ -25,6 +26,23 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+const instantOptions = [
+  { value: "spring24", label: "SPRING24", mono: true, icon: <KeyRound aria-hidden /> },
+  { value: "bread20", label: "BREAD20", mono: true, icon: <KeyRound aria-hidden /> },
+  { value: "skip", label: "Skip this promo", icon: <X aria-hidden /> },
+]
+
+export const Instant: Story = { args: { variant: "instant", options: instantOptions } }
+
+export const InstantDisabled: Story = {
+  args: {
+    variant: "instant",
+    options: instantOptions,
+    disabled: true,
+    disabledReason: "This question expired before anyone answered.",
+  },
+}
 
 export const Chosen: Story = { args: { defaultChoice: { kind: "option", value: "bread20" } } }
 

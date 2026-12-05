@@ -51,10 +51,67 @@ export const RightToLeft: Story = {
   ),
 }
 
+const inlineArgs = {
+  label: "Message",
+  variant: "inline" as const,
+  from: "From +1 555 0101",
+  placeholder: "Text message",
+  note: undefined,
+  onAssist: fn(),
+}
+
+export const Inline: Story = { args: inlineArgs }
+
+export const InlineWithText: Story = { args: { ...inlineArgs, defaultValue: "Thanks, got it!" } }
+
+export const InlineSending: Story = { args: { ...inlineArgs, defaultValue: "Thanks, got it!", sending: true } }
+
+export const InlineFailed: Story = {
+  args: { ...inlineArgs, defaultValue: "Thanks, got it!", error: "The provider did not accept the message." },
+}
+
+export const InlineNoSms: Story = {
+  args: {
+    ...inlineArgs,
+    from: "From alex@sip.example",
+    placeholder: "This line can't send SMS",
+    disabled: true,
+    disabledReason: "This line has no SMS.",
+  },
+}
+
+export const InlineNoAssist: Story = { args: { ...inlineArgs, onAssist: undefined } }
+
+export const InlineLongText: Story = {
+  render: (args) => (
+    <Narrow width={240}>
+      <ReplyComposer {...args} {...inlineArgs} from={text.unbroken} sendLabel={text.long} defaultValue={text.long} />
+    </Narrow>
+  ),
+}
+
+export const InlineRightToLeft: Story = {
+  render: (args) => (
+    <div dir="rtl">
+      <ReplyComposer
+        {...args}
+        {...inlineArgs}
+        label="رسالة"
+        from="من ‎+1 555 0101"
+        placeholder="رسالة نصية"
+        sendLabel="إرسال"
+      />
+    </div>
+  ),
+}
+
 export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>
-      <ReplyComposer {...args} defaultValue="See you at seven" />
+      <div className="grid gap-3">
+        <ReplyComposer {...args} defaultValue="See you at seven" />
+        <ReplyComposer {...args} {...inlineArgs} />
+      </div>
     </LookGrid>
   ),
 }

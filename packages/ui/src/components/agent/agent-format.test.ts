@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test"
-import { countdownLabel, groupUserCode, isAtBottom, safeHttpUrl, shortenText, toolJson } from "./agent-format"
+import {
+  countdownLabel,
+  groupUserCode,
+  isAtBottom,
+  safeHttpUrl,
+  shortenText,
+  strongSpans,
+  toolJson,
+} from "./agent-format"
 
 describe("shortenText", () => {
   test.each([
@@ -17,6 +25,33 @@ describe("shortenText", () => {
 
   test("never splits a surrogate pair", () => {
     expect(shortenText("ab😀cd", 3)).toEqual({ text: "ab", clipped: true })
+  })
+})
+
+describe("strongSpans", () => {
+  test.each([
+    ["plain", [{ text: "plain", strong: false, at: 0 }]],
+    [
+      "a **b** c",
+      [
+        { text: "a ", strong: false, at: 0 },
+        { text: "b", strong: true, at: 2 },
+        { text: " c", strong: false, at: 7 },
+      ],
+    ],
+    ["**x**", [{ text: "x", strong: true, at: 0 }]],
+    ["open ** only", [{ text: "open ** only", strong: false, at: 0 }]],
+    ["empty **** pair", [{ text: "empty **** pair", strong: false, at: 0 }]],
+    ["", []],
+  ])("%p", (input, expected) => {
+    expect(strongSpans(input)).toEqual(expected)
+  })
+
+  test("caps the number of spans and keeps every character", () => {
+    const input = "**a** ".repeat(500)
+    const spans = strongSpans(input, 10)
+    expect(spans.length).toBeLessThanOrEqual(12)
+    expect(spans.map((span) => (span.strong ? `**${span.text}**` : span.text)).join("")).toBe(input)
   })
 })
 

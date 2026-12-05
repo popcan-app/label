@@ -11,7 +11,7 @@ function StatusBar({ label = "Status", className, ...props }: StatusBarProps) {
       data-slot="status-bar"
       aria-label={label}
       className={cn(
-        "flex min-h-6 min-w-0 shrink-0 items-center gap-3 overflow-hidden border-t border-border bg-background px-3 text-2xs text-muted-foreground tabular-nums",
+        "flex min-h-6.5 min-w-0 shrink-0 items-center gap-4 overflow-hidden border-t border-border bg-sidebar px-3 text-label whitespace-nowrap text-muted-foreground tabular-nums",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ function StatusBarItem({ icon, className, children, ...props }: StatusBarItemPro
     <span
       data-slot="status-bar-item"
       className={cn(
-        "inline-flex min-w-0 items-center gap-1 whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0",
+        "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0",
         className,
       )}
       {...props}

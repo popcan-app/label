@@ -120,7 +120,7 @@ export const defaultTaskStatusLabels: TaskStatusLabels = {
   queued: "Queued",
   running: "Running",
   waiting: "Waiting for you",
-  done: "Done",
+  done: "Succeeded",
   failed: "Failed",
   cancelled: "Cancelled",
   skipped: "Skipped",

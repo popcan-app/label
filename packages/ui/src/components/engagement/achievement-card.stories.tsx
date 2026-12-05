@@ -31,6 +31,7 @@ export const Tiers: Story = {
       <AchievementCard {...args} tier="bronze" name="Hands off" />
       <AchievementCard {...args} tier="silver" name="Pocket fleet" icon={icons.shield} points={25} />
       <AchievementCard {...args} tier="gold" name="Self-healing" icon={icons.wand} points={50} unlockedText="Today" />
+      <AchievementCard {...args} tier="platinum" name="Secret keeper" icon={icons.clock} points={100} />
     </div>
   ),
 }
@@ -106,7 +107,11 @@ export const RightToLeft: Story = {
         {...args}
         name="الإقلاع الأول"
         description="شغّل جهازك الأول."
-        labels={{ tiers: { bronze: "برونزي", silver: "فضي", gold: "ذهبي" }, unlocked: "مفتوح", locked: "مقفل" }}
+        labels={{
+          tiers: { bronze: "برونزي", silver: "فضي", gold: "ذهبي", platinum: "بلاتيني" },
+          unlocked: "مفتوح",
+          locked: "مقفل",
+        }}
         locale="ar"
       />
       <AchievementCard
@@ -114,7 +119,11 @@ export const RightToLeft: Story = {
         name="بومة الليل"
         unlocked={false}
         progress={{ value: 16, max: 30 }}
-        labels={{ tiers: { bronze: "برونزي", silver: "فضي", gold: "ذهبي" }, unlocked: "مفتوح", locked: "مقفل" }}
+        labels={{
+          tiers: { bronze: "برونزي", silver: "فضي", gold: "ذهبي", platinum: "بلاتيني" },
+          unlocked: "مفتوح",
+          locked: "مقفل",
+        }}
       />
     </div>
   ),

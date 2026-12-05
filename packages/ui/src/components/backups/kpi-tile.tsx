@@ -135,7 +135,10 @@ function KpiTile({
       data-slot="kpi-tile"
       aria-label={label}
       aria-busy={loading || undefined}
-      className={cn("flex min-w-0 flex-col gap-0.5 rounded-xl bg-surface p-3 text-xs shadow-card", className)}
+      className={cn(
+        "squircle flex min-w-0 flex-col gap-0.5 rounded-xl bg-surface p-3 text-xs inset-ring inset-ring-border",
+        className,
+      )}
       {...props}
     >
       <span data-slot="kpi-tile-label" className="truncate text-muted-foreground" title={label}>

@@ -72,6 +72,7 @@ function DockButton({ control, pressed, children, ...props }: DockButtonProps) {
         aria-description={control.reason || undefined}
         aria-pressed={pressed}
         disabled={off}
+        className="text-foreground aria-pressed:text-foreground"
       >
         {children}
       </IconButton>
@@ -161,7 +162,7 @@ function StageControls({
       aria-label={label}
       dir={dir}
       className={cn(
-        "flex max-w-full min-w-0 flex-wrap items-center justify-center gap-0.5 rounded-2xl bg-glass p-1 text-foreground shadow-float backdrop-blur-glass inset-ring inset-ring-border/70",
+        "squircle flex max-w-full min-w-0 flex-wrap items-center justify-center gap-0.5 rounded-2xl bg-glass p-1 text-foreground shadow-float backdrop-blur-glass inset-ring inset-ring-stage-foreground/12",
         className,
       )}
       {...props}
@@ -175,7 +176,7 @@ function StageControls({
       <DockButton control={resolve("recents", Boolean(onRecents))} onClick={onRecents}>
         <Square aria-hidden />
       </DockButton>
-      <ToolbarPrimitive.Separator data-slot="stage-controls-separator" className="mx-1 h-4 w-px bg-border" />
+      <ToolbarPrimitive.Separator data-slot="stage-controls-separator" className="mx-1 h-4.5 w-px bg-border" />
       <DockButton
         control={resolve("sound", Boolean(onSoundChange))}
         pressed={sound}

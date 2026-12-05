@@ -19,10 +19,9 @@ const meta = {
     body: "Delivery window 16:00–18:00. Track it in the app.",
     time: "13:40",
     sender: "Parcelo",
-    icon: icons.parcel,
+    device: "Daily",
+    app: "Parcelo",
     onSelect: fn(),
-    onMute: fn(),
-    actions,
     onExpandedChange: fn(),
   },
   decorators: [(Story) => <div className="w-96 max-w-full rounded-xl bg-sidebar p-1.5">{Story()}</div>],
@@ -41,7 +40,7 @@ export const Agent: Story = {
   args: {
     source: "agent",
     sender: "Built-in agent",
-    icon: undefined,
+    app: undefined,
     title: "Allow a payment step?",
     body: "Parcelo asks for a €2.50 fee to redirect parcel EX-2041 to a locker. The agent stopped and needs your answer.",
     level: "urgent",
@@ -74,7 +73,22 @@ export const LongBodyExpanded: Story = {
   },
 }
 
-export const NoMenu: Story = { args: { actions: [], onMute: undefined } }
+export const WithMenu: Story = { args: { actions, onMute: fn() } }
+
+export const GlyphIcon: Story = { args: { app: undefined, icon: icons.chat, sender: "Chatterly", title: "Mira" } }
+
+export const AppReply: Story = {
+  args: {
+    app: "Chatterly",
+    sender: "Chatterly",
+    device: "Pixel-ish 6.1″",
+    title: "Mira",
+    body: "Are we still on for dinner tonight? I booked a table for 19:00",
+    level: "attention",
+    levelLabel: "Reply",
+    unread: true,
+  },
+}
 
 export const NoBody: Story = { args: { body: undefined } }
 

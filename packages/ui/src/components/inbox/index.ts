@@ -19,9 +19,10 @@ export {
 export {
   OptionPrompt,
   type OptionPromptProps,
+  type OptionPromptVariant,
   type PromptAnswer,
   type PromptChoice,
   type PromptOption,
 } from "./option-prompt"
 export { OwnerPromptCard, type OwnerPromptCardProps, type OwnerPromptVariant } from "./owner-prompt-card"
-export { ReplyComposer, type ReplyComposerProps } from "./reply-composer"
+export { ReplyComposer, type ReplyComposerProps, type ReplyComposerVariant } from "./reply-composer"

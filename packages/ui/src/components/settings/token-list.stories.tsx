@@ -153,6 +153,71 @@ export const RightToLeft: Story = {
   ),
 }
 
+const ghostNewToken = (
+  <Button size="sm" variant="ghost">
+    <Plus aria-hidden />
+    New token
+  </Button>
+)
+
+export const Table: Story = {
+  args: { layout: "table", title: "MCP clients", action: ghostNewToken },
+}
+
+export const TableRevoking: Story = { args: { layout: "table", revokingId: "t2" } }
+
+export const TableRevokeLocked: Story = {
+  args: {
+    layout: "table",
+    tokens: [{ ...tokens[0], id: "x", name: "built-in", capabilities: [], revokeDisabledReason: "Popcan uses it" }],
+  },
+}
+
+export const TableEmpty: Story = {
+  args: { layout: "table", title: "MCP clients", action: ghostNewToken, tokens: [], emptyAction: newToken },
+}
+
+export const TableLoading: Story = { args: { layout: "table", title: "MCP clients", loading: true } }
+
+export const TableLongText: Story = {
+  render: (args) => (
+    <Narrow width={320}>
+      <TokenList
+        {...args}
+        layout="table"
+        title={text.long}
+        action={ghostNewToken}
+        tokens={[
+          {
+            id: "l",
+            name: text.unbroken,
+            scope: text.long,
+            capabilities: ["input", "screen", "vault.read", "skills.run"],
+            lastUsedAt: now,
+            expiresAt: now - day,
+          },
+        ]}
+      />
+    </Narrow>
+  ),
+}
+
+export const TableRightToLeft: Story = {
+  render: (args) => (
+    <div dir="rtl">
+      <TokenList
+        {...args}
+        layout="table"
+        title="عملاء MCP"
+        tokens={[
+          { id: "r", name: "سطح المكتب", capabilities: ["screen"], scope: "كل الأجهزة", lastUsedAt: now - minute * 2 },
+        ]}
+        text={{ revoke: "إلغاء", client: "العميل", can: "يستطيع", devices: "الأجهزة", lastUsedColumn: "آخر استخدام" }}
+      />
+    </div>
+  ),
+}
+
 export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>

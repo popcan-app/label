@@ -18,6 +18,27 @@ export function shortenText(text: string, max: number): ShortenedText {
   return { text: text.slice(0, end), clipped: true }
 }
 
+export interface TextSpan {
+  text: string
+  strong: boolean
+  at: number
+}
+
+export function strongSpans(text: string, maxSpans = 200): TextSpan[] {
+  const spans: TextSpan[] = []
+  let at = 0
+  while (at < text.length && spans.length < maxSpans) {
+    const open = text.indexOf("**", at)
+    const close = open === -1 ? -1 : text.indexOf("**", open + 2)
+    if (open === -1 || close === -1 || close === open + 2) break
+    if (open > at) spans.push({ text: text.slice(at, open), strong: false, at })
+    spans.push({ text: text.slice(open + 2, close), strong: true, at: open })
+    at = close + 2
+  }
+  if (at < text.length) spans.push({ text: text.slice(at), strong: false, at })
+  return spans
+}
+
 export function isAtBottom(scrollTop: number, scrollHeight: number, clientHeight: number, threshold = 24): boolean {
   const gap = scrollHeight - scrollTop - clientHeight
   if (!Number.isFinite(gap)) return true

@@ -1,6 +1,7 @@
 import { sampleBars, sampleMatrix } from "@popcan/storybook-kit"
 import {
   Button,
+  CountBadge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -15,19 +16,28 @@ import {
   Meter,
   StatusDot,
   Tag,
-  WidgetButton,
+  WalletFace,
+  WidgetCaption,
   WidgetCard,
   WidgetChart,
   WidgetCode,
-  WidgetImage,
+  WidgetCta,
+  WidgetDeviceDots,
+  WidgetGallery,
+  WidgetIconStack,
   WidgetList,
+  WidgetMiniBars,
   WidgetProgress,
+  WidgetRing,
+  WidgetShortcuts,
   WidgetStat,
+  WidgetSummary,
   WidgetText,
-  WidgetUpdated,
   type CalendarEvent,
   type WidgetAccent,
   type WidgetListItem,
+  type WidgetShortcut,
+  type WidgetShot,
   type WidgetSize,
   type WidgetTone,
 } from "@popcan/ui"
@@ -40,7 +50,6 @@ import {
   ChevronRight,
   Code,
   Ellipsis,
-  Footprints,
   Globe,
   HardDriveDownload,
   KeyRound,
@@ -73,8 +82,8 @@ const now = at(14, 20)
 
 const gymQr = sampleMatrix(25, 7)
 const cardBars = sampleBars(61, 11)
-const shotSrc =
-  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 16'><rect width='9' height='16' opacity='.25'/><rect x='1' y='2' width='7' height='1' opacity='.4'/><rect x='1' y='4' width='5' height='1' opacity='.3'/><rect x='1' y='6' width='6' height='1' opacity='.3'/></svg>"
+const shotSrc = (shade: number) =>
+  `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'><rect width='16' height='9' opacity='.${shade}'/><rect x='4' y='2' width='8' height='1' opacity='.4'/><rect x='4' y='4' width='6' height='1' opacity='.3'/></svg>`
 
 interface WidgetSpec {
   id: string
@@ -84,7 +93,9 @@ interface WidgetSpec {
   tone: WidgetTone
   size: WidgetSize
   by: string
+  at?: string
   hideHeader?: boolean
+  flush?: boolean
   body: ReactNode
 }
 
@@ -94,20 +105,20 @@ const parcels: WidgetListItem[] = [
   { id: "p3", title: "EX-2102", detail: "In transit", value: "Dec 9", status: "off", statusLabel: "Waiting" },
 ]
 
-const shortcuts = [
-  { id: "promos", label: "Promos", icon: <Play />, skill: "greenleaf/activate-promos.ts" },
-  { id: "backup", label: "Back up", icon: <HardDriveDownload />, skill: "system/daily-backup.ts" },
-  { id: "clear", label: "Clear", icon: <Bell />, skill: "system/clear-notifications.ts" },
-  { id: "parcels", label: "Parcels", icon: <Package />, skill: "parcelo/track-parcels.ts" },
+const shortcuts: WidgetShortcut[] = [
+  { id: "promos", label: "Promos", icon: <Play />, accent: "ok", title: "greenleaf/activate-promos.ts" },
+  { id: "backup", label: "Back up", icon: <HardDriveDownload />, accent: "primary", title: "system/daily-backup.ts" },
+  { id: "clear", label: "Clear", icon: <Bell />, accent: "warn", title: "system/clear-notifications.ts" },
+  { id: "parcels", label: "Parcels", icon: <Package />, accent: "agent", title: "parcelo/track-parcels.ts" },
 ]
 
-const shots = [
-  { id: "g1", label: "Offers tab", failed: true },
-  { id: "g2", label: "Sign-in wall", failed: true },
-  { id: "g3", label: "Coupon field", failed: false },
-  { id: "g4", label: "Cart", failed: false },
-  { id: "g5", label: "Card screen", failed: false },
-  { id: "g6", label: "Promo list", failed: false },
+const shots: WidgetShot[] = [
+  { id: "g1", label: "Offers tab", failed: true, src: shotSrc(3) },
+  { id: "g2", label: "Sign-in wall", failed: true, src: shotSrc(4) },
+  { id: "g3", label: "Coupon field", src: shotSrc(2) },
+  { id: "g4", label: "Cart", src: shotSrc(5) },
+  { id: "g5", label: "Card screen", src: shotSrc(3) },
+  { id: "g6", label: "Promo list", src: shotSrc(4) },
 ]
 
 const runSkill = fn()
@@ -121,11 +132,11 @@ const widgets: WidgetSpec[] = [
     tone: "tint",
     size: "m",
     by: "Built-in agent",
+    at: "14:03",
     body: (
       <>
         <WidgetStat value="18,450" unit="pts" delta="+1,200" caption="this week" />
         <WidgetChart
-          kind="spark"
           values={[12.1, 12.4, 13, 13.1, 14.2, 15, 15.8, 16.1, 17.2, 17.25, 18.45]}
           label="Greenleaf points over the last month"
           bleed
@@ -141,20 +152,17 @@ const widgets: WidgetSpec[] = [
     tone: "plain",
     size: "m",
     by: "Built-in agent",
+    at: "14:03",
+    hideHeader: true,
+    flush: true,
     body: (
-      <>
-        <p className="flex min-w-0 items-baseline gap-2 text-xs text-muted-foreground">
-          <span className="truncate font-semibold text-foreground">Greenleaf</span>
-          <span className="truncate">Gold member</span>
-        </p>
-        <WidgetCode
-          kind="barcode"
-          bars={cardBars}
-          label="Greenleaf card barcode"
-          caption="GL 4400 1234 5678"
-          className="mt-auto"
-        />
-      </>
+      <WalletFace
+        fill
+        color="green"
+        name="Greenleaf Market"
+        subtitle="Gold member"
+        code={<WidgetCode kind="barcode" bars={cardBars} label="Greenleaf card barcode" caption="GL 4400 1234 5678" />}
+      />
     ),
   },
   {
@@ -165,15 +173,8 @@ const widgets: WidgetSpec[] = [
     tone: "solid",
     size: "s",
     by: "Claude via MCP",
-    body: (
-      <>
-        <WidgetText>Scan the QR at the till</WidgetText>
-        <WidgetButton onClick={fn()}>
-          Scan
-          <ChevronRight aria-hidden className="rtl:-scale-x-100" />
-        </WidgetButton>
-      </>
-    ),
+    hideHeader: true,
+    body: <WidgetCta icon={<Camera />} text="Scan the QR at the till" action="Scan" onAction={fn()} />,
   },
   {
     id: "w4",
@@ -183,6 +184,7 @@ const widgets: WidgetSpec[] = [
     tone: "plain",
     size: "l",
     by: "Built-in agent",
+    at: "08:00",
     body: (
       <>
         <WidgetStat value="€120" caption="this week · budget €120" />
@@ -191,7 +193,6 @@ const widgets: WidgetSpec[] = [
           values={[84, 112, 96, 140, 101, 88, 120]}
           labels={["O20", "O27", "N3", "N10", "N17", "N24", "D1"]}
           label="Grocery spend per week"
-          className="mt-auto"
         />
       </>
     ),
@@ -204,25 +205,7 @@ const widgets: WidgetSpec[] = [
     tone: "plain",
     size: "m",
     by: "You",
-    body: (
-      <div className="mt-2 grid min-w-0 grid-cols-2 gap-1.5">
-        {shortcuts.map((s) => (
-          <Button
-            key={s.id}
-            variant="ghost"
-            size="sm"
-            className="min-w-0 justify-start bg-muted"
-            title={s.skill}
-            onClick={() => runSkill(s.skill)}
-          >
-            <span aria-hidden className="flex text-brand">
-              {s.icon}
-            </span>
-            <span className="truncate">{s.label}</span>
-          </Button>
-        ))}
-      </div>
-    ),
+    body: <WidgetShortcuts items={shortcuts} onRun={runSkill} />,
   },
   {
     id: "w6",
@@ -232,7 +215,8 @@ const widgets: WidgetSpec[] = [
     tone: "plain",
     size: "m",
     by: "Built-in agent",
-    body: <WidgetList items={parcels} />,
+    at: "14:00",
+    body: <WidgetList items={parcels} mono />,
   },
   {
     id: "w7",
@@ -242,12 +226,8 @@ const widgets: WidgetSpec[] = [
     tone: "tint",
     size: "s",
     by: "Claude via MCP",
-    body: (
-      <>
-        <WidgetText className="text-sm">Milk is €0.99 at Greenleaf until Sunday. Added to Shopping.</WidgetText>
-        <WidgetUpdated by="Claude via MCP">13:10</WidgetUpdated>
-      </>
-    ),
+    at: "13:10",
+    body: <WidgetText>Milk is €0.99 at Greenleaf until Sunday. Added to Shopping.</WidgetText>,
   },
   {
     id: "w8",
@@ -257,9 +237,13 @@ const widgets: WidgetSpec[] = [
     tone: "plain",
     size: "s",
     by: "Built-in agent",
+    at: "07:30",
     hideHeader: true,
     body: (
-      <WidgetCode kind="qr" modules={gymQr} label="Gym entry code" caption="Valid today" className="min-h-0 flex-1" />
+      <>
+        <WidgetCode kind="qr" modules={gymQr} label="Gym entry code" />
+        <WidgetCaption title="Gym entry" detail="Valid today" />
+      </>
     ),
   },
   {
@@ -270,36 +254,26 @@ const widgets: WidgetSpec[] = [
     tone: "plain",
     size: "w",
     by: "Built-in agent",
-    body: (
-      <ul className="mt-1 grid min-h-0 min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-hidden">
-        {shots.map((s) => (
-          <li key={s.id} className="relative flex min-h-0 min-w-0 flex-col gap-1">
-            <WidgetImage src={shotSrc} alt={s.label} className="mt-0" />
-            {s.failed && (
-              <Tag tone="danger" size="sm" className="absolute start-1.5 top-1.5">
-                Failed
-              </Tag>
-            )}
-            <span className="truncate text-2xs text-muted-foreground" title={s.label}>
-              {s.label}
-            </span>
-          </li>
-        ))}
-      </ul>
-    ),
+    at: "Today",
+    body: <WidgetGallery items={shots} onOpen={fn()} />,
   },
   {
     id: "w10",
     title: "Steps",
-    icon: <Footprints />,
+    icon: <Star />,
     accent: "ok",
     tone: "plain",
     size: "s",
     by: "FitTrail skill",
+    at: "14:15",
+    hideHeader: true,
     body: (
       <>
-        <WidgetStat value="7,812" caption="of 10,000" />
-        <Meter value={78} label="Steps today" valueText="78%" tone="ok" className="mt-2" />
+        <div className="flex min-w-0 items-start justify-between gap-1.5">
+          <WidgetStat value="7,812" caption="of 10,000" className="mt-0.5" />
+          <WidgetRing value={78} label="78% of the daily goal" className="mt-1.5" />
+        </div>
+        <WidgetCaption title="Steps" />
       </>
     ),
   },
@@ -311,8 +285,19 @@ const widgets: WidgetSpec[] = [
     tone: "solid",
     size: "s",
     by: "Claude via MCP",
+    at: "live",
     hideHeader: true,
-    body: <WidgetProgress value={6} max={7} label="Promos activated" valueText="6/7" caption="Promos activated" />,
+    body: (
+      <WidgetProgress
+        value={6}
+        max={7}
+        label="Promos activated"
+        valueText="6"
+        suffix="/7"
+        caption={<WidgetCaption title="Promos" detail="activated" className="pt-1" />}
+        className="mt-1"
+      />
+    ),
   },
 ]
 
@@ -393,10 +378,16 @@ interface Summary {
   visual?: ReactNode
 }
 
-const deviceIcons = [
+const deviceDots = [
   { id: "pixel", label: "Pixel-ish 6.1″, online", icon: <Smartphone />, on: true },
   { id: "daily", label: "Daily, online", icon: <Smartphone />, on: true },
   { id: "tablet", label: "Tablet 11″, stopped", icon: <Tablet />, on: false },
+]
+
+const inboxIcons = [
+  { id: "shield", icon: <ShieldCheck /> },
+  { id: "key", icon: <KeyRound /> },
+  { id: "chat", icon: <MessageCircle /> },
 ]
 
 const summaries: Summary[] = [
@@ -408,39 +399,18 @@ const summaries: Summary[] = [
     caption: "of 3 running",
     accent: "ok",
     tone: "tint",
-    visual: (
-      <span className="flex gap-1">
-        {deviceIcons.map((d) => (
-          <span
-            key={d.id}
-            title={d.label}
-            className={
-              d.on
-                ? "grid size-6 place-items-center rounded-sm bg-ok-soft text-ok [&_svg]:size-3.5"
-                : "grid size-6 place-items-center rounded-sm bg-muted text-muted-foreground [&_svg]:size-3.5"
-            }
-          >
-            {d.icon}
-          </span>
-        ))}
-      </span>
-    ),
+    visual: <WidgetDeviceDots devices={deviceDots} />,
   },
   {
     id: "agent",
     label: "Agents",
     icon: <Bot />,
-    value: "2",
+    value: "4",
     caption: "working now",
     accent: "agent",
     tone: "solid",
     visual: (
-      <WidgetChart
-        kind="spark"
-        values={[2, 3, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9]}
-        label="Agent runs today"
-        className="h-8 w-20"
-      />
+      <WidgetChart values={[2, 3, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9]} label="Agent runs today" className="h-8.5 w-24" />
     ),
   },
   {
@@ -452,9 +422,7 @@ const summaries: Summary[] = [
     accent: "primary",
     tone: "plain",
     bad: true,
-    visual: (
-      <WidgetChart kind="bar" values={[3, 5, 2, 4, 6, 1, 3, 5, 2, 4]} label="Task runs per hour" className="h-8 w-20" />
-    ),
+    visual: <WidgetMiniBars values={[3, 5, 2, 4, 6, 1, 3, 5, 2, 4]} alert={5} label="Task runs per hour, one failed" />,
   },
   {
     id: "inbox",
@@ -464,18 +432,7 @@ const summaries: Summary[] = [
     caption: "need you",
     accent: "warn",
     tone: "tint",
-    visual: (
-      <span aria-hidden className="flex -space-x-1.5 rtl:space-x-reverse">
-        {[<ShieldCheck key="s" />, <KeyRound key="k" />, <MessageCircle key="m" />].map((icon) => (
-          <span
-            key={icon.key}
-            className="grid size-6 place-items-center rounded-sm bg-surface text-warn shadow-raise [&_svg]:size-3.5"
-          >
-            {icon}
-          </span>
-        ))}
-      </span>
-    ),
+    visual: <WidgetIconStack icons={inboxIcons} />,
   },
   {
     id: "backups",
@@ -485,7 +442,7 @@ const summaries: Summary[] = [
     caption: "all devices ok",
     accent: "ok",
     tone: "plain",
-    visual: <Check aria-hidden className="size-6 text-ok" />,
+    visual: <WidgetRing value={100} label="All devices backed up" className="size-8" />,
   },
 ]
 
@@ -493,7 +450,7 @@ const needs = [
   {
     id: "n1",
     icon: <ShieldCheck />,
-    tone: "bg-agent-soft text-agent",
+    tone: "text-agent inset-ring-agent/25",
     title: "Allow a payment step?",
     from: "Built-in agent",
     time: "14:12",
@@ -501,7 +458,7 @@ const needs = [
   {
     id: "n2",
     icon: <KeyRound />,
-    tone: "bg-primary-soft text-primary",
+    tone: "text-primary inset-ring-primary/25",
     title: "Which coupon code should I use?",
     from: "Claude via MCP",
     time: "14:03",
@@ -509,7 +466,7 @@ const needs = [
   {
     id: "n3",
     icon: <MessageCircle />,
-    tone: "bg-ok-soft text-ok",
+    tone: "text-ok inset-ring-ok/25",
     title: "Mira: Are we still on for dinner tonight?",
     from: "Chatterly",
     time: "14:05",
@@ -578,42 +535,47 @@ const today: CalendarEvent[] = [
 
 function SectionTitle({ id, children, side }: { id?: string; children: ReactNode; side?: ReactNode }) {
   return (
-    <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      <h2 id={id} className="min-w-0 flex-1 truncate text-sm font-semibold">
+    <div className="flex min-h-6 min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+      <h2 id={id} className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">
         {children}
       </h2>
-      {side && <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">{side}</span>}
+      {side && (
+        <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">{side}</span>
+      )}
     </div>
   )
 }
 
 function SummaryRow() {
   return (
-    <section aria-label="Summary" className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3.5">
+    <section aria-label="Summary" className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3.5">
       {summaries.map((s) => (
-        <WidgetCard key={s.id} title={s.label} icon={s.icon} accent={s.accent} tone={s.tone}>
-          <div className="mt-1.5 flex min-w-0 items-end justify-between gap-2">
-            <span className="min-w-0 truncate text-3xl leading-none font-semibold tracking-tight tabular-nums">
-              {s.value}
-            </span>
-            {s.visual}
-          </div>
-          <p className={s.bad ? "mt-1 text-xs font-medium text-danger" : "mt-1 text-xs text-(--wa-muted)"}>
-            {s.caption}
-          </p>
-        </WidgetCard>
+        <WidgetSummary
+          key={s.id}
+          title={s.label}
+          icon={s.icon}
+          value={s.value}
+          caption={s.caption}
+          captionTone={s.bad ? "danger" : "muted"}
+          visual={s.visual}
+          accent={s.accent}
+          tone={s.tone}
+          onClick={fn()}
+        />
       ))}
     </section>
   )
 }
 
 const bellIcon = <Bell />
-const needsBadge = (
-  <Tag tone="agent" size="sm" className="tabular-nums">
-    {needs.length}
-  </Tag>
+const needsCount = (
+  <CountBadge
+    count={needs.length}
+    label={`${needs.length} need you`}
+    tone="agent"
+    className="ms-auto min-w-5 px-1.75"
+  />
 )
-const onlineDot = <StatusDot status="ok" label="Online" />
 const emptyIcon = <LayoutGrid />
 const askButton = (
   <Button variant="agent" onClick={fn()}>
@@ -629,90 +591,141 @@ const calendarButton = (
 
 function NeedsYou() {
   return (
-    <WidgetCard title="Needs you" icon={bellIcon} accent="agent" tone="tint" badge={needsBadge}>
-      <ul className="mt-2 grid min-w-0 gap-1">
+    <WidgetCard title="Needs you" icon={bellIcon} accent="agent" tone="tint" aside={needsCount} className="gap-1.5">
+      <ul className="-mx-1.5 mt-1 grid min-w-0 gap-1">
         {needs.map((n) => (
           <li key={n.id} className="min-w-0">
-            <Button
-              variant="ghost"
-              className="h-auto w-full min-w-0 justify-start gap-2.5 px-2 py-1.5 text-start"
+            <button
+              type="button"
               onClick={fn()}
+              className="squircle grid min-h-12 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-2xl p-1.5 text-start not-disabled:hover:bg-surface/60"
             >
-              <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-md ${n.tone}`}>
+              <span
+                aria-hidden
+                className={`squircle grid size-7.5 place-items-center rounded-lg bg-surface inset-ring-[0.5px] [&_svg]:size-3.5 ${n.tone}`}
+              >
                 {n.icon}
               </span>
-              <span className="grid min-w-0 flex-1 leading-tight">
-                <span className="truncate text-sm font-medium" dir="auto" title={n.title}>
+              <span className="grid min-w-0 leading-tight">
+                <span className="truncate text-body font-medium" dir="auto" title={n.title}>
                   {n.title}
                 </span>
-                <span className="truncate text-xs font-normal text-muted-foreground">{n.from}</span>
+                <span className="truncate text-label text-muted-foreground">{n.from}</span>
               </span>
-              <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">{n.time}</span>
-            </Button>
+              <span className="self-start pt-1 text-2xs text-muted-foreground tabular-nums">{n.time}</span>
+            </button>
           </li>
         ))}
       </ul>
-      <Button variant="ghost" size="sm" className="mt-1 self-start" onClick={fn()}>
+      <button
+        type="button"
+        onClick={fn()}
+        className="mt-0.5 inline-flex items-center gap-0.5 self-start rounded-sm py-1 text-xs font-semibold text-[color-mix(in_oklab,var(--color-agent)_80%,var(--color-foreground))] [&_svg]:size-3.5 rtl:[&_svg]:-scale-x-100"
+      >
         Open Inbox
-        <ChevronRight aria-hidden className="rtl:-scale-x-100" />
-      </Button>
+        <ChevronRight aria-hidden />
+      </button>
     </WidgetCard>
   )
 }
 
+const onlineDot = <StatusDot status="ok" label="Online" />
+
 function ServerCard({ server }: { server: Server }) {
-  const ramShare = server.ramUsed / server.ramTotal
-  const diskShare = server.diskUsed / server.diskTotal
-  const role = useMemo(() => <Tag size="sm">{server.role}</Tag>, [server.role])
+  const role = useMemo(() => <Tag>{server.role}</Tag>, [server.role])
+  const up = useMemo(
+    () => <span className="pe-1.5 pt-1.5 text-2xs text-muted-foreground tabular-nums">up {server.up}</span>,
+    [server.up],
+  )
   return (
-    <WidgetCard title={server.name} icon={onlineDot} accent="primary" badge={role}>
-      <p className="text-2xs text-muted-foreground tabular-nums">up {server.up}</p>
-      <div className="mt-1 flex min-w-0 items-baseline justify-between gap-2">
-        <WidgetStat value={`${server.cpuNow}%`} unit="CPU" className="mt-0" />
+    <WidgetCard title={server.name} icon={onlineDot} mono aside={role} badge={up} className="gap-1.5 pb-3">
+      <div className="flex min-w-0 items-baseline justify-between gap-2">
+        <WidgetStat value={`${server.cpuNow}%`} unit="CPU" />
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{server.temp}</span>
       </div>
-      <WidgetChart kind="spark" values={server.cpu} label={`CPU load on ${server.name}`} className="h-11" />
-      <div className="mt-2 grid min-w-0 grid-cols-2 gap-3">
-        <div className="grid min-w-0 gap-1 text-xs">
-          <span className="text-muted-foreground">Memory</span>
-          <span className="tabular-nums">
-            {server.ramUsed.toFixed(1)}
-            <span className="text-muted-foreground"> / {server.ramTotal} GB</span>
-          </span>
-          <Meter value={ramShare} max={1} label={`Memory on ${server.name}`} tone="agent" />
-        </div>
-        <div className="grid min-w-0 gap-1 text-xs">
-          <span className="text-muted-foreground">Disk</span>
-          <span className="tabular-nums">
-            {server.diskUsed}
-            <span className="text-muted-foreground"> / {server.diskTotal} GB</span>
-          </span>
-          <Meter value={diskShare} max={1} label={`Disk on ${server.name}`} thresholds={{ warn: 0.75 }} />
-        </div>
+      <WidgetChart
+        values={server.cpu}
+        label={`CPU load on ${server.name}`}
+        className="-mx-3.5 h-11 min-h-0 flex-none"
+      />
+      <div className="mt-1 grid min-w-0 grid-cols-2 gap-3">
+        <Usage
+          label="Memory"
+          used={server.ramUsed.toFixed(1)}
+          total={`${server.ramTotal} GB`}
+          share={server.ramUsed / server.ramTotal}
+          tone="agent"
+          meterLabel={`Memory on ${server.name}`}
+        />
+        <Usage
+          label="Disk"
+          used={String(server.diskUsed)}
+          total={`${server.diskTotal} GB`}
+          share={server.diskUsed / server.diskTotal}
+          meterLabel={`Disk on ${server.name}`}
+        />
       </div>
-      <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums [&_svg]:size-3.5">
-        <span className="flex items-center gap-1" title="Devices">
+      <p className="mt-1 flex min-w-0 flex-wrap gap-1.5 text-label text-muted-foreground tabular-nums [&_svg]:size-3.5">
+        <span className="flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2" title="Devices">
           <Smartphone aria-label="Devices" />
           {server.devices}
         </span>
-        <span className="flex items-center gap-1" title="Agents">
+        <span className="flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2" title="Agents">
           <Bot aria-label="Agents" />
           {server.agents}
         </span>
-        <span className="flex items-center gap-1" title="Network">
+        <span className="flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2" title="Network">
           <Globe aria-label="Network" />
           {server.net}
         </span>
       </p>
       {server.warn && (
-        <Button variant="ghost" size="sm" className="mt-2 w-full justify-start bg-warn-soft text-warn" onClick={fn()}>
+        <button
+          type="button"
+          onClick={fn()}
+          className="squircle mt-1 flex min-w-0 items-center gap-1.5 rounded-xl bg-warn-soft px-2.5 py-2 text-start text-xs text-warn shadow-raise [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&>svg:last-child]:-scale-x-100"
+        >
           <TriangleAlert aria-hidden />
-          <span className="min-w-0 flex-1 truncate text-start">{server.warn}</span>
-          <span className="font-semibold">Clean up</span>
-          <ChevronRight aria-hidden className="rtl:-scale-x-100" />
-        </Button>
+          <span className="min-w-0 flex-1 truncate">{server.warn}</span>
+          <b className="font-semibold">Clean up</b>
+          <ChevronRight aria-hidden />
+        </button>
       )}
     </WidgetCard>
+  )
+}
+
+function Usage({
+  label,
+  used,
+  total,
+  share,
+  tone,
+  meterLabel,
+}: {
+  label: string
+  used: string
+  total: string
+  share: number
+  tone?: "agent"
+  meterLabel: string
+}) {
+  return (
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-1.5 gap-y-1 text-2xs">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="justify-self-end truncate text-xs font-semibold tabular-nums">
+        {used}
+        <span className="text-2xs font-normal text-muted-foreground"> / {total}</span>
+      </span>
+      <Meter
+        value={share}
+        max={1}
+        label={meterLabel}
+        tone={tone}
+        thresholds={tone ? undefined : { warn: 0.75 }}
+        className="col-span-2"
+      />
+    </div>
   )
 }
 
@@ -748,8 +761,12 @@ function HomeWidget({
       tone={look.tone}
       size={look.size}
       hideHeader={spec.hideHeader}
+      flush={spec.flush}
+      maker={spec.by === "You" ? undefined : spec.by}
+      updated={spec.at}
       aria-label={`${spec.title}, by ${spec.by}`}
       menu={menu}
+      menuShown={arrange}
     >
       {spec.body}
     </WidgetCard>
@@ -766,7 +783,7 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
     () => (
       <Button
         size="sm"
-        variant={arrange ? "primary" : "secondary"}
+        variant={arrange ? "primary" : "flat"}
         aria-pressed={arrange}
         onClick={() => setArrange((a) => !a)}
       >
@@ -784,10 +801,10 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
       status={`${shown.length} widgets · ${servers.length} servers`}
       actions={arrangeButton}
     >
-      <div className="grid min-w-0 gap-6 p-5">
+      <div className="grid min-w-0 gap-4.5 px-4.5 py-4">
         <SummaryRow />
-        <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-labelledby="home-widgets" className="grid min-w-0 gap-3">
+        <div className="grid min-w-0 items-start gap-4.5 xl:grid-cols-[minmax(0,1fr)_21.25rem]">
+          <section aria-labelledby="home-widgets" className="grid min-w-0 gap-2">
             <SectionTitle id="home-widgets" side="Made by agents and you">
               Widgets
             </SectionTitle>
@@ -811,21 +828,21 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
                   />
                 ))}
                 {arrange && (
-                  <Button
-                    variant="ghost"
-                    className="h-full flex-col gap-2 rounded-3xl border-2 border-dashed border-border text-muted-foreground"
+                  <button
+                    type="button"
                     onClick={fn()}
+                    className="squircle grid min-w-0 content-center justify-items-center gap-1.5 rounded-3xl border-[1.5px] border-dashed border-border p-3.5 text-center font-medium text-muted-foreground not-disabled:hover:bg-hover [&_svg]:size-5"
                   >
                     <Plus aria-hidden />
-                    <span className="max-w-full truncate">Ask an agent for a widget</span>
-                  </Button>
+                    <span className="max-w-full">Ask an agent for a widget</span>
+                  </button>
                 )}
               </div>
             )}
           </section>
-          <aside aria-label="Today and servers" className="grid min-w-0 gap-4">
+          <aside aria-label="Today and servers" className="grid min-w-0 content-start gap-2">
             <NeedsYou />
-            <section aria-labelledby="home-servers" className="grid min-w-0 gap-3">
+            <section aria-labelledby="home-servers" className="mt-2 grid min-w-0 gap-2">
               <SectionTitle id="home-servers" side={`${servers.length} connected`}>
                 Servers
               </SectionTitle>
@@ -833,7 +850,7 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
                 <ServerCard key={s.id} server={s} />
               ))}
             </section>
-            <section aria-labelledby="home-today" className="grid min-w-0 gap-2">
+            <section aria-labelledby="home-today" className="mt-4 grid min-w-0 gap-2">
               <SectionTitle id="home-today" side={calendarButton}>
                 Today
               </SectionTitle>

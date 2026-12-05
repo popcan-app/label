@@ -1,9 +1,12 @@
-import { Search } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react"
 import { filterCommands, maxQueryLength, type Command, type CommandGroup } from "../lib/match"
-import { dialogBox, menuItem, menuLabel, menuShortcut, scrim } from "../lib/overlay"
+import { dialogBox, menuLabel, scrim } from "../lib/overlay"
 import { cn } from "../lib/utils"
+import { Kbd } from "./kbd"
+
+const paletteItem =
+  "group/palette-item flex min-h-8 min-w-0 items-center gap-2.5 rounded-md px-2.5 text-sm outline-none select-none data-highlighted:bg-primary data-highlighted:text-primary-foreground data-disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-highlighted:[&>svg]:text-current"
 
 export interface PaletteCommand extends Command {
   description?: string
@@ -52,8 +55,7 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
 
   return (
     <div data-slot="command-palette-body" className="flex min-h-0 flex-col">
-      <div className="flex min-h-11 items-center gap-2 border-b border-border px-3 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground">
-        <Search aria-hidden />
+      <div className="flex min-h-11.5 items-center border-b border-border">
         <input
           role="combobox"
           aria-label={label}
@@ -72,14 +74,14 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
             setActive(0)
           }}
           onKeyDown={onKeyDown}
-          className="min-h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+          className="min-h-11.5 min-w-0 flex-1 bg-transparent px-4 text-[length:calc(var(--text-base)*1.07)] outline-none placeholder:text-muted-foreground/75"
         />
       </div>
       <div
         id={listId}
         role="listbox"
         aria-label={label}
-        className="max-h-[min(60dvh,26rem)] min-h-0 overflow-y-auto p-1 [scrollbar-width:thin]"
+        className="max-h-[min(60dvh,21.25rem)] min-h-0 overflow-y-auto p-1.5 [scrollbar-width:thin]"
       >
         {visible.length === 0 && (
           <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]">
@@ -103,7 +105,7 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
                   data-slot="command-palette-item"
                   data-highlighted={isActive ? "" : undefined}
                   data-disabled={item.disabled ? "" : undefined}
-                  className={menuItem}
+                  className={paletteItem}
                   onPointerMove={() => {
                     if (item.disabled) return
                     const index = flat.findIndex((entry) => entry.id === item.id)
@@ -119,12 +121,19 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
                       {item.label}
                     </span>
                     {item.description && (
-                      <span className="truncate text-2xs text-muted-foreground" dir="auto">
+                      <span
+                        className="truncate text-label text-muted-foreground group-data-highlighted/palette-item:text-current group-data-highlighted/palette-item:opacity-80"
+                        dir="auto"
+                      >
                         {item.description}
                       </span>
                     )}
                   </span>
-                  {item.shortcut && <span className={menuShortcut}>{item.shortcut}</span>}
+                  {item.shortcut && (
+                    <Kbd className="group-data-highlighted/palette-item:bg-primary-foreground/18 group-data-highlighted/palette-item:text-current">
+                      {item.shortcut}
+                    </Kbd>
+                  )}
                 </div>
               )
             })}
@@ -165,7 +174,11 @@ function CommandPalette({
         <DialogPrimitive.Content
           data-slot="command-palette"
           aria-describedby={undefined}
-          className={cn(dialogBox, "mt-[12dvh] mb-auto max-w-xl", className)}
+          className={cn(
+            dialogBox,
+            "mt-[14dvh] mb-auto max-w-140 rounded-2xl bg-popover/90 inset-ring-border/80 backdrop-blur-glass backdrop-saturate-150",
+            className,
+          )}
         >
           <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
           <PaletteBody

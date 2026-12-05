@@ -12,6 +12,7 @@ export interface PromptOption {
   label: string
   description?: string
   mono?: boolean
+  icon?: ReactNode
 }
 
 export type PromptAnswer = { kind: "option"; value: string } | { kind: "custom"; text: string }
@@ -31,8 +32,11 @@ function fromRadio(radio: string): PromptChoice {
   return null
 }
 
+export type OptionPromptVariant = "choose" | "instant"
+
 export interface OptionPromptProps extends Omit<ComponentProps<"form">, "onSubmit" | "children"> {
   label: string
+  variant?: OptionPromptVariant
   options: readonly PromptOption[]
   maxOptions?: number
   choice?: PromptChoice
@@ -61,6 +65,7 @@ function optionKey(option: PromptOption) {
 
 function OptionPrompt({
   label,
+  variant = "choose",
   options,
   maxOptions = 12,
   choice,
@@ -99,6 +104,82 @@ function OptionPrompt({
 
   const card =
     "relative flex min-h-10 min-w-0 items-start gap-2.5 rounded-lg bg-surface px-3 py-2 text-start shadow-raise inset-ring inset-ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=checked]:bg-primary-soft data-[state=checked]:inset-ring-2 data-[state=checked]:inset-ring-primary disabled:opacity-45 not-disabled:hover:bg-hover data-[state=checked]:not-disabled:hover:bg-primary-soft"
+
+  if (variant === "instant") {
+    return (
+      <form
+        data-slot="option-prompt"
+        data-variant="instant"
+        aria-busy={submitting || undefined}
+        onSubmit={(event) => event.preventDefault()}
+        className={cn("grid min-w-0 gap-2", className)}
+        {...props}
+      >
+        <div
+          role="group"
+          data-slot="option-prompt-options"
+          aria-label={label}
+          aria-describedby={
+            [hasError ? ids.error : null, showReason ? ids.reason : null].filter(Boolean).join(" ") || undefined
+          }
+          className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-2"
+        >
+          {shown.map((option) => {
+            const text = displayText(option.label, 200).text
+            const description = option.description ? displayText(option.description, 400).text : ""
+            return (
+              <button
+                key={option.value}
+                type="button"
+                data-slot="option-prompt-option"
+                disabled={disabled || submitting}
+                onClick={() => onSubmit({ kind: "option", value: option.value })}
+                className="squircle relative flex min-h-10 min-w-0 items-center gap-2 rounded-xl bg-surface px-3 py-2.5 text-start shadow-raise inset-ring inset-ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-45 not-disabled:hover:bg-hover [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+              >
+                {option.icon}
+                <span className="grid min-w-0 gap-0.5">
+                  <span className={cn("min-w-0 truncate text-sm", option.mono && "font-mono")} title={text} dir="auto">
+                    {text}
+                  </span>
+                  {description && (
+                    <span className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]" dir="auto">
+                      {description}
+                    </span>
+                  )}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        {hidden > 0 && (
+          <p data-slot="option-prompt-hidden" className="min-w-0 text-xs text-muted-foreground tabular-nums">
+            {hiddenLabel(hidden)}
+          </p>
+        )}
+        <div aria-live="polite" className="empty:hidden">
+          {hasError && (
+            <p
+              id={ids.error}
+              data-slot="option-prompt-error"
+              className="flex min-w-0 items-start gap-1 text-xs text-danger [overflow-wrap:anywhere]"
+            >
+              <CircleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
+              <span className="min-w-0">{error}</span>
+            </p>
+          )}
+        </div>
+        {showReason && (
+          <p
+            id={ids.reason}
+            data-slot="option-prompt-reason"
+            className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]"
+          >
+            {disabledReason}
+          </p>
+        )}
+      </form>
+    )
+  }
 
   return (
     <form

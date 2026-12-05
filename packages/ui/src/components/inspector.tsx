@@ -15,13 +15,13 @@ function InspectorGroup({ title, action, className, children, ...props }: Inspec
     <section
       data-slot="inspector-group"
       aria-labelledby={title ? titleId : undefined}
-      className={cn("grid min-w-0 gap-2 border-b border-border px-4 py-3 last:border-b-0", className)}
+      className={cn("grid min-w-0 gap-1.5 px-4.5 pt-3.5 first:pt-4.5 last:pb-4", className)}
       {...props}
     >
       {(title || action) && (
-        <div className="flex min-h-6 min-w-0 items-center gap-2">
+        <div data-slot="inspector-group-title" className="mx-1 flex min-h-5 min-w-0 items-center gap-2">
           {title && (
-            <h2 id={titleId} className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">
+            <h2 id={titleId} className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">
               {title}
             </h2>
           )}
@@ -34,7 +34,26 @@ function InspectorGroup({ title, action, className, children, ...props }: Inspec
 }
 
 function KeyValueList({ className, ...props }: ComponentProps<"dl">) {
-  return <dl data-slot="key-value-list" className={cn("grid min-w-0 gap-1.5", className)} {...props} />
+  return (
+    <dl
+      data-slot="key-value-list"
+      className={cn("grid min-w-0 rounded-lg border border-border bg-surface empty:hidden", className)}
+      {...props}
+    />
+  )
+}
+
+function InspectorBox({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="inspector-box"
+      className={cn(
+        "grid min-w-0 rounded-lg border border-border bg-surface empty:hidden *:min-h-8.5 *:px-2.5 *:py-2 *:not-first:border-t *:not-first:border-border",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export interface KeyValueRowProps extends Omit<ComponentProps<"div">, "children"> {
@@ -47,11 +66,20 @@ function KeyValueRow({ label, value, mono = false, className, ...props }: KeyVal
   return (
     <div
       data-slot="key-value-row"
-      className={cn("grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-3 text-sm", className)}
+      className={cn(
+        "flex min-h-8.5 min-w-0 items-center justify-between gap-2.5 px-2.5 py-1 text-sm not-first:border-t not-first:border-border",
+        className,
+      )}
       {...props}
     >
-      <dt className="min-w-0 truncate text-muted-foreground">{label}</dt>
-      <dd className={cn("min-w-0 text-end [overflow-wrap:anywhere]", mono && "font-mono text-xs")} dir="auto">
+      <dt className="min-w-0 truncate text-muted-foreground" title={typeof label === "string" ? label : undefined}>
+        {label}
+      </dt>
+      <dd
+        className={cn("min-w-6 shrink-[100] truncate text-end", mono && "font-mono text-xs")}
+        dir="auto"
+        title={typeof value === "string" ? value : undefined}
+      >
         {value}
       </dd>
     </div>
@@ -91,4 +119,4 @@ function SegmentedRow({ label, description, options, className, ...props }: Segm
   )
 }
 
-export { InspectorGroup, KeyValueList, KeyValueRow, SegmentedRow, SwitchRow }
+export { InspectorBox, InspectorGroup, KeyValueList, KeyValueRow, SegmentedRow, SwitchRow }

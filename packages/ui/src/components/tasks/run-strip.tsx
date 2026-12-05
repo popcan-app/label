@@ -10,13 +10,13 @@ export interface RunStripRun {
 }
 
 const barTone: Record<TaskStatus, string> = {
-  done: "h-2/3 bg-ok",
+  done: "h-full bg-ok",
   failed: "h-full bg-danger",
-  running: "h-full bg-agent opacity-80 motion-safe:animate-pulse",
+  running: "h-full bg-agent motion-safe:animate-pulse",
   waiting: "h-full bg-warn",
-  queued: "h-1/3 bg-muted-foreground/40",
-  cancelled: "h-1/3 bg-muted-foreground/40",
-  skipped: "h-1/3 bg-border",
+  queued: "h-1/2 bg-muted-foreground/40",
+  cancelled: "h-1/2 bg-muted-foreground/40",
+  skipped: "h-1/2 bg-border",
 }
 
 export interface RunStripProps extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
@@ -67,7 +67,7 @@ function RunStrip({
               className="grid size-6 shrink-0 items-end justify-center rounded-xs pb-1 outline-none not-disabled:hover:bg-hover aria-pressed:bg-selected focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span aria-hidden className="flex h-4 items-end">
-                <span className={cn("block w-1.5 rounded-xs", barTone[run.status])} />
+                <span className={cn("block w-1.25 rounded-xs", barTone[run.status])} />
               </span>
             </button>
           </Tooltip>
@@ -90,7 +90,7 @@ function RunStrip({
           key={run.id}
           data-slot="run-strip-run"
           data-status={run.status}
-          className={cn("block w-1.5 shrink-0 rounded-xs", barTone[run.status])}
+          className={cn("block w-1.25 shrink-0 rounded-xs", barTone[run.status])}
         />
       ))}
     </div>

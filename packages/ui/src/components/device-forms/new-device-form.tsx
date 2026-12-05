@@ -34,6 +34,8 @@ export interface NewDeviceText {
   name: string
   namePlaceholder: string
   mode: string
+  eco: string
+  ecoDescription: string
   alwaysOn: string
   alwaysOnDescription: string
   onDemand: string
@@ -49,6 +51,8 @@ export const defaultNewDeviceText: NewDeviceText = {
   name: "Name",
   namePlaceholder: "My device",
   mode: "Mode",
+  eco: "Eco",
+  ecoDescription: "Sleeps when idle and streams at a lower frame rate.",
   alwaysOn: "Always on",
   alwaysOnDescription: "Runs all the time and comes back after the server restarts.",
   onDemand: "On demand",
@@ -60,7 +64,7 @@ export const defaultNewDeviceText: NewDeviceText = {
   cancel: "Cancel",
 }
 
-const modes: readonly DeviceMode[] = ["on-demand", "always-on"]
+const modes: readonly DeviceMode[] = ["eco", "on-demand", "always-on"]
 
 const maxSegmentedVersions = 4
 
@@ -99,6 +103,7 @@ function NewDeviceForm({
   const [values, setValues] = useControllable(value, defaultValue ?? emptyNewDevice(versions), onValueChange)
   const update = (patch: Partial<NewDeviceValues>) => setValues({ ...values, ...patch })
   const modeText: Record<DeviceMode, { label: string; description: string }> = {
+    eco: { label: text.eco, description: text.ecoDescription },
     "always-on": { label: text.alwaysOn, description: text.alwaysOnDescription },
     "on-demand": { label: text.onDemand, description: text.onDemandDescription },
   }

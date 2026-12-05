@@ -140,7 +140,7 @@ function HostList({
       ) : (
         <ul
           data-slot="host-list-items"
-          className="grid min-w-0 divide-y divide-border rounded-lg bg-surface shadow-raise"
+          className="grid min-w-0 divide-y divide-border rounded-lg border border-border bg-surface"
         >
           {shown.map((host) => (
             <li key={host} data-slot="host-list-item" className="flex min-h-8 min-w-0 items-center gap-2 ps-3 pe-1">

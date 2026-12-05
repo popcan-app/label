@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { ActionForm } from "./action-form"
 import type { ActionField } from "./action-form-values"
 import { DevicePicker, type PickableDevice } from "./device-picker"
-import { WalletFace } from "./wallet-face"
+import { WalletFace, WalletStamps } from "./wallet-face"
 import {
   WidgetButton,
   WidgetCard,
@@ -20,6 +20,8 @@ import {
 } from "./widget-card"
 import { WidgetChart } from "./widget-chart"
 import { WidgetCode } from "./widget-code"
+import { WidgetDeviceDots, WidgetIconStack, WidgetMiniBars, WidgetSummary } from "./widget-summary"
+import { WidgetCaption, WidgetCta, WidgetGallery, WidgetRing, WidgetShortcuts } from "./widget-tiles"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
@@ -76,6 +78,46 @@ describe("WidgetCard", () => {
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("<script")
     expect(markup).toContain("&lt;script&gt;")
+  })
+})
+
+const budgetRing = <WidgetProgress variant="mini" value={59} label="Monthly budget used" />
+
+describe("usage tiles", () => {
+  test("a tile card is tall, spaced and keeps its header text-label", () => {
+    const markup = html(
+      <WidgetCard title="Monthly budget" tone="tint" accent="primary" tile>
+        <WidgetStat variant="tile" value="59%" caption="$14.82 of $25.00" aside={budgetRing} />
+      </WidgetCard>,
+    )
+    expect(markup).toContain('data-tile="true"')
+    expect(markup).toContain("min-h-29.5 justify-between")
+    expect(markup).toContain("p-3.5")
+    expect(markup).toMatch(/data-slot="widget-card-header" class="[^"]*text-label/)
+    expect(markup).toContain('data-variant="tile"')
+    expect(markup).toContain("text-[1.875rem]")
+    expect(markup).toContain('data-slot="widget-stat-aside"')
+    expect(markup.indexOf("59%")).toBeLessThan(markup.indexOf('data-slot="widget-stat-aside"'))
+  })
+
+  test("the mini ring is a 32px meter with clamped values", () => {
+    const mini = html(<WidgetProgress variant="mini" value={140} label="Budget" valueText="140%" />)
+    expect(mini).toContain('data-slot="widget-progress"')
+    expect(mini).toContain('data-variant="mini"')
+    expect(mini).toContain('role="meter"')
+    expect(mini).toContain('aria-label="Budget"')
+    expect(mini).toContain('aria-valuenow="100"')
+    expect(mini).toContain('aria-valuetext="140%"')
+    expect(mini).toContain("size-8")
+    expect(mini).not.toContain("<svg")
+    expect(html(<WidgetProgress variant="mini" value={Number.NaN} max={0} label="L" />)).toContain('aria-valuemax="0"')
+  })
+
+  test("the plain stat keeps the 34px widget value and no aside", () => {
+    const markup = html(<WidgetStat value="18,450" />)
+    expect(markup).toContain('data-variant="widget"')
+    expect(markup).toContain("text-[2.125rem]")
+    expect(markup).not.toContain("widget-stat-aside")
   })
 })
 
@@ -159,7 +201,7 @@ describe("WalletFace", () => {
   test("masks the number and names it for screen readers", () => {
     const markup = html(<WalletFace name="Greenleaf" number="GL 4400 1234 5678" tone="agent" />)
     expect(markup).toContain('data-slot="wallet-face"')
-    expect(markup).toContain("bg-agent")
+    expect(markup).toContain("--color-agent")
     expect(markup).toContain("•••• 5678")
     expect(markup).not.toContain("4400")
     expect(markup).toContain("Number ending in 5678")
@@ -266,5 +308,88 @@ describe("ActionForm", () => {
     )
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("<script")
+  })
+})
+
+const menuButton = <button type="button">M</button>
+const asideText = <span>Primary</span>
+
+describe("WidgetCard corner", () => {
+  test("maker mark is named and the menu hides until hover unless shown", () => {
+    const markup = html(<WidgetCard title="T" maker="Built-in agent" updated="14:03" menu={menuButton} />)
+    expect(markup).toContain('aria-label="Made by Built-in agent, updated 14:03"')
+    expect(markup).toContain('data-slot="widget-card-menu-button"')
+    expect(markup).not.toContain('data-shown="true"')
+    expect(html(<WidgetCard title="T" menu="m" menuShown />)).toContain('data-shown="true"')
+  })
+
+  test("flush drops padding and surface, aside renders in the header", () => {
+    const markup = html(<WidgetCard title="T" flush aside={asideText} mono />)
+    expect(markup).toContain("p-0")
+    expect(markup).toContain("bg-transparent")
+    expect(markup).toContain("Primary")
+    expect(markup).toContain("font-mono")
+  })
+})
+
+describe("tiles", () => {
+  test("cta is a real button with its label", () => {
+    const markup = html(<WidgetCta icon="i" text="Scan the QR" action="Scan" onAction={noop} />)
+    expect(markup).toMatch(/<button type="button"/)
+    expect(markup).toContain("Scan the QR")
+  })
+
+  test("shortcuts cap at maxItems and gallery names failed shots", () => {
+    const items = Array.from({ length: 9 }, (_, i) => ({ id: `s${i}`, label: `S${i}`, icon: "i" }))
+    expect(html(<WidgetShortcuts items={items} />).match(/<button/g)?.length).toBe(4)
+    const gallery = html(<WidgetGallery items={[{ id: "g", label: "Cart", failed: true }]} failedLabel="Failed" />)
+    expect(gallery).toContain('aria-label="Cart, Failed"')
+    expect(html(<WidgetGallery items={[]} />)).not.toContain("<button")
+  })
+
+  test("ring clamps its share and caption escapes hostile text", () => {
+    expect(html(<WidgetRing value={150} label="Steps" />)).toContain("--p:100")
+    expect(html(<WidgetRing value={Number.NaN} label="Steps" />)).toContain("--p:0")
+    const caption = html(<WidgetCaption title={hostile} detail={hostile} />)
+    expect(caption).not.toContain("<script")
+  })
+})
+
+describe("summary", () => {
+  test("summary is a button and flags a bad caption", () => {
+    const markup = html(<WidgetSummary title="Tasks" value="14" caption="1 failed" captionTone="danger" />)
+    expect(markup).toMatch(/<button data-slot="widget-summary"[^>]*type="button"/)
+    expect(markup).toContain("text-danger")
+  })
+
+  test("mini bars mark the alert bar and cap their count", () => {
+    const markup = html(<WidgetMiniBars values={Array.from({ length: 60 }, (_, i) => i + 1)} alert={2} label="Runs" />)
+    expect(markup.match(/<i /g)?.length).toBe(24)
+    expect(markup.match(/bg-danger/g)?.length).toBe(1)
+    expect(html(<WidgetMiniBars values={[]} label="Runs" />)).not.toContain("<i ")
+  })
+
+  test("device dots name each device and icon stack caps", () => {
+    const dots = html(<WidgetDeviceDots devices={[{ id: "a", label: "Phone, online", icon: "p", on: true }]} />)
+    expect(dots).toContain('aria-label="Phone, online"')
+    const icons = Array.from({ length: 9 }, (_, i) => ({ id: `i${i}`, icon: "x" }))
+    expect(html(<WidgetIconStack icons={icons} max={3} />).match(/<span class/g)?.length).toBe(3)
+  })
+})
+
+describe("WalletStamps", () => {
+  test("clamps stamps and fills the earned ones", () => {
+    const markup = html(<WalletStamps have={7} of={10} label="7 of 10 stamps" />)
+    expect(markup.match(/<i /g)?.length).toBe(10)
+    expect(markup.match(/data-on/g)?.length).toBe(7)
+    expect(html(<WalletStamps have={99} of={500} label="L" />).match(/<i /g)?.length).toBe(20)
+    expect(html(<WalletStamps have={Number.NaN} of={-3} label="L" />)).not.toContain("<i ")
+  })
+
+  test("app colour sets the face colour", () => {
+    const markup = html(<WalletFace name="Greenleaf" color="green" />)
+    expect(markup).toContain('data-color="green"')
+    expect(markup).toContain("--color-app-green")
+    expect(html(<WalletFace name="Gold" color="yellow" />)).toContain("text-app-ink-dark")
   })
 })

@@ -1,4 +1,5 @@
 import {
+  AppIcon,
   ArtifactList,
   BottomPanel,
   Button,
@@ -30,7 +31,7 @@ import {
   type SkillCommit,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { CircleCheck, FolderPlus, Play, Plus, Smartphone, Store } from "lucide-react"
+import { CircleCheck, FolderPlus, Play, Plus, Smartphone } from "lucide-react"
 import { useMemo, useState } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -231,6 +232,10 @@ const problemsBody = <ProblemList label="Problems" problems={[]} empty={problems
 
 const skillsStatus = <span className="tabular-nums">TypeScript 7 · {skillCount} skills · main</span>
 
+const vaultSlug = <span className="font-mono text-xs text-foreground">greenleaf-login</span>
+
+const usedBy = <span className="text-foreground">Morning promos</span>
+
 function SkillInfo({ file }: { file: string }) {
   return (
     <>
@@ -242,9 +247,9 @@ function SkillInfo({ file }: { file: string }) {
         </KeyValueList>
       </InspectorGroup>
       <InspectorGroup title="Runs for">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-lg border border-border bg-surface p-2.5">
           <Tag>
-            <Store aria-hidden />
+            <AppIcon name="Greenleaf Market" size="sm" />
             <span className="min-w-0 truncate">Greenleaf Market</span>
           </Tag>
           <Tag>
@@ -259,7 +264,7 @@ function SkillInfo({ file }: { file: string }) {
       </InspectorGroup>
       <InspectorGroup title="Reads from the vault">
         <KeyValueList>
-          <KeyValueRow label="greenleaf-login" value="password" />
+          <KeyValueRow label={vaultSlug} value="password" />
         </KeyValueList>
       </InspectorGroup>
       <InspectorGroup title="Description">
@@ -271,7 +276,7 @@ function SkillInfo({ file }: { file: string }) {
       </InspectorGroup>
       <InspectorGroup title="Used by">
         <KeyValueList>
-          <KeyValueRow label="Morning promos" value="task, 08:00 daily" />
+          <KeyValueRow label={usedBy} value="task, 08:00 daily" />
         </KeyValueList>
       </InspectorGroup>
     </>
@@ -282,13 +287,8 @@ function SkillInspector({ file, side, onSide }: { file: string; side: Side; onSi
   const [message, setMessage] = useState("Skip promos that need a coupon code")
   return (
     <div className="grid min-w-0 content-start">
-      <div className="min-w-0 border-b border-border px-4 py-2">
-        <SegmentedControl
-          aria-label="Inspector"
-          value={side}
-          onValueChange={(v) => onSide(v as Side)}
-          className="w-full"
-        >
+      <div className="flex min-h-9.5 min-w-0 items-center border-b border-border px-3 py-1.5">
+        <SegmentedControl aria-label="Inspector" value={side} onValueChange={(v) => onSide(v as Side)}>
           <SegmentedControlItem value="info">Skill</SegmentedControlItem>
           <SegmentedControlItem value="art">Artifacts</SegmentedControlItem>
           <SegmentedControlItem value="git">Git</SegmentedControlItem>
@@ -297,10 +297,10 @@ function SkillInspector({ file, side, onSide }: { file: string; side: Side; onSi
       {side === "info" && <SkillInfo file={file} />}
       {side === "art" && (
         <InspectorGroup>
-          <p className="text-xs text-muted-foreground">
+          <p className="mb-1 text-sm text-muted-foreground">
             Saved between runs so an agent can see what changed when the skill breaks and fix it.
           </p>
-          <ArtifactList label="Artifacts" artifacts={artifacts} onOpen={fn()} onDownload={fn()} />
+          <ArtifactList label="Artifacts" artifacts={artifacts} onOpen={fn()} />
         </InspectorGroup>
       )}
       {side === "git" && (
@@ -362,14 +362,14 @@ function SkillsPage({
       <div className="flex h-full min-h-0 min-w-0">
         <nav
           aria-label="Skill files"
-          className="flex w-60 max-w-[40%] min-w-0 shrink-0 flex-col overflow-y-auto border-e border-border bg-sidebar"
+          className="flex w-60 max-w-[40%] min-w-0 shrink-0 flex-col overflow-y-auto border-e border-border bg-background"
         >
-          <div className="flex min-h-10 min-w-0 items-center gap-1 px-3">
-            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Skills</h2>
-            <IconButton label="New skill" onClick={fn()}>
+          <div className="sticky top-0 z-10 flex min-h-9.5 min-w-0 items-center gap-1 border-b border-border bg-background px-3 py-1.5">
+            <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">Skills</h2>
+            <IconButton label="New skill" size="sm" onClick={fn()}>
               <Plus aria-hidden />
             </IconButton>
-            <IconButton label="New folder" onClick={fn()}>
+            <IconButton label="New folder" size="sm" onClick={fn()}>
               <FolderPlus aria-hidden />
             </IconButton>
           </div>
@@ -380,7 +380,6 @@ function SkillsPage({
             onExpandedChange={setExpanded}
             selectedId={file}
             onSelect={open}
-            className="px-2 pb-2"
           />
         </nav>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -392,7 +391,7 @@ function SkillsPage({
             onClose={close}
             actions={runAction}
           />
-          <div className="min-w-0 truncate border-b border-border px-3 py-1 font-mono text-xs text-muted-foreground">
+          <div className="min-w-0 truncate border-b border-border px-3.5 py-1.5 font-mono text-2xs text-muted-foreground">
             {file.split("/").join(" › ")}
           </div>
           <CodeView key={file} label={`Source of ${file}`} value={sourceOf(file)} className="flex-1" />
@@ -400,7 +399,7 @@ function SkillsPage({
             label="Bottom panel"
             value={bottom}
             onValueChange={setBottom}
-            className="h-56 shrink-0"
+            className="h-47.5 shrink-0"
             runs={runsBody}
             output={outputBody}
             problems={problemsBody}

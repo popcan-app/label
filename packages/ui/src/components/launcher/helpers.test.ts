@@ -11,7 +11,7 @@ import {
   type LauncherSection,
 } from "./launcher-order"
 import { defaultLauncherLabels, tileActions } from "./tile-actions"
-import { appInitial, appTone, appTones, hashName } from "./tint"
+import { appColor, appColors, appInitial, appInk, appTone, appTones, hashName } from "./tint"
 
 describe("tint", () => {
   test("hash is stable and unsigned", () => {
@@ -30,6 +30,18 @@ describe("tint", () => {
   test("hash only reads a bounded prefix", () => {
     const prefix = "y".repeat(256)
     expect(hashName(`${prefix}tail-one`)).toBe(hashName(`${prefix}tail-two`))
+  })
+
+  test("colour ignores case and space, is always known and only amber and yellow take dark ink", () => {
+    expect(appColor("  Parcelo ")).toBe(appColor("parcelo"))
+    for (const name of ["", "‮", "<script>", "x".repeat(100_000), "😀"]) {
+      expect(appColors).toContain(appColor(name))
+    }
+    expect(appColors.filter((c) => appInk(c) === "dark")).toEqual(["amber", "yellow"])
+    const spread = new Set(
+      ["Greenleaf", "Parcelo", "Bankly", "Chatter", "Notes", "Files", "Maps", "Mail"].map(appColor),
+    )
+    expect(spread.size).toBeGreaterThan(4)
   })
 
   test("names spread over several tones", () => {

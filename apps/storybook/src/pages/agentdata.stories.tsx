@@ -1,15 +1,6 @@
-import {
-  ActorTag,
-  Button,
-  InspectorGroup,
-  KeyValueList,
-  KeyValueRow,
-  Meter,
-  SwitchRow,
-  type ActorKind,
-} from "@popcan/ui"
+import { ActorTag, Button, InspectorBox, InspectorGroup, Meter, SwitchRow, type ActorKind } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Archive, Bot, Brain, Code, Download, Trash2 } from "lucide-react"
+import { Archive, Code, Download, Sparkles, Trash2, type LucideIcon } from "lucide-react"
 import { fn } from "storybook/test"
 import { blob, col, DataPage, type DataPageConfig, type DataStack, type DataTable } from "./data-page"
 
@@ -30,10 +21,24 @@ function owner(
   return { id, name, description, icon, owner: actor, files: files.map(([n, size]) => ({ name: n, size })) }
 }
 
-const taskAgent = <Bot className="text-ok" />
-const taskScript = <Code className="text-ok" />
-const skill = <Code className="text-warn" />
-const memory = <Brain className="text-agent" />
+const ownerTones = {
+  task: "bg-agent-soft text-agent",
+  skill: "bg-warn-soft text-warn",
+  memory: "bg-primary-soft text-primary",
+} as const
+
+function ownerIcon(kind: keyof typeof ownerTones, Icon: LucideIcon) {
+  return (
+    <span className={`squircle-strong grid size-5 place-items-center rounded-sm-plus ${ownerTones[kind]}`}>
+      <Icon className="size-3.5" />
+    </span>
+  )
+}
+
+const taskAgent = ownerIcon("task", Sparkles)
+const taskScript = ownerIcon("task", Code)
+const skill = ownerIcon("skill", Code)
+const memory = ownerIcon("memory", Sparkles)
 
 const TASKS: Owner[] = [
   owner(
@@ -244,30 +249,37 @@ function Extra({ stack }: { stack: DataStack }) {
   return (
     <>
       <InspectorGroup title="Limits">
-        <div className="flex min-w-0 justify-between gap-2 text-xs">
-          <span className="tabular-nums">
-            {used} MB in {files} {files === 1 ? "file" : "files"}
-          </span>
-          <span className="text-muted-foreground">cap 64 MB</span>
-        </div>
-        <Meter
-          value={used}
-          max={64}
-          label="Storage used"
-          valueText={`${used} of 64 MB`}
-          thresholds={{ warn: 0.75, danger: 0.95 }}
-        />
+        <InspectorBox>
+          <div className="grid min-w-0 gap-1.5">
+            <div className="flex min-w-0 justify-between gap-2 text-xs">
+              <span className="min-w-0 truncate tabular-nums">
+                {used} MB in {files} {files === 1 ? "file" : "files"}
+              </span>
+              <span className="shrink-0 text-muted-foreground">cap 64 MB</span>
+            </div>
+            <Meter
+              value={used}
+              max={64}
+              label="Storage used"
+              valueText={`${used} of 64 MB`}
+              thresholds={{ warn: 0.75, danger: 0.95 }}
+            />
+          </div>
+        </InspectorBox>
       </InspectorGroup>
       <InspectorGroup title="Who may use it">
-        <SwitchRow label="Owner writes" defaultChecked onCheckedChange={fn()} />
-        <SwitchRow label="Owner changes the schema" defaultChecked onCheckedChange={fn()} />
-        <SwitchRow label="Other agents read" onCheckedChange={fn()} />
-        <KeyValueList>
-          <KeyValueRow label="MCP clients" value="Read-only" />
-        </KeyValueList>
+        <InspectorBox>
+          <SwitchRow label="Owner writes" defaultChecked onCheckedChange={fn()} />
+          <SwitchRow label="Owner changes the schema" defaultChecked onCheckedChange={fn()} />
+          <SwitchRow label="Other agents read" onCheckedChange={fn()} />
+          <div className="flex min-w-0 items-center justify-between gap-2.5 text-sm text-muted-foreground">
+            <span className="min-w-0 truncate">MCP clients</span>
+            <span className="shrink-0">Read-only</span>
+          </div>
+        </InspectorBox>
       </InspectorGroup>
       <InspectorGroup>
-        <div className="flex min-w-0 flex-wrap gap-2">
+        <div className="flex min-w-0 flex-wrap gap-1.5">
           <Button onClick={fn()}>
             <Download aria-hidden />
             Export

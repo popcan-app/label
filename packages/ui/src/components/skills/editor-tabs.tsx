@@ -1,4 +1,4 @@
-import { FileCode, X } from "lucide-react"
+import { File, X } from "lucide-react"
 import { useEffect, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 
@@ -83,7 +83,7 @@ function EditorTabs({
               data-slot="editor-tab"
               data-state={current ? "active" : "inactive"}
               className={cn(
-                "flex max-w-52 min-w-0 shrink-0 items-center rounded-t-md text-muted-foreground",
+                "flex max-w-56 min-w-0 shrink-0 items-center rounded-t-md text-muted-foreground",
                 current && "bg-surface text-foreground inset-ring inset-ring-border",
               )}
             >
@@ -93,7 +93,7 @@ function EditorTabs({
                 data-id={tab.id}
                 aria-current={current ? "page" : undefined}
                 title={tab.title ?? tab.label}
-                className="flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-t-md ps-2.5 pe-1 outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_svg]:size-3.5 [&_svg]:shrink-0"
+                className="flex min-h-7.5 max-w-50 min-w-0 flex-1 items-center gap-1.5 rounded-t-md ps-2.5 pe-1 outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_svg]:size-3.5 [&_svg]:shrink-0"
                 onClick={() => onValueChange?.(tab.id)}
                 onKeyDown={(event) => {
                   if (onClose && event.key === "Delete") {
@@ -102,7 +102,7 @@ function EditorTabs({
                   }
                 }}
               >
-                <FileCode aria-hidden />
+                <File aria-hidden />
                 <span dir="auto" className="min-w-0 truncate font-mono text-xs">
                   {tab.label}
                 </span>

@@ -46,6 +46,17 @@ const roots: StorageRoot[] = [
 ]
 
 describe("StorageTree", () => {
+  test("a root tone tints its icon", () => {
+    const tinted = [
+      { id: "shared", label: "Shared folder", icon: <i />, tone: "primary" as const },
+      { id: "x", label: "X", icon: <i /> },
+    ]
+    const markup = html(<StorageTree label="Storage" roots={tinted} onSelect={noop} />)
+    expect(markup).toContain('data-tone="primary"')
+    expect(markup).toContain('data-tone="muted"')
+    expect(markup).toContain("bg-primary-soft")
+  })
+
   test("expands the selected root, hides system folders and shows usage", () => {
     const markup = html(<StorageTree label="Storage" roots={roots} selected={{ rootId: "shared" }} onSelect={noop} />)
     expect(markup).toContain('<nav data-slot="storage-tree" aria-label="Storage"')
@@ -179,6 +190,14 @@ describe("FileGrid", () => {
     expect(markup).toContain('alt=""')
     expect(markup).toContain(">Folder<")
     expect(markup.match(/role="checkbox"/g)?.length).toBe(4)
+  })
+
+  test("checkboxes stay hidden until hover, focus or a checked cell", () => {
+    const markup = html(
+      <FileGrid label="Files" entries={entries} now={now} checkedIds={["d1"]} onCheckedIdsChange={noop} />,
+    )
+    expect(markup.match(/opacity-0 group-hover\/cell:opacity-100 focus-within:opacity-100/g)?.length).toBe(3)
+    expect(markup.match(/focus-within:opacity-100 opacity-100/g)?.length).toBe(1)
   })
 
   test("generates a placeholder without a source", () => {

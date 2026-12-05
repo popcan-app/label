@@ -12,7 +12,7 @@ function history(seed: number): BackupAttempt[] {
     const k = (index * 7 + seed * 3) % 11
     if (k === 0) return null
     if (k === 1) return { day: today - 29 + index, status: "failed" }
-    return { day: today - 29 + index, status: "ok" }
+    return { day: today - 29 + index, status: "ok", weekly: index % 7 === 2 }
   }).filter((attempt): attempt is BackupAttempt => attempt !== null)
 }
 
@@ -21,7 +21,7 @@ const mixed: BackupAttempt[] = [...history(5), { day: today, status: "running" }
 const meta = {
   title: "Components/Backups/BackupStrip",
   component: BackupStrip,
-  args: { label: "Last 30 days", attempts: mixed, today, onDayClick: fn() },
+  args: { label: "Last 30 days", attempts: mixed, today },
   decorators: [(Story) => <div className="w-96 max-w-full">{Story()}</div>],
 } satisfies Meta<typeof BackupStrip>
 
@@ -30,11 +30,14 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const Clickable: Story = { args: { onDayClick: fn() } }
+
 export const WithLegend: Story = {
   render: (args) => (
     <div className="flex flex-col gap-2">
       <BackupStrip {...args} />
       <BackupLegend />
+      <BackupLegend items={["ok", "weekly", "failed"]} labels={{ ok: "daily", weekly: "weekly", failed: "missed" }} />
     </div>
   ),
 }
@@ -53,7 +56,7 @@ export const AllFailed: Story = {
 
 export const Empty: Story = { args: { attempts: [] } }
 
-export const Disabled: Story = { args: { disabled: true } }
+export const Disabled: Story = { args: { disabled: true, onDayClick: fn() } }
 
 export const SevenDays: Story = { args: { days: 7 } }
 

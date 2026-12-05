@@ -1,4 +1,13 @@
-export { toolJson, groupUserCode, isAtBottom, safeHttpUrl, type ToolJson, type ToolJsonLimits } from "./agent-format"
+export {
+  groupUserCode,
+  isAtBottom,
+  safeHttpUrl,
+  strongSpans,
+  toolJson,
+  type TextSpan,
+  type ToolJson,
+  type ToolJsonLimits,
+} from "./agent-format"
 export {
   AgentStatusStrip,
   type AgentStatusItem,

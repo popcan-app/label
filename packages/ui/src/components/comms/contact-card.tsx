@@ -3,6 +3,7 @@ import { useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button, IconButton } from "../button"
 import { Tag } from "../tag"
+import { ActionTile } from "./action-tile"
 import { ContactAvatar } from "./contact-avatar"
 import { previewText } from "./comms-format"
 
@@ -32,6 +33,7 @@ export const defaultContactCardLabels = {
   noEmail: "No email address",
   details: "Details",
   devices: "On devices",
+  devicesNote: "Kept in sync",
   note: "Note",
   copy: (value: string) => `Copy ${value}`,
   addToDevice: (device: string) => `Add to ${device}`,
@@ -70,33 +72,6 @@ const icons = {
   edit: <Pencil aria-hidden />,
 }
 
-function ActionTile({
-  icon,
-  label,
-  disabledReason,
-  onPress,
-}: {
-  icon: ReactNode
-  label: string
-  disabledReason?: string
-  onPress?: () => void
-}) {
-  const disabled = !onPress || disabledReason !== undefined
-  return (
-    <Button
-      data-slot="contact-card-action"
-      disabled={disabled}
-      title={disabledReason}
-      onClick={onPress}
-      className="min-h-14 w-full flex-col gap-1 rounded-xl px-2 py-2 text-xs [&_svg]:size-4.5"
-    >
-      {icon}
-      <span className="max-w-full truncate">{label}</span>
-      {disabledReason && <span className="sr-only">{`, ${disabledReason}`}</span>}
-    </Button>
-  )
-}
-
 function DetailRow({
   label: rawLabel,
   value,
@@ -113,21 +88,26 @@ function DetailRow({
   const label = previewText(rawLabel, 100)
   const shown = previewText(value, 254)
   return (
-    <div data-slot="contact-card-row" className="flex min-h-9 min-w-0 items-center gap-3 px-3 py-1">
-      <dt className="w-20 shrink-0 truncate text-xs text-muted-foreground" title={label}>
+    <div
+      data-slot="contact-card-row"
+      className="grid min-h-10.5 min-w-0 grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-2.5 py-1 ps-3 pe-2"
+    >
+      <dt className="min-w-0 truncate text-xs text-muted-foreground" title={label}>
         {label}
       </dt>
       <dd
         dir={mono ? "ltr" : "auto"}
         title={shown}
-        className={cn("min-w-0 flex-1 truncate text-sm", mono && "font-mono tabular-nums")}
+        className={cn("min-w-0 truncate text-sm", mono && "font-mono text-xs tabular-nums")}
       >
         {shown}
       </dd>
-      {onCopyValue && (
+      {onCopyValue ? (
         <IconButton size="sm" label={copyLabel(shown)} onClick={() => onCopyValue(value)}>
           <Copy aria-hidden />
         </IconButton>
+      ) : (
+        <span />
       )}
     </div>
   )
@@ -171,13 +151,18 @@ function ContactCard({
     <article
       data-slot="contact-card"
       aria-labelledby={headingId}
-      className={cn("grid min-w-0 content-start gap-4 p-4", className)}
+      className={cn("mx-auto grid w-full max-w-140 min-w-0 content-start gap-4 px-5.5 pt-4.5 pb-8", className)}
       {...props}
     >
       {notice}
       <header className="grid min-w-0 justify-items-center gap-1 text-center">
-        <ContactAvatar name={shownName} seed={seed} size="xl" className="mb-1" />
-        <h2 id={headingId} dir="auto" title={shownName} className="max-w-full min-w-0 truncate text-base font-semibold">
+        <ContactAvatar name={shownName} seed={seed} size="xl" />
+        <h2
+          id={headingId}
+          dir="auto"
+          title={shownName}
+          className="mt-1.5 max-w-full min-w-0 truncate text-xl leading-tight font-semibold tracking-tight"
+        >
           {shownName}
         </h2>
         {organization && (
@@ -186,32 +171,44 @@ function ContactCard({
           </p>
         )}
       </header>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="flex min-w-0 flex-wrap justify-center gap-2.5">
         <ActionTile
+          data-slot="contact-card-action"
           icon={icons.phone}
           label={labels.call}
           disabledReason={firstPhone ? undefined : labels.noPhone}
-          onPress={onCall && firstPhone ? () => onCall(firstPhone) : undefined}
+          disabled={!onCall || !firstPhone}
+          onClick={onCall && firstPhone ? () => onCall(firstPhone) : undefined}
         />
         <ActionTile
+          data-slot="contact-card-action"
           icon={icons.message}
           label={labels.message}
           disabledReason={firstPhone ? undefined : labels.noPhone}
-          onPress={onMessage && firstPhone ? () => onMessage(firstPhone) : undefined}
+          disabled={!onMessage || !firstPhone}
+          onClick={onMessage && firstPhone ? () => onMessage(firstPhone) : undefined}
         />
         <ActionTile
+          data-slot="contact-card-action"
           icon={icons.mail}
           label={labels.email}
           disabledReason={firstEmail ? undefined : labels.noEmail}
-          onPress={onEmail && firstEmail ? () => onEmail(firstEmail) : undefined}
+          disabled={!onEmail || !firstEmail}
+          onClick={onEmail && firstEmail ? () => onEmail(firstEmail) : undefined}
         />
-        <ActionTile icon={icons.edit} label={labels.edit} onPress={onEdit} />
+        <ActionTile
+          data-slot="contact-card-action"
+          icon={icons.edit}
+          label={labels.edit}
+          disabled={!onEdit}
+          onClick={onEdit}
+        />
       </div>
       {(shownPhones.length > 0 || shownEmails.length > 0 || shownNote) && (
         <dl
           data-slot="contact-card-details"
           aria-label={labels.details}
-          className="grid min-w-0 divide-y divide-border rounded-xl bg-surface shadow-raise"
+          className="grid min-w-0 divide-y divide-border rounded-lg-plus border border-border bg-surface"
         >
           {shownPhones.map((phone) => (
             <DetailRow
@@ -233,9 +230,12 @@ function ContactCard({
             />
           ))}
           {shownNote && (
-            <div data-slot="contact-card-row" className="flex min-h-9 min-w-0 items-start gap-3 px-3 py-2">
-              <dt className="w-20 shrink-0 truncate text-xs text-muted-foreground">{labels.note}</dt>
-              <dd dir="auto" className="min-w-0 flex-1 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
+            <div
+              data-slot="contact-card-row"
+              className="grid min-h-10.5 min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2.5 py-2.5 ps-3 pe-2"
+            >
+              <dt className="min-w-0 truncate text-xs text-muted-foreground">{labels.note}</dt>
+              <dd dir="auto" className="min-w-0 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {shownNote}
               </dd>
             </div>
@@ -244,13 +244,18 @@ function ContactCard({
       )}
       {(synced.length > 0 || addable.length > 0) && (
         <section aria-labelledby={devicesId} className="grid min-w-0 gap-1.5">
-          <h3 id={devicesId} className="px-1 text-xs font-semibold text-muted-foreground">
-            {labels.devices}
-          </h3>
+          <div className="flex min-w-0 items-baseline gap-2 px-1">
+            <h3 id={devicesId} className="min-w-0 truncate text-2xs font-semibold text-muted-foreground">
+              {labels.devices}
+            </h3>
+            {labels.devicesNote && (
+              <span className="ms-auto min-w-0 truncate text-2xs text-muted-foreground">{labels.devicesNote}</span>
+            )}
+          </div>
           <ul className="flex min-w-0 flex-wrap gap-1.5">
             {synced.map((device) => (
               <li key={device.id} data-slot="contact-card-device" data-synced="" className="min-w-0 max-w-full">
-                <Tag>
+                <Tag className="min-h-6 px-2">
                   {device.kind === "tablet" ? <Tablet aria-hidden /> : <Smartphone aria-hidden />}
                   <span dir="auto" className="min-w-0 truncate" title={previewText(device.name, 100)}>
                     {previewText(device.name, 100)}
@@ -266,7 +271,7 @@ function ContactCard({
                     variant="quiet"
                     aria-label={labels.addToDevice(previewText(device.name, 100))}
                     onClick={() => onAddToDevice(device.id)}
-                    className="inset-ring inset-ring-border"
+                    className="min-h-6 gap-1 rounded-sm text-2xs inset-ring inset-ring-border [&_svg]:size-3"
                   >
                     <Plus aria-hidden />
                     <span dir="auto" className="min-w-0 truncate">
@@ -282,7 +287,7 @@ function ContactCard({
         <p
           data-slot="contact-card-agent"
           dir="auto"
-          className="flex min-w-0 items-start gap-2 rounded-lg bg-agent-soft px-3 py-2 text-xs text-agent [overflow-wrap:anywhere] [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
+          className="flex min-w-0 items-start gap-2 rounded-lg bg-ok-soft px-3 py-2.5 text-xs leading-normal text-ok [overflow-wrap:anywhere] [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
         >
           <Bot aria-hidden />
           <span className="min-w-0">{previewText(agentNote, 500)}</span>

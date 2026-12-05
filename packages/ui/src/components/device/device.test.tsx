@@ -35,6 +35,19 @@ describe("DeviceStage", () => {
     expect(markup).toContain('data-slot="device-stage-controls"')
   })
 
+  test("draws a dotted floor and a shadow, a dark bezel capped in width, and floats the badge and the dock", () => {
+    const phone = html(<DeviceStage label="Phone" badge={badge} controls={controls} />)
+    expect(phone).toContain('data-slot="device-stage-dots"')
+    expect(phone).toContain('data-slot="device-stage-shadow"')
+    expect(phone).toContain("bg-bezel")
+    expect(phone).toContain("max-w-75")
+    expect(phone).toMatch(/data-slot="device-stage-badge" class="absolute[^"]*top-3.5/)
+    expect(phone).toMatch(/data-slot="device-stage-controls" class="absolute[^"]*bottom-5/)
+    expect(phone).toContain("pb-21")
+    expect(html(<DeviceStage label="Tablet" kind="tablet" />)).toContain("max-w-115")
+    expect(html(<DeviceStage label="Phone" />)).not.toContain("pb-21")
+  })
+
   test("merges className and spreads native props", () => {
     const markup = html(<DeviceStage label="Phone" className="custom-stage" id="stage-1" />)
     expect(markup).toContain("custom-stage")

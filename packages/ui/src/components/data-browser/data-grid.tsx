@@ -29,7 +29,7 @@ import {
 } from "./grid-nav"
 
 const maxRenderedRows = 500
-const rowNumberWidth = 56
+const rowNumberWidth = 40
 
 export interface DataGridProps extends Omit<ComponentProps<"div">, "children"> {
   label: string
@@ -52,7 +52,10 @@ export interface DataGridProps extends Omit<ComponentProps<"div">, "children"> {
   previousLabel?: string
   nextLabel?: string
   rangeText?: (range: { from: string; to: string; total: string }) => string
+  values?: DataGridValues
 }
+
+export type DataGridValues = "readable" | "stored"
 
 const emptyIcon = <Rows3 />
 
@@ -62,40 +65,48 @@ function defaultRangeText({ from, to, total }: { from: string; to: string; total
   return `Rows ${from}–${to} of ${total}`
 }
 
-function CellContent({ view }: { view: CellView }) {
+function CellContent({ view, values }: { view: CellView; values: DataGridValues }) {
+  const stored = values === "stored"
   switch (view.kind) {
     case "null":
-      return (
-        <Tag size="sm" className="font-mono italic">
-          NULL
-        </Tag>
-      )
+      return <span className="font-mono text-2xs text-muted-foreground italic">NULL</span>
     case "number":
+      return <span className="block truncate font-mono text-xs tabular-nums">{view.text}</span>
     case "bool":
-      return <span className="block truncate font-mono tabular-nums">{view.text}</span>
+      return (
+        <span className="block truncate font-mono text-xs tabular-nums">
+          {stored ? (view.text === "true" ? "1" : "0") : view.text}
+        </span>
+      )
     case "time":
       return (
-        <span className="block truncate tabular-nums" title={`${view.raw} · ${view.iso}`}>
-          {view.text}
+        <span
+          className="block truncate font-mono text-xs tabular-nums"
+          title={stored ? view.iso : `${view.raw} · ${view.iso}`}
+        >
+          {stored ? view.raw : view.text}
         </span>
       )
     case "json":
       return (
         <span className="flex min-w-0 items-center gap-1.5">
-          <Tag size="sm" className="shrink-0 font-mono">
+          <Tag mono className="shrink-0">
             {"{ }"}
           </Tag>
-          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground" dir="ltr" title={view.full}>
+          <span className="min-w-0 truncate font-mono text-label text-muted-foreground" dir="ltr" title={view.full}>
             {view.text}
           </span>
         </span>
       )
     case "blob":
       return (
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground tabular-nums">{view.text}</span>
+        <span className="flex min-w-0 items-center gap-1.5" title={view.text}>
+          <Tag mono className="shrink-0">
+            BLOB
+          </Tag>
+          <span className="shrink-0 text-muted-foreground tabular-nums">{view.size}</span>
           {view.mime && (
-            <span className="min-w-0 truncate text-2xs text-muted-foreground" title={view.mime}>
+            <span className="min-w-0 truncate text-muted-foreground" title={view.mime}>
               {view.mime}
             </span>
           )}
@@ -143,6 +154,7 @@ function DataGrid({
   previousLabel = "Previous rows",
   nextLabel = "Next rows",
   rangeText = defaultRangeText,
+  values = "readable",
   className,
   ...props
 }: DataGridProps) {
@@ -225,7 +237,7 @@ function DataGrid({
                   role="columnheader"
                   aria-colindex={1}
                   scope="col"
-                  className="sticky start-0 top-0 z-20 border-b border-border bg-background px-2 py-1.5 text-end text-xs font-medium text-muted-foreground"
+                  className="sticky start-0 top-0 z-20 h-7.5 border-b border-border bg-background px-2.5 text-end text-label font-semibold text-muted-foreground"
                 >
                   #
                 </th>
@@ -235,20 +247,20 @@ function DataGrid({
                     role="columnheader"
                     aria-colindex={index + 2}
                     scope="col"
-                    className="sticky top-0 z-10 border-b border-border bg-background px-2 py-1.5 text-start text-xs font-medium"
+                    className="sticky top-0 z-10 h-7.5 border-b border-border bg-background px-2.5 text-start text-label font-semibold whitespace-nowrap text-muted-foreground"
                   >
-                    <span className="flex min-w-0 items-center gap-1">
+                    <span className="flex min-w-0 items-center gap-1.25">
                       {column.primaryKey && (
                         <>
                           <KeyRound aria-hidden className="size-3 shrink-0 text-warn" />
                           <span className="sr-only">{primaryKeyLabel}</span>
                         </>
                       )}
-                      <span className="min-w-0 truncate font-mono" title={column.name}>
+                      <span className="min-w-0 truncate" title={column.name}>
                         {column.name}
                       </span>
                       {column.declaredType && (
-                        <span className="min-w-0 shrink-0 truncate font-mono text-2xs font-normal text-muted-foreground">
+                        <span className="min-w-0 shrink-0 truncate font-mono text-2xs font-medium text-muted-foreground">
                           {column.declaredType}
                         </span>
                       )}
@@ -261,7 +273,7 @@ function DataGrid({
               {loading && slice.length === 0
                 ? Array.from({ length: 6 }, (_, index) => (
                     <tr key={index} role="row" data-slot="data-grid-placeholder">
-                      <td role="rowheader" aria-colindex={1} className="border-b border-border px-2 py-1.5">
+                      <td role="rowheader" aria-colindex={1} className="h-8 border-b border-border px-2.5">
                         <Skeleton className="ms-auto w-5" />
                       </td>
                       {keyed.map(({ key }, col) => (
@@ -269,7 +281,7 @@ function DataGrid({
                           key={key}
                           role="gridcell"
                           aria-colindex={col + 2}
-                          className="border-b border-border px-2 py-1.5"
+                          className="h-8 border-b border-border px-2.5"
                         >
                           <Skeleton className="w-3/4" />
                         </td>
@@ -279,11 +291,17 @@ function DataGrid({
                 : slice.map((row, index) => {
                     const rowIndex = start + index
                     return (
-                      <tr key={rowIndex} role="row" aria-rowindex={rowIndex + 2} data-slot="data-grid-row">
+                      <tr
+                        key={rowIndex}
+                        role="row"
+                        aria-rowindex={rowIndex + 2}
+                        data-slot="data-grid-row"
+                        className="group/row"
+                      >
                         <td
                           role="rowheader"
                           aria-colindex={1}
-                          className="sticky start-0 border-b border-border bg-background px-2 py-1 text-end font-mono text-xs text-muted-foreground tabular-nums"
+                          className="sticky start-0 h-8 border-b border-border bg-background px-2.5 text-end text-muted-foreground tabular-nums"
                         >
                           {rowIndex + 1}
                         </td>
@@ -301,12 +319,12 @@ function DataGrid({
                               data-col={col}
                               data-kind={view.kind}
                               className={cn(
-                                "overflow-hidden border-b border-border px-2 py-1 whitespace-nowrap",
+                                "h-8 cursor-cell overflow-hidden border-b border-border px-2.5 whitespace-nowrap",
                                 isEndAligned(view) ? "text-end" : "text-start",
-                                isActive && "bg-primary-soft inset-ring-2 inset-ring-ring",
+                                isActive ? "bg-primary-soft inset-ring-2 inset-ring-ring" : "group-hover/row:bg-hover",
                               )}
                             >
-                              <CellContent view={view} />
+                              <CellContent view={view} values={values} />
                             </td>
                           )
                         })}
@@ -321,7 +339,7 @@ function DataGrid({
       {showFooter && (
         <div
           data-slot="data-grid-footer"
-          className="flex min-w-0 flex-wrap items-center gap-1 border-t border-border px-3 py-1 text-xs text-muted-foreground"
+          className="flex min-w-0 flex-wrap items-center gap-1 border-t border-border px-3 py-1.5 text-label text-muted-foreground"
         >
           <span aria-live="polite" className="min-w-0 flex-1 truncate tabular-nums">
             {rangeText({ from: formatCount(from), to: formatCount(to), total: formatCount(count) })}

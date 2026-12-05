@@ -1,5 +1,6 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { Smartphone } from "lucide-react"
 import { fn } from "storybook/test"
 import { PasskeyList, type PasskeyItem } from "./passkey-list"
 
@@ -8,7 +9,13 @@ const hour = 3_600_000
 
 const passkeys: PasskeyItem[] = [
   { id: "p1", name: "MacBook Touch ID", createdAt: Date.UTC(2026, 10, 2), lastUsedAt: now - hour / 4, current: true },
-  { id: "p2", name: "Phone passkey", createdAt: Date.UTC(2026, 10, 2), lastUsedAt: now - 26 * hour },
+  {
+    id: "p2",
+    name: "Phone passkey",
+    createdAt: Date.UTC(2026, 10, 2),
+    lastUsedAt: now - 26 * hour,
+    icon: <Smartphone />,
+  },
   { id: "p3", name: "Security key", createdAt: Date.UTC(2026, 8, 14), lastUsedAt: null },
 ]
 

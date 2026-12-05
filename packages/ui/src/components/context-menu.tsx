@@ -7,6 +7,7 @@ import {
   menuInset,
   menuItem,
   menuItemDanger,
+  menuItemIcon,
   menuLabel,
   menuSeparator,
   menuShortcut,
@@ -29,7 +30,7 @@ function ItemText({ children, shortcut }: { children: ReactNode; shortcut?: stri
       ) : (
         children
       )}
-      {shortcut && <span className={menuShortcut}>{shortcut}</span>}
+      {shortcut && <kbd className={menuShortcut}>{shortcut}</kbd>}
     </>
   )
 }
@@ -63,7 +64,7 @@ function ContextMenuItem({ className, shortcut, tone = "default", inset, childre
   return (
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
-      className={cn(menuItem, tone === "danger" && menuItemDanger, inset && menuInset, className)}
+      className={cn(menuItem, menuItemIcon, tone === "danger" && menuItemDanger, inset && menuInset, className)}
       {...props}
     >
       <ItemText shortcut={shortcut}>{children}</ItemText>
@@ -79,12 +80,12 @@ function ContextMenuCheckboxItem({ className, shortcut, children, ...props }: Co
   return (
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
-      className={cn(menuItem, menuInset, className)}
+      className={cn(menuItem, menuItemIcon, menuInset, className)}
       {...props}
     >
       <span className={menuIndicator}>
         <ContextMenuPrimitive.ItemIndicator>
-          <Check aria-hidden className="text-foreground!" />
+          <Check aria-hidden />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       <ItemText shortcut={shortcut}>{children}</ItemText>
@@ -98,11 +99,11 @@ function ContextMenuRadioItem({ className, children, ...props }: ContextMenuRadi
   return (
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
-      className={cn(menuItem, menuInset, className)}
+      className={cn(menuItem, menuItemIcon, menuInset, className)}
       {...props}
     >
       <span className={menuIndicator}>
-        <ContextMenuPrimitive.ItemIndicator className="size-1.5 rounded-full bg-foreground" />
+        <ContextMenuPrimitive.ItemIndicator className="size-1.5 rounded-full bg-current" />
       </span>
       <ItemText>{children}</ItemText>
     </ContextMenuPrimitive.RadioItem>
@@ -133,7 +134,7 @@ function ContextMenuSubTrigger({ className, children, ...props }: ContextMenuSub
   return (
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
-      className={cn(menuItem, "data-[state=open]:bg-selected", className)}
+      className={cn(menuItem, menuItemIcon, "data-[state=open]:bg-selected", className)}
       {...props}
     >
       <ItemText>{children}</ItemText>

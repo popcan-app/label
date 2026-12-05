@@ -93,7 +93,7 @@ describe("helpers", () => {
   })
 
   test("summaries count statuses in a fixed order", () => {
-    expect(summarizeTaskStatuses(["done", "failed", "done", "running"])).toBe("1 running, 2 done, 1 failed")
+    expect(summarizeTaskStatuses(["done", "failed", "done", "running"])).toBe("1 running, 2 succeeded, 1 failed")
     expect(summarizeTaskStatuses([])).toBe("")
     expect(countTaskStatuses(["queued", "nope" as never]).queued).toBe(1)
   })

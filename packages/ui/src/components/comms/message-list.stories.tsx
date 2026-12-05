@@ -25,6 +25,7 @@ const messages: MailMessageSummary[] = [
     preview: "Use 482 113 to sign in. It expires in 10 minutes.",
     time: "14:22",
     unread: true,
+    accent: "primary",
     badge: codeTag,
   },
   {
@@ -34,6 +35,7 @@ const messages: MailMessageSummary[] = [
     preview: "Your parcel arrives today between 16:00 and 18:00.",
     time: "13:05",
     unread: true,
+    accent: "primary",
     attachments: 1,
     badge: aliasTag,
   },
@@ -43,6 +45,7 @@ const messages: MailMessageSummary[] = [
     subject: "Design review moved to 13:45",
     preview: "Hi Alex, the room was taken, so we start a bit later. Same link.",
     time: "11:40",
+    accent: "ok",
     attachments: 3,
   },
   {
@@ -65,6 +68,35 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const Conversations: Story = {
+  args: {
+    leading: "avatar",
+    showSubject: false,
+    selectedId: "t2",
+    messages: [
+      {
+        id: "t1",
+        from: "Greenleaf",
+        fromAddress: "+1 555 0150",
+        subject: "",
+        preview: "Your Greenleaf code is 739 204. Don't share it.",
+        time: "14:20",
+        unread: true,
+        badge: codeTag,
+      },
+      {
+        id: "t2",
+        from: "Mira Okafor",
+        fromAddress: "+1 555 0142",
+        subject: "",
+        preview: "Perfect, see you",
+        time: "14:08",
+      },
+      { id: "t3", from: "+1 555 0188", subject: "", preview: "Your account is locked!", time: "10:02" },
+    ],
+  },
+}
 
 export const Paging: Story = {
   args: { hasMore: true, onLoadMore: fn(), summary: "4 of 1,204" },

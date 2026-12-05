@@ -4,6 +4,7 @@ import { Button } from "../button"
 import { Empty } from "../empty"
 import { Skeleton } from "../skeleton"
 import { Tag } from "../tag"
+import { ActorTag } from "../vault/actor-tag"
 import { keepFirst, shortCommitHash } from "./skills-format"
 
 export interface SkillCommit {
@@ -67,19 +68,17 @@ function CommitList({
             const last = index === shown.length - 1
             const body = (
               <span className="grid min-w-0 flex-1 text-start">
-                <span dir="auto" className="truncate text-sm font-medium" title={commit.message}>
+                <span dir="auto" className="truncate text-sm font-semibold" title={commit.message}>
                   {commit.message}
                 </span>
-                <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                <span className="flex min-w-0 flex-wrap items-center gap-1 text-2xs text-muted-foreground">
                   <span className="font-mono">{shortCommitHash(commit.hash)}</span>
                   <span aria-hidden>·</span>
-                  <span
-                    dir="auto"
-                    className={cn("max-w-40 min-w-0 truncate", commit.authorKind === "agent" && "text-agent")}
-                    title={commit.author}
-                  >
-                    {commit.author}
-                  </span>
+                  <ActorTag
+                    actor={commit.authorKind === "agent" ? "agent" : "you"}
+                    label={commit.author}
+                    className="max-w-40"
+                  />
                   <span aria-hidden>·</span>
                   <time dateTime={commit.time} className="tabular-nums">
                     {commit.timeText}
@@ -91,17 +90,14 @@ function CommitList({
               <li
                 key={commit.hash}
                 data-slot="commit-list-item"
-                className="relative grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] gap-2 pb-3"
+                className="relative grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)_auto] items-start gap-2 pb-3"
               >
                 {!last && <span aria-hidden className="absolute start-1.5 top-3 bottom-0 w-0.5 bg-border" />}
                 <span
                   aria-hidden
-                  className={cn(
-                    "relative z-10 mt-1 size-2.5 rounded-full border-2 bg-background",
-                    commit.authorKind === "agent" ? "border-agent" : "border-primary",
-                  )}
+                  className="relative z-10 my-1 ms-0.5 size-2.5 rounded-full border-2 border-primary bg-background"
                 />
-                <div className="flex min-w-0 items-start gap-2">
+                <div className="flex min-w-0">
                   {onSelect ? (
                     <button
                       type="button"
@@ -113,12 +109,8 @@ function CommitList({
                   ) : (
                     body
                   )}
-                  {commit.pushed === false && (
-                    <Tag tone="warn" size="sm">
-                      {notPushedLabel}
-                    </Tag>
-                  )}
                 </div>
+                {commit.pushed === false ? <Tag tone="warn">{notPushedLabel}</Tag> : <span aria-hidden />}
               </li>
             )
           })}

@@ -39,6 +39,21 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const Reply: Story = {
+  args: {
+    variant: "reply",
+    fromLabel: "Reply from",
+    from: "greenleaf.k7q2@alias.example",
+    onAttach: undefined,
+    extraActions: (
+      <Button size="sm" variant="agent" onClick={fn()}>
+        <Bot aria-hidden />
+        Rewrite with agent
+      </Button>
+    ),
+  },
+}
+
 export const Blank: Story = { args: { defaultValue: undefined, showCc: true } }
 
 export const WithAttachments: Story = {

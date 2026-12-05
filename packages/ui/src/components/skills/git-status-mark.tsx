@@ -23,7 +23,7 @@ function GitStatusMark({ status, label, className, ...props }: GitStatusMarkProp
       data-status={status}
       title={name}
       className={cn(
-        "inline-grid min-h-4 min-w-4 shrink-0 place-items-center rounded-xs px-1 font-mono text-2xs leading-none font-semibold",
+        "inline-grid min-h-4 min-w-4 shrink-0 place-items-center rounded-xs px-1 py-0.5 font-mono text-2xs leading-none font-semibold",
         tones[status],
         className,
       )}

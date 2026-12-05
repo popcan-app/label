@@ -22,12 +22,12 @@ Status: ✅ built, 🟡 next, ⬜ later.
 
 | Piece                                                    | Status | Used for in Molo                               |
 | -------------------------------------------------------- | ------ | ---------------------------------------------- |
-| Button, IconButton                                       | ✅     | every action; icon-only needs `label`          |
+| Button (flat and danger-ghost row actions), IconButton   | ✅     | every action; icon-only needs `label`          |
 | Field (label, description, error), Input, Textarea       | ✅     | every form                                     |
-| Switch, Checkbox, RadioGroup                             | ✅     | device settings, consent, tokens, app blocks   |
+| Switch, Checkbox, RadioGroup (default, row, card)        | ✅     | device settings, consent, tokens, app blocks   |
 | SegmentedControl (sliding indicator)                     | ✅     | device mode, traffic mode, filters             |
 | Tabs (toolbar tabs with indicator)                       | ✅     | device views, agent, inbox, settings           |
-| Select                                                   | ✅     | idle timeout, system version, status, sort     |
+| Select (field trigger, tone pill trigger)                | ✅     | idle timeout, system version, status, sort     |
 | Tooltip, Kbd                                             | ✅     | icon buttons, shortcuts                        |
 | Pill, Tag, StatusDot, CountBadge                         | ✅     | device state, levels, capabilities, unread     |
 | Meter, Progress                                          | ✅     | storage, budgets, uploads, achievements        |
@@ -39,17 +39,17 @@ Status: ✅ built, 🟡 next, ⬜ later.
 
 ## 3. Window shell
 
-| Piece                                                                                             | Status |
-| ------------------------------------------------------------------------------------------------- | ------ |
-| AppWindow layout: sidebar, main, inspector, status bar                                            | ✅     |
-| Splitter (drag and arrow keys, sizes as props)                                                    | ✅     |
-| Sidebar: brand header, SourceList (groups, rows, dot, count, selection, keyboard), footer actions | ✅     |
-| Toolbar: title block, tabs, search trigger, icon actions                                          | ✅     |
-| Inspector: Group, KeyValueRow, SwitchRow, SegmentedRow                                            | ✅     |
-| StatusBar                                                                                         | ✅     |
-| CommandPalette (combobox, sections, shortcuts)                                                    | ✅     |
-| Phone layout: list → detail push with back                                                        | ✅     |
-| Appearance panel: look picker, glass toggle                                                       | ✅     |
+| Piece                                                                                                                                              | Status |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| AppWindow layout: sidebar, main, inspector, status bar                                                                                             | ✅     |
+| Splitter (drag and arrow keys, sizes as props)                                                                                                     | ✅     |
+| Sidebar: brand header, SourceList (groups, rows in three sizes, toned icon tiles, dot, pill and plain counts, selection, keyboard), footer actions | ✅     |
+| Toolbar: title block, tabs, search trigger, icon actions                                                                                           | ✅     |
+| Inspector: Group, KeyValueRow, SwitchRow, SegmentedRow                                                                                             | ✅     |
+| StatusBar                                                                                                                                          | ✅     |
+| CommandPalette (combobox, sections, shortcuts)                                                                                                     | ✅     |
+| Phone layout: list → detail push with back                                                                                                         | ✅     |
+| Appearance panel: look picker, glass toggle                                                                                                        | ✅     |
 
 Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
 canvas: Devices, Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
@@ -68,7 +68,7 @@ is still open (`docs/QUESTIONS.md`).
 | VaultRow, SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag, ChangeHistory, BindingChips      | ✅     |
 | FileTree, EditorTabs, CodeView, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList  | ✅     |
 | TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                           | ✅     |
-| BackupStrip (30 days), BackupTable with inline confirm and restore progress, KPI tiles                    | ✅     |
+| BackupStrip (30 days), BackupDeviceRow, BackupTable with inline confirm and restore progress, KPI tiles   | ✅     |
 | NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                | ✅     |
 | ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                       | ✅     |
 | AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                   | ✅     |
@@ -81,7 +81,7 @@ is still open (`docs/QUESTIONS.md`).
 | Persona fields, card view, entry-type picker, risk-acceptance dialog (vault)                              | ⬜     |
 | Calendar source toggles, event detail dialog (composed by the app from SwitchRow, Checkbox, Dialog)       | ⬜     |
 | Drag-and-drop upload, column resizing, cell copy, JSON tree in ValueViewer                                | ⬜     |
-| Achievement metal colours and the secret/platinum tier                                                    | ⬜     |
+| Achievement secret (hidden) tier; metal colours and the platinum tier are built                           | ⬜     |
 
 ## 3b. Files
 
@@ -100,7 +100,8 @@ is still open (`docs/QUESTIONS.md`).
 | MailFolderList, MessageList, MessageView (plain text only, never HTML), MailComposer | ✅     |
 | CallList, CallView with Dialpad, VoicemailPlayer                                     | ✅     |
 | ContactList, ContactCard, ContactAvatar, LoadMore                                    | ✅     |
-| SMS threads, HTML mail, alias/code/parcel cards, line and account settings           | ⬜     |
+| ActionTile, MessageThread (people bubbles), ReplyComposer inline for SMS threads     | ✅     |
+| SMS thread list, HTML mail, alias/code/parcel cards, line and account settings       | ⬜     |
 
 ## 3d. Network
 
@@ -109,7 +110,7 @@ is still open (`docs/QUESTIONS.md`).
 | NetworkModeCard (direct, VPN, offline)                                                        | ✅     |
 | TrafficList (filters, paging), FlowDetail (headers, bounded body preview, binary placeholder) | ✅     |
 | DnsRuleList, BlockRuleList, CaptureWindow; rule and traffic helpers                           | ✅     |
-| VPN connection cards, routing-rule editor, DNS resolver picker, DNS stats                     | ⬜     |
+| VPN connection cards, routing-rule editor, DNS stats (the resolver picker is RadioGroup card) | ⬜     |
 
 ## 4. Activity zone (sidebar bottom)
 
@@ -130,7 +131,7 @@ is still open (`docs/QUESTIONS.md`).
 | Stage badges: "Agent · X is tapping", "You are in control", agent outline                                                              | ✅     |
 | StageControls (glass dock): Back, Home, Recents, Sound, More (volume, power, rotate, keyboard mode, clipboard, screenshot, fullscreen) | ✅     |
 | DeviceThumb (phone, tablet), DeviceStatePill (Asleep, Waking up, Online, Going to sleep, Failed)                                       | ✅     |
-| AppIcon, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                                        | ✅     |
+| AppIcon, AppList, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                               | ✅     |
 | Device inspector: mode, idle timeout, screen off, economy, control You/Agent, retry note                                               | ✅     |
 | NewDeviceForm (name, mode, system version, economy)                                                                                    | ✅     |
 
@@ -152,7 +153,7 @@ take over, release, stop; live feed; app blocks).
 | Skills: list and detail (source, capabilities, params, output with barcode, runs)             | ✅     |
 | ScheduleCard (fields, approve, pause, resume, delete)                                         | ✅     |
 | ActivityTable (time, agent, device, note, action)                                             | ✅     |
-| NotificationRow (sender and level pills, actions, mute)                                       | ✅     |
+| NotificationRow (app icon, sender line, level tag, actions, mute)                             | ✅     |
 
 ## 7. Widgets and wallet
 
@@ -161,15 +162,15 @@ button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicke
 
 ## 8. Data display
 
-| Piece                                                                                | Status |
-| ------------------------------------------------------------------------------------ | ------ |
-| DataTable (controlled sort, row selection, paging, narrow-screen card stacking)      | ✅     |
-| KeyValueGrid                                                                         | ✅     |
-| CodeBlock with copy and client tabs, CopyButton, CopyField (masked, reveal)          | ✅     |
-| DiffView and the `diffLines` helper                                                  | ✅     |
-| JsonViewer, HeadersViewer (sensitive headers hidden) for traffic                     | ✅     |
-| DropZone with per-file progress, accept/size/count checks                            | ✅     |
-| Request list with filters and flow detail (Traffic tab), built from the pieces above | ✅     |
+| Piece                                                                                                                                    | Status |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| DataTable (controlled sort, row selection, paging, narrow-screen card stacking, regular and compact density, screen-reader-only headers) | ✅     |
+| KeyValueGrid                                                                                                                             | ✅     |
+| CodeBlock with copy and client tabs, CopyButton, CopyField (masked, reveal)                                                              | ✅     |
+| DiffView and the `diffLines` helper                                                                                                      | ✅     |
+| JsonViewer, HeadersViewer (sensitive headers hidden) for traffic                                                                         | ✅     |
+| DropZone with per-file progress, accept/size/count checks                                                                                | ✅     |
+| Request list with filters and flow detail (Traffic tab), built from the pieces above                                                     | ✅     |
 
 ## 9. Settings, identity and auth
 
@@ -197,13 +198,15 @@ twelve label flavours, soft-touch or gloss label, lid, tab and printed texts, pl
 
 The `Pages/*` stories (`apps/storybook/src/pages/`) compose these from primitives until the kit owns them:
 
-- A message bubble thread for people (Inbox and Numbers each draw their own; `ChatThread` is agent-only).
 - Shared page helpers: a settings-row picker, a "more" menu and a section heading with a trailing action.
-- `WidgetCard` as a button or link, for the Overview summary tiles.
-- A platinum tier in `AchievementCard`.
 - `ScheduleEditor`: an interval window and an "on event" kind.
-- `DeviceInspector` modes matching the screens (on demand, always on, economy).
 - Wallet stat tiles still use local helpers instead of `KpiTile`.
+- A notice banner or message card: vault's risk banner, the stopped-run note in tasks and the code, parcel and phishing
+  cards in sip and mail (`Callout` in `comms-bits.tsx`) are local warn boxes.
+- An `end` slot on `RadioGroupItem` row for a badge in place of the ring (vault's "Preferred").
+- A 24px exit tag (`.xtag`) and a rule condition chip for network and apps, and a tinted "needs you" card for home
+  and wallet.
+- A 15px title size (prototype `.h2`): the inbox detail and support headings still use `text-[0.9375rem]`.
 - Page sample data lives in the page files, not in `@popcan/storybook-kit`.
 
 ## Build order

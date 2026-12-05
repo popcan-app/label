@@ -62,7 +62,7 @@ function DeviceCode({
       data-slot="device-code"
       data-state={expired ? "expired" : waiting ? "waiting" : "idle"}
       className={cn(
-        "grid min-w-0 justify-items-center gap-2 rounded-lg bg-surface-2 p-3 text-center text-xs",
+        "grid min-w-0 justify-items-center gap-1 rounded-lg bg-surface-2 p-3 text-center text-xs",
         className,
       )}
       {...props}
@@ -90,7 +90,7 @@ function DeviceCode({
           data-slot="device-code-value"
           dir="ltr"
           className={cn(
-            "flex min-w-0 flex-wrap justify-center gap-x-3 font-mono text-2xl font-semibold tracking-widest tabular-nums",
+            "flex min-w-0 flex-wrap justify-center gap-x-3 font-mono text-[1.375rem] font-semibold tracking-[0.08em] tabular-nums",
             expired && "text-muted-foreground line-through",
           )}
         >

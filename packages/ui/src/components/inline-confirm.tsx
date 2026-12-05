@@ -98,7 +98,7 @@ function InlineConfirm({
             data-slot="inline-confirm-question"
             dir="auto"
             className={cn(
-              "min-w-0 pe-1 text-xs [overflow-wrap:anywhere]",
+              "min-w-0 me-1 text-xs [overflow-wrap:anywhere]",
               tone === "danger" ? "text-danger" : "text-foreground",
             )}
           >
@@ -126,7 +126,7 @@ function InlineConfirm({
           data-slot="inline-confirm-trigger"
           label={label}
           size="sm"
-          variant={tone === "danger" ? "danger-ghost" : "quiet"}
+          variant="quiet"
           disabled={disabled}
           onClick={ask}
         >

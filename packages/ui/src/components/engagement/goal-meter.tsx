@@ -40,11 +40,11 @@ function GoalMeter({
       data-slot="goal-meter"
       data-state={reached ? "reached" : "open"}
       aria-labelledby={titleId}
-      className={cn("grid min-w-0 gap-2 rounded-xl bg-surface p-3 inset-ring inset-ring-border", className)}
+      className={cn("squircle grid min-w-0 rounded-xl bg-surface p-3 inset-ring inset-ring-border", className)}
       {...props}
     >
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h3 id={titleId} dir="auto" title={title} className="min-w-0 truncate text-sm font-semibold">
+        <h3 id={titleId} dir="auto" title={title} className="min-w-0 truncate text-sm font-bold">
           {title}
         </h3>
         <span data-slot="goal-meter-value" className="text-sm tabular-nums">
@@ -56,10 +56,10 @@ function GoalMeter({
         max={safeGoal}
         label={title}
         valueText={`${amounts} (${percent})`}
-        tone={reached ? "ok" : "primary"}
-        className="h-1.5"
+        tone="ok"
+        className="mt-2 mb-1 h-1.5"
       />
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
         {meta && (
           <span dir="auto" className="min-w-0 [overflow-wrap:anywhere] tabular-nums">
             {meta}
@@ -71,7 +71,7 @@ function GoalMeter({
             <span className="min-w-0 truncate">{reachedText}</span>
           </span>
         ) : (
-          <span className="tabular-nums">{percent}</span>
+          !meta && <span className="tabular-nums">{percent}</span>
         )}
       </div>
     </section>

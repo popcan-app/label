@@ -87,6 +87,14 @@ describe("FileTree", () => {
     expect(markup).toContain('<span class="sr-only">Untracked</span>')
   })
 
+  test("indents files inside a folder by 28px like the prototype tree", () => {
+    const markup = html(<FileTree label="Skill files" nodes={nodes} defaultExpanded={["greenleaf"]} />)
+    expect(markup).toMatch(
+      /data-id="greenleaf\/budget.ts"[^>]*padding-inline-start:max\(0.375rem, calc\(0 \* 1.25rem \+ 1.75rem\)\)/,
+    )
+    expect(markup).toMatch(/data-id="greenleaf"[^>]*padding-inline-start:calc\(0 \* 1.25rem \+ 0.375rem\)/)
+  })
+
   test("caps visible rows", () => {
     const markup = html(<FileTree label="Files" nodes={nodes} defaultExpanded={["greenleaf"]} maxRows={2} />)
     expect(count(markup, /role="treeitem"/g)).toBe(2)

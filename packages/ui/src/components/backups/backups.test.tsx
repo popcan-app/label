@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { BackupDeviceRow } from "./backup-device-row"
 import { BackupLegend, BackupStrip } from "./backup-strip"
 import { BackupTable, type BackupEntry } from "./backup-table"
 import { KpiTile, Sparkline } from "./kpi-tile"
@@ -65,12 +66,46 @@ describe("BackupStrip", () => {
     expectEscaped(markup)
   })
 
+  test("without a click handler it is one labelled image with no buttons", () => {
+    const markup = html(
+      <BackupStrip
+        label="Phone"
+        today={today}
+        days={3}
+        attempts={[
+          { day: today, status: "ok", weekly: true },
+          { day: today - 1, status: "failed" },
+        ]}
+      />,
+    )
+    expect(markup).toContain('role="img" aria-label="Phone: 1 backed up, 1 failed, 1 no backup"')
+    expect(markup).not.toContain("<button")
+    expect(markup).toContain('data-weekly="true"')
+    expect(markup).toContain('title="Today: weekly backup"')
+  })
+
   test("legend names every state in text", () => {
     const markup = html(<BackupLegend labels={{ missing: hostile }} />)
     expect(markup).toContain("Backed up")
     expect(markup).toContain("Failed")
     expect(markup).toContain("Running")
     expectEscaped(markup)
+  })
+})
+
+describe("BackupDeviceRow", () => {
+  test("is one pressed button holding a static strip", () => {
+    const markup = html(
+      <BackupDeviceRow name="Phone" count="6 backups" attempts={[]} today={today} selected onSelect={noop} />,
+    )
+    expect(markup).toContain('data-slot="backup-device-row" aria-pressed="true"')
+    expect(markup.match(/<button/g)).toHaveLength(1)
+    expect(markup).toContain('aria-label="Phone, last 30 days: 30 no backup"')
+    expect(markup).toContain(">6 backups<")
+  })
+
+  test("escapes hostile names", () => {
+    expectEscaped(html(<BackupDeviceRow name={hostile + bidi} count="1" attempts={[]} today={today} />))
   })
 })
 
@@ -174,6 +209,13 @@ describe("BackupTable", () => {
     expect(markup.match(/aria-label="Delete"/g)).toHaveLength(2)
     expect(markup).toContain('title="Unpin it first"')
     expect(markup).toContain("Pinned, never deleted")
+  })
+
+  test("pin toggles say what they do and pinned rows show the mark first", () => {
+    const markup = html(<BackupTable backups={rows} now={now} onPin={noop} />)
+    expect(markup.match(/aria-label="Pin"/g)).toHaveLength(1)
+    expect(markup.match(/aria-label="Unpin"/g)).toHaveLength(1)
+    expect(markup.indexOf("backup-table-pinned")).toBeLessThan(markup.indexOf(">Tablet<"))
   })
 
   test("omits actions without callbacks", () => {

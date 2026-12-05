@@ -1,11 +1,11 @@
 import {
   Button,
   CallList,
-  ContactAvatar,
   DropdownMenuItem,
   DropdownMenuSeparator,
   IconButton,
   MessageList,
+  MessageThread,
   ReplyComposer,
   SegmentedControl,
   SegmentedControlItem,
@@ -17,13 +17,15 @@ import {
   VoicemailPlayer,
   cn,
   type CallEntry,
+  type MailAccent,
   type MailMessageSummary,
+  type ThreadMessage,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Cloud, KeyRound, MessageSquare, Phone, Plug, Plus, Sparkles, TriangleExclamationPoint } from "lucide-react"
+import { Bot, Cloud, KeyRound, MessageSquare, Phone, Plug, Plus, TriangleExclamationPoint } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
-import { AgentNote, Callout, MoreMenu, Pick } from "./comms-bits"
+import { Callout, LineTag, MoreMenu, Pick } from "./comms-bits"
 import { PageShell } from "./page-shell"
 
 type Tab = "sms" | "calls" | "lines"
@@ -38,6 +40,7 @@ interface Line {
   caps: ("SMS" | "Voice")[]
   cost: string
   on: boolean
+  accent: MailAccent
   calls: string
   sms: string
 }
@@ -70,6 +73,7 @@ const LINES: Line[] = [
     caps: ["SMS", "Voice"],
     cost: "$1.15 / mo",
     on: true,
+    accent: "primary",
     calls: "Rings Pixel-ish 6.1″",
     sms: "Inbox, agents read codes",
   },
@@ -82,6 +86,7 @@ const LINES: Line[] = [
     caps: ["SMS"],
     cost: "$1.00 / mo",
     on: true,
+    accent: "danger",
     calls: "—",
     sms: "Inbox",
   },
@@ -94,6 +99,7 @@ const LINES: Line[] = [
     caps: ["Voice"],
     cost: "Own server",
     on: true,
+    accent: "ok",
     calls: "Agent answers, then voicemail",
     sms: "—",
   },
@@ -106,6 +112,7 @@ const LINES: Line[] = [
     caps: ["SMS"],
     cost: "$1.15 / mo",
     on: false,
+    accent: "agent",
     calls: "—",
     sms: "Agents only",
   },
@@ -189,9 +196,9 @@ function lineOf(id: LineId): Line {
 const lineTags = new Map<LineId, ReactNode>(
   LINES.map((l) => [
     l.id,
-    <Tag key={l.id} size="sm" tone="outline">
+    <LineTag key={l.id} accent={l.accent}>
       {l.label}
-    </Tag>,
+    </LineTag>,
   ]),
 )
 
@@ -276,23 +283,24 @@ function threadBadge(t: Thread): ReactNode {
   )
 }
 
-function Bubble({ m }: { m: Sms }) {
-  const out = m.dir === "out"
-  return (
-    <div className={cn("grid max-w-[min(32rem,80%)] min-w-0 gap-0.5", out ? "justify-self-end justify-items-end" : "")}>
-      <span className="sr-only">{out ? "You" : "They"}: </span>
-      <p
-        dir="auto"
-        className={cn(
-          "min-w-0 rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
-          out ? "rounded-ee-sm bg-primary text-primary-foreground" : "rounded-es-sm bg-muted",
-        )}
-      >
-        {m.text}
-      </p>
-      <time className="text-2xs text-muted-foreground tabular-nums">{m.at}</time>
-    </div>
-  )
+function threadMessages(t: Thread): ThreadMessage[] {
+  return t.msgs.map((m, i) => ({
+    id: `${t.id}-${i}`,
+    direction: m.dir,
+    text: m.text,
+    time: m.at,
+    attachment: m.code ? (
+      <Callout tone="ok" icon={keyIcon} title={m.code} code detail="One-time code" copyLabel="Copy code" />
+    ) : undefined,
+    note: m.agent ? (
+      <>
+        <Bot aria-hidden />
+        <span className="min-w-0" dir="auto">
+          {m.agent}
+        </span>
+      </>
+    ) : undefined,
+  }))
 }
 
 function ThreadView({ t }: { t: Thread }) {
@@ -301,18 +309,17 @@ function ThreadView({ t }: { t: Thread }) {
   const [draft, setDraft] = useState("")
   return (
     <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
-      <div className="flex min-w-0 flex-wrap items-center gap-2.5 border-b border-border px-4 py-2.5">
-        <ContactAvatar name={t.who} seed={t.num} />
-        <div className="grid min-w-0 flex-1">
-          <span dir="auto" className="min-w-0 truncate text-sm font-semibold" title={t.who}>
+      <div className="flex min-h-9.5 min-w-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
+        <div className="grid min-w-0 flex-1 leading-snug">
+          <span dir="auto" className="min-w-0 truncate text-sm font-medium" title={t.who}>
             {t.who}
           </span>
-          <span dir="ltr" className="min-w-0 truncate font-mono text-xs text-muted-foreground tabular-nums">
+          <span dir="ltr" className="min-w-0 truncate text-start font-mono text-2xs text-muted-foreground tabular-nums">
             {t.num}
           </span>
         </div>
         {lineTags.get(t.line)}
-        <IconButton size="sm" variant="ghost" label={`Call ${t.who}`} onClick={fn()}>
+        <IconButton label={`Call ${t.who}`} onClick={fn()}>
           <Phone aria-hidden />
         </IconButton>
         <MoreMenu label="More">
@@ -324,8 +331,8 @@ function ThreadView({ t }: { t: Thread }) {
           </DropdownMenuItem>
         </MoreMenu>
       </div>
-      <div role="log" aria-label={`Messages with ${t.who}`} className="min-h-0 overflow-y-auto">
-        <div className="grid min-w-0 content-end gap-3 p-4">
+      <div className="min-h-0 overflow-y-auto">
+        <div className="grid min-h-full min-w-0 content-end gap-1.5 px-4.5 py-4">
           {t.spam && (
             <Callout
               tone="danger"
@@ -335,39 +342,22 @@ function ThreadView({ t }: { t: Thread }) {
               actions={[{ label: "Block number", danger: true }]}
             />
           )}
-          {t.msgs.map((m) => (
-            <div key={`${m.at}-${m.text}`} className="grid min-w-0 gap-2">
-              <Bubble m={m} />
-              {m.code && (
-                <Callout tone="ok" icon={keyIcon} title={m.code} mono detail="One-time code" copyLabel="Copy code" />
-              )}
-              {m.agent && <AgentNote className={m.dir === "out" ? "justify-self-end" : undefined}>{m.agent}</AgentNote>}
-            </div>
-          ))}
+          <MessageThread label={`Messages with ${t.who}`} inLabel="They" messages={threadMessages(t)} />
         </div>
       </div>
-      <div className="flex min-w-0 items-end gap-2 border-t border-border p-3">
-        <ReplyComposer
-          className="min-w-0 flex-1"
-          label="Message"
-          value={draft}
-          onValueChange={setDraft}
-          onSend={() => setDraft("")}
-          placeholder={canSms ? "Text message" : "This line can't send SMS"}
-          disabled={!canSms}
-          disabledReason="This line has no SMS"
-          note={`From ${line.num}`}
-          maxLength={1600}
-        />
-        <IconButton
-          label="Draft with the agent"
-          variant="agent"
-          disabled={!canSms}
-          onClick={() => setDraft("Thanks, got it!")}
-        >
-          <Sparkles aria-hidden />
-        </IconButton>
-      </div>
+      <ReplyComposer
+        variant="inline"
+        label="Message"
+        value={draft}
+        onValueChange={setDraft}
+        onSend={() => setDraft("")}
+        placeholder={canSms ? "Text message" : "This line can't send SMS"}
+        disabled={!canSms}
+        disabledReason="This line has no SMS"
+        from={`From ${line.num}`}
+        onAssist={() => setDraft("Thanks, got it!")}
+        maxLength={1600}
+      />
     </div>
   )
 }
@@ -383,7 +373,8 @@ function MessagesTab({ initialThread }: { initialThread: string }) {
       id: t.id,
       from: t.who,
       fromAddress: t.num,
-      subject: last ? `${last.dir === "out" ? "You: " : ""}${last.text}` : "",
+      subject: "",
+      preview: last ? `${last.dir === "out" ? "You: " : ""}${last.text}` : "",
       time: last?.at ?? "",
       unread: Boolean(t.unread) && !read.includes(t.id),
       badge: threadBadge(t),
@@ -393,7 +384,7 @@ function MessagesTab({ initialThread }: { initialThread: string }) {
   return (
     <div className="grid h-full min-h-0 grid-cols-[20rem_minmax(0,1fr)]">
       <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] border-e border-border bg-background">
-        <div className="flex min-w-0 border-b border-border p-2">
+        <div className="flex min-h-9.5 min-w-0 items-center border-b border-border px-3 py-1.5">
           <SegmentedControl
             aria-label="Line"
             value={filter}
@@ -411,6 +402,8 @@ function MessagesTab({ initialThread }: { initialThread: string }) {
         <div className="min-h-0 overflow-y-auto">
           <MessageList
             label="Conversations"
+            leading="avatar"
+            showSubject={false}
             messages={summaries}
             selectedId={selected}
             onSelect={(id) => {
@@ -429,9 +422,16 @@ function MessagesTab({ initialThread }: { initialThread: string }) {
 
 function CallsTab() {
   return (
-    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
-      <div className="rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70">
-        <CallList label="Recent calls" calls={CALLS} onCallBack={fn()} callBackLabel={(name) => `Call back ${name}`} />
+    <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <CallList
+          label="Recent calls"
+          calls={CALLS}
+          showAvatars={false}
+          noteVariant="line"
+          onCallBack={fn()}
+          callBackLabel={(name) => `Call back ${name}`}
+        />
       </div>
       <SettingsGroup title="Calls">
         <SettingsRow
@@ -454,43 +454,55 @@ function CallsTab() {
   )
 }
 
+const lineIconTone: Record<MailAccent, string> = {
+  primary: "bg-primary/16 text-primary",
+  ok: "bg-ok/16 text-ok",
+  warn: "bg-warn/16 text-warn",
+  agent: "bg-agent/16 text-agent",
+  danger: "bg-danger/16 text-danger",
+  brand: "bg-brand/16 text-brand",
+}
+
 function LineCard({ l }: { l: Line }) {
   return (
     <article
       className={cn(
-        "grid min-w-0 content-start gap-3 rounded-xl bg-surface p-3 shadow-card inset-ring inset-ring-border/70",
-        !l.on && "opacity-70",
+        "grid min-w-0 content-start gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-3",
+        !l.on && "opacity-60",
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <span
           aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4"
+          className={cn(
+            "squircle grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:size-4",
+            lineIconTone[l.accent],
+          )}
         >
           {l.caps.includes("Voice") ? callIcon : smsIcon}
         </span>
         <div className="grid min-w-0 flex-1">
           <span
             dir="ltr"
-            className="min-w-0 truncate text-start font-mono text-sm font-semibold tabular-nums"
+            className="min-w-0 truncate text-start font-mono text-base font-semibold tabular-nums"
             title={l.num}
           >
             {l.num}
           </span>
-          <span className="min-w-0 truncate text-xs text-muted-foreground">
+          <span className="min-w-0 truncate text-2xs text-muted-foreground">
             {l.label} · {l.prov}
           </span>
         </div>
         <Switch aria-label={`Line ${l.label}`} defaultChecked={l.on} onCheckedChange={fn()} />
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
         {l.caps.map((c) => (
           <Tag key={c}>{c}</Tag>
         ))}
         {!l.on && <Tag tone="warn">Paused</Tag>}
         <span className="ms-auto text-xs text-muted-foreground tabular-nums">{l.cost}</span>
       </div>
-      <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+      <dl className="grid min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
         <dt className="text-muted-foreground">Calls</dt>
         <dd className="min-w-0 truncate" title={l.calls}>
           {l.calls}
@@ -501,7 +513,7 @@ function LineCard({ l }: { l: Line }) {
         </dd>
       </dl>
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <Button size="sm" variant="ghost" onClick={fn()}>
+        <Button size="sm" variant="flat" onClick={fn()}>
           Routing
         </Button>
         <MoreMenu label={`${l.label} menu`}>
@@ -526,10 +538,10 @@ const services = [
 
 function LinesTab() {
   return (
-    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
+    <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
       <section className="grid min-w-0 gap-1.5">
         <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-2 ps-1">
-          <h2 className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">Your lines</h2>
+          <h2 className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">Your lines</h2>
           <Button size="sm" variant="primary" onClick={fn()}>
             <Plus aria-hidden />
             Add a line
@@ -541,15 +553,35 @@ function LinesTab() {
           ))}
         </div>
       </section>
-      <SettingsGroup title="Connect a service">
-        {services.map((s) => (
-          <SettingsRow key={s.name} icon={s.sip ? plugIcon : cloudIcon} label={s.name} description={s.detail}>
-            <Button size="sm" onClick={fn()}>
-              Connect
+      <section className="grid min-w-0 gap-1.5">
+        <h2 className="min-w-0 truncate ps-1 text-label font-semibold text-muted-foreground">Connect a service</h2>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))] gap-2.5">
+          {services.map((s) => (
+            <Button
+              key={s.name}
+              tilt={0.5}
+              onClick={fn()}
+              className="squircle flex min-w-0 justify-start gap-2.5 rounded-xl px-3 py-2.5 text-start whitespace-normal"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "squircle grid size-7.5 shrink-0 place-items-center rounded-lg",
+                  s.sip ? "bg-ok-soft text-ok" : "bg-primary-soft text-primary",
+                )}
+              >
+                {s.sip ? plugIcon : cloudIcon}
+              </span>
+              <span className="grid min-w-0 flex-1 leading-snug">
+                <span className="min-w-0 truncate text-sm font-medium">{s.name}</span>
+                <span className="min-w-0 truncate text-label font-normal text-muted-foreground" title={s.detail}>
+                  {s.detail}
+                </span>
+              </span>
             </Button>
-          </SettingsRow>
-        ))}
-      </SettingsGroup>
+          ))}
+        </div>
+      </section>
       <SettingsGroup title="SIP server">
         <SettingsRow label="Built-in SIP endpoint" description="Devices and agents register here">
           <Tag tone="ok">

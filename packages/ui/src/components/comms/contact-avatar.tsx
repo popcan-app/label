@@ -13,9 +13,9 @@ const tints: Record<AvatarTint, string> = {
 
 const sizes = {
   sm: "size-6 text-2xs [&_svg]:size-3.5",
-  md: "size-8 text-xs [&_svg]:size-4",
-  lg: "size-10 text-sm [&_svg]:size-5",
-  xl: "size-18 text-base [&_svg]:size-8",
+  md: "size-7.5 text-2xs [&_svg]:size-3.5",
+  lg: "size-9 text-base [&_svg]:size-4.5",
+  xl: "size-18 text-2xl [&_svg]:size-8",
 } as const
 
 export interface ContactAvatarProps extends Omit<ComponentProps<"span">, "children"> {

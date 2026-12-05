@@ -156,6 +156,13 @@ describe("VaultRow", () => {
     expect(markup).toContain('data-tone="danger"')
   })
 
+  test("names the last editor with an icon and text", () => {
+    const markup = html(<VaultRow kind="password" name="Greenleaf login" by="agent" byLabel="Built-in agent" />)
+    expect(markup).toContain('data-slot="vault-row-by"')
+    expect(markup).toContain('title="Built-in agent"')
+    expect(markup).toContain('<span class="sr-only">Built-in agent</span>')
+  })
+
   test("escapes hostile names", () => {
     expectEscaped(html(<VaultRow kind="password" name={hostile} detail={hostile} />))
   })
@@ -200,7 +207,7 @@ describe("ChangeHistory", () => {
   test("empty state and masked value diffs", () => {
     expect(html(<ChangeHistory items={[]} />)).toContain("No changes yet")
     const markup = html(<ChangeHistory items={changes.slice(0, 1)} />)
-    expect(markup).toContain("<del>")
+    expect(markup).toContain('<del class="text-danger">')
     expect(markup).not.toContain("Show")
   })
 

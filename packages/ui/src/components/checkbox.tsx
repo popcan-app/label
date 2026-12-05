@@ -14,7 +14,7 @@ function Checkbox({ className, ...props }: CheckboxProps) {
       {...props}
       {...field}
       className={cn(
-        "group relative grid size-4 shrink-0 place-items-center rounded-xs bg-surface text-primary-foreground inset-ring inset-ring-input before:absolute before:-inset-1",
+        "group relative grid size-4 shrink-0 place-items-center rounded-xs bg-surface text-primary-foreground inset-ring inset-ring-foreground/25 before:absolute before:-inset-1",
         "data-[state=checked]:bg-primary data-[state=checked]:inset-ring-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:inset-ring-primary",
         "aria-invalid:inset-ring-danger disabled:opacity-45",
         className,

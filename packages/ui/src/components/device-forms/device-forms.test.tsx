@@ -25,6 +25,8 @@ const inspector = (props: Partial<DeviceInspectorProps> = {}) =>
     />,
   )
 
+const detailsNode = <div data-testid="details" />
+
 const radioGroups = (markup: string) => markup.match(/<div[^>]*role="radiogroup"[^>]*>/g) ?? []
 
 describe("DeviceInspector", () => {
@@ -32,20 +34,55 @@ describe("DeviceInspector", () => {
     const markup = inspector()
     expect(markup).toMatch(/^<div data-slot="device-inspector"/)
     expect(markup.match(/data-slot="inspector-group"/g)?.length).toBe(2)
-    expect(markup.match(/data-slot="segmented-row"/g)?.length).toBe(3)
+    expect(radioGroups(markup).length).toBe(3)
     expect(markup.match(/role="switch"/g)?.length).toBe(2)
     expect(markup).toContain(">15 min<")
     expect(markup).toMatch(/role="radio" aria-checked="true"[^>]*value="900"/)
     expect(markup).toMatch(/role="radio" aria-checked="true"[^>]*value="agent"/)
     expect(markup).not.toContain('role="status"')
+    expect(radioGroups(markup).every((group) => /aria-labelledby="[^"]+-label"/.test(group))).toBe(true)
+    expect(markup).toMatch(/role="switch"[^>]*aria-labelledby="[^"]+-label"/)
   })
 
   test("idle is disabled for always-on devices and says why", () => {
     const markup = inspector({ mode: "always-on" })
-    expect(markup).toContain("Only on-demand devices go to sleep.")
+    expect(markup).toContain("Always-on devices never sleep.")
     const idle = radioGroups(markup)[1] ?? ""
     expect(idle).toContain("data-disabled")
     expect(radioGroups(inspector())[1]).not.toContain("data-disabled")
+  })
+
+  test("eco devices sleep too", () => {
+    expect(radioGroups(inspector({ mode: "eco" }))[1]).not.toContain("data-disabled")
+  })
+
+  test("offers eco, always and demand in that order, or the modes asked for", () => {
+    const markup = inspector()
+    const eco = markup.indexOf(">Eco<")
+    const always = markup.indexOf(">Always<")
+    const demand = markup.indexOf(">Demand<")
+    expect(eco).toBeGreaterThan(-1)
+    expect(eco).toBeLessThan(always)
+    expect(always).toBeLessThan(demand)
+    const two = inspector({ modes: ["always-on", "on-demand"] })
+    expect(two).not.toContain(">Eco<")
+    expect(inspector({ modes: ["always-on"], mode: "eco" })).toContain(">Eco<")
+  })
+
+  test("leaves out the rows it has no handler for and places details and children", () => {
+    const markup = html(
+      <DeviceInspector mode="eco" onModeChange={noop} control="you" onControlChange={noop} details={detailsNode}>
+        <section data-testid="between" />
+      </DeviceInspector>,
+    )
+    expect(radioGroups(markup).length).toBe(2)
+    expect(markup).not.toContain('role="switch"')
+    const details = markup.indexOf('data-testid="details"')
+    const between = markup.indexOf('data-testid="between"')
+    const control = markup.indexOf(">Who drives<")
+    expect(details).toBeGreaterThan(markup.indexOf(">Mode<"))
+    expect(between).toBeGreaterThan(details)
+    expect(control).toBeGreaterThan(between)
   })
 
   test("a custom idle value is offered", () => {
@@ -111,7 +148,7 @@ describe("NewDeviceForm", () => {
     expect(form({ versions: [{ value: "16", label: "Android 16" }] })).not.toContain("System version")
     const many = form({ versions: Array.from({ length: 6 }, (_, i) => ({ value: String(i), label: `V${i}` })) })
     expect(many).not.toContain('data-slot="segmented-control"')
-    expect(many.match(/data-slot="radio-group-item"/g)?.length).toBe(8)
+    expect(many.match(/data-slot="radio-group-item"/g)?.length).toBe(9)
   })
 
   test("errors are linked, invalid and escaped", () => {

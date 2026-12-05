@@ -3,7 +3,7 @@ import { useEffect, useRef, type ComponentProps, type ReactNode, type UIEvent } 
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { capItems } from "../activity/activity-format"
-import { isAtBottom, shortenText } from "./agent-format"
+import { isAtBottom, shortenText, strongSpans } from "./agent-format"
 import { ToolCall, type ToolCallData } from "./tool-call"
 
 export type ChatRole = "you" | "agent" | "tool" | "notice" | "error"
@@ -33,11 +33,27 @@ export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children">
   clippedLabel?: string
 }
 
-function MessageText({ text, max, clippedLabel }: { text: string; max: number; clippedLabel: string }) {
+interface MessageTextProps {
+  text: string
+  max: number
+  clippedLabel: string
+  emphasis?: boolean
+}
+
+function MessageText({ text, max, clippedLabel, emphasis = false }: MessageTextProps) {
   const { text: shown, clipped } = shortenText(text, max)
+  const spans = emphasis ? strongSpans(shown) : [{ text: shown, strong: false, at: 0 }]
   return (
     <>
-      {shown}
+      {spans.map((span) =>
+        span.strong ? (
+          <strong key={span.at} className="font-semibold">
+            {span.text}
+          </strong>
+        ) : (
+          <span key={span.at}>{span.text}</span>
+        ),
+      )}
       {clipped && (
         <span data-slot="chat-message-clipped" className="text-muted-foreground">
           {"… "}
@@ -52,7 +68,7 @@ function AgentMark() {
   return (
     <span
       aria-hidden
-      className="grid size-7 shrink-0 place-items-center rounded-lg bg-agent text-agent-foreground [&_svg]:size-4"
+      className="squircle grid size-7 shrink-0 place-items-center rounded-lg bg-agent text-agent-foreground [&_svg]:size-4"
     >
       <Bot />
     </span>
@@ -78,7 +94,7 @@ function MessageRow({ message, max, clippedLabel, agentLabel, youLabel }: RowPro
   )
   if (message.role === "tool" && message.tool) {
     return (
-      <div data-slot="chat-message" data-role="tool" className="min-w-0 ps-9">
+      <div data-slot="chat-message" data-role="tool" className="max-w-180 min-w-0 ps-9.5">
         <ToolCall {...message.tool} />
       </div>
     )
@@ -88,12 +104,12 @@ function MessageRow({ message, max, clippedLabel, agentLabel, youLabel }: RowPro
       <div
         data-slot="chat-message"
         data-role="you"
-        className="grid max-w-[min(42rem,85%)] min-w-0 justify-items-end gap-0.5 justify-self-end"
+        className="grid max-w-[min(45rem,85%)] min-w-0 justify-items-end gap-0.5 justify-self-end"
       >
         <span className="sr-only">{youLabel}: </span>
         <div
           dir="auto"
-          className={cn(bubble, "rounded-2xl rounded-ee-sm bg-primary px-3 py-2 text-primary-foreground")}
+          className={cn(bubble, "rounded-2xl rounded-ee-xs bg-primary px-3 py-2 text-primary-foreground")}
         >
           <MessageText text={text} max={max} clippedLabel={clippedLabel} />
         </div>
@@ -120,12 +136,12 @@ function MessageRow({ message, max, clippedLabel, agentLabel, youLabel }: RowPro
     )
   }
   return (
-    <div data-slot="chat-message" data-role="agent" className="flex max-w-2xl min-w-0 items-start gap-2">
+    <div data-slot="chat-message" data-role="agent" className="flex max-w-180 min-w-0 items-start gap-2.5">
       <AgentMark />
-      <div className="grid min-w-0 gap-0.5 pt-1">
+      <div className="grid min-w-0 gap-0.5 pt-1.25">
         <span className="sr-only">{agentLabel}: </span>
-        <div dir="auto" className={cn(bubble, "leading-relaxed")}>
-          <MessageText text={text} max={max} clippedLabel={clippedLabel} />
+        <div dir="auto" className={cn(bubble, "leading-normal")}>
+          <MessageText text={text} max={max} clippedLabel={clippedLabel} emphasis />
         </div>
         {time}
       </div>
@@ -183,7 +199,7 @@ function ChatThread({
       )}
       {...props}
     >
-      <div className="grid min-w-0 content-start gap-3 p-4">
+      <div className="grid min-w-0 content-start gap-2.5 p-4.5">
         {showEarlier && (
           <Button
             data-slot="chat-thread-earlier"
@@ -199,7 +215,7 @@ function ChatThread({
         {shown.length === 0 && !typing ? (
           empty && <div data-slot="chat-thread-empty">{empty}</div>
         ) : (
-          <div role="log" aria-label={label} aria-live="polite" className="grid min-w-0 content-start gap-3">
+          <div role="log" aria-label={label} aria-live="polite" className="grid min-w-0 content-start gap-2.5">
             {shown.map((message) => (
               <MessageRow
                 key={message.id}
@@ -213,7 +229,7 @@ function ChatThread({
           </div>
         )}
         {typing && (
-          <div data-slot="chat-thread-typing" className="flex min-w-0 items-center gap-2">
+          <div data-slot="chat-thread-typing" className="flex min-w-0 items-center gap-2.5">
             <AgentMark />
             <span role="status" className="flex items-center gap-1">
               <span className="sr-only">{typingLabel}</span>

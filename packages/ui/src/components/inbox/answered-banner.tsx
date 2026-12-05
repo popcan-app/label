@@ -46,7 +46,7 @@ function AnsweredBanner({
       data-slot="answered-banner"
       data-outcome={outcome}
       role="status"
-      className={cn("flex min-w-0 items-start gap-2 rounded-lg px-3 py-2.5 text-sm", tone, className)}
+      className={cn("flex min-w-0 items-start gap-2 rounded-lg-plus px-3 py-2.5 text-sm font-medium", tone, className)}
       {...props}
     >
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />

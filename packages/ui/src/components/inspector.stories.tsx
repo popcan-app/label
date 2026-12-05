@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Copy } from "lucide-react"
 import { fn } from "storybook/test"
 import { IconButton } from "./button"
-import { InspectorGroup, KeyValueList, KeyValueRow, SegmentedRow, SwitchRow } from "./inspector"
+import { InspectorBox, InspectorGroup, KeyValueList, KeyValueRow, SegmentedRow, SwitchRow } from "./inspector"
 
 const copyAction = (
   <IconButton label="Copy details" size="sm" onClick={fn()}>
@@ -38,14 +38,16 @@ export const Settings: Story = {
   render: () => (
     <>
       <InspectorGroup title="Device">
-        <SwitchRow
-          label="Keep awake"
-          description="Never sleep while a task runs."
-          defaultChecked
-          onCheckedChange={fn()}
-        />
-        <SwitchRow label="Show touches" onCheckedChange={fn()} />
-        <SwitchRow label="Root access" description="Not available on this image." disabled />
+        <InspectorBox>
+          <SwitchRow
+            label="Keep awake"
+            description="Never sleep while a task runs."
+            defaultChecked
+            onCheckedChange={fn()}
+          />
+          <SwitchRow label="Show touches" onCheckedChange={fn()} />
+          <SwitchRow label="Root access" description="Not available on this image." disabled />
+        </InspectorBox>
       </InspectorGroup>
       <InspectorGroup title="Network">
         <SegmentedRow
@@ -63,11 +65,32 @@ export const Settings: Story = {
   ),
 }
 
+export const Stacked: Story = {
+  render: () => (
+    <>
+      <InspectorGroup title="This chat">
+        <KeyValueList>
+          <KeyValueRow label="Device" value="Pixel-ish 6.1″" />
+          <KeyValueRow label="Agent" value="Claude via MCP" />
+          <KeyValueRow label="Started" value="14:02" />
+        </KeyValueList>
+      </InspectorGroup>
+      <InspectorGroup title="Who may use it">
+        <InspectorBox>
+          <SwitchRow label="Owner writes" defaultChecked onCheckedChange={fn()} />
+          <SwitchRow label="Agents read" defaultChecked onCheckedChange={fn()} />
+        </InspectorBox>
+      </InspectorGroup>
+    </>
+  ),
+}
+
 export const LongText: Story = {
   render: () => (
     <Narrow width={240}>
       <InspectorGroup title={text.long}>
         <KeyValueList>
+          <KeyValueRow label="Automatic backups" value="Every night at 03:00 to the shared folder" />
           <KeyValueRow label={text.long} value={text.unbroken} mono />
         </KeyValueList>
         <SwitchRow label={text.unbroken} description={text.long} />

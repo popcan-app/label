@@ -34,6 +34,8 @@ export interface CalendarListProps extends Omit<ComponentProps<"div">, "children
   onPageChange?: (page: number) => void
   pageSize?: number
   maxPerDay?: number
+  grouped?: boolean
+  maxItems?: number
   names?: DayNames
   labels?: Partial<CalendarListLabels>
   statusLabels?: Partial<EventStatusLabels>
@@ -53,6 +55,8 @@ function CalendarList({
   onPageChange,
   pageSize = 7,
   maxPerDay = 50,
+  grouped = true,
+  maxItems = 50,
   names,
   labels,
   statusLabels,
@@ -74,6 +78,22 @@ function CalendarList({
     return (
       <div data-slot="calendar-list" data-state="empty" className={cn("min-w-0", className)} {...props}>
         {empty ?? <Empty title={text.empty} />}
+      </div>
+    )
+  }
+
+  if (!grouped) {
+    const limit = Number.isFinite(maxItems) && maxItems >= 1 ? Math.trunc(maxItems) : 50
+    const flat = groups.flatMap((group) => group.events).slice(0, limit)
+    return (
+      <div data-slot="calendar-list" data-layout="flat" className={cn("min-w-0", className)} {...props}>
+        <ul className="grid min-w-0 gap-1.5">
+          {flat.map((event) => (
+            <li key={event.id} className="min-w-0">
+              <EventCard event={event} onSelect={onSelect} {...time} />
+            </li>
+          ))}
+        </ul>
       </div>
     )
   }

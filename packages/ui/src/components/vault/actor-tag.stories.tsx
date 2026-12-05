@@ -1,6 +1,6 @@
 import { LookGrid, Narrow, Row, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ActorTag } from "./actor-tag"
+import { ActorIcon, ActorTag } from "./actor-tag"
 
 const meta = {
   title: "Components/Vault/ActorTag",
@@ -66,5 +66,17 @@ export const AllLooks: Story = {
         <ActorTag actor="task" />
       </Row>
     </LookGrid>
+  ),
+}
+
+export const Icons: Story = {
+  render: () => (
+    <Row>
+      <ActorIcon actor="you" />
+      <ActorIcon actor="agent" label="Built-in agent" />
+      <ActorIcon actor="mcp" />
+      <ActorIcon actor="skill" />
+      <ActorIcon actor="task" />
+    </Row>
   ),
 }

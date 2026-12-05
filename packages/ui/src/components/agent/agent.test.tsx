@@ -65,6 +65,20 @@ const thread: ChatMessage[] = [
 ]
 
 describe("ChatThread", () => {
+  test("agent text renders **bold** as strong text, never as markup", () => {
+    const markup = html(
+      <ChatThread
+        messages={[
+          { id: "a", role: "agent", text: "Milk for **€0.99** <b>x</b>" },
+          { id: "y", role: "you", text: "**not bold**" },
+        ]}
+      />,
+    )
+    expect(markup).toContain('<strong class="font-semibold">€0.99</strong>')
+    expect(markup).toContain("&lt;b&gt;x&lt;/b&gt;")
+    expect(markup).toContain("**not bold**")
+  })
+
   test("renders every role inside a labelled log", () => {
     const markup = html(<ChatThread messages={thread} />)
     expect(markup).toContain('role="log" aria-label="Conversation" aria-live="polite"')
@@ -72,9 +86,10 @@ describe("ChatThread", () => {
     expect(markup).toContain('data-slot="tool-call"')
   })
 
-  test("agent text stays plain text: no markdown to HTML, no injection", () => {
+  test("agent text stays text: only bold is shown, no links, code or injection", () => {
     const markup = html(<ChatThread messages={thread} />)
-    expect(markup).toContain("**bold** and [link](javascript:alert(1)) and `code`\nsecond line")
+    expect(markup).toContain('<strong class="font-semibold">bold</strong>')
+    expect(markup).toContain(" and [link](javascript:alert(1)) and `code`\nsecond line")
     expect(markup).not.toContain("<b>")
     expect(markup).not.toContain("<a ")
     expect(markup).not.toContain('href="javascript')

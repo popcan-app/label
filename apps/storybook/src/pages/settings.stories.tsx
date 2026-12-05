@@ -6,10 +6,12 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  IconButton,
   Input,
   InlineConfirm,
   PasskeyList,
+  SettingsAction,
+  SettingsIcon,
+  SettingsNote,
   Select,
   SelectContent,
   SelectItem,
@@ -20,9 +22,6 @@ import {
   SettingsLayout,
   SettingsRow,
   Slider,
-  SourceList,
-  SourceListGroup,
-  SourceListItem,
   Switch,
   Tag,
   TokenList,
@@ -36,14 +35,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
   ArrowRightLeft,
   Bell,
-  BellRing,
   Bot,
   Box,
   Check,
   ChevronRight,
   Copy,
   Download,
-  Ellipsis,
   Eye,
   Globe,
   HardDrive,
@@ -53,7 +50,6 @@ import {
   Link,
   Mail,
   MessageCircle,
-  Monitor,
   Plug,
   Plus,
   RefreshCw,
@@ -131,7 +127,13 @@ const categories: Category[] = [
   { id: "privacy", label: "Privacy and logs", icon: <Eye />, keywords: "audit log telemetry crash privacy" },
   { id: "integrations", label: "Integrations", icon: <Link />, keywords: "git github webhook calendar ics export" },
   { id: "updates", label: "Updates", icon: <RefreshCw />, keywords: "version update channel image" },
-  { id: "danger", label: "Export and reset", icon: <TriangleAlert />, keywords: "export delete reset danger" },
+  {
+    id: "danger",
+    label: "Export and reset",
+    icon: <TriangleAlert />,
+    iconTone: "danger",
+    keywords: "export delete reset danger",
+  },
   { id: "about", label: "About", icon: <Box />, keywords: "version licence about" },
 ]
 
@@ -143,8 +145,19 @@ const elsewhere = [
 
 const passkeys: PasskeyItem[] = [
   { id: "p1", name: "MacBook Touch ID", createdAt: Date.UTC(2026, 10, 2), lastUsedAt: now - hour / 4, current: true },
-  { id: "p2", name: "Phone passkey", createdAt: Date.UTC(2026, 10, 2), lastUsedAt: now - 26 * hour },
+  {
+    id: "p2",
+    name: "Phone passkey",
+    createdAt: Date.UTC(2026, 10, 2),
+    lastUsedAt: now - 26 * hour,
+    icon: <Smartphone />,
+  },
 ]
+
+const passkeyText = {
+  remove: "Revoke",
+  removeQuestion: (name: string) => `Revoke ${name}? It stops working at once.`,
+}
 
 const capabilities: CapabilityDef[] = [
   { id: "devices.use", label: "Use devices", group: "devices", risky: true },
@@ -205,7 +218,7 @@ const storageTotal = store.reduce((sum, part) => sum + part.gb, 0)
 function Pick({ label, value, options }: { label: string; value: string; options: readonly string[] }) {
   return (
     <Select defaultValue={value} onValueChange={fn()}>
-      <SelectTrigger aria-label={label} className="w-44 max-w-full" />
+      <SelectTrigger aria-label={label} className="w-auto max-w-55" />
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option} value={option}>
@@ -257,14 +270,12 @@ function Intro({ children }: { children: ReactNode }) {
 }
 
 const addIcon = <Plus aria-hidden />
+const shieldIcon = <Shield />
 const searchIcon = <Search aria-hidden />
-const chevron = <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
 const icons = {
   globe: <Globe />,
   smartphone: <Smartphone />,
-  monitor: <Monitor />,
   hardDrive: <HardDrive />,
-  bellRing: <BellRing />,
   mail: <Mail />,
   messageCircle: <MessageCircle />,
   history: <History />,
@@ -313,10 +324,10 @@ function General() {
     <>
       <SettingsGroup title="This server">
         <SettingsRow label="Name" description="Shown in the sidebar and in notifications">
-          <Input aria-label="Server name" defaultValue="Home lab" className="w-44 max-w-full" />
+          <Input aria-label="Server name" defaultValue="Home lab" className="w-50 max-w-full" />
         </SettingsRow>
         <SettingsRow label="Owner" description="How agents address you">
-          <Input aria-label="Owner name" defaultValue="Alex" className="w-44 max-w-full" />
+          <Input aria-label="Owner name" defaultValue="Alex" className="w-50 max-w-full" />
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup title="Region">
@@ -397,20 +408,26 @@ function tuneText(tune: Tune, value: number) {
 }
 
 function TuneRow({ tune }: { tune: Tune }) {
+  const [value, setValue] = useState(tune.value)
   return (
-    <SettingsRow label={tune.label}>
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-2">
+      <span className="min-w-0 truncate text-sm leading-snug font-medium" title={tune.label}>
+        {tune.label}
+      </span>
+      <output aria-hidden className="text-xs text-muted-foreground tabular-nums">
+        {tuneText(tune, value)}
+      </output>
       <Slider
         aria-label={tune.label}
-        className="w-48 max-w-full tabular-nums"
+        className="col-span-full"
         min={tune.min}
         max={tune.max}
         step={tune.step}
-        defaultValue={[tune.value]}
-        onValueChange={fn()}
-        valueText={(value) => tuneText(tune, value)}
-        valueLabel={([value]) => tuneText(tune, value ?? tune.value)}
+        value={[value]}
+        onValueChange={([next]) => setValue(next ?? tune.value)}
+        valueText={(next) => tuneText(tune, next)}
       />
-    </SettingsRow>
+    </div>
   )
 }
 
@@ -428,16 +445,18 @@ function Appearance() {
             setLook(next)
             setFollowSystem(false)
           }}
-          glass={glass}
-          onGlassChange={setGlass}
           followSystem={followSystem}
           onFollowSystemChange={setFollowSystem}
           followSystemLabel="Match the system"
           followSystemDescription="Milk in light mode, Ink in dark mode"
-          glassDescription="Sidebar and toolbars blur what is behind them"
+          lookLabel={null}
+          looksLabel="Look"
         />
       </SettingsGroup>
       <SettingsGroup title="Glass">
+        <SettingsRow label="Frosted glass" description="Sidebar and toolbars blur what is behind them">
+          <Switch aria-label="Frosted glass" checked={glass} onCheckedChange={setGlass} />
+        </SettingsRow>
         {tunes.glass.map((tune) => (
           <TuneRow key={tune.id} tune={tune} />
         ))}
@@ -473,7 +492,14 @@ function Security() {
   return (
     <>
       <SettingsGroup title="Passkeys">
-        <PasskeyList passkeys={passkeys} now={now} onRemove={fn()} onAdd={fn()} className="shadow-none inset-ring-0" />
+        <PasskeyList
+          passkeys={passkeys}
+          now={now}
+          onRemove={fn()}
+          onAdd={fn()}
+          text={passkeyText}
+          className="rounded-none border-0"
+        />
       </SettingsGroup>
       <SettingsGroup title="Recovery">
         <SettingsRow label="Recovery codes" description="8 of 10 left. Keep them offline.">
@@ -490,7 +516,7 @@ function Security() {
         <SettingsRow icon={icons.smartphone} label="Popcan on a phone" description="Last seen 2 h ago">
           <Revoke name="Popcan on a phone" />
         </SettingsRow>
-        <SettingsRow icon={icons.monitor} label="Browser on a laptop" description="Last seen 6 days ago">
+        <SettingsRow icon={icons.globe} label="Browser on a laptop" description="Last seen 6 days ago">
           <Revoke name="Browser on a laptop" />
         </SettingsRow>
       </SettingsGroup>
@@ -519,14 +545,14 @@ function Access() {
           capabilities={capabilities}
           now={now}
           onRevoke={fn()}
-          className="rounded-none shadow-none inset-ring-0"
+          className="rounded-none border-0"
         />
-        <SettingsRow label="Connect a client" description="Shows a one-time code to paste into the client">
+        <SettingsAction hint="Shows a one-time code to paste into the client">
           <Button size="sm" onClick={fn()}>
             {addIcon}
             Connect a client
           </Button>
-        </SettingsRow>
+        </SettingsAction>
       </SettingsGroup>
       <SettingsGroup title="Tokens">
         <TokenList
@@ -534,14 +560,14 @@ function Access() {
           capabilities={capabilities}
           now={now}
           onRevoke={fn()}
-          className="rounded-none shadow-none inset-ring-0"
+          className="rounded-none border-0"
         />
-        <div className="flex min-w-0 flex-wrap px-3 py-2">
+        <SettingsAction>
           <Button size="sm" onClick={fn()}>
             {addIcon}
             New token
           </Button>
-        </div>
+        </SettingsAction>
       </SettingsGroup>
       <SettingsGroup title="Limits">
         <SettingsRow label="Token lifetime" description="Longest a new token may live">
@@ -552,7 +578,7 @@ function Access() {
             aria-label="Requests per minute"
             defaultValue="120"
             inputMode="numeric"
-            className="w-24 tabular-nums"
+            className="w-50 max-w-full tabular-nums"
           />
         </SettingsRow>
         <SettingsRow label="Allowed origins" description="Browsers that may call the API">
@@ -567,9 +593,9 @@ function ManageNode({ name }: { name: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton label={`Manage ${name}`} size="sm">
-          <Ellipsis aria-hidden />
-        </IconButton>
+        <Button size="sm" variant="flat" aria-label={`Manage ${name}`}>
+          Manage
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={fn()}>
@@ -594,18 +620,23 @@ function Nodes() {
   return (
     <>
       <SettingsGroup title="Connected">
-        <SettingsRow icon={icons.hardDrive} label="lab.example.net" description={primaryNodeDescription}>
+        <SettingsRow
+          icon={icons.hardDrive}
+          iconTone="primary"
+          label="lab.example.net"
+          description={primaryNodeDescription}
+        >
           <ManageNode name="lab.example.net" />
         </SettingsRow>
-        <SettingsRow icon={icons.hardDrive} label="home-box" description={homeBoxDescription}>
+        <SettingsRow icon={icons.hardDrive} iconTone="primary" label="home-box" description={homeBoxDescription}>
           <ManageNode name="home-box" />
         </SettingsRow>
-        <SettingsRow label="Pair a node" description="Run one command on the new machine">
+        <SettingsAction hint="Run one command on the new machine">
           <Button size="sm" onClick={fn()}>
             {addIcon}
             Pair a node
           </Button>
-        </SettingsRow>
+        </SettingsAction>
       </SettingsGroup>
       <SettingsGroup title="Placement">
         <SettingsRow label="New devices go to">
@@ -682,10 +713,10 @@ function Notify() {
   return (
     <>
       <SettingsGroup title="Deliver to">
-        <SettingsRow icon={icons.bellRing} label="Browser push" description="This browser">
+        <SettingsRow icon={icons.globe} iconTone="primary" label="Browser push" description="This browser">
           <Toggle label="Browser push" on />
         </SettingsRow>
-        <SettingsRow icon={icons.smartphone} label="Phone push" description="Popcan on a phone">
+        <SettingsRow icon={icons.smartphone} iconTone="primary" label="Phone push" description="Popcan on a phone">
           <Toggle label="Phone push" on />
         </SettingsRow>
         <SettingsRow icon={icons.mail} label="Email" description={ownerEmail}>
@@ -729,9 +760,9 @@ function Notify() {
 
 function StorageBar() {
   return (
-    <div className="grid min-w-0 gap-3 rounded-xl bg-surface p-3 shadow-card inset-ring inset-ring-border/70">
+    <div className="grid min-w-0 gap-2.5 rounded-lg border border-border bg-surface p-3.5">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <b className="text-lg font-semibold tabular-nums">{storageTotal} GB</b>
+        <b className="text-2xl font-semibold tracking-tight tabular-nums">{storageTotal} GB</b>
         <span className="min-w-0 text-sm text-muted-foreground tabular-nums">
           of {storageCap} GB on lab.example.net
         </span>
@@ -739,7 +770,7 @@ function StorageBar() {
       <div
         role="img"
         aria-label={store.map((part) => `${part.label} ${part.gb} GB`).join(", ")}
-        className="flex h-2 min-w-0 overflow-hidden rounded-full bg-muted"
+        className="flex h-2.5 min-w-0 gap-0.5 overflow-hidden rounded-full bg-muted"
       >
         {store.map((part) => (
           <span
@@ -749,12 +780,12 @@ function StorageBar() {
           />
         ))}
       </div>
-      <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
+      <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5">
         {store.map((part) => (
           <li key={part.label} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span aria-hidden className={`size-2 shrink-0 rounded-full ${part.tone}`} />
+            <span aria-hidden className={`size-2 shrink-0 rounded-xs ${part.tone}`} />
             <span className="min-w-0 truncate">{part.label}</span>
-            <b className="font-medium text-foreground tabular-nums">{part.gb} GB</b>
+            <b className="font-semibold text-foreground tabular-nums">{part.gb} GB</b>
           </li>
         ))}
       </ul>
@@ -804,16 +835,14 @@ function Storage() {
 function Privacy() {
   return (
     <>
-      <div className="flex min-w-0 items-start gap-2 rounded-xl bg-ok-soft p-3 text-sm text-ok">
-        <Shield aria-hidden className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0">
-          Popcan keeps nothing outside your servers. Logs hold ids, counts and timings, never screen text, messages or
-          passwords.
-        </span>
-      </div>
+      <SettingsNote icon={shieldIcon}>
+        Popcan keeps nothing outside your servers. Logs hold ids, counts and timings, never screen text, messages or
+        passwords.
+      </SettingsNote>
       <SettingsGroup title="Audit log">
         <SettingsRow
           icon={icons.history}
+          iconTone="agent"
           label="Every action by you, agents, MCP clients and tasks"
           description={auditDescription}
         >
@@ -871,19 +900,20 @@ function Integrations() {
       <SettingsGroup title="Webhooks">
         <SettingsRow
           icon={icons.webhook}
+          iconTone="ok"
           label={webhookLabel}
           description="Task failed · backup finished · 2 failures this week"
         >
-          <Button size="sm" variant="ghost" onClick={fn()}>
+          <Button size="sm" variant="flat" onClick={fn()}>
             Edit
           </Button>
         </SettingsRow>
-        <div className="flex min-w-0 flex-wrap px-3 py-2">
+        <SettingsAction>
           <Button size="sm" onClick={fn()}>
             {addIcon}
             Add a webhook
           </Button>
-        </div>
+        </SettingsAction>
       </SettingsGroup>
       <SettingsGroup title="Calendar">
         <SettingsRow label="Subscribe from another app" description="Read-only feed of all device calendars">
@@ -900,13 +930,18 @@ function Integrations() {
 function Updates() {
   return (
     <>
-      <SettingsGroup>
-        <SettingsRow icon={icons.check} label="Popcan is up to date" description={updateDescription}>
-          <Button size="sm" onClick={fn()}>
-            Check now
-          </Button>
-        </SettingsRow>
-      </SettingsGroup>
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-3">
+        <SettingsIcon size="lg" tone="ok">
+          {icons.check}
+        </SettingsIcon>
+        <span className="grid min-w-0 leading-snug">
+          <b className="truncate text-base font-semibold">Popcan is up to date</b>
+          <span className="truncate text-xs text-muted-foreground">{updateDescription}</span>
+        </span>
+        <Button size="sm" onClick={fn()}>
+          Check now
+        </Button>
+      </div>
       <SettingsGroup title="Channel">
         <SettingsRow label="Updates from">
           <Seg
@@ -925,6 +960,7 @@ function Updates() {
       <SettingsGroup title="Images">
         <SettingsRow
           icon={icons.smartphone}
+          iconTone="primary"
           label="device:16"
           description={
             <>
@@ -936,6 +972,7 @@ function Updates() {
         </SettingsRow>
         <SettingsRow
           icon={icons.bot}
+          iconTone="agent"
           label="agent"
           description={
             <>
@@ -981,14 +1018,14 @@ function Danger() {
 function About() {
   return (
     <>
-      <div className="grid min-w-0 justify-items-center gap-1 rounded-xl bg-surface p-6 text-center shadow-card inset-ring inset-ring-border/70">
+      <div className="grid min-w-0 justify-items-center gap-0.5 rounded-lg border border-border bg-surface p-5.5 text-center">
         <span
           aria-hidden
-          className="grid size-12 place-items-center rounded-xl bg-brand text-brand-foreground [&_svg]:size-6"
+          className="mb-1.5 grid size-11 place-items-center rounded-xl bg-brand text-brand-foreground [&_svg]:size-5"
         >
           <Box />
         </span>
-        <b className="text-lg font-semibold">popcan</b>
+        <b className="text-base font-semibold">popcan</b>
         <span className="text-sm text-muted-foreground tabular-nums">2026.12.1</span>
         <span className="text-sm text-muted-foreground">Your phones, your server.</span>
       </div>
@@ -1029,16 +1066,6 @@ function matches(category: Category, query: string) {
   return !needle || `${category.label} ${category.keywords}`.toLowerCase().includes(needle)
 }
 
-const elsewhereNav = (
-  <SourceList label="Elsewhere">
-    <SourceListGroup label="Elsewhere">
-      {elsewhere.map((item) => (
-        <SourceListItem key={item.id} icon={item.icon} label={item.label} badge={chevron} onClick={fn()} />
-      ))}
-    </SourceListGroup>
-  </SourceList>
-)
-
 function SettingsPage({ initial = "general", initialQuery = "" }: { initial?: CategoryId; initialQuery?: string }) {
   const [selected, setSelected] = useState<CategoryId>(initial)
   const [query, setQuery] = useState(initialQuery)
@@ -1050,6 +1077,7 @@ function SettingsPage({ initial = "general", initialQuery = "" }: { initial?: Ca
         aria-label="Find a setting"
         placeholder="Find a setting"
         type="search"
+        variant="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         start={searchIcon}
@@ -1070,7 +1098,9 @@ function SettingsPage({ initial = "general", initialQuery = "" }: { initial?: Ca
         search={search}
         emptyNav="No settings match"
         description={current?.intro}
-        footer={elsewhereNav}
+        links={elsewhere}
+        linksLabel="Elsewhere"
+        onLinkClick={fn()}
       >
         {current ? bodies[current.id]() : <Intro>Nothing matches “{query}”. Try another word.</Intro>}
       </SettingsLayout>

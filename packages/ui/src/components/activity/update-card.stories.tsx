@@ -24,6 +24,20 @@ type Story = StoryObj<typeof meta>
 
 export const Portal: Story = {}
 
+export const Notice: Story = {
+  args: {
+    subtitle: "Smoother streams, new looks",
+    version: undefined,
+    description: undefined,
+    changelogHref: undefined,
+    onUpdate: undefined,
+    onLater: undefined,
+    onDismiss: fn(),
+  },
+}
+
+export const Dismissible: Story = { args: { subtitle: "Smoother streams, new looks", onDismiss: fn() } }
+
 export const DeviceImage: Story = {
   args: {
     kind: "image",
@@ -48,7 +62,13 @@ export const Minimal: Story = {
 export const LongText: Story = {
   render: (args) => (
     <Narrow width={200}>
-      <UpdateCard {...args} title={text.long} version={text.unbroken} description={`${text.long} ${text.unbroken}`} />
+      <UpdateCard
+        {...args}
+        title={text.long}
+        subtitle={text.unbroken}
+        onDismiss={fn()}
+        description={`${text.long} ${text.unbroken}`}
+      />
     </Narrow>
   ),
 }

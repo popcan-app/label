@@ -91,7 +91,7 @@ function EditorRow({ app, canUp, canDown, disabled, labels, onMove, onHidden, ro
       ref={rowRef}
       data-slot="launcher-editor-item"
       data-hidden={hidden || undefined}
-      className="flex min-h-9 min-w-0 items-center gap-2.5 rounded-md px-2 py-1 not-has-disabled:hover:bg-hover"
+      className="flex min-h-9 min-w-0 items-center gap-2.5 rounded-lg px-2 py-1 not-has-disabled:hover:bg-hover"
       onKeyDown={(event) => {
         if (!event.altKey || disabled) return
         if (event.key === "ArrowUp" && canUp) {
@@ -103,7 +103,7 @@ function EditorRow({ app, canUp, canDown, disabled, labels, onMove, onHidden, ro
         }
       }}
     >
-      <AppIcon name={app.name} src={app.src} size="md" className={cn(hidden && "opacity-45")} />
+      <AppIcon name={app.name} src={app.src} color={app.color} size="md" className={cn(hidden && "opacity-45")} />
       <span
         className={cn("min-w-0 flex-1 truncate text-sm", hidden && "text-muted-foreground")}
         dir="auto"

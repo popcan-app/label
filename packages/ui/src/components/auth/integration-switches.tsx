@@ -57,9 +57,13 @@ function IntegrationSwitches({
         </h2>
       )}
       {shown.length === 0 ? (
-        empty && <div className="min-w-0 rounded-xl bg-surface p-4 text-sm text-muted-foreground">{empty}</div>
+        empty && (
+          <div className="min-w-0 rounded-lg border border-border bg-surface p-3.5 text-sm text-muted-foreground">
+            {empty}
+          </div>
+        )
       ) : (
-        <ul className="grid min-w-0 divide-y divide-border rounded-xl bg-surface shadow-raise">
+        <ul className="grid min-w-0 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {shown.map((item) => {
             const pending = pendingIds.includes(item.id)
             const description = item.disabled && item.disabledReason ? item.disabledReason : item.description

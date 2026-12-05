@@ -47,14 +47,14 @@ function TaskRow({
       {...props}
     >
       <TaskKindIcon kind={kind} />
-      <span className="grid min-w-0 flex-1 gap-0.5">
+      <span className="grid min-w-0 flex-1 leading-tight">
         <span data-slot="task-row-name" className="truncate text-sm font-medium" title={name} dir="auto">
           {name}
         </span>
         {schedule && (
           <span
             data-slot="task-row-schedule"
-            className="truncate text-xs text-muted-foreground"
+            className="truncate text-2xs text-muted-foreground"
             title={schedule}
             dir="auto"
           >
@@ -62,17 +62,17 @@ function TaskRow({
           </span>
         )}
       </span>
-      <span className="grid max-w-[45%] min-w-0 shrink-0 justify-items-end gap-1">
+      <span className="grid max-w-[45%] min-w-0 shrink-0 justify-items-end gap-0.75">
         {next && (
           <span
             data-slot="task-row-next"
-            className="max-w-full truncate text-xs text-muted-foreground tabular-nums"
+            className="max-w-full truncate text-2xs text-muted-foreground tabular-nums"
             title={next}
           >
             {next}
           </span>
         )}
-        {!enabled ? <Tag size="sm">{offLabel}</Tag> : status && <TaskStatusPill status={status} label={statusLabel} />}
+        {!enabled ? <Tag>{offLabel}</Tag> : status && <TaskStatusPill status={status} label={statusLabel} />}
       </span>
     </button>
   )

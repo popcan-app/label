@@ -33,6 +33,8 @@ export const WithFollowSystem: Story = {
 
 export const GlassOff: Story = { args: { glass: false, look: "ink" } }
 
+export const LooksOnly: Story = { args: { lookLabel: null, looksLabel: "Look", onGlassChange: undefined } }
+
 export const Disabled: Story = { args: { disabled: true, onFollowSystemChange: fn() } }
 
 function AppearanceDemo() {

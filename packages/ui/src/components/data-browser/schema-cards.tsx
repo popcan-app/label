@@ -75,25 +75,25 @@ function SchemaCard({
     <section
       data-slot="schema-card"
       aria-label={table.name}
-      className="min-w-0 overflow-hidden rounded-xl bg-surface shadow-raise"
+      className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface"
     >
       <header className="flex min-w-0 items-center gap-2 border-b border-border bg-background px-2.5 py-2">
-        <Table2 aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <h3 className="min-w-0 flex-1 truncate font-mono text-sm font-semibold" title={table.name}>
+        <Table2 aria-hidden className="size-3.5 shrink-0" />
+        <h3 className="min-w-0 flex-1 truncate font-mono text-xs font-bold" title={table.name}>
           {table.name}
         </h3>
         {table.rowCount !== undefined && (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
             {labels.rows(formatCount(table.rowCount))}
           </span>
         )}
       </header>
-      <ul className="grid min-w-0 py-1">
+      <ul className="grid min-w-0 py-0.5">
         {columns.map((column) => (
           <li
             key={column.name}
             data-slot="schema-column"
-            className="grid min-h-6 min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1.5 px-2.5 text-xs"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_1.375rem] items-center gap-1.5 px-2.5 py-1 text-xs"
           >
             <span className="flex min-w-0 items-center gap-1">
               {column.primaryKey && (
@@ -107,14 +107,14 @@ function SchemaCard({
               </span>
             </span>
             {column.declaredType ? (
-              <Tag size="sm" className="max-w-32 font-mono">
+              <Tag mono className="max-w-32">
                 {column.declaredType}
               </Tag>
             ) : (
               <span />
             )}
             {column.notNull ? (
-              <span title={labels.notNull} className="text-2xs text-muted-foreground">
+              <span title={labels.notNull} className="text-muted-foreground">
                 <span aria-hidden>NN</span>
                 <span className="sr-only">{labels.notNull}</span>
               </span>

@@ -49,6 +49,8 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const Flat: Story = { args: { grouped: false, maxItems: 7 } }
+
 export const Paged: Story = { args: { events: lots, pageSize: 5 } }
 
 export const CrowdedDayCapped: Story = {

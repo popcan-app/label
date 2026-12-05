@@ -28,6 +28,8 @@ export const PlainText: Story = {
 
 export const Disabled: Story = { args: { disabled: true } }
 
+export const AlignedEnd: Story = { args: { align: "end" } }
+
 export const Empty: Story = { args: { value: "", defaultRevealed: true } }
 
 function SecretDemo() {

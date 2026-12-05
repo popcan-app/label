@@ -72,7 +72,7 @@ function NetworkModeCard({
     <section
       data-slot="network-mode-card"
       aria-labelledby={titleId}
-      className={cn("grid min-w-0 gap-3 rounded-xl bg-surface p-3 shadow-card", className)}
+      className={cn("grid min-w-0 gap-3 rounded-lg border border-border bg-surface p-3.5", className)}
       {...props}
     >
       <div className="grid min-w-0 gap-0.5">
@@ -95,7 +95,7 @@ function NetworkModeCard({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         aria-busy={pending !== null || undefined}
-        className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2"
+        className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5"
       >
         {modes.map((mode) => {
           const copy = { ...defaultNetworkModeText[mode], ...text?.[mode] }
@@ -109,23 +109,23 @@ function NetworkModeCard({
               data-mode={mode}
               data-pending={pending === mode || undefined}
               className={cn(
-                "group grid min-w-0 content-start gap-1.5 rounded-lg bg-surface-2 p-2.5 text-start outline-none",
-                "inset-ring inset-ring-border data-[state=checked]:inset-ring-2 data-[state=checked]:inset-ring-primary",
-                "focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45 not-disabled:hover:bg-hover",
+                "group grid min-w-0 content-start gap-1.5 rounded-2xl bg-surface p-3 text-start shadow-raise outline-none",
+                "data-[state=checked]:shadow-card data-[state=checked]:ring-2 data-[state=checked]:ring-primary",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45 not-disabled:hover:bg-hover",
               )}
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span
                   aria-hidden
                   className={cn(
-                    "grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground [&_svg]:size-4",
+                    "grid size-7.5 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted-foreground [&_svg]:size-3.5",
                     iconTones[mode],
                     pending === mode && "motion-safe:animate-pulse",
                   )}
                 >
                   {icons[mode]}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium" title={copy.label}>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={copy.label}>
                   {copy.label}
                 </span>
                 <span

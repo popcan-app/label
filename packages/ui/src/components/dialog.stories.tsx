@@ -75,3 +75,36 @@ export const RightToLeft: Story = {
     </div>
   ),
 }
+
+export const Confirm: Story = {
+  render: (args) => (
+    <Dialog {...args}>
+      <DialogContent
+        title="Delete “Daily”?"
+        description="The backup from today 04:00 is removed for good."
+        footer={
+          <>
+            <DialogClose asChild>
+              <Button>Cancel</Button>
+            </DialogClose>
+            <Button variant="danger" onClick={fn()}>
+              Delete
+            </Button>
+          </>
+        }
+      />
+    </Dialog>
+  ),
+}
+
+export const WithClose: Story = {
+  render: (args) => (
+    <Dialog {...args}>
+      <DialogContent title="Rename trip-plan.txt" showClose footer={footer}>
+        <Field label="Name" hideLabel>
+          <Input defaultValue="trip-plan.txt" />
+        </Field>
+      </DialogContent>
+    </Dialog>
+  ),
+}

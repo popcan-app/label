@@ -8,7 +8,7 @@ import { ringGeometry } from "./engagement-format"
 const sizes = {
   sm: { box: 48, stroke: 5, number: "text-base", caption: "text-2xs" },
   md: { box: 72, stroke: 6, number: "text-xl", caption: "text-2xs" },
-  lg: { box: 96, stroke: 8, number: "text-2xl", caption: "text-xs" },
+  lg: { box: 96, stroke: 8, number: "text-2xl", caption: "text-2xs" },
 } as const
 
 const tones = {

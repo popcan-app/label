@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react"
 import { motion } from "motion/react"
-import { Children, useId, type ComponentProps, type ReactNode } from "react"
+import { Children, isValidElement, useId, type ComponentProps, type ReactNode } from "react"
 import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
 import { spring } from "../../motion/tokens"
@@ -9,11 +9,33 @@ import { capLeading } from "./activity-format"
 const defaultMore = (count: number) => (count === 1 ? "1 more working" : `${count} more working`)
 const defaultOverflow = (count: number) => (count === 1 ? "1 more not shown" : `${count} more not shown`)
 
+const layers = [
+  { y: 0, scale: 1, opacity: 1, className: "z-30" },
+  {
+    y: 8,
+    scale: 0.94,
+    opacity: 1,
+    className:
+      "z-20 *:bg-[color-mix(in_oklab,var(--color-surface)_82%,var(--color-sidebar))]! *:backdrop-blur-none! [&>*>*]:invisible",
+  },
+  {
+    y: 16,
+    scale: 0.88,
+    opacity: 1,
+    className:
+      "z-10 *:bg-[color-mix(in_oklab,var(--color-surface)_64%,var(--color-sidebar))]! *:backdrop-blur-none! [&>*>*]:invisible",
+  },
+  { y: 16, scale: 0.88, opacity: 0, className: "z-0 [&>*>*]:invisible" },
+] as const
+
+const flat = { y: 0, scale: 1, opacity: 1 }
+
 export interface LiveRunStackProps extends ComponentProps<"div"> {
   expanded?: boolean
   defaultExpanded?: boolean
   onExpandedChange?: (expanded: boolean) => void
   maxItems?: number
+  minStacked?: number
   moreLabel?: (count: number) => string
   lessLabel?: string
   overflowLabel?: (count: number) => string
@@ -25,6 +47,7 @@ function LiveRunStack({
   defaultExpanded = false,
   onExpandedChange,
   maxItems = 6,
+  minStacked = 3,
   moreLabel = defaultMore,
   lessLabel = "Show less",
   overflowLabel = defaultOverflow,
@@ -38,39 +61,42 @@ function LiveRunStack({
   const items = Children.toArray(children)
   const { shown, hidden } = capLeading(items, maxItems, 6)
   const rest = shown.length - 1
-  const stacked = !open && rest > 0
-  const layers = Math.min(2, rest)
+  const stackable = items.length >= Math.max(2, Number.isFinite(minStacked) ? Math.floor(minStacked) : 3)
+  const stacked = stackable && !open
 
   return (
     <div
       data-slot="live-run-stack"
-      data-state={open ? "open" : "closed"}
-      className={cn("grid min-w-0 gap-1.5", className)}
+      data-state={stacked ? "closed" : "open"}
+      className={cn("grid min-w-0", className)}
       {...props}
     >
-      <div id={listId} data-slot="live-run-stack-list" className="grid min-w-0 gap-2">
-        {stacked ? (
-          <div className="relative grid min-w-0">
-            <div className="relative z-10 min-w-0">{shown[0]}</div>
-            {layers > 0 && (
-              <span
-                aria-hidden
-                data-slot="live-run-stack-layer"
-                className="relative z-0 mx-3 -mt-2 min-h-3 rounded-b-xl bg-surface/80 shadow-raise"
-              />
-            )}
-            {layers > 1 && (
-              <span
-                aria-hidden
-                data-slot="live-run-stack-layer"
-                className="relative z-0 mx-6 -mt-2 min-h-3 rounded-b-xl bg-surface/60 shadow-raise"
-              />
-            )}
-          </div>
-        ) : (
-          shown
-        )}
-        {open && hidden > 0 && (
+      <div
+        id={listId}
+        data-slot="live-run-stack-list"
+        className={cn("grid min-w-0", stacked ? "mb-1.5 pb-4" : "mb-2 gap-2")}
+      >
+        {shown.map((item, index) => {
+          const layer = layers[Math.min(index, layers.length - 1)] ?? layers[0]
+          const behind = stacked && index > 0
+          return (
+            <motion.div
+              key={isValidElement(item) && item.key !== null ? item.key : `item-${index}`}
+              layout="position"
+              data-slot="live-run-stack-item"
+              data-behind={behind || undefined}
+              inert={behind}
+              aria-hidden={behind || undefined}
+              initial={false}
+              animate={stacked ? { y: layer.y, scale: layer.scale, opacity: layer.opacity } : flat}
+              transition={spring.ui}
+              className={cn("relative min-w-0 origin-bottom", stacked && "[grid-area:1/1]", stacked && layer.className)}
+            >
+              {item}
+            </motion.div>
+          )
+        })}
+        {!stacked && hidden > 0 && (
           <p
             data-slot="live-run-stack-overflow"
             className="min-w-0 truncate px-1.5 text-2xs text-muted-foreground tabular-nums"
@@ -79,17 +105,21 @@ function LiveRunStack({
           </p>
         )}
       </div>
-      {rest > 0 && (
+      {stackable && rest > 0 && (
         <button
           type="button"
           data-slot="live-run-stack-toggle"
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen(!open)}
-          className="flex min-h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-start text-2xs font-medium text-muted-foreground outline-none not-disabled:hover:bg-hover not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="mb-1.5 flex min-h-7 w-full min-w-0 items-center gap-2 rounded-lg px-1.5 text-start text-2xs font-medium text-muted-foreground outline-none not-disabled:hover:bg-hover not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           {!open && preview && (
-            <span aria-hidden className="flex shrink-0 items-center">
+            <span
+              aria-hidden
+              data-slot="live-run-stack-preview"
+              className="flex shrink-0 items-center *:rounded-sm *:ring-2 *:ring-sidebar *:not-first:-ms-1.5"
+            >
               {preview}
             </span>
           )}

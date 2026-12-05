@@ -137,6 +137,10 @@ export const NarrowFrame: Story = {
   ),
 }
 
+export const StoredValues: Story = {
+  args: { values: "stored" },
+}
+
 export const RightToLeft: Story = {
   render: (args) => (
     <div dir="rtl" className="h-full">

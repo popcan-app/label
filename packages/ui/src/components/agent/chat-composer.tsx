@@ -1,4 +1,4 @@
-import { ArrowUp, Paperclip, Square } from "lucide-react"
+import { Paperclip, SendHorizontal, Square } from "lucide-react"
 import { useId, type ComponentProps, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
@@ -80,8 +80,7 @@ function ChatComposer({
       data-state={running ? "running" : busy ? "busy" : "idle"}
       onSubmit={handleSubmit}
       className={cn(
-        "grid min-w-0 gap-1 rounded-xl bg-surface p-1.5 shadow-card inset-ring inset-ring-border",
-        "focus-within:inset-ring-ring focus-within:ring-3 focus-within:ring-ring/25",
+        "squircle grid min-w-0 gap-1 rounded-xl bg-surface px-2 pt-1.5 pb-2 inset-ring inset-ring-border",
         disabled && "opacity-45",
         className,
       )}
@@ -98,7 +97,7 @@ function ChatComposer({
         rows={2}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={handleKeyDown}
-        className="max-h-48 min-h-10 resize-none bg-transparent inset-ring-0 focus-visible:inset-ring-0 focus-visible:ring-0 disabled:opacity-100"
+        className="max-h-48 resize-none focus:inset-ring-transparent disabled:opacity-100"
       />
       {busy && (
         <p
@@ -120,12 +119,12 @@ function ChatComposer({
         )}
         <span className="min-w-0 flex-1" />
         {meta && (
-          <span data-slot="chat-composer-meta" className="min-w-0 truncate text-xs text-muted-foreground tabular-nums">
+          <span data-slot="chat-composer-meta" className="min-w-0 truncate text-2xs text-muted-foreground tabular-nums">
             {meta}
           </span>
         )}
         {running && onStop ? (
-          <Button data-slot="chat-composer-stop" size="sm" variant="danger-ghost" loading={stopping} onClick={onStop}>
+          <Button data-slot="chat-composer-stop" variant="danger-ghost" loading={stopping} onClick={onStop}>
             {!stopping && <Square aria-hidden className="fill-current" />}
             <span className="truncate">{stopLabel}</span>
           </Button>
@@ -133,12 +132,11 @@ function ChatComposer({
           <Button
             data-slot="chat-composer-send"
             type="submit"
-            size="sm"
             variant="agent"
             disabled={!ready}
             aria-describedby={busy ? reasonId : undefined}
           >
-            <ArrowUp aria-hidden />
+            <SendHorizontal aria-hidden className="rtl:-scale-x-100" />
             <span className="truncate">{sendLabel}</span>
           </Button>
         )}

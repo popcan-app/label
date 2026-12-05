@@ -72,7 +72,7 @@ function PushSettings({
       {permission === "default" && (
         <div
           data-slot="push-settings-ask"
-          className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl bg-primary-soft p-3 text-sm"
+          className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg bg-primary-soft px-3 py-2.5 text-xs"
         >
           <Info aria-hidden className="size-4 shrink-0 text-primary" />
           <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
@@ -90,7 +90,7 @@ function PushSettings({
         <p
           data-slot="push-settings-blocked"
           role="status"
-          className="flex min-w-0 items-start gap-1.5 rounded-xl bg-warn-soft p-3 text-sm text-warn [overflow-wrap:anywhere]"
+          className="flex min-w-0 items-start gap-1.5 rounded-lg bg-warn-soft px-3 py-2.5 text-xs text-warn [overflow-wrap:anywhere]"
         >
           <BellOff aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span className="min-w-0">{permission === "denied" ? text.denied : text.unsupported}</span>

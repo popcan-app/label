@@ -1,5 +1,4 @@
 import { looks as allLooks, lookAttributes, type Look, type LookId, type LookScheme } from "@popcan/tokens/looks"
-import { Check } from "lucide-react"
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 import { useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../lib/utils"
@@ -12,18 +11,20 @@ export interface AppearanceLook extends Look {
 export interface AppearancePanelProps extends Omit<ComponentProps<"div">, "children"> {
   look: LookId
   onLookChange: (look: LookId) => void
-  glass: boolean
-  onGlassChange: (glass: boolean) => void
+  glass?: boolean
+  onGlassChange?: (glass: boolean) => void
   followSystem?: boolean
   onFollowSystemChange?: (followSystem: boolean) => void
   looks?: readonly AppearanceLook[]
   disabled?: boolean
   lookLabel?: ReactNode
+  looksLabel?: string
   glassLabel?: ReactNode
   glassDescription?: ReactNode
   followSystemLabel?: ReactNode
   followSystemDescription?: ReactNode
   schemeLabels?: Record<LookScheme, string>
+  currentLabel?: string
 }
 
 const defaultSchemeLabels = { light: "Light", dark: "Dark" } as const
@@ -31,18 +32,20 @@ const defaultSchemeLabels = { light: "Light", dark: "Dark" } as const
 function AppearancePanel({
   look,
   onLookChange,
-  glass,
+  glass = false,
   onGlassChange,
   followSystem,
   onFollowSystemChange,
   looks = allLooks,
   disabled = false,
   lookLabel = "Look",
+  looksLabel = "Look",
   glassLabel = "Frosted glass",
   glassDescription,
   followSystemLabel = "Match system",
   followSystemDescription,
   schemeLabels = defaultSchemeLabels,
+  currentLabel = "now",
   className,
   ...props
 }: AppearancePanelProps) {
@@ -51,25 +54,9 @@ function AppearancePanel({
     const next = looks.find((item) => item.id === value)
     if (next) onLookChange(next.id)
   }
+  const following = Boolean(onFollowSystemChange && followSystem)
   return (
-    <div data-slot="appearance-panel" className={cn("grid min-w-0 gap-4", className)} {...props}>
-      <div className="grid min-w-0 gap-2">
-        <p id={labelId} className="min-w-0 truncate text-sm font-medium">
-          {lookLabel}
-        </p>
-        <RadioGroupPrimitive.Root
-          data-slot="appearance-looks"
-          aria-labelledby={labelId}
-          value={look}
-          onValueChange={handleLook}
-          disabled={disabled}
-          className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(7rem,100%),1fr))] gap-2"
-        >
-          {looks.map((item) => (
-            <LookSwatch key={item.id} look={item} scheme={schemeLabels[item.scheme]} />
-          ))}
-        </RadioGroupPrimitive.Root>
-      </div>
+    <div data-slot="appearance-panel" className={cn("grid min-w-0 gap-3", className)} {...props}>
       {onFollowSystemChange && (
         <SwitchRow
           label={followSystemLabel}
@@ -79,13 +66,40 @@ function AppearancePanel({
           disabled={disabled}
         />
       )}
-      <SwitchRow
-        label={glassLabel}
-        description={glassDescription}
-        checked={glass}
-        onCheckedChange={onGlassChange}
-        disabled={disabled}
-      />
+      <div className="grid min-w-0 gap-2">
+        {lookLabel != null && (
+          <p id={labelId} className="min-w-0 truncate text-sm font-medium">
+            {lookLabel}
+          </p>
+        )}
+        <RadioGroupPrimitive.Root
+          data-slot="appearance-looks"
+          aria-labelledby={lookLabel != null ? labelId : undefined}
+          aria-label={lookLabel != null ? undefined : looksLabel}
+          value={following ? "" : look}
+          onValueChange={handleLook}
+          disabled={disabled}
+          className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(7rem,100%),1fr))] gap-2.5"
+        >
+          {looks.map((item) => (
+            <LookSwatch
+              key={item.id}
+              look={item}
+              scheme={schemeLabels[item.scheme]}
+              current={following && item.id === look ? currentLabel : undefined}
+            />
+          ))}
+        </RadioGroupPrimitive.Root>
+      </div>
+      {onGlassChange && (
+        <SwitchRow
+          label={glassLabel}
+          description={glassDescription}
+          checked={glass}
+          onCheckedChange={onGlassChange}
+          disabled={disabled}
+        />
+      )}
     </div>
   )
 }
@@ -93,34 +107,31 @@ function AppearancePanel({
 interface LookSwatchProps {
   look: AppearanceLook
   scheme: string
+  current?: string
 }
 
-function LookSwatch({ look, scheme }: LookSwatchProps) {
+function LookSwatch({ look, scheme, current }: LookSwatchProps) {
   return (
     <RadioGroupPrimitive.Item
       data-slot="appearance-look"
       value={look.id}
       title={look.name}
-      className="group grid min-w-0 gap-1.5 rounded-lg p-1.5 text-start not-disabled:hover:bg-hover disabled:opacity-45 data-[state=checked]:bg-selected"
+      className="grid min-w-0 gap-1.5 rounded-xl p-1.5 text-start disabled:opacity-45 data-[state=checked]:ring-2 data-[state=checked]:ring-primary"
     >
       <span
         {...lookAttributes(look.id)}
         aria-hidden
         data-slot="appearance-look-preview"
-        className="relative flex min-h-10 items-end gap-1 rounded-md bg-background p-1.5 shadow-raise group-data-[state=checked]:inset-ring-2 group-data-[state=checked]:inset-ring-primary"
+        className="relative block h-16 overflow-hidden rounded-lg bg-background inset-ring inset-ring-foreground/15"
       >
-        <span className="size-3 rounded-full bg-primary" />
-        <span className="size-3 rounded-full bg-brand" />
-        <span className="size-3 rounded-full bg-agent" />
-        <RadioGroupPrimitive.Indicator className="absolute end-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
-          <Check aria-hidden className="size-3" />
-        </RadioGroupPrimitive.Indicator>
+        <span className="absolute inset-y-0 start-0 w-[28%] bg-sidebar" />
+        <span className="absolute start-[36%] top-3.5 h-2 w-[44%] rounded-sm bg-primary" />
+        <span className="absolute start-[36%] bottom-3 size-3.5 rounded-full bg-agent" />
       </span>
-      <span className="grid min-w-0">
-        <span className="truncate text-sm font-medium" dir="auto">
-          {look.name}
-        </span>
-        <span className="truncate text-xs text-muted-foreground">{scheme}</span>
+      <span className="min-w-0 truncate px-0.5 text-xs font-medium" dir="auto">
+        {look.name}
+        {current && <span className="text-muted-foreground"> · {current}</span>}
+        <span className="sr-only">{scheme}</span>
       </span>
     </RadioGroupPrimitive.Item>
   )

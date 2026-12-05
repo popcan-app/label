@@ -20,7 +20,7 @@ function Caption({ text, className }: { text: string; className?: string }) {
     <figcaption
       data-slot="widget-code-caption"
       dir="ltr"
-      className={cn("min-w-0 font-mono text-2xs tracking-wider [overflow-wrap:anywhere]", className)}
+      className={cn("min-w-0 font-mono text-2xs leading-snug tracking-wider [overflow-wrap:anywhere]", className)}
     >
       {text}
     </figcaption>
@@ -37,7 +37,7 @@ function WidgetCode({ kind, modules = noModules, bars = noBars, label, caption, 
         data-kind={kind}
         data-size={shape.size}
         className={cn(
-          "m-0 grid min-h-0 min-w-0 justify-items-center gap-1 rounded-xl bg-paper p-1.5 text-paper-foreground",
+          "m-0 grid min-h-0 min-w-0 flex-1 place-items-center content-center gap-1 rounded-2xl bg-paper p-1.5 text-paper-foreground inset-ring inset-ring-paper-foreground/6",
           className,
         )}
         {...rest}
@@ -47,7 +47,7 @@ function WidgetCode({ kind, modules = noModules, bars = noBars, label, caption, 
           aria-label={label}
           viewBox={`${-quiet} ${-quiet} ${box} ${box}`}
           shapeRendering="crispEdges"
-          className="block aspect-square h-full max-h-28 min-h-16 max-w-full"
+          className="block aspect-square h-full max-h-24 min-h-16 max-w-full"
         >
           <path d={shape.d} className="fill-paper-foreground" />
         </svg>
@@ -73,11 +73,11 @@ function WidgetCode({ kind, modules = noModules, bars = noBars, label, caption, 
         viewBox={`0 0 ${Math.max(1, shape.width)} 1`}
         preserveAspectRatio="none"
         shapeRendering="crispEdges"
-        className="block h-9 w-full min-w-0"
+        className="block h-8.5 w-full min-w-0"
       >
         <path d={shape.d} className="fill-paper-foreground" />
       </svg>
-      {caption && <Caption text={caption} className="max-w-24" />}
+      {caption && <Caption text={caption} className="max-w-22" />}
     </figure>
   )
 }

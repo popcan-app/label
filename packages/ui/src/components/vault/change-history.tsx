@@ -85,25 +85,27 @@ function ChangeHistory({
                 key={item.id}
                 data-slot="change-history-item"
                 data-kind={kind}
-                className="grid min-w-0 grid-cols-[--spacing(3.5)_minmax(0,1fr)] gap-2"
+                className="relative grid min-w-0 grid-cols-[--spacing(3.5)_minmax(0,1fr)] gap-2 pb-3.5"
               >
-                <span aria-hidden className="flex flex-col items-center pt-1">
-                  <span className={cn("size-2.5 shrink-0 rounded-full ring-2 ring-background", marks[kind])} />
-                  {!last && <span className="w-0.5 flex-1 bg-border" />}
-                </span>
-                <div className={cn("grid min-w-0 gap-1", !last && "pb-3.5")}>
-                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                    <ActorTag actor={item.actor} label={item.actorLabel} detail={item.actorDetail} size="sm" />
+                {!last && <span aria-hidden className="absolute start-1.5 top-3.5 bottom-0 w-0.5 bg-border" />}
+                <span
+                  aria-hidden
+                  className={cn("relative mt-0.75 size-3.5 rounded-full border-3 border-background", marks[kind])}
+                />
+                <div className="grid min-w-0 content-start">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <ActorTag actor={item.actor} label={item.actorLabel} detail={item.actorDetail} />
                     <time dateTime={item.dateTime} className="text-2xs text-muted-foreground tabular-nums">
                       {item.time}
                     </time>
                   </div>
-                  <p className="text-xs [overflow-wrap:anywhere]" dir="auto">
+                  <p className="mt-0.75 text-xs [overflow-wrap:anywhere]" dir="auto">
                     {item.summary}
                   </p>
                   {kind === "value" && (
-                    <span aria-hidden className="font-mono text-2xs text-muted-foreground">
-                      <del>{maskText(6)}</del> → <ins className="no-underline">{maskText(6)}</ins>
+                    <span aria-hidden className="mt-1 font-mono text-2xs">
+                      <del className="text-danger">{maskText(6)}</del> →{" "}
+                      <ins className="text-ok no-underline">{maskText(6)}</ins>
                     </span>
                   )}
                 </div>

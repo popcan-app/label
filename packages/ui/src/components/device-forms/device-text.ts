@@ -1,4 +1,4 @@
-export type DeviceMode = "always-on" | "on-demand"
+export type DeviceMode = "eco" | "always-on" | "on-demand"
 
 export type DeviceControl = "you" | "agent"
 

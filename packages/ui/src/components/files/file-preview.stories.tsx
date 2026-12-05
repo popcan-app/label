@@ -99,7 +99,7 @@ export const Apk: Story = {
     entry: byId("apk"),
     location: "Pixel-ish 6.1″/Download/",
     agentAccess: "Through skills only",
-    apk: { appName: "Test Shop", packageName: "com.example.testshop", onInstall: fn() },
+    apk: { appName: "Test Shop", packageName: "com.example.testshop", color: "violet", onInstall: fn() },
   },
 }
 

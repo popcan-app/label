@@ -72,17 +72,19 @@ function StageOverlay({
             data-slot="stage-overlay-panel"
             className={cn(
               "pointer-events-auto col-start-1 row-start-1 grid size-full min-w-0 place-items-center p-4 text-center",
-              scrimStates.has(state) ? "bg-scrim" : "bg-stage",
+              scrimStates.has(state) ? "bg-scrim" : "bg-bezel",
             )}
           >
-            <div className="grid max-w-full min-w-0 justify-items-center gap-1.5 [&_svg]:size-5">
+            <div className="grid max-w-full min-w-0 justify-items-center gap-1.5 text-stage-foreground/70 [&_svg]:size-5">
               <StateIcon state={state} />
               <div
                 data-slot="stage-overlay-message"
                 aria-hidden
                 className="grid min-w-0 justify-items-center gap-1 [overflow-wrap:anywhere]"
               >
-                <p className="min-w-0 text-base font-medium">{heading}</p>
+                <p className="min-w-0 text-[length:calc(var(--text-base)*1.07)] font-semibold text-stage-foreground">
+                  {heading}
+                </p>
                 {description && <p className="min-w-0 text-sm text-stage-foreground/70">{description}</p>}
                 {state === "failed" && error && (
                   <p data-slot="stage-overlay-error" className="min-w-0 text-sm text-stage-foreground/70" dir="auto">

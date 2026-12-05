@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Search, X } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button, IconButton } from "../button"
+import { Chip } from "../tag"
 import { formatBytes } from "../data-display/files"
 import { pageInfo } from "../data-display/table"
 import { Empty } from "../empty"
@@ -99,9 +100,6 @@ export interface TrafficListProps extends Omit<ComponentProps<"div">, "onSelect"
 }
 
 const columns = "grid-cols-[3.5rem_minmax(0,1fr)_auto] @lg:grid-cols-[3.5rem_minmax(0,1fr)_3.5rem_4.5rem_4.5rem_4.5rem]"
-
-const chip =
-  "inline-flex min-h-6 max-w-full min-w-0 items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground inset-ring inset-ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring not-disabled:hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:text-primary aria-pressed:inset-ring-primary"
 
 const searchIcon = <Search aria-hidden />
 
@@ -239,28 +237,25 @@ function TrafficList({
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <div role="group" aria-label={labels.methodFilter} className="flex min-w-0 flex-wrap gap-1">
               {methods.map((method) => (
-                <button
+                <Chip
                   key={method}
-                  type="button"
-                  aria-pressed={filter.methods.includes(method)}
+                  pressed={filter.methods.includes(method)}
                   onClick={() => update({ methods: toggleFilterValue(filter.methods, method) })}
-                  className={cn(chip, "font-mono")}
+                  className="font-mono"
                 >
-                  <span className="truncate">{method}</span>
-                </button>
+                  {method}
+                </Chip>
               ))}
             </div>
             <div role="group" aria-label={labels.statusFilter} className="flex min-w-0 flex-wrap gap-1">
               {statusFilters.map((kind) => (
-                <button
+                <Chip
                   key={kind}
-                  type="button"
-                  aria-pressed={filter.statuses.includes(kind)}
+                  pressed={filter.statuses.includes(kind)}
                   onClick={() => update({ statuses: toggleFilterValue(filter.statuses, kind) })}
-                  className={chip}
                 >
-                  <span className="truncate">{labels.statusClass[kind]}</span>
-                </button>
+                  {labels.statusClass[kind]}
+                </Chip>
               ))}
             </div>
             {filtering && (
@@ -272,7 +267,7 @@ function TrafficList({
           </div>
         </div>
       )}
-      <div className="min-w-0 overflow-hidden rounded-lg bg-surface inset-ring inset-ring-border">
+      <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
         <div
           aria-hidden
           className={cn(

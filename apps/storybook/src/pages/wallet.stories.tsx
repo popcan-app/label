@@ -2,7 +2,9 @@ import { sampleBars, sampleMatrix } from "@popcan/storybook-kit"
 import {
   ActorTag,
   AppIcon,
+  appInk,
   Button,
+  Chip,
   CopyButton,
   DataTable,
   Dialog,
@@ -18,13 +20,16 @@ import {
   SourceListGroup,
   SourceListItem,
   Tag,
+  Pill,
   WalletFace,
+  WalletStamps,
   WidgetChart,
   WidgetCode,
   cn,
   type ActorKind,
-  type AppTone,
+  type AppColor,
   type DataTableColumn,
+  type SourceListItemProps,
   type TagProps,
   type WalletTone,
 } from "@popcan/ui"
@@ -55,7 +60,6 @@ import {
   RefreshCw,
   Repeat,
   Smartphone,
-  Sparkles,
   Star,
   Ticket,
   TrainFront,
@@ -69,26 +73,26 @@ import { PageShell } from "./page-shell"
 
 type AppKey = "G" | "P" | "T" | "B" | "F" | "X" | "Y" | "R" | "A" | "M" | "O" | "W" | "V" | "E" | "C"
 
-const apps: Record<AppKey, { name: string; tone: AppTone }> = {
-  G: { name: "Greenleaf Market", tone: "ok" },
-  P: { name: "Parcelo", tone: "warn" },
-  T: { name: "Test Shop", tone: "agent-solid" },
-  B: { name: "Bankly", tone: "primary-solid" },
-  F: { name: "FitTrail", tone: "danger" },
-  X: { name: "StreamBox", tone: "danger-solid" },
-  Y: { name: "CloudNotes", tone: "primary" },
-  R: { name: "RailGo", tone: "ok" },
-  A: { name: "SkyPort Air", tone: "primary-solid" },
-  M: { name: "CineMax", tone: "agent" },
-  O: { name: "Bookly", tone: "warn" },
-  W: { name: "Newsly", tone: "neutral" },
-  V: { name: "CityMove", tone: "primary" },
-  E: { name: "Bean & Co", tone: "neutral" },
-  C: { name: "Café Example", tone: "ok" },
+const apps: Record<AppKey, { name: string; color: AppColor }> = {
+  G: { name: "Greenleaf Market", color: "green" },
+  P: { name: "Parcelo", color: "amber" },
+  T: { name: "Test Shop", color: "violet" },
+  B: { name: "Bankly", color: "teal" },
+  F: { name: "FitTrail", color: "pink" },
+  X: { name: "StreamBox", color: "red" },
+  Y: { name: "CloudNotes", color: "sky" },
+  R: { name: "RailGo", color: "emerald" },
+  A: { name: "SkyPort Air", color: "indigo" },
+  M: { name: "CineMax", color: "purple" },
+  O: { name: "Bookly", color: "gold" },
+  W: { name: "Newsly", color: "charcoal" },
+  V: { name: "CityMove", color: "teal" },
+  E: { name: "Bean & Co", color: "brown" },
+  C: { name: "Café Example", color: "orange" },
 }
 
 function AppMark({ app, size = "md" }: { app: AppKey; size?: "sm" | "md" | "lg" }) {
-  return <AppIcon name={apps[app].name} tone={apps[app].tone} size={size} />
+  return <AppIcon name={apps[app].name} color={apps[app].color} size={size} />
 }
 
 type Tone = NonNullable<TagProps["tone"]>
@@ -523,13 +527,13 @@ interface EventTicket {
   id: string
   app: AppKey
   icon: LucideIcon
-  tone: WalletTone
   title: string
   sub: string
   date: string
   time: string
   big: string
   fields: readonly [string, string][]
+  tone: NonNullable<SourceListItemProps["iconTone"]>
   soon?: boolean
 }
 
@@ -538,7 +542,7 @@ const tickets: readonly EventTicket[] = [
     id: "tk1",
     app: "C",
     icon: Utensils,
-    tone: "brand",
+    tone: "ok",
     title: "Café Example",
     sub: "Table for 2",
     date: "Today",
@@ -555,7 +559,7 @@ const tickets: readonly EventTicket[] = [
     id: "tk2",
     app: "R",
     icon: TrainFront,
-    tone: "stage",
+    tone: "ok",
     title: "Testville → Example City",
     sub: "EXR 412",
     date: "Fri 5 Dec",
@@ -944,44 +948,59 @@ function Actions({ children }: { children: ReactNode }) {
   return <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>
 }
 
+const needTone: Record<Tone, string> = {
+  neutral: "[--nt:var(--color-muted-foreground)]",
+  primary: "[--nt:var(--color-primary)]",
+  agent: "[--nt:var(--color-agent)]",
+  ok: "[--nt:var(--color-ok)]",
+  warn: "[--nt:var(--color-warn)]",
+  danger: "[--nt:var(--color-danger)]",
+  outline: "[--nt:var(--color-muted-foreground)]",
+}
+
 function NeedsLane({ onOpen }: { onOpen: (kind: Kind, id: string) => void }) {
   return (
-    <section aria-labelledby="wallet-needs" className="grid min-w-0 gap-2 border-b border-border px-5 py-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <section
+      aria-labelledby="wallet-needs"
+      className="grid min-w-0 gap-2 border-b border-border bg-background px-3.5 pt-3 pb-3.5"
+    >
+      <div className="flex min-w-0 items-center gap-2">
         <h2 id="wallet-needs" className="text-sm font-semibold">
           Needs action
         </h2>
-        <Tag tone="agent" size="sm" className="tabular-nums">
+        <Tag tone="agent" className="tabular-nums">
           {String(needs.length)}
         </Tag>
-        <span className="ms-auto min-w-0 truncate text-xs text-muted-foreground">Sorted by what runs out first</span>
+        <span className="ms-auto min-w-0 truncate text-label text-muted-foreground">Sorted by what runs out first</span>
       </div>
-      <ul className="flex min-w-0 gap-2 overflow-x-auto pb-1">
+      <ul className="grid min-w-0 auto-cols-[minmax(10.5rem,1fr)] grid-flow-col gap-2.5 overflow-x-auto px-0.5 pt-0.5 pb-1 [scrollbar-width:none]">
         {needs.map((n) => {
           const Icon = n.icon
           return (
-            <li key={n.id} className="w-44 shrink-0">
+            <li key={n.id} className="grid min-w-0">
               <button
                 type="button"
                 onClick={() => onOpen(n.kind, n.id)}
-                className="grid w-full min-w-0 gap-1.5 rounded-xl bg-card p-3 text-start text-card-foreground shadow-raise outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+                className={cn(
+                  "squircle grid min-w-0 grid-rows-[auto_auto_1fr] gap-0.75 rounded-2xl bg-[color-mix(in_oklab,var(--nt)_11%,var(--color-surface))] p-3 text-start text-foreground shadow-raise not-disabled:hover:bg-[color-mix(in_oklab,var(--nt)_16%,var(--color-surface))]",
+                  needTone[n.tone],
+                )}
               >
-                <span className="flex min-w-0 items-center gap-2">
+                <span className="flex min-w-0 items-center justify-between gap-2">
                   <span
                     aria-hidden
-                    className={cn(
-                      "grid size-6 shrink-0 place-items-center rounded-md [&_svg]:size-3.5",
-                      softTone[n.tone],
-                    )}
+                    className="squircle grid size-6.5 shrink-0 place-items-center rounded-lg bg-(--nt)/18 text-(--nt) [&_svg]:size-3.5"
                   >
                     <Icon />
                   </span>
-                  <b className="min-w-0 truncate text-base font-semibold tabular-nums">{n.big}</b>
+                  <b className="min-w-0 truncate text-[1.375rem] leading-none font-semibold tracking-tight text-[color-mix(in_oklab,var(--nt)_75%,var(--color-foreground))] tabular-nums">
+                    {n.big}
+                  </b>
                 </span>
-                <span className="truncate text-sm" dir="auto" title={n.text}>
+                <span className="mt-1.5 truncate text-xs font-medium" dir="auto" title={n.text}>
                   {n.text}
                 </span>
-                <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground [&_svg]:size-3.5 rtl:[&_svg]:-scale-x-100">
+                <span className="inline-flex min-w-0 items-center gap-0.5 self-end justify-self-start text-2xs font-semibold text-[color-mix(in_oklab,var(--nt)_80%,var(--color-foreground))] [&_svg]:size-3.5 rtl:[&_svg]:-scale-x-100">
                   <span className="min-w-0 truncate">{n.action}</span>
                   <ArrowRight aria-hidden />
                 </span>
@@ -991,16 +1010,6 @@ function NeedsLane({ onOpen }: { onOpen: (kind: Kind, id: string) => void }) {
         })}
       </ul>
     </section>
-  )
-}
-
-function Stamps({ have, of }: { have: number; of: number }) {
-  return (
-    <div role="img" aria-label={`${have} of ${of} stamps`} className="flex min-w-0 flex-wrap gap-1.5">
-      {Array.from({ length: of }, (_, i) => (
-        <span key={i} className={cn("size-4 rounded-full", i < have ? "bg-current" : "bg-current/20")} />
-      ))}
-    </div>
   )
 }
 
@@ -1022,13 +1031,21 @@ function CardFace({ card, compact = false }: { card: LoyaltyCard; compact?: bool
     <WalletFace
       name={app.name}
       subtitle={card.tier ? `${card.kind} · ${card.tier}` : card.kind}
-      tone={card.tone}
+      color={app.color}
       balance={card.balance}
       unit={card.unit}
       compact={compact}
       code={compact ? undefined : cardCodes[card.id]}
     >
-      {card.stamps ? <Stamps have={card.stamps[0]} of={card.stamps[1]} /> : card.money}
+      {card.stamps ? (
+        <WalletStamps
+          have={card.stamps[0]}
+          of={card.stamps[1]}
+          label={`${card.stamps[0]} of ${card.stamps[1]} stamps`}
+        />
+      ) : (
+        card.money
+      )}
     </WalletFace>
   )
 }
@@ -1048,23 +1065,23 @@ function CardStack({ selected, onSelect }: { selected: CardId; onSelect: (id: Ca
   return (
     <div className="grid min-w-0 gap-3">
       <SectionHead title="Cards">{addCardButton}</SectionHead>
-      <div role="group" aria-label="Cards" className="grid min-w-0 gap-2">
+      <div role="group" aria-label="Cards" className="grid min-w-0">
         {cards.map((c) => (
           <button
             key={c.id}
             type="button"
             aria-pressed={c.id === selected}
             onClick={() => onSelect(c.id)}
-            className="min-w-0 rounded-2xl text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-ring"
+            className="relative -mt-13 block min-w-0 rounded-2xl text-start outline-none transition-[translate,margin] first:mt-0 not-disabled:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:mb-14 aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-ring motion-reduce:transition-none [[aria-pressed=true]+&]:mt-0"
           >
             <CardFace card={c} compact />
           </button>
         ))}
       </div>
-      <Panel className="grid gap-0.5">
-        <span className="text-xs text-muted-foreground">All cards</span>
-        <b className="text-lg font-semibold tabular-nums">≈ €203</b>
-        <span className="text-xs text-muted-foreground">in points, cashback and credit</span>
+      <Panel className="mt-1 grid gap-0.5 p-3 text-2xs text-muted-foreground">
+        <span>All cards</span>
+        <b className="text-xl font-semibold text-foreground tabular-nums">≈ €203</b>
+        <span>in points, cashback and credit</span>
       </Panel>
     </div>
   )
@@ -1072,19 +1089,43 @@ function CardStack({ selected, onSelect }: { selected: CardId; onSelect: (id: Ca
 
 type OfferRun = "activating" | "done"
 
+const artTone: Record<Tone, string> = {
+  neutral: "[--ot:var(--color-muted-foreground)]",
+  primary: "[--ot:var(--color-primary)]",
+  agent: "[--ot:var(--color-agent)]",
+  ok: "[--ot:var(--color-ok)]",
+  warn: "[--ot:var(--color-warn)]",
+  danger: "[--ot:var(--color-danger)]",
+  outline: "[--ot:var(--color-muted-foreground)]",
+}
+
 function OfferArt({ offer, big = false }: { offer: Offer; big?: boolean }) {
   const Icon = offer.art
   return (
     <span
       aria-hidden
+      data-art=""
       className={cn(
-        "relative grid shrink-0 place-items-center rounded-xl",
-        big ? "min-h-24 w-full [&_svg]:size-10" : "size-14 [&_svg]:size-6",
-        softTone[offer.tone],
+        "squircle relative grid w-full shrink-0 place-items-center overflow-hidden text-paper",
+        "bg-(--ot) bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--ot),var(--color-paper)_35%),transparent_60%),linear-gradient(145deg,color-mix(in_oklab,var(--ot),var(--color-paper)_12%),color-mix(in_oklab,var(--ot),var(--color-stage)_22%))]",
+        big ? "aspect-[16/7] rounded-2xl" : "aspect-[2/1]",
+        artTone[offer.tone],
       )}
     >
-      <Icon />
-      <span className="absolute end-1 bottom-1 max-w-[90%] truncate rounded-xs bg-surface px-1 text-2xs font-semibold text-foreground tabular-nums">
+      <span
+        className={cn(
+          "squircle relative grid -rotate-6 place-items-center bg-paper/18 shadow-raise",
+          big ? "size-18 rounded-3xl [&_svg]:size-9.5" : "size-14 rounded-2xl [&_svg]:size-7.5",
+        )}
+      >
+        <Icon />
+      </span>
+      <span
+        className={cn(
+          "absolute start-2.5 top-2.5 max-w-[80%] truncate rounded-full bg-paper/92 font-bold tracking-tight text-[color-mix(in_oklab,var(--ot),var(--color-paper-foreground)_45%)] tabular-nums",
+          big ? "px-3 py-1 text-[0.9375rem]" : "px-2.25 py-0.75 text-xs",
+        )}
+      >
         {offer.badge}
       </span>
     </span>
@@ -1160,33 +1201,32 @@ function OfferCard({
     <article
       data-state={offer.st}
       className={cn(
-        "grid min-w-0 content-start gap-3 rounded-xl bg-card p-3 text-card-foreground shadow-card",
-        offer.st === "later" && "opacity-70",
+        "squircle grid min-w-0 grid-rows-[auto_1fr_auto] overflow-hidden rounded-2xl bg-card text-card-foreground shadow-tile",
+        offer.st === "later" && "opacity-60",
+        offer.st === "done" && "[&_[data-art]]:saturate-50",
       )}
     >
       <button
         type="button"
         onClick={onOpen}
         aria-label={`${offer.title}, details`}
-        className="flex min-w-0 items-start gap-3 rounded-lg text-start outline-none focus-visible:outline-2 focus-visible:outline-ring"
+        className="grid min-w-0 content-start text-start outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <OfferArt offer={offer} />
-        <span className="grid min-w-0 flex-1 gap-1">
-          <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <Tag tone={type.tone} size="sm">
-              {type.label}
-            </Tag>
+        <span className="grid min-w-0 gap-0.75 px-3 pt-2.5 pb-1">
+          <span className="flex min-w-0 items-center justify-between gap-1.5">
+            <Tag tone={type.tone}>{type.label}</Tag>
             <span className="min-w-0 truncate text-2xs text-muted-foreground tabular-nums">{offer.until}</span>
           </span>
-          <b className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]" dir="auto">
+          <b className="min-w-0 text-sm leading-snug font-semibold [overflow-wrap:anywhere]" dir="auto">
             {offer.title}
           </b>
-          <span className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]" dir="auto">
+          <span className="line-clamp-2 min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]" dir="auto">
             {offer.text}
           </span>
         </span>
       </button>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 px-3 pt-1.5 pb-3">
         <ActorTag actor={offer.src} size="sm" />
         <span className="ms-auto flex min-w-0">
           <OfferAction offer={offer} run={run} onActivate={onActivate} onOpen={onOpen} />
@@ -1310,11 +1350,7 @@ const historyColumns: readonly DataTableColumn<HistoryRow>[] = [
   {
     id: "kind",
     header: "Kind",
-    cell: (r) => (
-      <Tag tone={r.amount.startsWith("−") ? "neutral" : "ok"} size="sm">
-        {r.kind}
-      </Tag>
-    ),
+    cell: (r) => <Tag tone={r.amount.startsWith("−") ? "neutral" : "ok"}>{r.kind}</Tag>,
   },
   { id: "what", header: "What", cell: (r) => <span className="block max-w-80 truncate">{r.what}</span> },
   {
@@ -1348,38 +1384,40 @@ function CardMain({
   const filters = offerFilters.filter(([k]) => k === "all" || list.some((o) => o.type === k))
   return (
     <Pane>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <div className="mb-2 grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
         <CardFace card={card} />
         <div className="grid min-w-0 content-start gap-3">
-          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-            <Stat label="Balance">
-              <b className="text-lg font-semibold tabular-nums">
-                {card.balance} <small className="text-xs font-normal text-muted-foreground">{card.unit}</small>
-              </b>
-              <WidgetChart
-                kind="spark"
-                values={card.trend}
-                label="Balance over the last weeks"
-                className="[--wa-ink:var(--color-ok)] [--wa-muted:var(--color-muted-foreground)] [--wa-track:var(--color-muted)]"
-              />
-            </Stat>
-            {card.tierPct ? (
-              <Stat label={card.stamps ? "Next reward" : "Tier"}>
-                <b className="truncate font-semibold">{card.stamps ? "Free coffee" : card.tier}</b>
-                <Meter
-                  value={card.tierPct}
-                  label={card.stamps ? "Stamps to the next reward" : "Progress to the next tier"}
-                  tone="ok"
-                  className="mt-1"
-                />
-                <span className="truncate text-xs text-muted-foreground">
-                  {card.tierNext ?? (card.stamps ? `${card.stamps[1] - card.stamps[0]} stamps to go` : "")}
-                </span>
-              </Stat>
-            ) : null}
+          <div className="grid min-w-0 gap-0.5 text-sm">
+            <span className="text-muted-foreground">Balance</span>
+            <b className="text-[1.375rem] font-semibold tracking-tight tabular-nums">
+              {card.balance} <small className="text-sm font-medium text-muted-foreground">{card.unit}</small>
+            </b>
+            <WidgetChart
+              kind="spark"
+              values={card.trend}
+              label="Balance over the last weeks"
+              className="mt-1 h-10 [--wa-ink:var(--color-ok)] [--wa-muted:var(--color-muted-foreground)] [--wa-track:var(--color-muted)]"
+            />
           </div>
+          {card.tierPct ? (
+            <div className="grid min-w-0 gap-0.5 text-sm">
+              <span className="text-muted-foreground">{card.stamps ? "Next reward" : "Tier"}</span>
+              <b className="truncate text-[1.375rem] font-semibold tracking-tight">
+                {card.stamps ? "Free coffee" : card.tier}
+              </b>
+              <Meter
+                value={card.tierPct}
+                label={card.stamps ? "Stamps to the next reward" : "Progress to the next tier"}
+                tone="ok"
+                className="mt-1"
+              />
+              <span className="truncate text-xs text-muted-foreground">
+                {card.tierNext ?? (card.stamps ? `${card.stamps[1] - card.stamps[0]} stamps to go` : "")}
+              </span>
+            </div>
+          ) : null}
           {card.expiring && (
-            <p className="flex min-w-0 items-center gap-2 rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn [&_svg]:size-4 [&_svg]:shrink-0">
+            <p className="flex min-w-0 items-center gap-1.5 rounded-lg bg-warn-soft px-2.5 py-2 text-xs font-medium text-warn [&_svg]:size-3.5 [&_svg]:shrink-0">
               <Clock aria-hidden />
               <span className="min-w-0">{card.expiring}</span>
             </p>
@@ -1416,24 +1454,20 @@ function CardMain({
         <>
           <div role="group" aria-label="Offer kinds" className="flex min-w-0 flex-wrap gap-1.5">
             {filters.map(([k, label]) => (
-              <Button
+              <Chip
                 key={k}
-                size="sm"
-                variant={filter === k ? "secondary" : "ghost"}
-                aria-pressed={filter === k}
+                pressed={filter === k}
+                count={k === "all" ? list.length : list.filter((o) => o.type === k).length}
                 onClick={() => setFilter(k)}
               >
-                <span className="truncate">{label}</span>
-                <span className="text-muted-foreground tabular-nums">
-                  {k === "all" ? list.length : list.filter((o) => o.type === k).length}
-                </span>
-              </Button>
+                {label}
+              </Chip>
             ))}
           </div>
           {shown.length === 0 ? (
             <Empty icon={giftIcon} title="Nothing of this kind" description="Try another filter." />
           ) : (
-            <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-3">
+            <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(13.75rem,100%),1fr))] gap-3">
               {shown.map((o) => (
                 <OfferCard
                   key={o.id}
@@ -1493,46 +1527,58 @@ function CodesMain({ selected, onSelect }: { selected: string; onSelect: (code: 
       ) : (
         <ul
           aria-label="Promo codes"
-          className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-3"
+          className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(15.625rem,100%),1fr))] gap-3"
         >
           {list.map((c) => (
             <li
               key={c.code}
               data-selected={c.code === selected || undefined}
               className={cn(
-                "grid min-w-0 gap-2.5 rounded-xl border border-dashed border-border bg-card p-3 text-card-foreground data-selected:border-solid data-selected:border-ring",
-                c.st === "used" && "opacity-60",
+                "relative grid min-w-0 gap-2 overflow-hidden rounded-xl bg-surface p-3 shadow-indicator data-selected:inset-ring-2 data-selected:inset-ring-primary",
+                c.st === "used" && "opacity-55",
               )}
             >
+              <span aria-hidden className={cn("absolute inset-y-0 start-0 w-1", appFill[apps[c.app].color])} />
+              <Notch side="start" className="top-[58%]" />
+              <Notch side="end" className="top-[58%]" />
               <button
                 type="button"
                 aria-pressed={c.code === selected}
                 onClick={() => onSelect(c.code)}
-                className="flex min-w-0 items-center gap-2 rounded-lg text-start outline-none focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex min-w-0 items-center gap-2.5 rounded-lg text-start"
               >
-                <AppMark app={c.app} />
-                <span className="grid min-w-0 flex-1">
-                  <b className="truncate text-sm font-semibold" dir="auto" title={c.what}>
+                <AppMark app={c.app} size="sm" />
+                <span className="grid min-w-0 flex-1 leading-snug">
+                  <b className="truncate text-sm font-bold" dir="auto" title={c.what}>
                     {c.what}
                   </b>
                   <span className="truncate text-xs text-muted-foreground">{apps[c.app].name}</span>
                 </span>
               </button>
-              <div className="flex min-w-0 items-center gap-1 rounded-lg bg-muted px-2.5 py-1.5">
-                <code className="min-w-0 flex-1 truncate font-mono text-base tracking-wider" dir="ltr">
+              <div
+                className={cn(
+                  "flex min-w-0 items-center gap-1.5 rounded-lg border-[1.5px] border-dashed bg-background px-2.5 py-1.5",
+                  c.st === "expiring" ? "border-warn/50" : "border-border",
+                )}
+              >
+                <code
+                  className={cn(
+                    "min-w-0 flex-1 truncate font-mono text-[0.9375rem] font-medium tracking-wider",
+                    c.st === "used" && "line-through",
+                  )}
+                  dir="ltr"
+                >
                   {c.code}
                 </code>
                 <CopyButton copyLabel={`Copy ${c.code}`} onClick={fn()} />
               </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span
-                  className={cn("text-xs tabular-nums", c.st === "expiring" ? "text-warn" : "text-muted-foreground")}
-                >
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-2xs">
+                <span className={cn("tabular-nums", c.st === "expiring" ? "text-warn" : "text-muted-foreground")}>
                   {c.st === "used" ? "Used" : c.left === 0 ? "Expires today" : `Until ${c.exp}`}
                 </span>
                 <ActorTag actor={c.src} size="sm" className="ms-auto" />
               </div>
-              {c.srcText && <p className="text-xs text-muted-foreground">Found {c.srcText}</p>}
+              {c.srcText && <p className="text-2xs text-muted-foreground">Found {c.srcText}</p>}
             </li>
           ))}
         </ul>
@@ -1561,7 +1607,7 @@ function Steps({ steps, step }: { steps: readonly string[]; step: number }) {
             aria-hidden
             className={cn(
               "h-1.5 rounded-full",
-              i < step ? "bg-ok" : i === step ? "bg-agent motion-safe:animate-pulse" : "bg-muted",
+              i < step ? "bg-ok" : i === step ? "bg-agent animate-live-pulse" : "bg-muted",
             )}
           />
           <span
@@ -1671,8 +1717,7 @@ function TicketCode({ ticket }: { ticket: EventTicket }) {
       kind="qr"
       modules={sampleMatrix(21, ticket.id.length + ticket.time.length)}
       label="Entry code"
-      className="w-32 justify-self-center"
-      caption="Scan at the entrance"
+      className="size-27.5 flex-none rounded-xl"
     />
   )
 }
@@ -1681,34 +1726,85 @@ const ticketParts: Record<string, { logo: ReactNode; code: ReactNode }> = Object
   tickets.map((t) => [t.id, { logo: <TicketLogo ticket={t} />, code: <TicketCode ticket={t} /> }]),
 )
 
+const appFill: Record<AppColor, string> = {
+  green: "bg-app-green",
+  amber: "bg-app-amber",
+  blue: "bg-app-blue",
+  yellow: "bg-app-yellow",
+  violet: "bg-app-violet",
+  teal: "bg-app-teal",
+  orange: "bg-app-orange",
+  slate: "bg-app-slate",
+  pink: "bg-app-pink",
+  red: "bg-app-red",
+  sky: "bg-app-sky",
+  emerald: "bg-app-emerald",
+  indigo: "bg-app-indigo",
+  purple: "bg-app-purple",
+  gold: "bg-app-gold",
+  charcoal: "bg-app-charcoal",
+  brown: "bg-app-brown",
+}
+
+const appText = (color: AppColor) => (appInk(color) === "dark" ? "text-app-ink-dark" : "text-app-ink")
+
+function Notch({ side, className }: { side: "start" | "end"; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "absolute size-4.5 -translate-y-1/2 rounded-full bg-background",
+        side === "start" ? "-start-2.25" : "-end-2.25",
+        className,
+      )}
+    />
+  )
+}
+
 function TicketDetail({ ticket }: { ticket: EventTicket }) {
   const parts = ticketParts[ticket.id]
+  const color = apps[ticket.app].color
   return (
-    <Pane className="justify-items-center">
-      <div className="grid w-full max-w-100 min-w-0 gap-3">
-        <WalletFace
-          name={apps[ticket.app].name}
-          subtitle={ticket.date}
-          tone={ticket.tone}
-          logo={parts?.logo}
-          className="aspect-auto"
-          code={parts?.code}
+    <Pane>
+      <div className="mx-auto grid w-full max-w-105 min-w-0 rounded-3xl shadow-pass">
+        <div
+          className={cn(
+            "grid min-w-0 gap-1.5 rounded-t-3xl bg-linear-160 from-paper/10 to-stage/20 px-4.5 py-4",
+            appFill[color],
+            appText(color),
+          )}
         >
-          <div className="grid min-w-0 gap-2">
-            <b className="text-2xl font-semibold tabular-nums [overflow-wrap:anywhere]">{ticket.big}</b>
-            <span className="text-sm" dir="auto">
-              {ticket.title} · {ticket.sub}
-            </span>
-            <dl className="grid min-w-0 grid-cols-4 gap-2">
-              {[["Time", ticket.time] as const, ...ticket.fields].map(([k, v]) => (
-                <div key={k} className="grid min-w-0">
-                  <dt className="truncate text-2xs opacity-80">{k}</dt>
-                  <dd className="truncate font-semibold tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
+          <div className="flex min-w-0 items-center gap-1.5 text-xs opacity-90 [&_svg]:size-4 [&_svg]:shrink-0">
+            {parts?.logo}
+            <span className="min-w-0 truncate">{apps[ticket.app].name}</span>
+            <span className="ms-auto shrink-0">{ticket.date}</span>
           </div>
-        </WalletFace>
+          <b className="mt-1.5 text-[2rem] leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">
+            {ticket.big}
+          </b>
+          <span className="text-[0.78125rem] opacity-90 [overflow-wrap:anywhere]" dir="auto">
+            {ticket.title} · {ticket.sub}
+          </span>
+          <dl className="mt-2.5 grid min-w-0 grid-cols-4 gap-2">
+            {[["Time", ticket.time] as const, ...ticket.fields].map(([k, v]) => (
+              <div key={k} className="grid min-w-0">
+                <dt className="truncate text-[0.65625rem] tracking-wide uppercase opacity-75">{k}</dt>
+                <dd className="truncate text-[0.9375rem] font-semibold tabular-nums" title={v}>
+                  {v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div aria-hidden className="relative h-4.5 bg-surface">
+          <Notch side="start" className="top-1/2" />
+          <Notch side="end" className="top-1/2" />
+          <span className="absolute inset-x-3.5 top-1/2 border-t-2 border-dashed border-border" />
+        </div>
+        <div className="grid min-w-0 justify-items-center gap-1.5 rounded-b-3xl bg-surface px-4.5 pt-2 pb-4.5">
+          {parts?.code}
+          <span className="text-label text-muted-foreground">Scan at the entrance</span>
+        </div>
       </div>
       <Actions>
         <Button variant="primary" onClick={fn()}>
@@ -1816,34 +1912,42 @@ function SubDetail({ sub }: { sub: Subscription }) {
 function ReceiptDetail({ receipt }: { receipt: StoreReceipt }) {
   return (
     <Pane className="md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start">
-      <div className="grid min-w-0 gap-3 rounded-lg bg-paper p-4 font-mono text-sm text-paper-foreground shadow-card">
-        <div className="flex min-w-0 items-center gap-2 font-sans">
-          <AppMark app={receipt.app} size="sm" />
-          <b className="min-w-0 truncate font-semibold" title={receipt.store}>
-            {receipt.store}
-          </b>
+      <div className="grid min-w-0">
+        <div className="grid min-w-0 gap-2.5 bg-paper px-4.5 pt-4.5 pb-4 text-paper-foreground">
+          <div className="flex min-w-0 items-center justify-center gap-2 text-sm">
+            <AppMark app={receipt.app} size="sm" />
+            <b className="min-w-0 truncate font-bold" title={receipt.store}>
+              {receipt.store}
+            </b>
+          </div>
+          <div className="flex min-w-0 justify-between gap-2 border-b border-dashed border-paper-foreground/20 pb-2 font-mono text-2xs text-paper-foreground/70">
+            <span>{receipt.date}, 2026</span>
+            <span className="truncate">#{receipt.no}</span>
+          </div>
+          <div className="grid min-w-0 gap-1 font-mono text-xs">
+            {receipt.lines.map(([name, price]) => (
+              <span key={name} className="flex min-w-0 justify-between gap-2.5">
+                <span className="min-w-0 truncate" title={name}>
+                  {name}
+                </span>
+                <span className="tabular-nums">{price}</span>
+              </span>
+            ))}
+          </div>
+          <div className="flex min-w-0 justify-between gap-3 border-t border-dashed border-paper-foreground/20 pt-2 font-mono text-base font-medium">
+            <span>TOTAL</span>
+            <span className="tabular-nums">{receipt.total}</span>
+          </div>
+          <WidgetCode
+            kind="barcode"
+            bars={sampleBars(51, receipt.no.length * 13)}
+            label="Receipt barcode"
+            className="bg-transparent p-0 [&_svg]:h-9"
+          />
         </div>
-        <div className="flex min-w-0 justify-between gap-2 text-xs opacity-80">
-          <span>{receipt.date}, 2026</span>
-          <span className="truncate">#{receipt.no}</span>
-        </div>
-        <div className="grid min-w-0 gap-1 border-y border-dashed border-current/30 py-2">
-          {receipt.lines.map(([name, price]) => (
-            <span key={name} className="flex min-w-0 justify-between gap-3">
-              <span className="min-w-0 truncate">{name}</span>
-              <span className="tabular-nums">{price}</span>
-            </span>
-          ))}
-        </div>
-        <div className="flex min-w-0 justify-between gap-3 font-semibold">
-          <span>TOTAL</span>
-          <span className="tabular-nums">{receipt.total}</span>
-        </div>
-        <WidgetCode
-          kind="barcode"
-          bars={sampleBars(51, receipt.no.length * 13)}
-          label="Receipt barcode"
-          className="px-0"
+        <span
+          aria-hidden
+          className="block h-2 bg-[conic-gradient(from_135deg_at_50%_0,var(--color-paper)_90deg,transparent_0)] bg-[length:0.875rem_0.5rem] bg-repeat-x"
         />
       </div>
       <div className="grid min-w-0 content-start gap-3">
@@ -1891,7 +1995,7 @@ function GiftDetail({ gift }: { gift: GiftCard }) {
         <WalletFace
           name={gift.name}
           subtitle={gift.no}
-          tone={gift.tone}
+          color={apps[gift.app].color}
           logo={giftIcon}
           balance={eur(gift.left)}
           unit={`left of ${eur(gift.of)}`}
@@ -1937,7 +2041,12 @@ function PassDetail({ pass }: { pass: Pass }) {
   return (
     <Pane>
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-        <WalletFace name={pass.name} subtitle={apps[pass.app].name} tone={pass.tone} logo={passLogos[pass.kind]}>
+        <WalletFace
+          name={pass.name}
+          subtitle={apps[pass.app].name}
+          color={apps[pass.app].color}
+          logo={passLogos[pass.kind]}
+        >
           <div className="grid min-w-0 gap-1.5">
             <b className="text-3xl font-semibold tabular-nums">{pass.bal}</b>
             <span>{pass.sub}</span>
@@ -1981,6 +2090,7 @@ function PassDetail({ pass }: { pass: Pass }) {
 interface ItemRow {
   id: string
   icon: ReactNode
+  iconTone?: SourceListItemProps["iconTone"]
   label: string
   description: string
   badge?: ReactNode
@@ -1994,15 +2104,7 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         icon: <AppMark app={o.store} size="sm" />,
         label: o.title,
         description: `${o.steps[o.step] ?? ""} · ${o.when}`,
-        badge: o.locker ? (
-          <Tag tone="warn" size="sm">
-            Locker
-          </Tag>
-        ) : o.step === 3 ? (
-          <Tag tone="agent" size="sm">
-            Today
-          </Tag>
-        ) : undefined,
+        badge: o.locker ? <Tag tone="warn">Locker</Tag> : o.step === 3 ? <Tag tone="agent">Today</Tag> : undefined,
       }))
     case "tickets":
       return tickets.map((t) => {
@@ -2010,13 +2112,10 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         return {
           id: t.id,
           icon: <Icon />,
+          iconTone: t.tone,
           label: t.title,
           description: `${t.date} · ${t.time}`,
-          badge: t.soon ? (
-            <Tag tone="primary" size="sm">
-              Today
-            </Tag>
-          ) : undefined,
+          badge: t.soon ? <Tag tone="primary">Today</Tag> : undefined,
         }
       })
     case "subs":
@@ -2025,15 +2124,7 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         icon: <AppMark app={s.app} size="sm" />,
         label: s.name,
         description: `${eur(s.price)} a ${s.per} · next ${s.next}`,
-        badge: s.trial ? (
-          <Tag tone="danger" size="sm">
-            Trial
-          </Tag>
-        ) : s.idle ? (
-          <Tag tone="warn" size="sm">
-            Unused
-          </Tag>
-        ) : undefined,
+        badge: s.trial ? <Tag tone="danger">Trial</Tag> : s.idle ? <Tag tone="warn">Unused</Tag> : undefined,
       }))
     case "receipts":
       return receipts.map((r) => ({
@@ -2041,11 +2132,7 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         icon: <AppMark app={r.app} size="sm" />,
         label: r.store,
         description: `${r.date} · ${r.total}`,
-        badge: r.ret ? (
-          <Tag tone={r.ret[0] < 10 ? "warn" : "neutral"} size="sm">
-            {`${r.ret[0]} d to return`}
-          </Tag>
-        ) : undefined,
+        badge: r.ret ? <Tag tone={r.ret[0] < 10 ? "warn" : "neutral"}>{`${r.ret[0]} d to return`}</Tag> : undefined,
       }))
     case "gifts":
       return gifts.map((g) => ({
@@ -2053,11 +2140,7 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         icon: <AppMark app={g.app} size="sm" />,
         label: g.name,
         description: `${eur(g.left)} of ${eur(g.of)} · until ${g.exp}`,
-        badge: g.soon ? (
-          <Tag tone="warn" size="sm">
-            Soon
-          </Tag>
-        ) : undefined,
+        badge: g.soon ? <Tag tone="warn">Soon</Tag> : undefined,
       }))
     case "passes":
       return passes.map((p) => ({
@@ -2066,10 +2149,9 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         label: p.name,
         description: `${p.bal} ${p.sub}`,
         badge: p.live ? (
-          <Tag tone="agent" size="sm">
-            <Sparkles aria-hidden />
+          <Pill tone="agent" live>
             Live
-          </Tag>
+          </Pill>
         ) : undefined,
       }))
     default:
@@ -2078,14 +2160,7 @@ function itemRows(kind: Exclude<Kind, "cards">): readonly ItemRow[] {
         icon: <AppMark app={c.app} size="sm" />,
         label: c.code,
         description: c.what,
-        badge:
-          c.st === "expiring" ? (
-            <Tag tone="warn" size="sm">
-              Today
-            </Tag>
-          ) : c.st === "used" ? (
-            <Tag size="sm">Used</Tag>
-          ) : undefined,
+        badge: c.st === "expiring" ? <Tag tone="warn">Today</Tag> : c.st === "used" ? <Tag>Used</Tag> : undefined,
       }))
   }
 }
@@ -2162,15 +2237,11 @@ const walletStatus = (
   </span>
 )
 
-const monthlyNote = <span className="text-2xs text-muted-foreground tabular-nums">{eur(monthly)} a month</span>
+const monthlyNote = <span className="text-label text-muted-foreground tabular-nums">{eur(monthly)} a month</span>
 
 const kindRows = kinds.map((k) => {
   const Icon = k.icon
-  return {
-    ...k,
-    iconNode: <Icon />,
-    badge: <span className="text-xs text-muted-foreground tabular-nums">{k.count}</span>,
-  }
+  return { ...k, iconNode: <Icon /> }
 })
 
 function WalletPage({ initialKind = "cards", initialCard = "G", initialItem }: WalletPageProps) {
@@ -2207,7 +2278,8 @@ function WalletPage({ initialKind = "cards", initialCard = "G", initialItem }: W
                     icon={k.iconNode}
                     label={k.label}
                     selected={k.id === kind}
-                    badge={k.badge}
+                    count={k.count}
+                    countLabel={`${k.count} ${k.label.toLowerCase()}`}
                     onClick={() => open(k.id)}
                   />
                 ))}
@@ -2222,6 +2294,7 @@ function WalletPage({ initialKind = "cards", initialCard = "G", initialItem }: W
                     <SourceListItem
                       key={row.id}
                       icon={row.icon}
+                      iconTone={row.iconTone}
                       label={row.label}
                       description={row.description}
                       badge={row.badge}

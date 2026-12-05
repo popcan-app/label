@@ -103,7 +103,7 @@ const columns: readonly { id: FileSortColumn; label: keyof FileBrowserLabels; en
 ]
 
 const nameButton =
-  "flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-sm text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  "flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-md text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
 
 function FileList({
   label,
@@ -142,16 +142,16 @@ function FileList({
         className="w-full min-w-0 table-fixed border-separate border-spacing-0 text-sm"
       >
         <colgroup>
-          {checkable && <col className="w-8" />}
+          {checkable && <col className="w-9" />}
           <col />
-          <col className="w-20" />
-          <col className="w-24" />
+          <col className="w-22" />
+          <col className="w-26" />
           {actions && <col className="w-9" />}
         </colgroup>
         <thead>
-          <tr className="text-2xs font-semibold text-muted-foreground">
+          <tr className="text-2xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
             {checkable && (
-              <th scope="col" className="ps-1.5 text-start">
+              <th scope="col" className="h-7.5 ps-1.5 pe-1 text-start">
                 <Checkbox
                   aria-label={text.selectAll}
                   checked={allState}
@@ -169,7 +169,7 @@ function FileList({
                   key={column.id}
                   scope="col"
                   aria-sort={onSortChange ? ariaSort : undefined}
-                  className={cn("min-h-7 px-1.5 py-1", column.end ? "text-end" : "text-start")}
+                  className={cn("h-7.5 px-1", column.end ? "text-end" : "text-start")}
                 >
                   {onSortChange ? (
                     <button
@@ -202,14 +202,14 @@ function FileList({
           {loading
             ? Array.from({ length: 6 }, (_, index) => (
                 <tr key={index} data-slot="file-list-row" data-state="loading">
-                  {checkable && <td className="ps-1.5" />}
-                  <td className="px-1.5 py-2.5">
+                  {checkable && <td className="h-10 ps-1.5" />}
+                  <td className="h-10 px-1">
                     <Skeleton className="w-3/4" />
                   </td>
-                  <td className="px-1.5 py-2.5">
+                  <td className="h-10 px-1">
                     <Skeleton className="ms-auto w-10" />
                   </td>
-                  <td className="px-1.5 py-2.5">
+                  <td className="h-10 px-1">
                     <Skeleton className="w-14" />
                   </td>
                   {actions && <td />}
@@ -224,10 +224,10 @@ function FileList({
                     data-slot="file-list-row"
                     data-kind={entry.kind}
                     data-state={isChecked ? "checked" : isSelected ? "selected" : undefined}
-                    className="group/row [&>td]:first:rounded-s-md [&>td]:last:rounded-e-md hover:[&>td]:bg-hover data-[state=checked]:[&>td]:bg-primary-soft data-[state=selected]:[&>td]:bg-selected"
+                    className="group/row [&>td]:first:rounded-s-lg [&>td]:last:rounded-e-lg hover:[&>td]:bg-hover data-[state=checked]:[&>td]:bg-primary-soft data-[state=selected]:[&>td]:bg-selected"
                   >
                     {checkable && (
-                      <td className="ps-1.5 align-middle">
+                      <td className="h-10 ps-1.5 pe-1 align-middle">
                         <Checkbox
                           aria-label={selectText(entry)}
                           checked={isChecked}
@@ -237,7 +237,7 @@ function FileList({
                         />
                       </td>
                     )}
-                    <td className="min-w-0 px-1.5 align-middle">
+                    <td className="h-10 min-w-0 px-1 align-middle">
                       <button
                         type="button"
                         data-slot="file-list-name"
@@ -248,7 +248,7 @@ function FileList({
                         className={nameButton}
                       >
                         {entry.kind === "image" ? (
-                          <FileThumb name={entry.name} src={entry.thumbnailSrc} className="size-7 rounded-md" />
+                          <FileThumb name={entry.name} src={entry.thumbnailSrc} className="size-7.5" />
                         ) : (
                           <FileIcon name={entry.name} kind={entry.kind} />
                         )}
@@ -256,18 +256,14 @@ function FileList({
                           {entry.name}
                         </span>
                         {entry.madeBy && <FileActorIcon actor={entry.madeBy} label={madeByText(entry.madeBy)} />}
-                        {entry.sensitive && (
-                          <Tag tone="warn" size="sm">
-                            {text.sensitive}
-                          </Tag>
-                        )}
+                        {entry.sensitive && <Tag tone="warn">{text.sensitive}</Tag>}
                       </button>
                     </td>
-                    <td className="truncate px-1.5 text-end text-muted-foreground tabular-nums">
+                    <td className="truncate px-1 text-end text-muted-foreground tabular-nums">
                       {entry.kind === "folder" ? "—" : formatSize(entry.size)}
                     </td>
-                    <td className="truncate px-1.5 text-muted-foreground tabular-nums">{dateOf(entry.modifiedAt)}</td>
-                    {actions && <td className="pe-1 text-end align-middle">{actions(entry)}</td>}
+                    <td className="truncate px-1 text-muted-foreground tabular-nums">{dateOf(entry.modifiedAt)}</td>
+                    {actions && <td className="pe-1.5 text-end align-middle">{actions(entry)}</td>}
                   </tr>
                 )
               })}
@@ -318,7 +314,7 @@ function FileGrid({
               data-state="loading"
               className="grid gap-1.5 p-2"
             >
-              <Skeleton className="aspect-square h-auto w-full rounded-lg" />
+              <Skeleton className="aspect-square h-auto w-full rounded-lg-plus" />
               <Skeleton className="w-3/4" />
             </div>
           ))
@@ -341,31 +337,35 @@ function FileGrid({
                   onClick={() => onSelect?.(entry)}
                   onDoubleClick={() => entry.kind === "folder" && onOpen?.(entry)}
                   onKeyDown={openOnEnter(entry, onOpen)}
-                  className="grid w-full min-w-0 gap-1 rounded-xl p-2 text-start text-xs outline-none focus-visible:outline-2 focus-visible:outline-ring"
+                  className="grid w-full min-w-0 gap-1 rounded-xl p-2 text-start text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {entry.kind === "image" ? (
-                    <FileThumb name={entry.name} src={entry.thumbnailSrc} />
+                    <FileThumb name={entry.name} src={entry.thumbnailSrc} shape="wide" />
                   ) : (
-                    <span aria-hidden className="grid aspect-square w-full place-items-center rounded-lg bg-surface-2">
-                      <FileIcon name={entry.name} kind={entry.kind} size="lg" />
-                    </span>
+                    <FileIcon
+                      name={entry.name}
+                      kind={entry.kind}
+                      size="lg"
+                      className="aspect-4/3 h-auto w-full rounded-lg-plus"
+                    />
                   )}
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="min-w-0 truncate font-medium" dir="auto" title={entry.name}>
+                    <span className="min-w-0 truncate" dir="auto" title={entry.name}>
                       {entry.name}
                     </span>
-                    {entry.sensitive && (
-                      <Tag tone="warn" size="sm">
-                        {text.sensitive}
-                      </Tag>
-                    )}
+                    {entry.sensitive && <Tag tone="warn">{text.sensitive}</Tag>}
                   </span>
-                  <span className="truncate text-2xs text-muted-foreground tabular-nums">
+                  <span className="truncate text-muted-foreground tabular-nums">
                     {entry.kind === "folder" ? text.folder : formatSize(entry.size)}
                   </span>
                 </button>
                 {checkable && (
-                  <span className="absolute start-3 top-3 grid size-6 place-items-center rounded-md bg-glass">
+                  <span
+                    className={cn(
+                      "absolute start-2.5 top-2.5 grid size-6 place-items-center opacity-0 group-hover/cell:opacity-100 focus-within:opacity-100",
+                      isChecked && "opacity-100",
+                    )}
+                  >
                     <Checkbox
                       aria-label={selectText(entry)}
                       checked={isChecked}

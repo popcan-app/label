@@ -28,6 +28,7 @@ import {
   formatWeekRange,
   startOfWeek,
   weekdayOf,
+  cn,
   type CalendarEvent,
   type EventTone,
 } from "@popcan/ui"
@@ -150,53 +151,59 @@ function NowAndNext({
 }) {
   const upcoming = events.filter((e) => e.end > now).toSorted((a, b) => a.start - b.start)
   return (
-    <div className="grid min-w-0 content-start gap-4 p-4">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="grid min-w-0 content-start">
+      <div className="sticky top-0 z-10 flex min-h-9.5 min-w-0 items-center gap-2 border-b border-border bg-background/88 px-3 py-1.5 backdrop-blur-sm">
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Now and next</h2>
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        <span className="shrink-0 text-label text-muted-foreground tabular-nums">
           {shortDay(today)} · {formatTimeOf(now, zone)}
         </span>
       </div>
-      <PastDeck
-        events={events.filter((e) => dayOf(e.start, zone) === today)}
-        now={now}
-        timeZone={zone}
-        onSelect={onSelect}
-      />
-      <CalendarList
-        events={upcoming.slice(0, 7)}
-        now={now}
-        timeZone={zone}
-        pageSize={3}
-        onSelect={onSelect}
-        empty={nothingComing}
-      />
-      <section aria-labelledby="calendar-sources" className="grid min-w-0 gap-2">
-        <div className="flex min-w-0 items-center gap-2 px-1">
-          <h3 id="calendar-sources" className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">
-            Calendars
-          </h3>
-          <span className="shrink-0 text-xs text-muted-foreground">from 3 devices</span>
-        </div>
-        <ul className="grid min-w-0 rounded-lg bg-surface shadow-raise">
-          {sources.map((source) => (
-            <li key={source.id} className="min-w-0 border-b border-border last:border-b-0">
-              <label className="flex min-h-9 min-w-0 items-center gap-2 px-3 py-1.5 text-sm">
-                <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${toneDot[source.tone]}`} />
-                <span className="min-w-0 flex-1 truncate" dir="auto">
-                  {source.name}
-                </span>
-                <span className="min-w-0 truncate text-xs text-muted-foreground">{source.device}</span>
-                <Checkbox
-                  checked={!hidden.has(source.id)}
-                  onCheckedChange={(value) => onToggle(source.id, value === true)}
-                  aria-label={`Show ${source.name}`}
-                />
-              </label>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="grid min-w-0 content-start gap-2.5 px-4.5 pt-2.5 pb-4">
+        <PastDeck
+          events={events.filter((e) => dayOf(e.start, zone) === today)}
+          now={now}
+          timeZone={zone}
+          onSelect={onSelect}
+        />
+        <CalendarList
+          events={upcoming.slice(0, 7)}
+          now={now}
+          timeZone={zone}
+          grouped={false}
+          maxItems={7}
+          onSelect={onSelect}
+          empty={nothingComing}
+        />
+        <section aria-labelledby="calendar-sources" className="mt-2 grid min-w-0 gap-2">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h3
+              id="calendar-sources"
+              className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground"
+            >
+              Calendars
+            </h3>
+            <span className="shrink-0 text-label font-medium text-muted-foreground">from 3 devices</span>
+          </div>
+          <ul className="grid min-w-0 rounded-lg border border-border bg-surface">
+            {sources.map((source) => (
+              <li key={source.id} className="min-w-0 border-b border-border last:border-b-0">
+                <label className="flex min-h-8.5 min-w-0 items-center gap-2 px-2.5 py-1 text-sm">
+                  <span aria-hidden className={`size-2.5 shrink-0 rounded-xs ${toneDot[source.tone]}`} />
+                  <span className="min-w-0 flex-1 truncate" dir="auto">
+                    {source.name}
+                  </span>
+                  <span className="min-w-0 truncate text-end text-muted-foreground">{source.device}</span>
+                  <Checkbox
+                    checked={!hidden.has(source.id)}
+                    onCheckedChange={(value) => onToggle(source.id, value === true)}
+                    aria-label={`Show ${source.name}`}
+                  />
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   )
 }
@@ -296,7 +303,7 @@ function CalendarPage({
           <IconButton label="Previous" onClick={() => setAnchor(shift(mode, anchor, -1))}>
             <ChevronLeft aria-hidden className="rtl:rotate-180" />
           </IconButton>
-          <Button size="sm" onClick={() => setAnchor(today)}>
+          <Button size="sm" variant="flat" onClick={() => setAnchor(today)}>
             Today
           </Button>
           <IconButton label="Next" onClick={() => setAnchor(shift(mode, anchor, 1))}>
@@ -309,15 +316,24 @@ function CalendarPage({
       <div className="flex h-full min-h-0 min-w-0">
         <aside
           aria-label="Now and next"
-          className="w-80 max-w-[45%] min-w-0 shrink-0 overflow-y-auto border-e border-border bg-sidebar"
+          className="w-80 max-w-[45%] min-w-0 shrink-0 overflow-y-auto border-e border-border bg-background"
         >
           <NowAndNext events={visible} hidden={hidden} onToggle={toggle} onSelect={setSelected} />
         </aside>
-        <section aria-labelledby="calendar-title" className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-4">
-          <h2 id="calendar-title" className="min-w-0 truncate text-lg font-semibold tabular-nums">
+        <section aria-labelledby="calendar-title" className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+          <h2
+            id="calendar-title"
+            className="min-w-0 truncate px-4.5 pt-3 pb-2 text-base font-semibold tracking-tight tabular-nums"
+          >
             {viewTitle(mode, anchor)}
           </h2>
-          <div className="grid min-h-0 min-w-0 flex-1">
+          <div
+            className={cn(
+              "grid min-h-0 min-w-0 flex-1",
+              mode === "month" && "px-3 pb-3",
+              mode === "year" && "overflow-y-auto px-4.5 pb-4.5",
+            )}
+          >
             {mode === "week" && (
               <WeekGrid
                 events={visible}

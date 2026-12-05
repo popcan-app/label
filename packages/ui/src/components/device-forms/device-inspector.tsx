@@ -1,13 +1,16 @@
 import { TriangleAlert } from "lucide-react"
-import { useMemo, type ComponentProps } from "react"
+import { useId, useMemo, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
-import { InspectorGroup, SegmentedRow, SwitchRow } from "../inspector"
+import { InspectorGroup, KeyValueList } from "../inspector"
+import { SegmentedControl, SegmentedControlItem } from "../segmented-control"
+import { Switch } from "../switch"
 import { idleLabel, idleOptions, retryNote, type DeviceControl, type DeviceMode, type DeviceRetry } from "./device-text"
 
 export interface DeviceInspectorText {
   deviceGroup: string
   mode: string
+  eco: string
   alwaysOn: string
   onDemand: string
   idle: string
@@ -27,10 +30,11 @@ export interface DeviceInspectorText {
 export const defaultDeviceInspectorText: DeviceInspectorText = {
   deviceGroup: "Device",
   mode: "Mode",
-  alwaysOn: "Always on",
-  onDemand: "On demand",
+  eco: "Eco",
+  alwaysOn: "Always",
+  onDemand: "Demand",
   idle: "Sleep when idle",
-  idleAlwaysOn: "Only on-demand devices go to sleep.",
+  idleAlwaysOn: "Always-on devices never sleep.",
   screenOff: "Screen off",
   screenOffDescription: "Keeps running with the screen dark.",
   economy: "Economy",
@@ -43,7 +47,7 @@ export const defaultDeviceInspectorText: DeviceInspectorText = {
   retryNow: "Try now",
 }
 
-const modes: readonly DeviceMode[] = ["always-on", "on-demand"]
+export const deviceModes: readonly DeviceMode[] = ["eco", "always-on", "on-demand"]
 const controls: readonly DeviceControl[] = ["you", "agent"]
 
 function pick<T extends string>(options: readonly T[], value: string): T | undefined {
@@ -53,14 +57,17 @@ function pick<T extends string>(options: readonly T[], value: string): T | undef
 export interface DeviceInspectorProps extends Omit<ComponentProps<"div">, "children"> {
   mode: DeviceMode
   onModeChange: (mode: DeviceMode) => void
-  idleTimeout: number
-  onIdleTimeoutChange: (seconds: number) => void
+  modes?: readonly DeviceMode[]
+  details?: ReactNode
+  children?: ReactNode
+  idleTimeout?: number
+  onIdleTimeoutChange?: (seconds: number) => void
   idleChoices?: readonly number[]
   formatIdle?: (seconds: number) => string
-  screenOff: boolean
-  onScreenOffChange: (screenOff: boolean) => void
-  economy: boolean
-  onEconomyChange: (economy: boolean) => void
+  screenOff?: boolean
+  onScreenOffChange?: (screenOff: boolean) => void
+  economy?: boolean
+  onEconomyChange?: (economy: boolean) => void
   control: DeviceControl
   onControlChange: (control: DeviceControl) => void
   controlDisabledReason?: string
@@ -75,13 +82,16 @@ export interface DeviceInspectorProps extends Omit<ComponentProps<"div">, "child
 function DeviceInspector({
   mode,
   onModeChange,
-  idleTimeout,
+  modes = deviceModes,
+  details,
+  children,
+  idleTimeout = 0,
   onIdleTimeoutChange,
   idleChoices,
   formatIdle = idleLabel,
-  screenOff,
+  screenOff = false,
   onScreenOffChange,
-  economy,
+  economy = false,
   onEconomyChange,
   control,
   onControlChange,
@@ -96,11 +106,16 @@ function DeviceInspector({
   ...props
 }: DeviceInspectorProps) {
   const text = useMemo(() => ({ ...defaultDeviceInspectorText, ...textOverrides }), [textOverrides])
-  const onDemand = mode === "on-demand"
-  const modeOptions = [
-    { value: "always-on", label: text.alwaysOn },
-    { value: "on-demand", label: text.onDemand },
-  ]
+  const sleeps = mode !== "always-on"
+  const modeLabels: Record<DeviceMode, string> = {
+    eco: text.eco,
+    "always-on": text.alwaysOn,
+    "on-demand": text.onDemand,
+  }
+  const shownModes = modes.includes(mode) ? modes : [...modes, mode]
+  const modeOptions = deviceModes
+    .filter((value) => shownModes.includes(value))
+    .map((value) => ({ value, label: modeLabels[value] }))
   const idle = idleOptions(idleTimeout, idleChoices).map((seconds) => ({
     value: String(seconds),
     label: formatIdle(seconds),
@@ -130,56 +145,145 @@ function DeviceInspector({
         </InspectorGroup>
       )}
       <InspectorGroup title={text.deviceGroup}>
-        <SegmentedRow
-          label={text.mode}
-          options={modeOptions}
-          value={mode}
-          disabled={disabled}
-          onValueChange={(value) => {
-            const next = pick(modes, value)
-            if (next) onModeChange(next)
-          }}
-        />
-        <SegmentedRow
-          label={text.idle}
-          description={onDemand ? undefined : text.idleAlwaysOn}
-          options={idle}
-          value={String(Math.max(0, Math.floor(Number.isFinite(idleTimeout) ? idleTimeout : 0)))}
-          disabled={disabled || !onDemand}
-          onValueChange={(value) => {
-            const seconds = Number(value)
-            if (Number.isFinite(seconds)) onIdleTimeoutChange(seconds)
-          }}
-        />
-        <SwitchRow
-          label={text.screenOff}
-          description={text.screenOffDescription}
-          checked={screenOff}
-          disabled={disabled}
-          onCheckedChange={onScreenOffChange}
-        />
-        <SwitchRow
-          label={text.economy}
-          description={text.economyDescription}
-          checked={economy}
-          disabled={disabled}
-          onCheckedChange={onEconomyChange}
-        />
+        <KeyValueList>
+          <InlineRow label={text.mode}>
+            {(labelId) => (
+              <Choice
+                labelId={labelId}
+                options={modeOptions}
+                value={mode}
+                disabled={disabled}
+                onValueChange={(value) => {
+                  const next = pick(deviceModes, value)
+                  if (next) onModeChange(next)
+                }}
+              />
+            )}
+          </InlineRow>
+          {details}
+          {onIdleTimeoutChange && (
+            <InlineRow label={text.idle} description={sleeps ? undefined : text.idleAlwaysOn}>
+              {(labelId, descriptionId) => (
+                <Choice
+                  labelId={labelId}
+                  descriptionId={descriptionId}
+                  options={idle}
+                  value={String(Math.max(0, Math.floor(Number.isFinite(idleTimeout) ? idleTimeout : 0)))}
+                  disabled={disabled || !sleeps}
+                  onValueChange={(value) => {
+                    const seconds = Number(value)
+                    if (Number.isFinite(seconds)) onIdleTimeoutChange(seconds)
+                  }}
+                />
+              )}
+            </InlineRow>
+          )}
+          {onScreenOffChange && (
+            <InlineRow label={text.screenOff} description={text.screenOffDescription}>
+              {(labelId, descriptionId) => (
+                <Switch
+                  aria-labelledby={labelId}
+                  aria-describedby={descriptionId}
+                  checked={screenOff}
+                  disabled={disabled}
+                  onCheckedChange={onScreenOffChange}
+                />
+              )}
+            </InlineRow>
+          )}
+          {onEconomyChange && (
+            <InlineRow label={text.economy} description={text.economyDescription}>
+              {(labelId, descriptionId) => (
+                <Switch
+                  aria-labelledby={labelId}
+                  aria-describedby={descriptionId}
+                  checked={economy}
+                  disabled={disabled}
+                  onCheckedChange={onEconomyChange}
+                />
+              )}
+            </InlineRow>
+          )}
+        </KeyValueList>
       </InspectorGroup>
+      {children}
       <InspectorGroup title={text.controlGroup}>
-        <SegmentedRow
-          label={text.control}
-          description={controlDisabledReason}
-          options={controlOptions}
-          value={control}
-          disabled={disabled || Boolean(controlDisabledReason)}
-          onValueChange={(value) => {
-            const next = pick(controls, value)
-            if (next) onControlChange(next)
-          }}
-        />
+        <KeyValueList>
+          <InlineRow label={text.control} description={controlDisabledReason}>
+            {(labelId, descriptionId) => (
+              <Choice
+                labelId={labelId}
+                descriptionId={descriptionId}
+                options={controlOptions}
+                value={control}
+                disabled={disabled || Boolean(controlDisabledReason)}
+                onValueChange={(value) => {
+                  const next = pick(controls, value)
+                  if (next) onControlChange(next)
+                }}
+              />
+            )}
+          </InlineRow>
+        </KeyValueList>
       </InspectorGroup>
     </div>
+  )
+}
+
+interface InlineRowProps {
+  label: ReactNode
+  description?: ReactNode
+  children: (labelId: string, descriptionId: string | undefined) => ReactNode
+}
+
+function InlineRow({ label, description, children }: InlineRowProps) {
+  const id = useId()
+  const descriptionId = description ? `${id}-description` : undefined
+  return (
+    <div
+      data-slot="device-inspector-row"
+      className="flex min-h-8.5 min-w-0 flex-wrap items-center justify-between gap-x-2.5 gap-y-1 px-2.5 py-1 text-sm not-first:border-t not-first:border-border"
+    >
+      <dt className="grid min-w-0 flex-1 basis-24">
+        <span id={`${id}-label`} className="truncate text-muted-foreground" dir="auto">
+          {label}
+        </span>
+        {description && (
+          <span id={descriptionId} className="text-2xs text-muted-foreground [overflow-wrap:anywhere]" dir="auto">
+            {description}
+          </span>
+        )}
+      </dt>
+      <dd className="flex max-w-full min-w-0 shrink-0 justify-end">{children(`${id}-label`, descriptionId)}</dd>
+    </div>
+  )
+}
+
+interface ChoiceProps {
+  labelId: string
+  descriptionId?: string
+  options: readonly { value: string; label: string }[]
+  value: string
+  disabled: boolean
+  onValueChange: (value: string) => void
+}
+
+function Choice({ labelId, descriptionId, options, value, disabled, onValueChange }: ChoiceProps) {
+  return (
+    <SegmentedControl
+      aria-labelledby={labelId}
+      aria-describedby={descriptionId}
+      value={value}
+      disabled={disabled}
+      onValueChange={onValueChange}
+      className="max-w-full"
+    >
+      {options.map((option) => (
+        <SegmentedControlItem key={option.value} value={option.value}>
+          {option.label}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
   )
 }
 

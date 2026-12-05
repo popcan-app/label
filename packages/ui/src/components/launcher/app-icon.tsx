@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
-import { appInitial, appTone, type AppTone } from "./tint"
+import { appColor, appInitial, type AppColor, type AppTone } from "./tint"
 
 const toneClasses: Record<AppTone, string> = {
   primary: "bg-primary-soft text-primary",
@@ -15,34 +15,57 @@ const toneClasses: Record<AppTone, string> = {
   neutral: "bg-muted text-muted-foreground",
 }
 
+const colorClasses: Record<AppColor, string> = {
+  green: "bg-app-green text-app-ink",
+  amber: "bg-app-amber text-app-ink-dark",
+  blue: "bg-app-blue text-app-ink",
+  yellow: "bg-app-yellow text-app-ink-dark",
+  violet: "bg-app-violet text-app-ink",
+  teal: "bg-app-teal text-app-ink",
+  orange: "bg-app-orange text-app-ink",
+  slate: "bg-app-slate text-app-ink",
+  pink: "bg-app-pink text-app-ink",
+  red: "bg-app-red text-app-ink",
+  sky: "bg-app-sky text-app-ink",
+  emerald: "bg-app-emerald text-app-ink",
+  indigo: "bg-app-indigo text-app-ink",
+  purple: "bg-app-purple text-app-ink",
+  gold: "bg-app-gold text-app-ink",
+  charcoal: "bg-app-charcoal text-app-ink",
+  brown: "bg-app-brown text-app-ink",
+}
+
 const sizes = {
   sm: "size-5 text-2xs",
-  md: "size-8 text-sm",
-  lg: "size-12 text-base",
-  xl: "size-16 text-[length:calc(var(--text-base)*1.6)]",
+  md: "size-7 text-sm",
+  lg: "size-10 text-[length:calc(var(--text-base)*1.2)]",
+  xl: "size-16 text-[length:calc(var(--text-base)*1.85)]",
 } as const
 
-const radii = { sm: "rounded-xs", md: "rounded-md", lg: "rounded-xl", xl: "rounded-2xl" } as const
+const radii = { sm: "rounded-sm", md: "rounded-lg", lg: "rounded-xl", xl: "rounded-3xl" } as const
 
 export type AppIconSize = keyof typeof sizes
 
-export interface AppIconProps extends Omit<ComponentProps<"span">, "children"> {
+export interface AppIconProps extends Omit<ComponentProps<"span">, "children" | "color"> {
   name: string
   src?: string
   size?: AppIconSize
+  color?: AppColor
   tone?: AppTone
   label?: string
   badge?: ReactNode
 }
 
-function AppIcon({ name, src, size = "md", tone, label, badge, className, ...props }: AppIconProps) {
+function AppIcon({ name, src, size = "md", color, tone, label, badge, className, ...props }: AppIconProps) {
   const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined)
   const showImage = src !== undefined && src !== "" && src !== failedSrc
-  const shownTone = tone ?? appTone(name)
+  const shownColor = tone === undefined ? (color ?? appColor(name)) : undefined
+  const fill = showImage ? "bg-surface-2" : shownColor ? colorClasses[shownColor] : toneClasses[tone ?? "neutral"]
   return (
     <span
       data-slot="app-icon"
-      data-tone={showImage ? undefined : shownTone}
+      data-tone={showImage || tone === undefined ? undefined : tone}
+      data-color={showImage ? undefined : shownColor}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -51,9 +74,9 @@ function AppIcon({ name, src, size = "md", tone, label, badge, className, ...pro
     >
       <span
         className={cn(
-          "squircle grid size-full place-items-center overflow-hidden leading-none font-semibold select-none",
+          "squircle-strong grid size-full place-items-center overflow-hidden leading-none font-semibold inset-ring-[0.5px] inset-ring-stage/10 select-none",
           radii[size],
-          showImage ? "bg-surface-2" : toneClasses[shownTone],
+          fill,
         )}
       >
         {showImage ? (

@@ -61,8 +61,25 @@ export type {
   SecretRefError,
   SecretRefKind,
 } from "./settings"
-export { groupSections, SettingsGroup, SettingsLayout, SettingsRow } from "./settings-layout"
-export type { SettingsGroupProps, SettingsLayoutProps, SettingsRowProps, SettingsSectionItem } from "./settings-layout"
+export {
+  groupSections,
+  SettingsAction,
+  SettingsGroup,
+  SettingsIcon,
+  SettingsLayout,
+  SettingsNote,
+  SettingsRow,
+} from "./settings-layout"
+export type {
+  SettingsActionProps,
+  SettingsGroupProps,
+  SettingsIconProps,
+  SettingsLayoutProps,
+  SettingsNoteProps,
+  SettingsRowProps,
+  SettingsSectionItem,
+  SettingsTone,
+} from "./settings-layout"
 export { defaultTokenListText, TokenList } from "./token-list"
-export type { TokenItem, TokenListPaging, TokenListProps, TokenListText } from "./token-list"
+export type { TokenItem, TokenListLayout, TokenListPaging, TokenListProps, TokenListText } from "./token-list"
 export { defaultUsageMeterText, UsageMeter, type UsageMeterProps, type UsageMeterText } from "./usage-meter"

@@ -53,6 +53,43 @@ describe("AchievementCard", () => {
   })
 })
 
+const badgeIcon = <i>ic</i>
+
+describe("AchievementCard look", () => {
+  test("unlocked badges use the tier metal, locked ones stay muted with their icon", () => {
+    const got = html(<AchievementCard name="Gold" tier="platinum" unlocked icon={badgeIcon} />)
+    expect(got).toContain("from-tier-platinum")
+    expect(got).toContain(">Platinum<")
+    const locked = html(<AchievementCard name="L" tier="gold" unlocked={false} icon={badgeIcon} />)
+    expect(locked).toContain("bg-muted text-muted-foreground")
+    expect(locked).toContain("<i>ic</i>")
+    expect(locked).toContain("Hidden")
+  })
+})
+
+describe("SpendBreakdown rows", () => {
+  test("rows give each item its own bar and share", () => {
+    const markup = html(
+      <SpendBreakdown
+        variant="rows"
+        items={[
+          { id: "a", label: "Devices", value: 38, tone: "primary" },
+          { id: "b", label: "Time", value: 62, tone: "brand" },
+        ]}
+        label="Where the money goes"
+        format={money}
+      />,
+    )
+    expect(markup).toContain('data-variant="rows"')
+    expect(markup.match(/data-slot="spend-breakdown-segment"/g)?.length).toBe(2)
+    expect(markup).toContain("62%")
+    expect(markup).toContain("bg-brand")
+    expect(html(<SpendBreakdown variant="rows" items={[]} label="S" format={money} />)).toContain(
+      "spend-breakdown-empty",
+    )
+  })
+})
+
 describe("LevelRing", () => {
   test("is a labelled meter with the level number", () => {
     const markup = html(<LevelRing level={4} value={60} max={100} label="Level 4, 60 of 100 points" caption="Level" />)

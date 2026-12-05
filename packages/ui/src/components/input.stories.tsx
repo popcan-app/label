@@ -43,6 +43,26 @@ export const States: Story = {
   ),
 }
 
+export const SearchField: Story = {
+  render: (args) => (
+    <Stack>
+      <Input
+        {...args}
+        variant="search"
+        start={searchIcon}
+        placeholder="Search 214 contacts"
+        aria-label="Search contacts"
+      />
+      <Input {...args} variant="search" start={searchIcon} defaultValue="greenleaf" aria-label="Filter databases" />
+      <Input {...args} variant="search" start={searchIcon} disabled aria-label="Disabled search" />
+    </Stack>
+  ),
+}
+
+export const Mono: Story = {
+  args: { className: "font-mono text-xs", defaultValue: "192.0.2.53", "aria-label": "Primary DNS server" },
+}
+
 export const LongText: Story = {
   render: (args) => (
     <Narrow width={180}>

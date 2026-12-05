@@ -82,18 +82,18 @@ function ArtifactList({
                 <span
                   aria-hidden
                   className={cn(
-                    "grid size-9 shrink-0 place-items-center rounded-md font-mono text-2xs font-semibold uppercase",
+                    "grid size-9 shrink-0 place-items-center rounded-lg font-mono text-2xs font-semibold uppercase",
                     kindTones.get(kind) ?? "bg-muted text-muted-foreground",
                   )}
                 >
                   {kind.slice(0, 4) || "—"}
                 </span>
-                <span className="grid min-w-0 flex-1 text-start">
-                  <span dir="auto" className="truncate font-mono text-xs font-medium" title={artifact.name}>
+                <span className="grid min-w-0 flex-1 text-start text-xs">
+                  <span dir="auto" className="truncate font-mono font-semibold" title={artifact.name}>
                     {artifact.name}
                   </span>
                   {artifact.description && (
-                    <span dir="auto" className="truncate text-xs text-muted-foreground" title={artifact.description}>
+                    <span dir="auto" className="truncate text-muted-foreground" title={artifact.description}>
                       {artifact.description}
                     </span>
                   )}
@@ -104,12 +104,15 @@ function ArtifactList({
                 </span>
               </>
             )
-            const main = "flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5"
+            const main = "flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-2"
             return (
               <li
                 key={artifact.id}
                 data-slot="artifact-list-item"
-                className="flex min-w-0 items-center gap-1 rounded-lg bg-surface pe-1 shadow-raise"
+                className={cn(
+                  "flex min-w-0 items-center gap-1 rounded-xl border border-border bg-surface",
+                  onDownload && "pe-1",
+                )}
               >
                 {onOpen ? (
                   <button

@@ -7,6 +7,7 @@ export interface PanelSize {
   onWidthChange?: (width: number) => void
   min?: number
   max?: number
+  defaultWidth?: number
   label?: string
 }
 
@@ -35,7 +36,7 @@ function Panel({
   className: string
   children: ReactNode
 }) {
-  const width = size?.width ?? (edge === "start" ? 248 : 300)
+  const width = size?.width ?? (edge === "start" ? 276 : 300)
   const aside = (
     <aside
       data-slot={edge === "start" ? "app-window-sidebar" : "app-window-inspector"}
@@ -53,6 +54,7 @@ function Panel({
       onValueChange={size.onWidthChange}
       min={size.min ?? 180}
       max={size.max ?? 480}
+      resetValue={size.defaultWidth}
       label={size.label ?? `Resize ${label.toLowerCase()}`}
     />
   ) : (
@@ -88,7 +90,7 @@ function AppWindow({
     <div
       data-slot="app-window"
       className={cn(
-        "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background text-foreground",
+        "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background text-sm text-foreground",
         className,
       )}
       {...props}
@@ -101,13 +103,20 @@ function AppWindow({
         )}
         <div data-slot="app-window-main" className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
           {toolbar}
-          <main className="min-h-0 min-w-0 flex-1 overflow-auto">{children}</main>
+          <div className="flex min-h-0 min-w-0 flex-1">
+            <main className="min-h-0 min-w-0 flex-1 overflow-auto [scrollbar-width:thin]">{children}</main>
+            {inspector && (
+              <Panel
+                edge="end"
+                size={inspectorSize}
+                label={inspectorLabel}
+                className="overflow-y-auto bg-background [scrollbar-width:thin]"
+              >
+                {inspector}
+              </Panel>
+            )}
+          </div>
         </div>
-        {inspector && (
-          <Panel edge="end" size={inspectorSize} label={inspectorLabel} className="overflow-y-auto bg-background">
-            {inspector}
-          </Panel>
-        )}
       </div>
       {statusBar}
     </div>

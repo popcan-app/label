@@ -4,6 +4,7 @@ export type BackupDayState = BackupAttemptStatus | "missing"
 export interface BackupAttempt {
   day: number
   status: BackupAttemptStatus
+  weekly?: boolean
 }
 
 export interface BackupDayCell {
@@ -13,6 +14,7 @@ export interface BackupDayCell {
   ok: number
   failed: number
   running: number
+  weekly: boolean
 }
 
 export const maxStripDays = 90
@@ -41,24 +43,27 @@ export function backupDays(attempts: readonly BackupAttempt[], today: number, da
   if (!Number.isFinite(today)) return []
   const last = Math.floor(today)
   const first = last - count + 1
-  const tallies = Array.from({ length: count }, (_, index) => ({ ok: 0, failed: 0, running: 0, index }))
+  const tallies = Array.from({ length: count }, (_, index) => ({ ok: 0, failed: 0, running: 0, weekly: false, index }))
   for (const attempt of attempts) {
     if (!Number.isFinite(attempt.day)) continue
     const day = Math.floor(attempt.day)
     if (day < first || day > last) continue
     const tally = tallies[day - first]
     if (!tally) continue
-    if (attempt.status === "ok") tally.ok += 1
-    else if (attempt.status === "failed") tally.failed += 1
+    if (attempt.status === "ok") {
+      tally.ok += 1
+      if (attempt.weekly === true) tally.weekly = true
+    } else if (attempt.status === "failed") tally.failed += 1
     else if (attempt.status === "running") tally.running += 1
   }
-  return tallies.map(({ ok, failed, running, index }) => ({
+  return tallies.map(({ ok, failed, running, weekly, index }) => ({
     day: first + index,
     daysAgo: count - 1 - index,
     state: stateOf({ ok, failed, running }),
     ok,
     failed,
     running,
+    weekly,
   }))
 }
 

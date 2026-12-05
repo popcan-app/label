@@ -1,9 +1,12 @@
+import type { AppColor } from "./tint"
+
 export type LauncherActivityTone = "agent" | "primary" | "ok" | "warn"
 
 export interface LauncherApp {
   id: string
   name: string
   src?: string
+  color?: AppColor
   hidden?: boolean
   running?: boolean
   blocked?: boolean

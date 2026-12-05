@@ -5,7 +5,7 @@ Read [docs/RULES.md](docs/RULES.md) first: the rules of every popcan repository,
 records what was decided and why; [docs/QUESTIONS.md](docs/QUESTIONS.md) lists what the maintainer still has to
 decide. Read `AGENTS.local.md` when it exists.
 
-The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@popcan/can` (the three.js can),
+The Popcan UI kit in one public repository (Apache-2.0): `@popcan/tokens`, `@popcan/ui`, `@popcan/can` (the three.js can),
 `@popcan/brand` (mark, wordmark, logo), `@popcan/storybook-kit` and the Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
 published to a registry.
 
@@ -108,10 +108,11 @@ Typecheck, lint, tests, the Storybook build and reasoning. Never open a browser,
 Storybook screenshot to "check" UI. A running Storybook may be probed with `curl` (`/index.json`, or a story file URL
 to see Vite's transform errors).
 
-## Private repository
+## Licence and publishing
 
-- Every `package.json` is `"private": true` with `"license": "UNLICENSED"`; no LICENSE file, no `publishConfig`, no
-  publishing workflow, no CHANGELOG. A change to the kit updates its consumers in the same piece of work.
+- Public under Apache-2.0: `LICENSE` holds the official text, `NOTICE` credits third-party code (shadcn/ui), and every
+  `package.json` is `"private": true` with `"license": "Apache-2.0"`; no `publishConfig`, no publishing workflow, no
+  CHANGELOG. Code from elsewhere enters only under a licence Apache-2.0 can carry, credited in `NOTICE` (LIC-5). A change to the kit updates its consumers in the same piece of work.
 - Versions are exact (`bunfig.toml` `exact = true`) and equal to Popcan's, so the kit and the app run the same React,
   Storybook, Vite and Tailwind.
 - GitHub Actions are pinned by commit SHA with the version in a comment; workflows start from `permissions: {}`,

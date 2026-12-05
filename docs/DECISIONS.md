@@ -432,3 +432,16 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
 - **The promo selection is `aria-current`.** Each ticket holds a copy button, so a radio group with roving focus
   would trap those controls; the select button marks the chosen code with `aria-current` instead of a toggle state
   a second press cannot undo.
+
+## 2026-12-05: label is public under Apache-2.0
+
+The maintainer made every popcan-app repository except cannery public (formula DECISIONS.md 28). This supersedes
+"Private, nothing published" in the first entry and the visibility bullet of "Popcan is written fresh and vendors the
+private kit".
+
+- **Licence.** `LICENSE` is the official Apache-2.0 text; every `package.json` says `"license": "Apache-2.0"` and stays
+  `"private": true`, because nothing is published to a registry (RULES.md LIC-3).
+- **Attribution.** `NOTICE` carries the MIT notice of shadcn/ui, whose generated primitives the components in
+  `packages/ui` started from. Fonts and npm packages are dependencies, not copies, so they need no entry.
+- **Consumers.** Popcan (public) vendors the manifests as they are. cannery stays private, so its vendored manifests
+  must keep `"license": "UNLICENSED"` (LIC-2); its vendor script sets that when it next copies the kit.

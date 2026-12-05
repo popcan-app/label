@@ -23,7 +23,7 @@ Nothing is copied from the earlier panel; its features and states are the checkl
 
 ## Stage 3: move Popcan onto the kit
 
-Popcan is written fresh in the private repository `popcan-app/popcan`. Its web panel vendors the kit at a pinned
+Popcan is written fresh in the repository `popcan-app/popcan`. Its web panel vendors the kit at a pinned
 commit from the start, as below, and builds its screens from the `Pages/*` stories (`apps/storybook/src/pages`),
 which are the design reference. Popcan keeps no Storybook of its own: every story, page stories included, lives here.
 
@@ -35,7 +35,7 @@ A vendored copy at a pinned commit, kept honest by a tree hash:
   repository into `web/vendor/label/*`, drops tests, stories and test helpers (`*.test.ts(x)`, `*.stories.tsx`,
   `*.test-helper.ts`), and writes `web/vendor/label/LABEL_VERSION`:
   the commit plus a SHA-256 of the copied tree. The copy is committed, so Popcan's Docker build and CI never need
-  access to this private repository.
+  access to this repository.
 - The vendored paths join Popcan's root `workspaces`; `web/package.json` depends on them with `workspace:*`.
 - Popcan's image build copies the `package.json` of every vendored package before `bun install --frozen-lockfile`,
   and the Makefile's `node_modules:` target lists them as prerequisites; otherwise the frozen install fails because

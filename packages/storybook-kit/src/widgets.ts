@@ -150,6 +150,29 @@ export const sampleWidgets = {
       },
     ],
   },
+  modelSpend: {
+    version: 1,
+    id: "w-model-spend",
+    title: "AI spend",
+    icon: "chart",
+    size: "l",
+    blocks: [
+      { type: "stat", value: "$14.82", caption: "this month" },
+      {
+        type: "chart",
+        kind: "stacked-bar",
+        series: [
+          { id: "opus", label: "Opus 5.5", tone: "primary", values: [0.42, 0.61, 0.38, 0.7, 0.55, 0.2, 0.18] },
+          { id: "sonnet", label: "Sonnet 5.5", tone: "agent", values: [0.14, 0.2, 0.12, 0.18, 0.16, 0.08, 0.06] },
+          { id: "haiku", label: "Haiku 5.5", tone: "ok", values: [0.03, 0.04, 0.02, 0.05, 0.03, 0.01, 0.01] },
+        ],
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        label: "Estimated spend per day by model",
+        startLabel: "Monday",
+        endLabel: "Today",
+      },
+    ],
+  },
   shortcuts: {
     version: 1,
     id: "w-shortcuts",

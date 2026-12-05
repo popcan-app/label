@@ -49,6 +49,56 @@ export const ManyPoints: Story = {
 
 export const ManyBars: Story = { args: { kind: "bar", values: many(60, (i) => (i * 37) % 11) } }
 
+const spend = [
+  { id: "opus", label: "Opus 5.5", tone: "primary" as const, values: many(30, (i) => 0.2 + ((i * 7) % 5) / 10) },
+  { id: "sonnet", label: "Sonnet 5.5", tone: "agent" as const, values: many(30, (i) => 0.1 + ((i * 3) % 4) / 20) },
+  { id: "haiku", label: "Haiku 5.5", tone: "ok" as const, values: many(30, (i) => 0.02 + ((i * 5) % 3) / 50) },
+]
+const weekSpend = spend.map((s) => Object.assign({}, s, { values: s.values.slice(0, 7) }))
+const dollars = (value: number) => `$${value.toFixed(2)}`
+
+export const StackedBars: Story = {
+  args: {
+    kind: "stacked-bar",
+    values: undefined,
+    series: spend,
+    labels: many(30, (i) => `Day ${i + 1}`),
+    label: "Estimated spend per day by model",
+    format: dollars,
+    startLabel: "30 days ago",
+    endLabel: "Today",
+  },
+  render: (args) => (
+    <div className="w-120 max-w-full">
+      <WidgetChart {...args} className="h-37.5" />
+    </div>
+  ),
+}
+
+export const StackedInCard: Story = {
+  args: { ...StackedBars.args, series: weekSpend, labels: days },
+}
+
+export const StackedEmpty: Story = { args: { kind: "stacked-bar", values: undefined, series: [] } }
+
+export const StackedAllZero: Story = {
+  args: { kind: "stacked-bar", values: undefined, series: [{ id: "a", label: "Local model", values: [0, 0, 0] }] },
+}
+
+export const StackedManyBars: Story = {
+  args: {
+    kind: "stacked-bar",
+    values: undefined,
+    series: many(12, (k) => ({ id: `s${k}`, label: `Series ${k + 1}`, values: many(500, (i) => ((i + k) * 13) % 7) })),
+    label: "Capped at 96 bars and 8 series",
+  },
+}
+
+export const StackedRightToLeft: Story = {
+  decorators: [(Story) => <div dir="rtl">{Story()}</div>],
+  args: { ...StackedInCard.args, startLabel: "قبل 7 أيام", endLabel: "اليوم", label: "الإنفاق اليومي" },
+}
+
 export const Narrowed: Story = {
   decorators: [(Story) => <Narrow width={180}>{Story()}</Narrow>],
   args: { kind: "bar", values: week, labels: days },

@@ -3,23 +3,23 @@ import {
   BulkBar,
   Button,
   CopyMoveDialog,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DeleteFilesDialog,
   Empty,
+  FileActionsMenu,
   FileBrowser,
+  fileBrowserLabels,
   FilePreview,
   IconButton,
   Input,
   NewFolderDialog,
+  RenameDialog,
   SegmentedControl,
   SegmentedControlItem,
   StorageTree,
   UploadDialog,
   type ConflictPolicy,
   type DropZoneItem,
+  type FileAction,
   type FileBrowserView,
   type FileEntry,
   type StorageRoot,
@@ -29,20 +29,14 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
   Cloud,
-  Copy,
-  Download,
-  Ellipsis,
   FileQuestion,
   Folder,
-  FolderInput,
   FolderPlus,
-  Pencil,
   Power,
   Search,
   SearchX,
   Smartphone,
   Tablet,
-  Trash2,
   Upload,
 } from "lucide-react"
 import { useCallback, useMemo, useState, type ReactNode } from "react"
@@ -232,41 +226,12 @@ const powerIcon = <Power />
 const previewIcon = <FileQuestion />
 
 type Transfer = (mode: TransferMode, ids: string[]) => void
+type OnAction = (action: FileAction, entryId: string) => void
 
-function MoreMenu({ entry, onTransfer }: { entry: FileEntry; onTransfer?: Transfer }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <IconButton size="sm" label={`More for ${entry.name}`}>
-          <Ellipsis aria-hidden />
-        </IconButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={fn()}>
-          <Download aria-hidden />
-          Download
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>
-          <Pencil aria-hidden />
-          Rename
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onTransfer?.("copy", [entry.id])}>
-          <Copy aria-hidden />
-          Copy to…
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onTransfer?.("move", [entry.id])}>
-          <FolderInput aria-hidden />
-          Move to…
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem tone="danger" onSelect={fn()}>
-          <Trash2 aria-hidden />
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
+const inspectorActions: readonly FileAction[] = ["rename", "move", "delete"]
+const downloadFile = fn()
+const renameFile = fn()
+const deleteFiles = fn()
 
 const previewEmpty = <Empty icon={previewIcon} title="Nothing selected" description="Pick a file to preview it." />
 const folderEmpty = (
@@ -470,6 +435,7 @@ interface FilesInspectorProps {
   onSaveText: (text: string) => void
   onOpenFolder: (name: string) => void
   onTransfer: Transfer
+  onAction: OnAction
 }
 
 function FilesInspector({
@@ -482,13 +448,17 @@ function FilesInspector({
   onSaveText,
   onOpenFolder,
   onTransfer,
+  onAction,
 }: FilesInspectorProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(text)
   const pages = entry?.kind === "pdf" ? Math.max(1, Math.round((entry.size ?? 0) / kb / 90)) : 1
   const more = useMemo(
-    () => (entry ? <MoreMenu entry={entry} onTransfer={onTransfer} /> : undefined),
-    [entry, onTransfer],
+    () =>
+      entry ? (
+        <FileActionsMenu entryId={entry.id} name={entry.name} actions={inspectorActions} onAction={onAction} />
+      ) : undefined,
+    [entry, onAction],
   )
   return (
     <FilePreview
@@ -527,7 +497,7 @@ function FilesInspector({
           : undefined
       }
       audio={entry?.extra?.duration ? { durationText: entry.extra.duration, onPlayToggle: fn() } : undefined}
-      folderItemsText={entry?.kind === "folder" ? `${folderItems} items` : undefined}
+      folderItemCount={entry?.kind === "folder" ? folderItems : undefined}
       onOpen={entry?.kind === "folder" ? () => onOpenFolder(entry.name) : undefined}
       onDownload={entry?.kind === "folder" ? undefined : fn()}
       onCopyTo={entry ? () => onTransfer("copy", [entry.id]) : undefined}
@@ -543,6 +513,8 @@ interface FilesPageProps {
   initialView?: FileBrowserView
   initialChecked?: string[]
   initialTransfer?: TransferState
+  initialRename?: string
+  initialDelete?: string[]
   initialDialog?: ToolbarDialog
   loading?: boolean
 }
@@ -558,6 +530,8 @@ function FilesPage({
   initialView = "list",
   initialChecked = noChecked,
   initialTransfer,
+  initialRename,
+  initialDelete,
   initialDialog,
   loading = false,
 }: FilesPageProps) {
@@ -569,6 +543,8 @@ function FilesPage({
   const [checked, setChecked] = useState<string[]>(initialChecked)
   const [texts, setTexts] = useState<Record<string, string>>({})
   const [transfer, setTransfer] = useState<TransferState | null>(initialTransfer ?? null)
+  const [renaming, setRenaming] = useState<string | null>(initialRename ?? null)
+  const [deleting, setDeleting] = useState<string[] | null>(initialDelete ?? null)
 
   const volume = volumes[rootId]
   const entries = volume.folders[path] ?? noItems
@@ -594,9 +570,17 @@ function FilesPage({
   }
 
   const startTransfer = useCallback<Transfer>((mode, ids) => setTransfer({ mode, ids }), [])
-  const moreFor = useCallback(
-    (entry: FileEntry) => <MoreMenu entry={entry} onTransfer={startTransfer} />,
-    [startTransfer],
+  const onAction = useCallback<OnAction>(
+    (action, id) => {
+      const entry = entries.find((f) => f.id === id)
+      if (!entry) return
+      if (action === "open" && entry.kind === "folder") go(rootId, entry.name)
+      else if (action === "download") downloadFile(id)
+      else if (action === "rename") setRenaming(id)
+      else if (action === "copy" || action === "move") startTransfer(action, [id])
+      else if (action === "delete") setDeleting([id])
+    },
+    [entries, go, rootId, startTransfer],
   )
   const saveText = useCallback((value: string) => setTexts((all) => ({ ...all, [textKey]: value })), [textKey])
   const openFolder = useCallback((name: string) => go(rootId, name), [go, rootId])
@@ -623,9 +607,22 @@ function FilesPage({
         onSaveText={saveText}
         onOpenFolder={openFolder}
         onTransfer={startTransfer}
+        onAction={onAction}
       />
     ),
-    [textKey, current, loading, location, agentAccess, currentText, folderItems, saveText, openFolder, startTransfer],
+    [
+      textKey,
+      current,
+      loading,
+      location,
+      agentAccess,
+      currentText,
+      folderItems,
+      saveText,
+      openFolder,
+      startTransfer,
+      onAction,
+    ],
   )
 
   const tabs = useMemo(
@@ -643,6 +640,7 @@ function FilesPage({
   )
 
   const where = path ? `${volume.label} / ${path}` : volume.label
+  const renamed = renaming ? (entries.find((f) => f.id === renaming) ?? null) : null
   const asleep = Boolean(volume.asleep)
   const toolbar = useMemo(
     () => <FilesToolbar where={where} entries={entries} disabled={asleep} initialDialog={initialDialog} />,
@@ -657,7 +655,7 @@ function FilesPage({
       actions={toolbar}
       inspector={inspector}
       inspectorLabel="Preview"
-      status={`${visible.length} items · ${volume.used} of ${volume.total} GB used`}
+      status={`${fileBrowserLabels.itemCount(visible.length)} · ${volume.used} of ${volume.total} GB used`}
     >
       <div className="flex h-full min-h-0 min-w-0">
         <div className="w-62.5 shrink-0 overflow-y-auto border-e border-border bg-background p-2">
@@ -695,7 +693,7 @@ function FilesPage({
               onOpen={open}
               checkedIds={checked}
               onCheckedIdsChange={setChecked}
-              actions={moreFor}
+              onAction={onAction}
               empty={folderEmpty}
               filteredEmpty={noMatches}
               asleep={asleepNotices[rootId]}
@@ -708,13 +706,43 @@ function FilesPage({
                 onDownload={fn()}
                 onCopy={() => startTransfer("copy", checked)}
                 onMove={() => startTransfer("move", checked)}
-                onDelete={fn()}
+                onDelete={() => setDeleting(checked)}
                 onClear={() => setChecked([])}
               />
             </div>
           ) : null}
         </div>
       </div>
+      {renamed ? (
+        <RenameDialog
+          open
+          onOpenChange={(isOpen) => {
+            if (!isOpen) setRenaming(null)
+          }}
+          location={`In ${where}`}
+          name={renamed.name}
+          folder={renamed.kind === "folder"}
+          existingNames={entries.map((f) => f.name)}
+          onRename={(name) => {
+            renameFile(renamed.id, name)
+            setRenaming(null)
+          }}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteFilesDialog
+          open
+          onOpenChange={(isOpen) => {
+            if (!isOpen) setDeleting(null)
+          }}
+          items={deleting.map((id) => ({ id, name: entries.find((f) => f.id === id)?.name ?? id }))}
+          onConfirm={() => {
+            deleteFiles(deleting)
+            setDeleting(null)
+            setChecked((all) => all.filter((id) => !deleting.includes(id)))
+          }}
+        />
+      ) : null}
       {transfer ? (
         <FilesTransfer
           transfer={transfer}
@@ -790,3 +818,14 @@ export const CopyWithConflicts: Story = {
 export const UploadFiles: Story = { render: () => <FilesPage initialDialog="upload" /> }
 
 export const NewFolder: Story = { render: () => <FilesPage initialDialog="folder" /> }
+
+export const RenameItem: Story = { render: () => <FilesPage initialRename="trip-plan.txt" /> }
+
+export const DeleteItems: Story = {
+  render: () => (
+    <FilesPage
+      initialChecked={["trip-plan.txt", "statement-2026-11.pdf"]}
+      initialDelete={["trip-plan.txt", "statement-2026-11.pdf"]}
+    />
+  ),
+}

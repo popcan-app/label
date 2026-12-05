@@ -5,35 +5,35 @@ import {
   DnsStats,
   DropdownMenuItem,
   ExitTag,
-  Field,
   Input,
+  Panel,
   RadioGroup,
   RadioGroupItem,
+  RouteTestForm,
   RoutingRuleEditor,
   SegmentedControl,
   SegmentedControlItem,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
   SettingsAction,
   SettingsGroup,
   SettingsRow,
   SettingsSelect,
+  SpendBreakdown,
   Switch,
   Tag,
   VpnConnectionCard,
   VpnImportOptions,
   findExit,
+  matchRule,
   type DnsDomainCount,
   type RouteExit,
+  type RouteTestResult,
   type RoutingRule,
+  type SpendItem,
   type TagProps,
   type VpnStatus,
 } from "@popcan/ui"
 import {
   AppWindow as AppIcon,
-  ArrowRight,
   Clock,
   Code,
   FileText,
@@ -229,12 +229,15 @@ const RULES: readonly RoutingRule[] = [
   },
 ]
 
-const SHARE = [
-  { id: "direct", label: "Direct", value: 58, tone: "bg-ok" },
-  { id: "mullvad", label: "Mullvad · Amsterdam", value: 24, tone: "bg-primary" },
-  { id: "proton", label: "Proton VPN · New York", value: 13, tone: "bg-agent" },
-  { id: "blocked", label: "Blocked", value: 5, tone: "bg-danger" },
-] as const
+const SHARE: readonly SpendItem[] = [
+  { id: "direct", label: "Direct", value: 58, tone: "ok" },
+  { id: "mullvad", label: "Mullvad · Amsterdam", value: 24, tone: "primary" },
+  { id: "proton", label: "Proton VPN · New York", value: 13, tone: "agent" },
+  { id: "blocked", label: "Blocked", value: 5, tone: "danger" },
+]
+
+const percent = (value: number) => `${value}%`
+const trafficTotal = <span className="tabular-nums">9.1 GB</span>
 
 const RECENT_BLOCKED = [
   { domain: "ads.example.net", app: "Greenleaf Market", device: "Phone 6.1″", time: "14:21" },
@@ -257,7 +260,6 @@ const TOP_DOMAINS: readonly DnsDomainCount[] = [
 
 const TEST_APPS = ["StreamBox", "Bankly", "Test Shop", "Chatterly"] as const
 
-const box = "min-w-0 rounded-lg border border-border bg-surface"
 const heading = "px-1 text-2xs font-semibold text-muted-foreground"
 
 function RouteExitTag({ id }: { id: string }) {
@@ -509,74 +511,26 @@ function VpnView({ rules }: { rules: readonly RoutingRule[] }) {
   )
 }
 
-function matchRule(rules: readonly RoutingRule[], device: string, app: string, address: string): number {
-  const host = address.trim().toLowerCase()
-  const matches = (c: RoutingRule["conditions"][number]) => {
-    const kind = c.kind
-    if (kind === "app") return c.value === app
-    if (kind === "device") return c.value === device
-    if (kind === "domain") return host.endsWith(c.value.replace("*", ""))
-    if (kind === "geo") return host.endsWith(".us")
-    if (kind === "net") return host.startsWith("10.") || host.startsWith("192.168.")
-    return false
-  }
-  return rules.findIndex((r) => r.enabled && r.conditions.every(matches))
-}
+const TEST_DEVICES = DEVICES.map((d) => ({ value: d.name, label: d.name }))
+const TEST_APP_OPTIONS = TEST_APPS.map((a) => ({ value: a, label: a }))
 
 function RouteTest({ rules, defaultExit }: { rules: readonly RoutingRule[]; defaultExit: string }) {
-  const [device, setDevice] = useState<string>("Tablet 11″")
-  const [app, setApp] = useState<string>("StreamBox")
-  const [address, setAddress] = useState("video.streambox.example")
-  const [result, setResult] = useState<number | null>(null)
-  const matched = result !== null && result >= 0 ? rules[result] : undefined
+  const [index, setIndex] = useState<number | null>(null)
+  const matched = index === null ? undefined : rules[index]
+  const testResult: RouteTestResult | null =
+    index === null
+      ? null
+      : { rule: matched ? index + 1 : null, exit: <RouteExitTag id={matched ? matched.exitId : defaultExit} /> }
   return (
-    <section className="grid min-w-0 gap-1.5">
-      <h2 className={heading}>Test a request</h2>
-      <div className={`${box} grid gap-2.5 p-3`}>
-        <div className="flex min-w-0 flex-wrap items-end gap-2.5">
-          <Field label="Device" className="w-40">
-            <Select value={device} onValueChange={setDevice}>
-              <SelectTrigger />
-              <SelectContent>
-                {DEVICES.map((d) => (
-                  <SelectItem key={d.id} value={d.name}>
-                    {d.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="App" className="w-40">
-            <Select value={app} onValueChange={setApp}>
-              <SelectTrigger />
-              <SelectContent>
-                {TEST_APPS.map((a) => (
-                  <SelectItem key={a} value={a}>
-                    {a}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Address" className="min-w-0 flex-1 basis-50">
-            <Input className="font-mono" value={address} onChange={(e) => setAddress(e.target.value)} />
-          </Field>
-          <Button size="sm" variant="primary" onClick={() => setResult(matchRule(rules, device, app, address))}>
-            Test
-          </Button>
-        </div>
-        <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-2 text-body empty:hidden">
-          {result === null ? null : (
-            <>
-              <span className="text-muted-foreground">Matches</span>
-              <span className="font-semibold">{matched ? `rule ${result + 1}` : "Everything else"}</span>
-              <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
-              <RouteExitTag id={matched ? matched.exitId : defaultExit} />
-            </>
-          )}
-        </div>
-      </div>
-    </section>
+    <RouteTestForm
+      devices={TEST_DEVICES}
+      apps={TEST_APP_OPTIONS}
+      defaultDevice="Tablet 11″"
+      defaultApp="StreamBox"
+      defaultAddress="video.streambox.example"
+      result={testResult}
+      onTest={(request) => setIndex(matchRule(rules, request))}
+    />
   )
 }
 
@@ -592,30 +546,21 @@ function RouteView({
   const [defaultExit, setDefaultExit] = useState("direct")
   return (
     <>
-      <section aria-label="Where traffic went today" className={`${box} grid gap-2.5 p-3.5`}>
-        <div className="flex min-w-0 items-baseline gap-2">
-          <b className="min-w-0 flex-1 truncate text-sm font-semibold">Where traffic went today</b>
-          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">9.1 GB</span>
-        </div>
-        <div
-          role="img"
-          aria-label={SHARE.map((s) => `${s.label} ${s.value}%`).join(", ")}
-          className="flex h-2.5 min-w-0 gap-0.5 overflow-hidden rounded-full bg-muted"
-        >
-          {SHARE.map((s) => (
-            <span key={s.id} className={s.tone} style={{ width: `${s.value}%` }} />
-          ))}
-        </div>
-        <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5">
-          {SHARE.map((s) => (
-            <li key={s.id} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-              <span aria-hidden className={`size-2 shrink-0 rounded-xs ${s.tone}`} />
-              <span className="min-w-0 truncate">{s.label}</span>
-              <b className="font-semibold text-foreground tabular-nums">{s.value}%</b>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Panel
+        as="section"
+        title="Where traffic went today"
+        headingVariant="title"
+        action={trafficTotal}
+        className="gap-2.5 p-3.5"
+      >
+        <SpendBreakdown
+          items={SHARE}
+          label="Where traffic went today"
+          format={percent}
+          legend="inline"
+          showShares={false}
+        />
+      </Panel>
       <RoutingRuleEditor
         rules={rules}
         exits={EXITS}

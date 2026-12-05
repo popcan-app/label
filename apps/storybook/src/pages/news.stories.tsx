@@ -110,7 +110,7 @@ function NewsPage({ initialSelected = "n1", linkOn = true, state = "ready" }: Ne
             onRetry={fn()}
             emptyTitle={linkOn ? "No news in this filter" : "No news while the link is off"}
             emptyDescription={linkOn ? "Pick another filter." : "Turn the link on in Settings to get posts."}
-            summary={linkOn && items.length > 0 ? `${items.length} posts` : undefined}
+            totalCount={linkOn ? items.length : undefined}
           />
           <SettingsGroup title="What the popcan.app link brings">
             <SettingsRow icon={newsIcon} iconTone="primary" label="News" description="Posts, release notes and tips">

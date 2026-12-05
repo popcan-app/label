@@ -18,9 +18,12 @@ engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, th
 (`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
 can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, wordmark and logo lockup
 (`@popcan/brand`, `Brand/Logo`, with its `styles.css`); the skills `CodeEditor` (CodeMirror 6) and `SkillReview`;
-`TextButton`. Not built: the mascot, and the page pieces still composed inside `Pages/*` stories, listed open in
-section 11 of [docs/COMPONENTS.md](docs/COMPONENTS.md) (wallet views, home server card and widget menu, a shared
-panel surface, icon tile, level select and access matrix, rename dialog, route test form, stacked charts).
+`TextButton`; the wallet area (loyalty cards, offers, tickets, receipts, gift cards, subscriptions, passes, orders,
+promo codes) and `StepTrack`; the page pieces of section 11 of [docs/COMPONENTS.md](docs/COMPONENTS.md): `Panel`,
+`IconTile`, `DeviceChip`, the Home `ServerCard`, `WidgetLookMenu` and `AddWidgetTile`, `NotificationDetailHeader`,
+`LevelSelect` and `AccessMatrix`, `RouteTestForm` and `matchRule`, the file rename, delete and actions pieces with
+FileGrid as a listbox, stacked `SpendBreakdown` and stacked-bar `WidgetChart`. Not built: the mascot and the Support
+can art on it, and the page-built Home and News status counts (section 11).
 [docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. The earlier panel's components are rebuilt here,
 not copied.
 

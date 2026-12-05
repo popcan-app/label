@@ -41,6 +41,12 @@ export const ManyItems: Story = {
   },
 }
 
+export const PostCount: Story = { args: { totalCount: 6 } }
+
+export const OnePost: Story = {
+  args: { items: [{ id: "one", title: "Image update 16.3", date: "Dec 2" }], totalCount: 1 },
+}
+
 export const LongText: Story = {
   render: (args) => (
     <Narrow width={240}>

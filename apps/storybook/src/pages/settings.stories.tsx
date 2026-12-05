@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
   Input,
   InlineConfirm,
+  Panel,
   PasskeyList,
   SettingsAction,
   SettingsIcon,
@@ -20,6 +21,7 @@ import {
   SettingsRow,
   SettingsSelect,
   Slider,
+  SpendBreakdown,
   StorageCleanup,
   Switch,
   Tag,
@@ -29,6 +31,7 @@ import {
   type PasskeyItem,
   type SettingsSectionItem,
   type TokenItem,
+  type SpendItem,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
@@ -205,14 +208,21 @@ const tokens: TokenItem[] = [
 ]
 
 const storageCap = 512
-const store = [
-  { label: "Recordings", gb: 96, tone: "bg-primary" },
-  { label: "Device images", gb: 142, tone: "bg-agent" },
-  { label: "Backups", gb: 118, tone: "bg-ok" },
-  { label: "Traffic and logs", gb: 31, tone: "bg-warn" },
-  { label: "Skill artifacts", gb: 12, tone: "bg-danger" },
-] as const
-const storageTotal = store.reduce((sum, part) => sum + part.gb, 0)
+const store: readonly SpendItem[] = [
+  { id: "recordings", label: "Recordings", value: 96, tone: "primary" },
+  { id: "images", label: "Device images", value: 142, tone: "agent" },
+  { id: "backups", label: "Backups", value: 118, tone: "ok" },
+  { id: "traffic", label: "Traffic and logs", value: 31, tone: "warn" },
+  { id: "artifacts", label: "Skill artifacts", value: 12, tone: "danger" },
+]
+const storageTotal = store.reduce((sum, part) => sum + part.value, 0)
+const gigabytes = (value: number) => `${value} GB`
+const storageSummary = (
+  <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+    <b className="text-2xl font-semibold tracking-tight tabular-nums">{storageTotal} GB</b>
+    <span className="min-w-0 text-sm text-muted-foreground tabular-nums">of {storageCap} GB on lab.example.net</span>
+  </p>
+)
 
 function Seg({ label, value, options }: { label: string; value: string; options: readonly [string, string][] }) {
   return (
@@ -781,36 +791,17 @@ function Notify() {
 
 function StorageBar() {
   return (
-    <div className="grid min-w-0 gap-2.5 rounded-lg border border-border bg-surface p-3.5">
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <b className="text-2xl font-semibold tracking-tight tabular-nums">{storageTotal} GB</b>
-        <span className="min-w-0 text-sm text-muted-foreground tabular-nums">
-          of {storageCap} GB on lab.example.net
-        </span>
-      </div>
-      <div
-        role="img"
-        aria-label={store.map((part) => `${part.label} ${part.gb} GB`).join(", ")}
-        className="flex h-2.5 min-w-0 gap-0.5 overflow-hidden rounded-full bg-muted"
-      >
-        {store.map((part) => (
-          <span
-            key={part.label}
-            className={part.tone}
-            style={{ width: `${((part.gb / storageCap) * 100).toFixed(1)}%` }}
-          />
-        ))}
-      </div>
-      <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5">
-        {store.map((part) => (
-          <li key={part.label} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span aria-hidden className={`size-2 shrink-0 rounded-xs ${part.tone}`} />
-            <span className="min-w-0 truncate">{part.label}</span>
-            <b className="font-semibold text-foreground tabular-nums">{part.gb} GB</b>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Panel padding="lg">
+      <SpendBreakdown
+        items={store}
+        label="Storage on lab.example.net"
+        format={gigabytes}
+        summary={storageSummary}
+        capacity={storageCap}
+        legend="inline"
+        showShares={false}
+      />
+    </Panel>
   )
 }
 

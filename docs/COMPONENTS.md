@@ -182,6 +182,10 @@ take over, release, stop; live feed; app blocks).
 WidgetCard with blocks (text, stat, progress, tier, list, line/bar/spark chart, barcode or QR on paper, image,
 button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicker, ActionForm. ✅
 
+The wallet area (`components/wallet/`): LoyaltyCardFace and LoyaltyCardStack, OfferCard, OfferDialog and OfferArt,
+TicketView with TicketNotch, ReceiptView, GiftCardView, SubscriptionView, PassView, OrderDetail, PromoCodesPane,
+WalletDetailHeader and WalletDetailFooter, and StepTrack (shared with ParcelCard). ✅
+
 ## 8. Data display
 
 | Piece                                                                                                                                    | Status |
@@ -228,23 +232,23 @@ into the kit before Popcan builds that screen.
 
 | Piece (page, current local name)                                                                                                                                                                                                     | Status |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| Wallet: `LoyaltyCardStack` as a radio group with `selectedId`/`onSelect` and motion primitives (`CardFace`, `CardStack`)                                                                                                             | ⬜     |
-| Wallet: `OfferCard` and `OfferDialog` with `onActivate(id)`; offer art tones as tokens, not `[--ot:var(--color-*)]` (`OfferArt`)                                                                                                     | ⬜     |
-| Wallet: `TicketView`, `ReceiptView`, `GiftCardView`, `SubscriptionView`, `PassView`, order detail and the codes pane (`TicketDetail`, `ReceiptDetail`, `GiftDetail`, `SubDetail`, `PassDetail`, `OrderDetail`, `CodesMain`, `Notch`) | ⬜     |
-| `StepTrack` (`steps`, `current`, `label`) shared by ParcelCard and the wallet order (`Steps`)                                                                                                                                        | ⬜     |
-| One stacked storage bar with legend: SpendBreakdown `variant="stacked"` with a `legend` (Apps, Settings `StorageBar`, Network)                                                                                                       | ⬜     |
-| Home: `ServerCard` (CPU chart, memory and disk usage, pills, `onCleanUp`), `WidgetLookMenu`, `AddWidgetTile`, a footer slot on `NeedsYouCard` (`ServerCard`, `Usage`, `WidgetMenu`, `HomeWidget`)                                    | ⬜     |
-| `LevelSelect` and `AccessMatrix` with `onLevelChange(rowId, capabilityId, level)` (Apps `PermissionRow`, Contacts `LevelPick`, `AccessMatrix`)                                                                                       | ⬜     |
-| `Panel`, one surface style for page boxes (Usage `Box`, Support `card`, Network `box`, Vault `Box`, Wallet `Pane`, Backups, Tasks, Home), headings through `SectionHeading`                                                          | ⬜     |
-| `IconTile` (`tone`, `size`, `icon`; Agent, Inbox, Numbers, Usage)                                                                                                                                                                    | ⬜     |
-| `Chip` with `onClick` or `DeviceChip` for "On other devices" (Apps)                                                                                                                                                                  | ⬜     |
-| Stacked bar chart: `WidgetChart` `kind="stacked-bar"` with an accessible table (Usage `SpendChart`)                                                                                                                                  | ⬜     |
-| `RouteTestForm` (`devices`, `apps`, `onTest`, `result`) on RoutingCondition `kind` (Network `RouteTest`, `matchRule`)                                                                                                                | ⬜     |
+| Wallet: `LoyaltyCardStack` as a radio group with `selectedId`/`onSelect` and motion primitives (`CardFace`, `CardStack`)                                                                                                             | ✅     |
+| Wallet: `OfferCard` and `OfferDialog` with `onActivate(id)`; offer art tones as tokens, not `[--ot:var(--color-*)]` (`OfferArt`)                                                                                                     | ✅     |
+| Wallet: `TicketView`, `ReceiptView`, `GiftCardView`, `SubscriptionView`, `PassView`, order detail and the codes pane (`TicketDetail`, `ReceiptDetail`, `GiftDetail`, `SubDetail`, `PassDetail`, `OrderDetail`, `CodesMain`, `Notch`) | ✅     |
+| `StepTrack` (`steps`, `current`, `label`) shared by ParcelCard and the wallet order (`Steps`)                                                                                                                                        | ✅     |
+| One stacked storage bar with legend: SpendBreakdown `variant="stacked"` with a `legend` (Apps, Settings `StorageBar`, Network)                                                                                                       | ✅     |
+| Home: `ServerCard` (CPU chart, memory and disk usage, pills, `onCleanUp`), `WidgetLookMenu`, `AddWidgetTile`, a footer slot on `NeedsYouCard` (`ServerCard`, `Usage`, `WidgetMenu`, `HomeWidget`)                                    | ✅     |
+| `LevelSelect` and `AccessMatrix` with `onLevelChange(rowId, capabilityId, level)` (Apps `PermissionRow`, Contacts `LevelPick`, `AccessMatrix`)                                                                                       | ✅     |
+| `Panel`, one surface style for page boxes (Usage `Box`, Support `card`, Network `box`, Vault `Box`, Backups, Tasks, Home), headings through `SectionHeading`; Wallet `Pane` is a layout wrapper, not a box                           | ✅     |
+| `IconTile` (`tone`, `size`, `icon`; Agent, Inbox, Numbers, Usage)                                                                                                                                                                    | ✅     |
+| `Chip` with `onClick` or `DeviceChip` for "On other devices" (Apps)                                                                                                                                                                  | ✅     |
+| Stacked bar chart: `WidgetChart` `kind="stacked-bar"` with an accessible table (Usage `SpendChart`)                                                                                                                                  | ✅     |
+| `RouteTestForm` (`devices`, `apps`, `onTest`, `result`) on RoutingCondition `kind` (Network `RouteTest`, `matchRule`)                                                                                                                | ✅     |
 | Support can art in `@popcan/brand` with the mascot (Support `CanArt`)                                                                                                                                                                | ⬜     |
-| `NotificationDetailHeader` with `onMute` and `onDone` (Inbox detail header)                                                                                                                                                          | ⬜     |
-| Files: `RenameDialog` on the folder-name rules, `FileActionsMenu` with `onAction(action, entryId)`, delete through `AlertDialog`                                                                                                     | ⬜     |
-| FileGrid as one composite widget (grid or listbox) so screen readers switch to focus mode; cells hold several controls today                                                                                                         | ⬜     |
-| Counts that change inside a page (Home widgets, Files items, News posts) built at runtime; Popcan formats them with plurals                                                                                                          | ⬜     |
+| `NotificationDetailHeader` with `onMute` and `onDone` (Inbox detail header)                                                                                                                                                          | ✅     |
+| Files: `RenameDialog` on the folder-name rules, `FileActionsMenu` with `onAction(action, entryId)`, delete through `AlertDialog`                                                                                                     | ✅     |
+| FileGrid as one composite widget (grid or listbox) so screen readers switch to focus mode; cells hold several controls today                                                                                                         | ✅     |
+| Counts that change inside a page: Files items and News posts are label functions now; the Home status ("N widgets · N servers") and the News status ("N new") are still page-built strings with no kit owner                         | ⬜     |
 
 ## Build order
 

@@ -361,3 +361,74 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
 - **Left out on purpose.** Unit abbreviations, `Intl` date output, month and weekday names inside formatters, technical
   tokens and sample defaults (`defaultCameras`) are not labels.
 - **The settings forms keep `text`.** Popcan passes `text={{...}}`; only the const names changed.
+
+## 2026-12-05: FileGrid is a listbox, file actions are a menu
+
+- **Listbox, not grid.** The tiles flow into as many columns as fit, so there are no stable rows to give `role="row"`;
+  a `listbox` of `option`s (`aria-multiselectable` when checkable) still puts screen readers in focus mode and keeps
+  the 2-D arrow keys. Options hold no tab stops: the tile checkbox and the menu button stay for the pointer
+  (`aria-hidden`, `tabIndex=-1`), and the keyboard gets Space (check), Enter (open or select), Shift+F10 or the
+  context-menu key (actions menu), F2 (rename) and Delete, listed in `aria-keyshortcuts`. The made-by icon is left
+  out of tiles because its tooltip trigger would be a nested control.
+- **`actions` render prop replaced.** `FileBrowser`, `FileList` and `FileGrid` take `fileActions` and
+  `onAction(action, entryId)` and render `FileActionsMenu` themselves, so the grid can open a menu from the keyboard
+  and return focus to the option. Popcan replaces its `actions={...}` with `onAction`.
+- **Route matching needs facts the panel may not have.** `matchRule` matches `geo` only when the request carries a
+  country and `time` only when it carries the minute of day; it never guesses from the host name. Rules with no
+  conditions and conditions without a `kind` never match, so a half-built rule cannot swallow every request.
+- **Counts on a page come from labels.** Item and post counts that change inside a page are label functions
+  (`fileBrowserLabels.itemCount`, `filePreviewLabels.folderItems`, `newsListLabels.postCount`), so translations
+  can pluralise.
+
+## 2026-12-05: the wallet area
+
+- **Offer art uses the existing tone tokens.** `OfferArt` paints `bg-primary`, `bg-agent`, `bg-ok`, `bg-warn`,
+  `bg-danger` or `bg-muted-foreground` and lays a `paper`/`stage` gradient and glow over it, instead of the page's
+  `[--ot:var(--color-*)]` custom property with `color-mix` stops. No new tokens were needed; the badge is
+  `paper-foreground` on `paper`.
+- **StepTrack is a top-level component.** ParcelCard (comms) and OrderDetail (wallet) both use it, so it lives in
+  `components/step-track.tsx` with `clampStep` beside it (moved out of comms' `cards-format`), and neither area
+  imports the other. ParcelCard renders `variant="dots"`, which keeps the old parcel look (only the current label in
+  the foreground); done steps now also say ", done" to screen readers.
+- **Wallet views take `actions` and `source` slots.** Their buttons differ per item and per app (Track in app,
+  Start a return, Extend 1 hour), so the page passes them; only actions that live inside a view's own part get
+  callbacks (`onCancelTrial`, `onKeepTrial`, `onRevealCode`, `onCopy`, `onCheckout`).
+- **Codes are drawn, never encoded.** Every QR and barcode in the wallet goes through `WidgetCode` with a
+  `ModuleMatrix` or bar widths from the app; the kit does not encode payloads.
+- **The card stack is a radio group.** One card is shown at a time, so `LoyaltyCardStack` is a Radix radio group
+  (arrow keys, one tab stop) rather than toggle buttons; the compact faces show no body, so stamps and notes appear
+  on the full `LoyaltyCardFace` only.
+
+## 2026-12-05: Home, surfaces and the stacked charts
+
+- **The Needs you footer is a `WidgetCard` slot.** `NeedsYouCard` is a `<button>` and cannot hold a link, so the
+  "Open Inbox" footer the Home list needs became `WidgetCard`'s `footer`; the list itself stays `NeedsYouItem` rows
+  inside a tinted card.
+- **`ServerCard` owns its cleanup dialog.** With `cleanupItems` and `onCleanUp` the warning opens `StorageCleanup` in
+  a dialog (open state controllable); apps that send the owner elsewhere use `onWarningClick` instead.
+- **One storage bar is `SpendBreakdown`.** Apps, Settings and Network use its stacked variant with `legend`,
+  `showShares`, `capacity` (free space stays as track) and per-item `action`s, instead of a second bar component.
+- **Stacked bars are a chart kind, not a block type.** `kind="stacked-bar"` carries `series` instead of `values`; the
+  JSON Schema has a second `chart` variant (as `code` has for qr and barcode) and a `valueChartKind` enum for the
+  other kinds. Series values must be non-negative; the parser zeroes bad entries so the series stay aligned.
+- **`Panel` is the page box.** Pages had four surface styles (inset ring or border, `rounded-lg` or `rounded-xl`);
+  `Panel` keeps the inset ring and `rounded-xl` of the newer pages. Wallet `Pane` is not a box: it is the padding
+  of the wallet's detail column inside its own surface, so it stays a page layout wrapper. Pages pick a step of
+  `padding` and never override it with raw padding classes.
+
+## 2026-12-05: review of the parallel page work
+
+- **`net` conditions are ranges unless they say local.** The Network page labels the kind "IP range", so a `net`
+  value is parsed as an IPv4 or IPv6 address or CIDR range and matched against the request host (IPv4-mapped IPv6
+  hosts match IPv4 ranges); only "Local network", "Local" and "LAN" mean the local network, and any other value
+  never matches. `request.local` overrides only the local case.
+- **Select all never clears.** Ctrl/Cmd+A in FileGrid adds every entry on the page to the checks (`selectAll`), as
+  desktop programs do; the header checkbox of `FileList` keeps toggling.
+- **Muted is a colour, not opacity.** Later offers and used promo codes sit on `surface-2` with `muted-foreground`
+  text instead of fading the whole item, so their text keeps the 4.5:1 the looks test holds.
+- **Solid ok and warn tiles use `surface` ink.** The looks test already holds `ok` and `warn` at 4.5:1 on `surface`
+  in every look, so no `ok-foreground`/`warn-foreground` tokens were added; soft brand follows `CountBadge` (14%
+  brand tint, `foreground` ink), so no `brand-soft` token either.
+- **The promo selection is `aria-current`.** Each ticket holds a copy button, so a radio group with roving focus
+  would trap those controls; the select button marks the chosen code with `aria-current` instead of a toggle state
+  a second press cannot undo.

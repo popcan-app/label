@@ -93,6 +93,22 @@ export const MenuShown: Story = {
   ),
 }
 
+export const WithFooter: Story = {
+  args: {
+    title: "Needs you",
+    footer: (
+      <button type="button" className="text-xs font-medium text-agent" onClick={fn()}>
+        Open Inbox
+      </button>
+    ),
+  },
+  render: (args) => (
+    <WidgetCard {...args} size="m">
+      <WidgetStat value="3" unit="need you" />
+    </WidgetCard>
+  ),
+}
+
 export const HeaderAside: Story = {
   args: {
     title: "lab.example.net",

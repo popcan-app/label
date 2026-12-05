@@ -22,6 +22,7 @@ import {
   KeyValueRow,
   MoreMenu,
   OtpCode,
+  Panel,
   PersonaView,
   RadioGroup,
   RadioGroupItem,
@@ -530,10 +531,6 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return <KeyValueRow label={label} value={children} />
 }
 
-function Box({ children }: { children: ReactNode }) {
-  return <div className="grid min-w-0 gap-2 rounded-lg border border-border bg-surface p-2.5">{children}</div>
-}
-
 function PlainValue({ label, value, mono = true }: { label: string; value: string; mono?: boolean }) {
   return (
     <span className="flex min-w-0 items-center justify-end gap-1.5">
@@ -685,7 +682,7 @@ function PersonaGroups({ entry, persona, editing }: { entry: Entry; persona: Per
         />
       </Group>
       <Group title="Pickup points nearby" action={findMoreButton}>
-        <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
+        <Panel padding="none" className="overflow-hidden">
           <RadioGroup variant="row" value={preferred} onValueChange={setPreferred} aria-label="Preferred pickup point">
             {(entry.lockers ?? []).map((locker, index) => (
               <RadioGroupItem
@@ -698,7 +695,7 @@ function PersonaGroups({ entry, persona, editing }: { entry: Entry; persona: Per
               />
             ))}
           </RadioGroup>
-        </div>
+        </Panel>
       </Group>
     </>
   )
@@ -831,14 +828,14 @@ function Detail({ entry, initialEditing = false }: { entry: Entry; initialEditin
         <CodeBlock code={snippet(entry)} language="ts" label="Script snippet" onCopy={fn()} className="mt-1.5" />
       </Group>
       <Group title="Bound to">
-        <Box>
+        <Panel padding="sm">
           <BindingChips
             label="Bound to"
             items={bindings(entry)}
             empty="Not bound. Any skill can read it."
             action={bindButton}
           />
-        </Box>
+        </Panel>
       </Group>
       <Group title="Comment">
         <Textarea aria-label="Comment" placeholder="What is this for?" defaultValue={entry.note} />

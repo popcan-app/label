@@ -7,6 +7,8 @@ import {
   answeredBannerLabels,
   ApprovalCard,
   approvalCardLabels,
+  NotificationDetailHeader,
+  notificationDetailHeaderLabels,
   NotificationRow,
   notificationRowLabels,
   OptionPrompt,
@@ -23,6 +25,7 @@ const noop = () => {}
 const consts: Record<string, unknown> = {
   answeredBannerLabels,
   approvalCardLabels,
+  notificationDetailHeaderLabels,
   notificationRowLabels,
   optionPromptLabels,
   ownerPromptCardLabels,
@@ -80,5 +83,8 @@ describe("inbox labels", () => {
       html(<OwnerPromptCard variant="confirm" title="Go ahead?" requester="Agent" onConfirm={noop} onCancel={noop} />),
     ).toContain(ownerPromptCardLabels.confirmLabel)
     expect(html(<ReplyComposer label="Reply" onSend={noop} />)).toContain(replyComposerLabels.sendLabel)
+    const header = html(<NotificationDetailHeader title="Hi" onMute={noop} onDone={noop} />)
+    expect(header).toContain(notificationDetailHeaderLabels.muteLabel)
+    expect(header).toContain(notificationDetailHeaderLabels.doneLabel)
   })
 })

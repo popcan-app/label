@@ -8,7 +8,10 @@ import {
   linePath,
   linePoints,
   maxChartPoints,
+  maxStackedBars,
+  maxStackedSeries,
   ringDash,
+  stackedColumns,
 } from "./chart-path"
 
 const box = { width: 100, height: 40 }
@@ -151,5 +154,47 @@ describe("ringDash", () => {
   ])("ratio %p fills %p", (ratio, share) => {
     const { length, filled } = ringDash(ratio, 10)
     expect(filled).toBeCloseTo(length * share)
+  })
+})
+
+describe("stackedColumns", () => {
+  test("stacks series per bar and scales to the tallest total", () => {
+    const { totals, heights } = stackedColumns([
+      [1, 2, 0],
+      [1, 2, 4],
+    ])
+    expect(totals).toEqual([2, 4, 4])
+    expect(heights).toEqual([
+      [25, 25],
+      [50, 50],
+      [0, 100],
+    ])
+  })
+
+  test("short series count as zero and the bar count follows the longest", () => {
+    expect(stackedColumns([[3], [1, 1]]).totals).toEqual([4, 1])
+  })
+
+  test.each([
+    ["negative", -5],
+    ["NaN", Number.NaN],
+    ["Infinity", Infinity],
+  ])("%s values count as zero", (_, bad) => {
+    expect(stackedColumns([[bad, 2]]).totals).toEqual([0, 2])
+  })
+
+  test("empty and all-zero input give flat or no columns", () => {
+    expect(stackedColumns([])).toEqual({ totals: [], heights: [] })
+    expect(stackedColumns([[0, 0]]).heights).toEqual([[0], [0]])
+  })
+
+  test("bars and series are capped", () => {
+    const long = Array.from({ length: 5000 }, () => 1)
+    const many = Array.from({ length: 50 }, () => long)
+    const { totals, heights } = stackedColumns(many, 10_000, 10_000)
+    expect(totals).toHaveLength(maxStackedBars)
+    expect(heights[0]).toHaveLength(maxStackedSeries)
+    expect(stackedColumns([long], 12).totals).toHaveLength(12)
+    expect(stackedColumns([long], Number.NaN).totals).toHaveLength(0)
   })
 })

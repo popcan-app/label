@@ -5,7 +5,9 @@ import {
   Button,
   Empty,
   IconButton,
+  IconTile,
   MessageThread,
+  NotificationDetailHeader,
   NotificationRow,
   OptionPrompt,
   ReplyComposer,
@@ -18,7 +20,7 @@ import {
   type ThreadMessage,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Bell, BellOff, Bot, Check, CheckCheck, KeyRound, Settings, ShieldAlert, X } from "lucide-react"
+import { Bell, Bot, CheckCheck, KeyRound, Settings, ShieldAlert, X } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -49,6 +51,8 @@ interface Note {
 const now = Date.UTC(2026, 11, 5, 14, 12, 0)
 
 const bellIcon = <Bell />
+const shieldIcon = <ShieldAlert />
+const botIcon = <Bot />
 
 const approvalDetails = (
   <pre className="min-w-0 overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed">
@@ -195,6 +199,21 @@ function threadOf(messages: readonly (readonly [string, string])[], sent?: strin
   return all
 }
 
+const muteSender = fn()
+
+function DetailHeader({ note, meta, onDone }: { note: Note; meta: string; onDone: () => void }) {
+  const icon = useMemo(
+    () =>
+      note.from === "agent" ? (
+        <IconTile icon={note.kind === "approval" ? shieldIcon : botIcon} tone="agent" variant="solid" />
+      ) : (
+        <AppIcon name={note.sender} color={note.color} size="md" />
+      ),
+    [note.from, note.kind, note.sender, note.color],
+  )
+  return <NotificationDetailHeader title={note.title} meta={meta} icon={icon} onMute={muteSender} onDone={onDone} />
+}
+
 function Detail({
   note,
   answer,
@@ -271,32 +290,7 @@ function Detail({
   }
   return (
     <div className="grid max-w-190 min-w-0 gap-3 px-4.5 py-4">
-      <header className="flex min-w-0 items-center gap-3">
-        {note.from === "agent" ? (
-          <span
-            aria-hidden
-            className="squircle grid size-7 shrink-0 place-items-center rounded-lg bg-agent text-agent-foreground [&_svg]:size-4"
-          >
-            {note.kind === "approval" ? <ShieldAlert /> : <Bot />}
-          </span>
-        ) : (
-          <AppIcon name={note.sender} color={note.color} size="md" />
-        )}
-        <div className="grid min-w-0 flex-1">
-          <h2 dir="auto" className="text-title font-semibold tracking-tight [overflow-wrap:anywhere]">
-            {note.title}
-          </h2>
-          <p dir="auto" className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-            {meta}
-          </p>
-        </div>
-        <IconButton label="Mute this sender" onClick={fn()}>
-          <BellOff aria-hidden />
-        </IconButton>
-        <IconButton label="Mark as done" onClick={onDone}>
-          <Check aria-hidden />
-        </IconButton>
-      </header>
+      <DetailHeader note={note} meta={meta} onDone={onDone} />
       {body}
       {note.actions ? (
         <div className="flex min-w-0 flex-wrap gap-2">

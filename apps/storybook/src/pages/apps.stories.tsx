@@ -8,7 +8,7 @@ import {
   AppListItem,
   Button,
   Chip,
-  cn,
+  DeviceChip,
   Empty,
   ExitPicker,
   Input,
@@ -16,17 +16,19 @@ import {
   type RouteExit,
   SegmentedControl,
   SegmentedControlItem,
+  LevelSelect,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  type SelectTriggerProps,
+  type LevelOption,
   SettingsGroup,
   SettingsRow,
+  SpendBreakdown,
   Switch,
   Tag,
-  tagVariants,
   TextButton,
+  type SpendItem,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
@@ -115,12 +117,12 @@ const permissions: readonly { id: PermId; label: string; icon: LucideIcon }[] = 
   { id: "nearby", label: "Nearby devices", icon: Wifi },
 ]
 
-const levels: Record<Level, { label: string; tone: NonNullable<SelectTriggerProps["tone"]> }> = {
-  allow: { label: "Allowed", tone: "ok" },
-  use: { label: "While in use", tone: "primary" },
-  ask: { label: "Ask every time", tone: "warn" },
-  deny: { label: "Not allowed", tone: "neutral" },
-}
+const levelOptions: readonly LevelOption<Level>[] = [
+  { value: "allow", label: "Allowed", tone: "ok" },
+  { value: "use", label: "While in use", tone: "primary" },
+  { value: "ask", label: "Ask every time", tone: "warn" },
+  { value: "deny", label: "Not allowed", tone: "neutral" },
+]
 
 const wants: Record<string, readonly PermId[]> = {
   G: ["location", "camera", "notifications"],
@@ -142,13 +144,7 @@ const wants: Record<string, readonly PermId[]> = {
   E: ["location", "notifications"],
 }
 
-const levelIds: readonly Level[] = ["allow", "use", "ask", "deny"]
-
 const openAppsData = fn()
-
-function levelOf(value: string): Level {
-  return levelIds.find((l) => l === value) ?? "deny"
-}
 
 const kindLabels: readonly (readonly [Kind, string])[] = [
   ["user", "Installed"],
@@ -313,32 +309,47 @@ function Apps({
   )
 }
 
-function StorageBar({ app }: { app: App }) {
-  const total = app.appMb + app.dataMb + app.cacheMb
-  const parts = [
-    { label: "App", value: app.appMb, className: "bg-primary" },
-    { label: "Data", value: app.dataMb, className: "bg-agent" },
-    { label: "Cache", value: app.cacheMb, className: "bg-warn" },
-  ]
-  return (
-    <div
-      role="img"
-      aria-label={`App ${mb(app.appMb)}, data ${mb(app.dataMb)}, cache ${mb(app.cacheMb)}`}
-      className="flex h-2.5 w-full min-w-0 gap-0.5 overflow-hidden rounded-full bg-muted"
-    >
-      {parts.map((p) => (
-        <span
-          key={p.label}
-          className={p.className}
-          style={{ width: `${total > 0 ? ((p.value / total) * 100).toFixed(1) : 0}%` }}
-        />
-      ))}
-    </div>
+function AppStorage({ app }: { app: App }) {
+  const items = useMemo<SpendItem[]>(
+    () => [
+      { id: "app", label: "App", value: app.appMb, tone: "primary" },
+      {
+        id: "data",
+        label: "Data",
+        value: app.dataMb,
+        tone: "agent",
+        action: (
+          <Button
+            size="sm"
+            variant="danger-ghost"
+            disabled={app.dataMb === 0}
+            title={app.dataMb === 0 ? "No data" : undefined}
+            onClick={fn()}
+          >
+            Clear data
+          </Button>
+        ),
+      },
+      {
+        id: "cache",
+        label: "Cache",
+        value: app.cacheMb,
+        tone: "warn",
+        action: (
+          <Button
+            size="sm"
+            disabled={app.cacheMb === 0}
+            title={app.cacheMb === 0 ? "Cache is empty" : undefined}
+            onClick={fn()}
+          >
+            Clear cache
+          </Button>
+        ),
+      },
+    ],
+    [app.appMb, app.dataMb, app.cacheMb],
   )
-}
-
-function Swatch({ className }: { className: string }) {
-  return <span aria-hidden className={`size-2 shrink-0 rounded-xs ${className}`} />
+  return <SpendBreakdown items={items} label="Storage" format={mb} showShares={false} emptyText="Nothing stored" />
 }
 
 function PermissionRow({
@@ -354,21 +365,7 @@ function PermissionRow({
   const icon = useMemo(() => <Icon />, [Icon])
   return (
     <SettingsRow label={perm.label} icon={icon}>
-      <Select value={level} onValueChange={(value) => onLevelChange(levelOf(value))}>
-        <SelectTrigger
-          variant="pill"
-          tone={levels[level].tone}
-          aria-label={`${perm.label}: ${levels[level].label}`}
-          className="squircle"
-        />
-        <SelectContent align="end">
-          {levelIds.map((l) => (
-            <SelectItem key={l} value={l}>
-              {levels[l].label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <LevelSelect label={perm.label} value={level} options={levelOptions} onValueChange={onLevelChange} />
     </SettingsRow>
   )
 }
@@ -462,41 +459,7 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
 
       <SettingsGroup title="Storage" action={storageTotal}>
         <div className="grid min-w-0 gap-3 p-3.5">
-          <StorageBar app={app} />
-          <div className="grid min-w-0 gap-1.5 text-xs">
-            <span className="grid min-h-7.5 min-w-0 grid-cols-[auto_3.25rem_minmax(0,1fr)] items-center gap-2">
-              <Swatch className="bg-primary" />
-              <span className="text-muted-foreground">App</span>
-              <b className="font-semibold tabular-nums">{mb(app.appMb)}</b>
-            </span>
-            <span className="grid min-h-7.5 min-w-0 grid-cols-[auto_3.25rem_minmax(0,1fr)_auto] items-center gap-2">
-              <Swatch className="bg-agent" />
-              <span className="text-muted-foreground">Data</span>
-              <b className="font-semibold tabular-nums">{mb(app.dataMb)}</b>
-              <Button
-                size="sm"
-                variant="danger-ghost"
-                disabled={app.dataMb === 0}
-                title={app.dataMb === 0 ? "No data" : undefined}
-                onClick={fn()}
-              >
-                Clear data
-              </Button>
-            </span>
-            <span className="grid min-h-7.5 min-w-0 grid-cols-[auto_3.25rem_minmax(0,1fr)_auto] items-center gap-2">
-              <Swatch className="bg-warn" />
-              <span className="text-muted-foreground">Cache</span>
-              <b className="font-semibold tabular-nums">{mb(app.cacheMb)}</b>
-              <Button
-                size="sm"
-                disabled={app.cacheMb === 0}
-                title={app.cacheMb === 0 ? "Cache is empty" : undefined}
-                onClick={fn()}
-              >
-                Clear cache
-              </Button>
-            </span>
-          </div>
+          <AppStorage app={app} />
           <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
             <Database aria-hidden />
             <span className="min-w-0">
@@ -591,36 +554,25 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
       <section className="grid min-w-0 gap-1.5" aria-label="On other devices">
         <h3 className="min-w-0 truncate ps-1 text-2xs font-semibold text-muted-foreground">On other devices</h3>
         <div className="flex min-w-0 flex-wrap gap-1.5">
-          {others.map((d) =>
-            installed[d.id].includes(app.key) ? (
-              <button
+          {others.map((d) => {
+            const installedHere = installed[d.id].includes(app.key)
+            return (
+              <DeviceChip
                 key={d.id}
-                type="button"
-                onClick={() => onSelect(`${d.id}:${app.key}`)}
-                className={cn(tagVariants(), deviceChip)}
-              >
-                <DeviceIcon device={d} />
-                <span className="min-w-0 truncate">{d.name}</span>
-              </button>
-            ) : (
-              <button
-                key={d.id}
-                type="button"
-                onClick={fn()}
-                className={cn(tagVariants({ tone: "outline" }), deviceChip)}
-              >
-                <Plus aria-hidden />
-                <span className="min-w-0 truncate">Install on {d.name}</span>
-              </button>
-            ),
-          )}
+                name={d.name}
+                icon={deviceIcons[d.id]}
+                installed={installedHere}
+                onClick={installedHere ? () => onSelect(`${d.id}:${app.key}`) : installApp}
+              />
+            )
+          })}
         </div>
       </section>
     </div>
   )
 }
 
-const deviceChip = "squircle min-h-6 px-2 not-disabled:hover:text-foreground"
+const installApp = fn()
 
 interface AppsPageProps {
   initialQuery?: string

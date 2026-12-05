@@ -15,6 +15,8 @@ import {
   flowDetailLabels,
   NetworkModeCard,
   networkModeCardLabels,
+  RouteTestForm,
+  routeTestFormLabels,
   RoutingRuleEditor,
   routingRuleEditorLabels,
   TrafficList,
@@ -33,6 +35,7 @@ const consts: Record<string, unknown> = {
   dnsStatsLabels,
   flowDetailLabels,
   networkModeCardLabels,
+  routeTestFormLabels,
   routingRuleEditorLabels,
   trafficListLabels,
   vpnConnectionCardLabels,
@@ -97,6 +100,19 @@ describe("network labels", () => {
         />,
       ),
     ).toContain(routingRuleEditorLabels.title)
+    const routeTest = html(
+      <RouteTestForm
+        devices={[{ value: "phone", label: "Phone" }]}
+        apps={[{ value: "app", label: "App" }]}
+        onTest={noop}
+        result={{ rule: 2, exit: "Direct" }}
+      />,
+    )
+    expect(routeTest).toContain(routeTestFormLabels.title)
+    expect(routeTest).toContain(routeTestFormLabels.rule(2))
+    expect(
+      html(<RouteTestForm devices={[]} apps={[]} onTest={noop} result={{ rule: null, exit: "Direct" }} />),
+    ).toContain(routeTestFormLabels.fallback)
     expect(html(<TrafficList flows={[]} page={1} onPageChange={noop} />)).toContain(trafficListLabels.emptyTitle)
     expect(
       html(

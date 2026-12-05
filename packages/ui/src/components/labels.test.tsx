@@ -11,6 +11,8 @@ import { LoadError } from "./load-error"
 import { PermissionsDelta } from "./permissions-delta"
 import { PhoneLayout } from "./phone-layout"
 import { StatusBar } from "./status-bar"
+import { StepTrack } from "./step-track"
+import { DeviceChip } from "./device-chip"
 import { CleanupNotice, StorageCleanup } from "./storage-cleanup"
 import { SearchTrigger } from "./toolbar"
 
@@ -27,6 +29,7 @@ const consts = {
   asyncViewLabels: kit.asyncViewLabels,
   cleanupNoticeLabels: kit.cleanupNoticeLabels,
   commandPaletteLabels: kit.commandPaletteLabels,
+  deviceChipLabels: kit.deviceChipLabels,
   dialogContentLabels: kit.dialogContentLabels,
   inlineConfirmLabels: kit.inlineConfirmLabels,
   loadErrorLabels: kit.loadErrorLabels,
@@ -35,6 +38,7 @@ const consts = {
   searchTriggerLabels: kit.searchTriggerLabels,
   sheetContentLabels: kit.sheetContentLabels,
   statusBarLabels: kit.statusBarLabels,
+  stepTrackLabels: kit.stepTrackLabels,
   storageCleanupLabels: kit.storageCleanupLabels,
   toastLabels: kit.toastLabels,
   toastProviderLabels: kit.toastProviderLabels,
@@ -74,8 +78,21 @@ describe("top-level label consts", () => {
     ],
     ["StorageCleanup", <StorageCleanup key="s" items={[]} onCleanUp={noop} />, [kit.storageCleanupLabels.nothing]],
     ["StatusBar", <StatusBar key="b" />, [kit.statusBarLabels.label]],
+    [
+      "StepTrack",
+      <StepTrack
+        key="s"
+        steps={[
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+        ]}
+        current={1}
+      />,
+      [kit.stepTrackLabels.label, kit.stepTrackLabels.doneLabel],
+    ],
     ["SearchTrigger", <SearchTrigger key="t" />, [kit.searchTriggerLabels.label]],
     ["CleanupNotice", <CleanupNotice key="c" message="Low space" />, [kit.cleanupNoticeLabels.actionLabel]],
+    ["DeviceChip", <DeviceChip key="d" name="Phone" installed={false} />, [kit.deviceChipLabels.installLabel("Phone")]],
   ] as const)("%s renders its default labels", (_, element, texts) => {
     const html = renderToStaticMarkup(element)
     for (const text of texts) expect(html).toContain(escapeHtml(text))

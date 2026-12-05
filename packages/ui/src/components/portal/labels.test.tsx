@@ -36,6 +36,17 @@ describe("portal label consts", () => {
       <area.NewsList key="l" label="News" items={[]} emptyTitle="None" state="loading" />,
       [area.newsListLabels.loadingLabel],
     ],
+    [
+      "NewsList count",
+      <area.NewsList
+        key="n"
+        label="News"
+        items={[{ id: "n1", title: "Release", date: "Today" }]}
+        emptyTitle="None"
+        totalCount={3}
+      />,
+      [area.newsListLabels.postCount(3)],
+    ],
     ["PlanTable", <area.PlanTable key="p" caption="Plans" plans={[]} />, [area.planTableLabels.empty]],
     [
       "ProviderCard",

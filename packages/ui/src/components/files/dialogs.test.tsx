@@ -88,12 +88,10 @@ describe("FileGrid roving focus", () => {
   ]
 
   test("only the selected cell is in the tab order", () => {
-    const markup = html(
-      <FileGrid label="Files" entries={entries} now={0} selectedId="b" onCheckedIdsChange={() => {}} />,
-    )
-    expect(markup.match(/tabindex="0"/g)?.length).toBe(2)
-    const buttons = [...markup.matchAll(/<button[^>]*data-slot="file-grid-open"[^>]*>/g)].map((match) => match[0])
-    expect(buttons.map((button) => button.includes('tabindex="0"'))).toEqual([false, true, false])
+    const markup = html(<FileGrid label="Files" entries={entries} selectedId="b" onCheckedIdsChange={() => {}} />)
+    expect(markup.match(/tabindex="0"/g)?.length).toBe(1)
+    const options = [...markup.matchAll(/<div role="option"[^>]*>/g)].map((match) => match[0])
+    expect(options.map((option) => option.includes('tabindex="0"'))).toEqual([false, true, false])
   })
 
   test("falls back to the first cell and applies fixed columns", () => {

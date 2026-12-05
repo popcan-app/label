@@ -3,12 +3,16 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
 import {
+  AccessMatrix,
+  accessMatrixLabels,
   AiProviderForm,
   aiProviderFormLabels,
   CapabilityPicker,
   capabilityPickerLabels,
   DeviceScopePicker,
   deviceScopePickerLabels,
+  LevelSelect,
+  levelSelectLabels,
   McpEndpoint,
   mcpEndpointLabels,
   NewToken,
@@ -36,9 +40,11 @@ const noop = () => {}
 const now = Date.UTC(2026, 11, 4, 12, 0)
 
 const consts: Record<string, unknown> = {
+  accessMatrixLabels,
   aiProviderFormLabels,
   capabilityPickerLabels,
   deviceScopePickerLabels,
+  levelSelectLabels,
   mcpEndpointLabels,
   newTokenLabels,
   passkeyListLabels,
@@ -88,6 +94,12 @@ describe("settings labels", () => {
       capabilityPickerLabels.riskySummary(1, "Tap"),
     )
     expect(html(<DeviceScopePicker label="Devices" devices={[]} />)).toContain(deviceScopePickerLabels.all)
+    expect(html(<AccessMatrix label="Access" capabilities={[]} rows={[]} onLevelChange={noop} />)).toContain(
+      accessMatrixLabels.empty,
+    )
+    expect(html(<LevelSelect label="Camera" value={undefined} options={[]} onValueChange={noop} />)).toContain(
+      levelSelectLabels.valueText("Camera", levelSelectLabels.placeholder),
+    )
     expect(html(<McpEndpoint url="https://popcan.example/mcp" />)).toContain(mcpEndpointLabels.urlLabel)
     expect(
       html(

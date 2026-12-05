@@ -1,26 +1,26 @@
+import { sampleDeviceNames } from "@popcan/storybook-kit"
 import {
   ActorTag,
   AppIcon,
   BindingChips,
   Button,
+  Callout,
   ChangeHistory,
   Chip,
   CodeBlock,
   CopyButton,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
   Empty,
-  IconButton,
   Input,
   KeyValueList,
   KeyValueRow,
+  MoreMenu,
   OtpCode,
   RadioGroup,
   RadioGroupItem,
   SecretValue,
+  SectionHeading,
   Switch,
   Tag,
   Textarea,
@@ -100,7 +100,7 @@ const appIcons: Record<string, ReactNode> = Object.fromEntries(
   Object.entries(APPS).map(([key, name]) => [key, <AppIcon key={key} name={name} size="sm" />]),
 )
 
-const DEVICES: Record<string, string> = { phone: "Phone 6.1″", daily: "Daily" }
+const DEVICES: Record<string, string> = sampleDeviceNames
 
 const NOW = Date.UTC(2026, 11, 4, 14, 18, 12)
 const ISSUED = NOW - 12_000
@@ -387,15 +387,10 @@ function EntryRow({ entry, selected, onSelect }: { entry: Entry; selected: boole
   )
 }
 
-function Group({ title, action, children }: { title?: ReactNode; action?: ReactNode; children: ReactNode }) {
+function Group({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="grid min-w-0 gap-1.5">
-      {title || action ? (
-        <div className="mx-1 flex min-h-5 min-w-0 items-center gap-2">
-          <h3 className="min-w-0 flex-1 truncate text-2xs font-semibold text-muted-foreground">{title}</h3>
-          {action}
-        </div>
-      ) : null}
+      <SectionHeading title={title} action={action} />
       {children}
     </section>
   )
@@ -422,21 +417,10 @@ function PlainValue({ label, value, mono = true }: { label: string; value: strin
 
 function RiskBanner() {
   return (
-    <div
-      role="note"
-      className="mx-4.5 mt-3.5 flex min-w-0 items-start gap-3 rounded-2xl bg-warn/8 px-3.5 py-3 inset-ring inset-ring-warn/20"
-    >
-      <span aria-hidden className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-warn/16 text-warn">
-        <TriangleAlert className="size-4" />
-      </span>
-      <div className="grid min-w-0 gap-0.5 pt-px text-xs">
-        <b className="font-semibold">This is not a secure store</b>
-        <p className="text-foreground/80 [overflow-wrap:anywhere]">
-          Values are kept in plain form so agents and skills can use them. Never keep recovery phrases or passwords you
-          reuse anywhere else; cards and personal data are at your own risk.
-        </p>
-      </div>
-    </div>
+    <Callout tone="warn" icon={riskIcon} title="This is not a secure store" className="mx-4.5 mt-3.5">
+      Values are kept in plain form so agents and skills can use them. Never keep recovery phrases or passwords you
+      reuse anywhere else; cards and personal data are at your own risk.
+    </Callout>
   )
 }
 
@@ -494,6 +478,14 @@ function ValueGroup({ entry }: { entry: Entry }) {
   )
 }
 
+const preferredTag = (
+  <Tag tone="primary" size="sm">
+    Preferred
+  </Tag>
+)
+const riskIcon = <TriangleAlert />
+const moreIcon = <MoreHorizontal aria-hidden />
+
 function PersonaGroups({ entry }: { entry: Entry }) {
   const [preferred, setPreferred] = useState("0")
   return (
@@ -527,7 +519,8 @@ function PersonaGroups({ entry }: { entry: Entry }) {
                 value={String(index)}
                 icon={appIcons[locker.app]}
                 label={locker.name}
-                description={preferred === String(index) ? `Preferred · ${locker.detail}` : locker.detail}
+                description={locker.detail}
+                end={preferred === String(index) ? preferredTag : undefined}
               />
             ))}
           </RadioGroup>
@@ -618,32 +611,25 @@ function Detail({ entry }: { entry: Entry }) {
             <ActorTag actor={entry.by[0]} detail={entry.by[1] || undefined} />
           </div>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton label="More">
-              <MoreHorizontal aria-hidden />
-            </IconButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={fn()}>
-              <Settings2 aria-hidden />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={fn()}>
-              <Copy aria-hidden />
-              Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={fn()}>
-              <History aria-hidden />
-              Show usage
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem tone="danger" onSelect={fn()}>
-              <Trash2 aria-hidden />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <MoreMenu label="More" icon={moreIcon} variant="quiet" size="md">
+          <DropdownMenuItem onSelect={fn()}>
+            <Settings2 aria-hidden />
+            Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={fn()}>
+            <Copy aria-hidden />
+            Duplicate
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={fn()}>
+            <History aria-hidden />
+            Show usage
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem tone="danger" onSelect={fn()}>
+            <Trash2 aria-hidden />
+            Delete
+          </DropdownMenuItem>
+        </MoreMenu>
       </div>
       {entry.kind === "persona" ? (
         <PersonaGroups entry={entry} />

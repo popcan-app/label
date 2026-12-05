@@ -151,6 +151,68 @@ describe("ScheduleEditor", () => {
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("<script")
   })
+
+  const events = [
+    { id: "apk-installed", label: "A new APK is installed" },
+    { id: "boot", label: `Device boots ${hostile}` },
+  ]
+
+  test("offers the event kind only when events are given", () => {
+    const without = html(<ScheduleEditor now={now} defaultValue={{ kind: "daily", at: 540 }} />)
+    expect(without).not.toContain("On event")
+    const withEvents = html(<ScheduleEditor now={now} events={events} defaultValue={{ kind: "daily", at: 540 }} />)
+    expect(withEvents).toContain("On event")
+  })
+
+  test("an event schedule has no planned runs and says when it runs", () => {
+    const markup = html(
+      <ScheduleEditor now={now} events={events} defaultValue={{ kind: "event", event: "apk-installed" }} />,
+    )
+    expect(markup).toContain("Runs each time the event happens.")
+    expect(markup).not.toContain("<time ")
+    expect(markup).not.toContain("<img")
+  })
+
+  test("an event that is not offered is an error", () => {
+    const markup = html(<ScheduleEditor now={now} events={events} defaultValue={{ kind: "event", event: "gone" }} />)
+    expect(markup).toContain("Choose an event from the list.")
+    expect(markup).toContain("Choose an event")
+    expect(markup).toContain("Fix the schedule to see the next runs.")
+  })
+
+  test("an interval window shows its times and days and plans inside them", () => {
+    const markup = html(
+      <ScheduleEditor
+        now={now}
+        defaultValue={{ kind: "interval", every: 2, unit: "hours", window: { from: 480, to: 1200, days: [1, 5] } }}
+      />,
+    )
+    expect(markup).toContain('data-slot="schedule-editor-window"')
+    expect(markup).toContain('value="08:00"')
+    expect(markup).toContain('value="20:00"')
+    expect(markup).toContain('aria-checked="true"')
+    expect(markup.match(/aria-pressed="true"/g)?.length).toBe(2)
+    expect(markup).toContain('dateTime="2026-12-04T14:00:00.000Z"')
+    expect(markup).toContain('dateTime="2026-12-07T08:00:00.000Z"')
+  })
+
+  test("a backwards window is an error", () => {
+    const markup = html(
+      <ScheduleEditor
+        now={now}
+        defaultValue={{ kind: "interval", every: 2, unit: "hours", window: { from: 1200, to: 480, days: [] } }}
+      />,
+    )
+    expect(markup).toContain("The window must start before it ends.")
+    expect(markup).toContain("Choose at least one day.")
+    expect(markup).not.toContain("<time ")
+  })
+
+  test("an interval without a window stays unchecked", () => {
+    const markup = html(<ScheduleEditor now={now} defaultValue={{ kind: "interval", every: 2, unit: "hours" }} />)
+    expect(markup).toContain('aria-checked="false"')
+    expect(markup).not.toContain('data-slot="schedule-editor-window"')
+  })
 })
 
 describe("ScheduleCard", () => {

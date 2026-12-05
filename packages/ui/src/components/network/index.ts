@@ -18,6 +18,7 @@ export {
   type DnsRuleListLabels,
   type DnsRuleListProps,
 } from "./dns-rule-list"
+export { ExitTag, type ExitTagProps, type ExitTagTone } from "./exit-tag"
 export {
   FlowDetail,
   defaultFlowDetailLabels,
@@ -34,6 +35,7 @@ export {
   type NetworkModeCardProps,
   type NetworkModeText,
 } from "./network-mode-card"
+export { RuleChip, type RuleChipProps } from "./rule-chip"
 export {
   checkHostname,
   checkHostPattern,

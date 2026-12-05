@@ -1,6 +1,7 @@
 import {
   AppIcon,
   Button,
+  Callout,
   Chip,
   CopyButton,
   DropdownMenuItem,
@@ -14,10 +15,12 @@ import {
   MailFolderList,
   MessageList,
   MessageView,
+  MoreMenu,
   SegmentedControl,
   SegmentedControlItem,
   SettingsGroup,
   SettingsRow,
+  SettingsSelect,
   StatusDot,
   Switch,
   Tag,
@@ -47,7 +50,7 @@ import {
 } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
-import { AgentNote, Callout, MoreMenu, Pick } from "./comms-bits"
+import { AgentNote } from "./comms-bits"
 import { PageShell } from "./page-shell"
 
 type Tab = "mail" | "aliases" | "accounts"
@@ -94,7 +97,7 @@ interface Alias {
 }
 
 const ACCOUNTS: Account[] = [
-  { id: "me", name: "Personal", addr: "alex@example.com", kind: "IMAP · SMTP", ok: true, unread: 4, accent: "primary" },
+  { id: "me", name: "Personal", addr: "alex@example.com", kind: "IMAP · SMTP", ok: true, unread: 3, accent: "primary" },
   {
     id: "work",
     name: "Work",
@@ -285,6 +288,22 @@ const packageIcon = <Package />
 const shieldIcon = <Shield />
 const serverIcon = <Server />
 const searchIcon = <Search aria-hidden />
+const leakActions = (
+  <>
+    <Button size="sm" variant="danger" onClick={fn()}>
+      Turn off alias
+    </Button>
+    <Button size="sm" onClick={fn()}>
+      Make a new one
+    </Button>
+  </>
+)
+const copyCode = <CopyButton copyLabel="Copy code" onClick={fn()} />
+const openParcel = (
+  <Button size="sm" onClick={fn()}>
+    Open
+  </Button>
+)
 
 const rewriteAction = (
   <Button size="sm" variant="agent" onClick={fn()}>
@@ -370,33 +389,19 @@ function ReaderNotice({ m }: { m: Message }) {
         )}
       </div>
       {m.leak && alias && (
-        <Callout
-          tone="danger"
-          icon={warnIcon}
-          title={`This alias was made for ${alias.for}`}
-          detail={`Mail from ${alias.leak ?? 0} other senders reached it, so the address probably leaked.`}
-          actions={[{ label: "Turn off alias", danger: true }, { label: "Make a new one" }]}
-        />
+        <Callout tone="danger" icon={warnIcon} title={`This alias was made for ${alias.for}`} actions={leakActions}>
+          Mail from {alias.leak ?? 0} other senders reached it, so the address probably leaked.
+        </Callout>
       )}
       {m.code && (
-        <Callout
-          tone="ok"
-          icon={keyIcon}
-          title={m.code}
-          code
-          detail="Sign-in code · expires 14:32"
-          copyLabel="Copy code"
-        />
+        <Callout tone="success" icon={keyIcon} title={m.code} titleStyle="code" actions={copyCode}>
+          Sign-in code · expires 14:32
+        </Callout>
       )}
       {m.ship && (
-        <Callout
-          tone="warn"
-          icon={packageIcon}
-          title={m.ship[0]}
-          mono
-          detail={`Arrives ${m.ship[1]} · tracked in Wallet`}
-          actions={[{ label: "Open" }]}
-        />
+        <Callout tone="warn" icon={packageIcon} title={m.ship[0]} titleStyle="mono" actions={openParcel}>
+          Arrives {m.ship[1]} · tracked in Wallet
+        </Callout>
       )}
       {m.agent && <AgentNote>{m.agent}</AgentNote>}
     </div>
@@ -638,20 +643,27 @@ function AliasesTab() {
           <Switch aria-label="Make a new alias for every sign-up" defaultChecked onCheckedChange={fn()} />
         </SettingsRow>
         <SettingsRow label="Name aliases after">
-          <Pick
+          <SettingsSelect
             label="Name aliases after"
-            value="Site + random"
+            defaultValue="Site + random"
             options={["Site + random", "Random words", "Random letters"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Turn off an alias that leaks" description="When mail from other senders keeps arriving">
-          <Pick label="Turn off leaking aliases" value="Ask me" options={["Ask me", "Automatically", "Never"]} />
+          <SettingsSelect
+            label="Turn off leaking aliases"
+            defaultValue="Ask me"
+            options={["Ask me", "Automatically", "Never"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Forward to">
-          <Pick
+          <SettingsSelect
             label="Forward aliases to"
-            value="alex@example.com"
+            defaultValue="alex@example.com"
             options={ACCOUNTS.filter((a) => a.ok).map((a) => a.addr)}
+            onValueChange={fn()}
           />
         </SettingsRow>
       </SettingsGroup>
@@ -740,15 +752,16 @@ function AccountsTab() {
           </Button>
         </SettingsRow>
         <SettingsRow label="Mode" description="How DavMail signs in to Exchange">
-          <Pick
+          <SettingsSelect
             label="DavMail mode"
-            value="Microsoft 365 · modern"
+            defaultValue="Microsoft 365 · modern"
             options={[
               "Microsoft 365 · modern",
               "Microsoft 365 · interactive",
               "Exchange Web Services",
               "Outlook Web Access",
             ]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Server">
@@ -781,14 +794,20 @@ function AccountsTab() {
       </SettingsGroup>
       <SettingsGroup title="What agents may do">
         <SettingsRow label="Read mail">
-          <Pick
+          <SettingsSelect
             label="Agents may read"
-            value="Codes and receipts only"
+            defaultValue="Codes and receipts only"
             options={["Nothing", "Codes and receipts only", "Everything"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Send mail" description="Every message waits for your approval">
-          <Pick label="Agents may send" value="Ask first" options={["Never", "Ask first", "Replies only"]} />
+          <SettingsSelect
+            label="Agents may send"
+            defaultValue="Ask first"
+            options={["Never", "Ask first", "Replies only"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Use codes from mail to sign in" description="Codes are used once and never shown in chats">
           <Switch aria-label="Use codes from mail" defaultChecked onCheckedChange={fn()} />
@@ -799,17 +818,28 @@ function AccountsTab() {
       </SettingsGroup>
       <SettingsGroup title="Sync">
         <SettingsRow label="Check for new mail">
-          <Pick
+          <SettingsSelect
             label="Check for new mail"
-            value="Push (IMAP IDLE)"
+            defaultValue="Push (IMAP IDLE)"
             options={["Push (IMAP IDLE)", "Every 5 min", "Every 15 min"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Keep a copy on this server" description="So agents and search work offline">
-          <Pick label="Keep a copy" value="Last 90 days" options={["Last 30 days", "Last 90 days", "Everything"]} />
+          <SettingsSelect
+            label="Keep a copy"
+            defaultValue="Last 90 days"
+            options={["Last 30 days", "Last 90 days", "Everything"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Load remote images">
-          <Pick label="Load remote images" value="Never" options={["Never", "From contacts", "Always"]} />
+          <SettingsSelect
+            label="Load remote images"
+            defaultValue="Never"
+            options={["Never", "From contacts", "Always"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
       </SettingsGroup>
     </div>

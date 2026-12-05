@@ -11,37 +11,36 @@ themes), product components that need the API, the router or query hooks.
 ## Stage 1: skeleton (done, 2026-12-04)
 
 The Bun workspace, the four packages with manifests, READMEs and placeholder entries, Storybook 11 with the
-Introduction page, oxlint and oxfmt with Molo's settings, strict `tsc -b`, the story-coverage test, the gate
-(`make check` with `formula check`) and CI. No code moved from Molo.
+Introduction page, oxlint and oxfmt with the panel's settings, strict `tsc -b`, the story-coverage test, the gate
+(`make check` with `formula check`) and CI. No code moved from the earlier panel.
 
 ## Stage 2: redesign the kit (in progress)
 
-The maintainer chose a new design instead of moving Molo's "Milk & Ink" components: a desktop-program window with
-seven looks, superellipse controls and press motion ([DECISIONS.md](DECISIONS.md)). Every component Molo needs is
-rebuilt here first, with stories for all its states, in the order of [COMPONENTS.md](COMPONENTS.md). Nothing is
-copied from Molo; its features and states are the checklist.
+The maintainer chose a new design instead of moving the earlier panel's "Milk & Ink" components: a desktop-program
+window with seven looks, superellipse controls and press motion ([DECISIONS.md](DECISIONS.md)). Every component the
+panel needs is rebuilt here first, with stories for all its states, in the order of [COMPONENTS.md](COMPONENTS.md).
+Nothing is copied from the earlier panel; its features and states are the checklist.
 
 ## Stage 3: move Popcan onto the kit
 
-Once the shell, the primitives and the device pieces exist, Popcan's web panel switches to them screen by screen,
-consuming the kit as below, and deletes its own `components/ui`, `kit.tsx` and `motion`. Product stories that need
-API fixtures stay in Popcan's own Storybook.
+Popcan is written fresh in the private repository `popcan-app/popcan`. Its web panel vendors the kit at a pinned
+commit from the start, as below, and builds its screens from the `Pages/*` stories (`apps/storybook/src/pages`),
+which are the design reference. Popcan keeps no Storybook of its own: every story, page stories included, lives here.
 
 ## How Popcan consumes the kit
 
-The same pattern Molo uses for `@holtdroid/device-screen` (`scripts/device-screen.sh`):
+A vendored copy at a pinned commit, kept honest by a tree hash:
 
-- A script in Popcan copies `packages/tokens`, `packages/ui` (and later the brand package) from a pinned commit of
-  this repository into `web/vendor/label/*`, drops tests and stories, and writes `web/vendor/label/LABEL_VERSION`:
+- A script in Popcan copies `packages/tokens`, `packages/ui` and `packages/brand` from a pinned commit of this
+  repository into `web/vendor/label/*`, drops tests and stories, and writes `web/vendor/label/LABEL_VERSION`:
   the commit plus a SHA-256 of the copied tree. The copy is committed, so Popcan's Docker build and CI never need
   access to this private repository.
 - The vendored paths join Popcan's root `workspaces`; `web/package.json` depends on them with `workspace:*`.
-- Popcan's `images/Dockerfile` web stage copies `web/vendor/label/tokens/package.json` and
-  `web/vendor/label/ui/package.json` before `bun install --frozen-lockfile` (as it already does for
-  `web/vendor/device-screen/package.json`), and the Makefile's `node_modules:` target lists both files as
-  prerequisites; otherwise the frozen install fails because the lockfile names workspaces it cannot see.
-- Popcan's `index.css` imports `@popcan/ui/styles.css`, whose `@source` makes Tailwind scan the vendored components;
-  without it their classes are purged.
+- Popcan's image build copies the `package.json` of every vendored package before `bun install --frozen-lockfile`,
+  and the Makefile's `node_modules:` target lists them as prerequisites; otherwise the frozen install fails because
+  the lockfile names workspaces it cannot see.
+- Popcan's `index.css` imports `@popcan/ui/styles.css`, whose `@source` makes Tailwind scan the vendored components,
+  and adds an `@source` for the vendored `brand/src`; without them their classes are purged.
 - Popcan's oxlint and oxfmt ignore `web/vendor/**`. Drift is caught without fetching this repository: `make check`
   (locally and in CI) recomputes the tree hash of `web/vendor/label` and fails when it differs from the one in
   `LABEL_VERSION` or when the directory has untracked files, so a hand edit to the copy never passes. Only the vendor

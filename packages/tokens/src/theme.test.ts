@@ -31,7 +31,7 @@ describe("radius scale", () => {
 })
 
 describe("type scale", () => {
-  const steps = ["2xs", "label", "xs", "body", "sm", "base", "md"]
+  const steps = ["2xs", "label", "xs", "body", "sm", "base", "title", "md"]
 
   test("ascends and every step has a line height", () => {
     const px = steps.map((step) => rem(`text-${step}`))
@@ -44,6 +44,7 @@ describe("type scale", () => {
     ["label", 11.5],
     ["body", 12.5],
     ["sm", 13],
+    ["title", 15],
     ["md", 16],
   ])("text-%s is %spx", (step, px) => {
     expect(rem(`text-${step}`)).toBe(px)

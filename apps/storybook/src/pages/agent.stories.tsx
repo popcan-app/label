@@ -204,7 +204,7 @@ const composerContext = (
   </>
 )
 const newTokenAction = (
-  <Button size="sm" variant="ghost" onClick={fn()}>
+  <Button size="sm" variant="flat" onClick={fn()}>
     <Plus aria-hidden />
     New token
   </Button>
@@ -403,7 +403,6 @@ function ConnectionsView({ signing: initialSigning = false }: { signing?: boolea
           className="mt-2"
           layout="table"
           title="MCP clients"
-          action={newTokenAction}
           tokens={clients}
           capabilities={capabilities}
           now={now}
@@ -565,6 +564,7 @@ function AgentPage({ initialTab = "chats", signing = false }: { initialTab?: Age
       inspector={tab === "chats" ? chatInspector : undefined}
       inspectorLabel={tab === "chats" ? "This chat" : undefined}
       status="Agent container running · Claude default"
+      actions={tab === "conn" ? newTokenAction : undefined}
     >
       {tab === "chats" ? <Chats /> : tab === "conn" ? <ConnectionsView signing={signing} /> : <SettingsView />}
     </PageShell>

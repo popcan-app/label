@@ -4,6 +4,7 @@ import {
   AppIcon,
   appInk,
   Button,
+  Callout,
   Chip,
   CopyButton,
   DataTable,
@@ -13,7 +14,9 @@ import {
   Empty,
   IconButton,
   KeyValueGrid,
+  KpiTile,
   Meter,
+  NeedsYouCard,
   SegmentedControl,
   SegmentedControlItem,
   SourceList,
@@ -21,14 +24,17 @@ import {
   SourceListItem,
   Tag,
   Pill,
+  SectionHeading,
   WalletFace,
   WalletStamps,
+  WidgetCard,
   WidgetChart,
   WidgetCode,
   cn,
   type ActorKind,
   type AppColor,
   type DataTableColumn,
+  type NeedsYouTone,
   type SourceListItemProps,
   type TagProps,
   type WalletTone,
@@ -36,7 +42,6 @@ import {
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
   ArrowLeft,
-  ArrowRight,
   BookOpen,
   Bot,
   Box,
@@ -96,16 +101,6 @@ function AppMark({ app, size = "md" }: { app: AppKey; size?: "sm" | "md" | "lg" 
 }
 
 type Tone = NonNullable<TagProps["tone"]>
-
-const softTone: Record<Tone, string> = {
-  neutral: "bg-muted text-muted-foreground",
-  primary: "bg-primary-soft text-primary",
-  agent: "bg-agent-soft text-agent",
-  ok: "bg-ok-soft text-ok",
-  warn: "bg-warn-soft text-warn",
-  danger: "bg-danger-soft text-danger",
-  outline: "bg-transparent text-muted-foreground inset-ring inset-ring-border",
-}
 
 type CardId = "G" | "E" | "B" | "P"
 
@@ -885,27 +880,7 @@ function Pane({ children, className }: { children: ReactNode; className?: string
 }
 
 function SectionHead({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
-      {children}
-    </div>
-  )
-}
-
-function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("min-w-0 rounded-xl bg-card p-3.5 text-card-foreground shadow-card", className)}>{children}</div>
-  )
-}
-
-function Stat({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
-  return (
-    <Panel className={cn("grid content-start gap-1", className)}>
-      <span className="truncate text-xs text-muted-foreground">{label}</span>
-      {children}
-    </Panel>
-  )
+  return <SectionHeading title={title} action={children} as="h2" variant="title" className="px-0" />
 }
 
 function Source({ by, text }: { by: string; text: string }) {
@@ -948,14 +923,15 @@ function Actions({ children }: { children: ReactNode }) {
   return <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>
 }
 
-const needTone: Record<Tone, string> = {
-  neutral: "[--nt:var(--color-muted-foreground)]",
-  primary: "[--nt:var(--color-primary)]",
-  agent: "[--nt:var(--color-agent)]",
-  ok: "[--nt:var(--color-ok)]",
-  warn: "[--nt:var(--color-warn)]",
-  danger: "[--nt:var(--color-danger)]",
-  outline: "[--nt:var(--color-muted-foreground)]",
+const needIcons = new Map(
+  needs.map((n) => {
+    const Icon = n.icon
+    return [n.id, <Icon key={n.id} />] as const
+  }),
+)
+
+function needTone(tone: Tone): NeedsYouTone {
+  return tone === "outline" ? "neutral" : tone
 }
 
 function NeedsLane({ onOpen }: { onOpen: (kind: Kind, id: string) => void }) {
@@ -974,40 +950,18 @@ function NeedsLane({ onOpen }: { onOpen: (kind: Kind, id: string) => void }) {
         <span className="ms-auto min-w-0 truncate text-label text-muted-foreground">Sorted by what runs out first</span>
       </div>
       <ul className="grid min-w-0 auto-cols-[minmax(10.5rem,1fr)] grid-flow-col gap-2.5 overflow-x-auto px-0.5 pt-0.5 pb-1 [scrollbar-width:none]">
-        {needs.map((n) => {
-          const Icon = n.icon
-          return (
-            <li key={n.id} className="grid min-w-0">
-              <button
-                type="button"
-                onClick={() => onOpen(n.kind, n.id)}
-                className={cn(
-                  "squircle grid min-w-0 grid-rows-[auto_auto_1fr] gap-0.75 rounded-2xl bg-[color-mix(in_oklab,var(--nt)_11%,var(--color-surface))] p-3 text-start text-foreground shadow-raise not-disabled:hover:bg-[color-mix(in_oklab,var(--nt)_16%,var(--color-surface))]",
-                  needTone[n.tone],
-                )}
-              >
-                <span className="flex min-w-0 items-center justify-between gap-2">
-                  <span
-                    aria-hidden
-                    className="squircle grid size-6.5 shrink-0 place-items-center rounded-lg bg-(--nt)/18 text-(--nt) [&_svg]:size-3.5"
-                  >
-                    <Icon />
-                  </span>
-                  <b className="min-w-0 truncate text-[1.375rem] leading-none font-semibold tracking-tight text-[color-mix(in_oklab,var(--nt)_75%,var(--color-foreground))] tabular-nums">
-                    {n.big}
-                  </b>
-                </span>
-                <span className="mt-1.5 truncate text-xs font-medium" dir="auto" title={n.text}>
-                  {n.text}
-                </span>
-                <span className="inline-flex min-w-0 items-center gap-0.5 self-end justify-self-start text-2xs font-semibold text-[color-mix(in_oklab,var(--nt)_80%,var(--color-foreground))] [&_svg]:size-3.5 rtl:[&_svg]:-scale-x-100">
-                  <span className="min-w-0 truncate">{n.action}</span>
-                  <ArrowRight aria-hidden />
-                </span>
-              </button>
-            </li>
-          )
-        })}
+        {needs.map((n) => (
+          <li key={n.id} className="grid min-w-0">
+            <NeedsYouCard
+              tone={needTone(n.tone)}
+              icon={needIcons.get(n.id)}
+              value={n.big}
+              title={n.text}
+              action={n.action}
+              onClick={() => onOpen(n.kind, n.id)}
+            />
+          </li>
+        ))}
       </ul>
     </section>
   )
@@ -1078,11 +1032,7 @@ function CardStack({ selected, onSelect }: { selected: CardId; onSelect: (id: Ca
           </button>
         ))}
       </div>
-      <Panel className="mt-1 grid gap-0.5 p-3 text-2xs text-muted-foreground">
-        <span>All cards</span>
-        <b className="text-xl font-semibold text-foreground tabular-nums">≈ €203</b>
-        <span>in points, cashback and credit</span>
-      </Panel>
+      <KpiTile label="All cards" value="≈ €203" hint="in points, cashback and credit" tone="neutral" className="mt-1" />
     </div>
   )
 }
@@ -1123,7 +1073,7 @@ function OfferArt({ offer, big = false }: { offer: Offer; big?: boolean }) {
       <span
         className={cn(
           "absolute start-2.5 top-2.5 max-w-[80%] truncate rounded-full bg-paper/92 font-bold tracking-tight text-[color-mix(in_oklab,var(--ot),var(--color-paper-foreground)_45%)] tabular-nums",
-          big ? "px-3 py-1 text-[0.9375rem]" : "px-2.25 py-0.75 text-xs",
+          big ? "px-3 py-1 text-title" : "px-2.25 py-0.75 text-xs",
         )}
       >
         {offer.badge}
@@ -1392,12 +1342,9 @@ function CardMain({
             <b className="text-[1.375rem] font-semibold tracking-tight tabular-nums">
               {card.balance} <small className="text-sm font-medium text-muted-foreground">{card.unit}</small>
             </b>
-            <WidgetChart
-              kind="spark"
-              values={card.trend}
-              label="Balance over the last weeks"
-              className="mt-1 h-10 [--wa-ink:var(--color-ok)] [--wa-muted:var(--color-muted-foreground)] [--wa-track:var(--color-muted)]"
-            />
+            <WidgetCard title="Balance over the last weeks" accent="ok" flush hideHeader className="mt-1 rounded-none">
+              <WidgetChart kind="spark" values={card.trend} label="Balance over the last weeks" className="h-10" />
+            </WidgetCard>
           </div>
           {card.tierPct ? (
             <div className="grid min-w-0 gap-0.5 text-sm">
@@ -1563,7 +1510,7 @@ function CodesMain({ selected, onSelect }: { selected: string; onSelect: (code: 
               >
                 <code
                   className={cn(
-                    "min-w-0 flex-1 truncate font-mono text-[0.9375rem] font-medium tracking-wider",
+                    "min-w-0 flex-1 truncate font-mono text-title font-medium tracking-wider",
                     c.st === "used" && "line-through",
                   )}
                   dir="ltr"
@@ -1649,12 +1596,14 @@ function OrderDetail({ order }: { order: Order }) {
         sub={`${apps[order.store].name} · ${order.no} · delivered by ${apps[order.app].name}`}
       />
       <Steps steps={order.steps} step={order.step} />
-      <Stat label={order.locker ? "Waiting for you" : "Arrives"}>
-        <b className="text-lg font-semibold">{order.when}</b>
-        <span className="text-sm text-muted-foreground">{order.whenSub}</span>
-      </Stat>
+      <KpiTile
+        label={order.locker ? "Waiting for you" : "Arrives"}
+        value={order.when}
+        hint={order.whenSub}
+        tone="neutral"
+      />
       {order.locker && (
-        <Panel className="flex min-w-0 flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-wrap items-start gap-4 rounded-xl bg-card p-3.5 text-card-foreground shadow-card">
           <WidgetCode
             kind="qr"
             modules={sampleMatrix(21, 14)}
@@ -1679,7 +1628,7 @@ function OrderDetail({ order }: { order: Order }) {
             <Meter value={3 - order.locker.days} max={3} label="Pick-up window used" tone="warn" />
             <span className="text-xs text-warn">{order.locker.days} days left, then it goes back</span>
           </div>
-        </Panel>
+        </div>
       )}
       <SectionHead title="Items">
         <span className="text-sm tabular-nums">{order.total}</span>
@@ -1789,7 +1738,7 @@ function TicketDetail({ ticket }: { ticket: EventTicket }) {
             {[["Time", ticket.time] as const, ...ticket.fields].map(([k, v]) => (
               <div key={k} className="grid min-w-0">
                 <dt className="truncate text-[0.65625rem] tracking-wide uppercase opacity-75">{k}</dt>
-                <dd className="truncate text-[0.9375rem] font-semibold tabular-nums" title={v}>
+                <dd className="truncate text-title font-semibold tabular-nums" title={v}>
                   {v}
                 </dd>
               </div>
@@ -1825,23 +1774,6 @@ function TicketDetail({ ticket }: { ticket: EventTicket }) {
   )
 }
 
-function Banner({ tone, icon, title, children }: { tone: Tone; icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <div
-      className={cn(
-        "flex min-w-0 items-start gap-3 rounded-xl p-3.5 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
-        softTone[tone],
-      )}
-    >
-      {icon}
-      <div className="grid min-w-0 gap-1 text-foreground">
-        <b className="font-semibold">{title}</b>
-        {children}
-      </div>
-    </div>
-  )
-}
-
 function SubDetail({ sub }: { sub: Subscription }) {
   const charges: readonly Charge[] = sub.trial
     ? [["Trial started", "Nov 22", "€0.00"]]
@@ -1855,41 +1787,40 @@ function SubDetail({ sub }: { sub: Subscription }) {
     <Pane>
       <DetailHead app={sub.app} title={sub.name} sub={sub.used} />
       {sub.trial && (
-        <Banner tone="danger" icon={alertIcon} title={`Free trial ends ${sub.next}`}>
-          <p className="text-sm text-muted-foreground">
-            After that it costs {eur(sub.price)} a month. The agent can cancel it in the app; you approve the last step.
-          </p>
-          <Actions>
-            <Button size="sm" variant="danger" onClick={fn()}>
-              Cancel the trial
-            </Button>
-            <Button size="sm" onClick={fn()}>
-              Keep it
-            </Button>
-          </Actions>
-        </Banner>
+        <Callout
+          tone="danger"
+          icon={alertIcon}
+          title={`Free trial ends ${sub.next}`}
+          actions={
+            <>
+              <Button size="sm" variant="danger" onClick={fn()}>
+                Cancel the trial
+              </Button>
+              <Button size="sm" onClick={fn()}>
+                Keep it
+              </Button>
+            </>
+          }
+        >
+          After that it costs {eur(sub.price)} a month. The agent can cancel it in the app; you approve the last step.
+        </Callout>
       )}
       {sub.idle && (
-        <Banner tone="neutral" icon={clockIcon} title={`Not used for ${sub.idle} days`}>
-          <p className="text-sm text-muted-foreground">That's {eur(sub.price * 1.4)} spent since you last opened it.</p>
-        </Banner>
+        <Callout tone="neutral" icon={clockIcon} title={`Not used for ${sub.idle} days`}>
+          That's {eur(sub.price * 1.4)} spent since you last opened it.
+        </Callout>
       )}
       <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(11rem,100%),1fr))] gap-3">
-        <Stat label="Price">
-          <b className="text-lg font-semibold tabular-nums">{eur(sub.price)}</b>
-          <span className="text-xs text-muted-foreground">a {sub.per}</span>
-        </Stat>
-        <Stat label="Next charge">
-          <b className="truncate font-semibold">{sub.next}</b>
-          <span className="text-xs text-muted-foreground tabular-nums">in {sub.left} days</span>
+        <KpiTile label="Price" value={eur(sub.price)} hint={`a ${sub.per}`} tone="neutral" />
+        <KpiTile label="Next charge" value={sub.next} hint={`in ${sub.left} days`} tone="neutral">
           <Meter value={cycle - Math.min(cycle, sub.left)} max={cycle} label="Billing period passed" className="mt-1" />
-        </Stat>
-        <Stat label="This year">
-          <b className="text-lg font-semibold tabular-nums">
-            {eur(sub.per === "year" ? sub.price : sub.trial ? 0 : sub.price * 11)}
-          </b>
-          <span className="text-xs text-muted-foreground">{sub.trial ? "nothing yet" : "11 charges"}</span>
-        </Stat>
+        </KpiTile>
+        <KpiTile
+          label="This year"
+          value={eur(sub.per === "year" ? sub.price : sub.trial ? 0 : sub.price * 11)}
+          hint={sub.trial ? "nothing yet" : "11 charges"}
+          tone="neutral"
+        />
       </div>
       <SectionHead title="Charges" />
       <DataTable label="Charges" layout="table" rows={charges} getRowId={(r) => r[1]} columns={chargeColumns} />
@@ -1952,8 +1883,12 @@ function ReceiptDetail({ receipt }: { receipt: StoreReceipt }) {
       </div>
       <div className="grid min-w-0 content-start gap-3">
         {receipt.ret && (
-          <Stat label="Return window">
-            <b className="text-lg font-semibold tabular-nums">{receipt.ret[0]} days left</b>
+          <KpiTile
+            label="Return window"
+            value={`${receipt.ret[0]} days left`}
+            hint={`of ${receipt.ret[1]} days`}
+            tone={receipt.ret[0] < 10 ? "warn" : "ok"}
+          >
             <Meter
               value={receipt.ret[0]}
               max={receipt.ret[1]}
@@ -1961,15 +1896,9 @@ function ReceiptDetail({ receipt }: { receipt: StoreReceipt }) {
               tone={receipt.ret[0] < 10 ? "warn" : "ok"}
               className="mt-1"
             />
-            <span className="text-xs text-muted-foreground">of {receipt.ret[1]} days</span>
-          </Stat>
+          </KpiTile>
         )}
-        {receipt.warranty && (
-          <Stat label="Warranty">
-            <b className="font-semibold">2 years</b>
-            <span className="text-xs text-muted-foreground">{receipt.warranty}</span>
-          </Stat>
-        )}
+        {receipt.warranty && <KpiTile label="Warranty" value="2 years" hint={receipt.warranty} tone="neutral" />}
         <Actions>
           {receipt.ret && (
             <Button variant="primary" onClick={fn()}>

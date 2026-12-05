@@ -1,5 +1,6 @@
 import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
 import { MapPin } from "lucide-react"
+import { useState, type ComponentProps } from "react"
 import { Tag } from "./tag"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
@@ -73,6 +74,43 @@ export const Rows: Story = {
         <RadioGroupItem value="long" label={text.long} description={text.unbroken} />
       </RadioGroup>
     </div>
+  ),
+}
+
+const longBadge = <Tag size="sm">{text.long}</Tag>
+const preferredBadge = (
+  <Tag tone="primary" size="sm">
+    Preferred
+  </Tag>
+)
+
+function PreferredRows(props: ComponentProps<typeof RadioGroup>) {
+  const [value, setValue] = useState("north")
+  const end = (id: string) => (value === id ? preferredBadge : undefined)
+  return (
+    <div className="w-80 overflow-hidden rounded-xl bg-surface">
+      <RadioGroup {...props} value={value} onValueChange={setValue} variant="row">
+        <RadioGroupItem value="north" icon={pin} label="North Station locker" description="0.4 km" end={end("north")} />
+        <RadioGroupItem value="mall" icon={pin} label="Riverside Mall" description="1.2 km" end={end("mall")} />
+        <RadioGroupItem value="long" label={text.long} description={text.unbroken} end={end("long")} />
+      </RadioGroup>
+    </div>
+  )
+}
+
+export const RowsWithEnd: Story = {
+  args: { "aria-label": "Preferred pickup point" },
+  render: ({ defaultValue: _defaultValue, ...args }) => <PreferredRows {...args} />,
+}
+
+export const CardsWithEnd: Story = {
+  args: { "aria-label": "DNS resolver", defaultValue: "filter" },
+  render: (args) => (
+    <RadioGroup {...args} variant="card">
+      <RadioGroupItem value="system" label="System" description="dns.example.net" />
+      <RadioGroupItem value="filter" label="Filtered" description="filter.example.org" end={preferredBadge} />
+      <RadioGroupItem value="long" label={text.long} description={text.unbroken} end={longBadge} />
+    </RadioGroup>
   ),
 }
 

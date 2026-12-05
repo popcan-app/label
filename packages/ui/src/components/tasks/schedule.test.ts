@@ -101,13 +101,64 @@ describe("validateSchedule", () => {
     [{ kind: "weekly", days: [7, -1, 2.5], at: Number.POSITIVE_INFINITY }, ["at", "days"]],
     [{ kind: "cron", expression: "0 9 * * *" }, []],
     [{ kind: "cron", expression: "nope" }, ["expression"]],
+    [{ kind: "interval", every: 2, unit: "hours", window: { from: 480, to: 1200, days: [1, 2] } }, []],
+    [{ kind: "interval", every: 2, unit: "hours", window: { from: 1200, to: 480, days: [1] } }, ["window"]],
+    [{ kind: "interval", every: 2, unit: "hours", window: { from: 480, to: 480, days: [] } }, ["window", "windowDays"]],
+    [
+      { kind: "interval", every: 0, unit: "hours", window: { from: Number.NaN, to: 1440, days: [9] } },
+      ["every", "window", "windowDays"],
+    ],
+    [{ kind: "event", event: "apk-installed" }, []],
+    [{ kind: "event", event: "" }, ["event"]],
+    [{ kind: "event", event: "x".repeat(65) }, ["event"]],
+    [{ kind: "event", event: "apk\u202einstalled" }, ["event"]],
   ]
   test.each(cases)("%p", (schedule, fields) => {
     expect(validateSchedule(schedule).map((error) => error.field)).toEqual(fields as never)
   })
 })
 
+describe("validateSchedule with a list of events", () => {
+  test("rejects an event that is not on the list", () => {
+    expect(validateSchedule({ kind: "event", event: "apk-installed" }, ["apk-installed"])).toEqual([])
+    expect(validateSchedule({ kind: "event", event: "boot" }, ["apk-installed"])).toEqual([
+      { field: "event", code: "event" },
+    ])
+    expect(validateSchedule({ kind: "event", event: "boot" }, [])).toHaveLength(1)
+  })
+})
+
 describe("nextRuns", () => {
+  test("an interval window runs between its times on its days", () => {
+    const schedule: Schedule = {
+      kind: "interval",
+      every: 4,
+      unit: "hours",
+      window: { from: 480, to: 1200, days: [5, 1] },
+    }
+    expect(iso(nextRuns(schedule, now, 0, 5))).toEqual([
+      "2026-12-04T16:00:00.000Z",
+      "2026-12-04T20:00:00.000Z",
+      "2026-12-07T08:00:00.000Z",
+      "2026-12-07T12:00:00.000Z",
+      "2026-12-07T16:00:00.000Z",
+    ])
+  })
+
+  test("a window that fits no step still runs at its start", () => {
+    const schedule: Schedule = {
+      kind: "interval",
+      every: 90,
+      unit: "minutes",
+      window: { from: 600, to: 650, days: [6] },
+    }
+    expect(iso(nextRuns(schedule, now, 0, 2))).toEqual(["2026-12-05T10:00:00.000Z", "2026-12-12T10:00:00.000Z"])
+  })
+
+  test("events have no planned runs", () => {
+    expect(nextRuns({ kind: "event", event: "apk-installed" }, now, 0, 5)).toEqual([])
+  })
+
   test("daily in UTC, after now", () => {
     expect(iso(nextRuns({ kind: "daily", at: 8 * 60 }, now, 0, 2))).toEqual([
       "2026-12-05T08:00:00.000Z",
@@ -221,6 +272,30 @@ describe("convertSchedule and toCron", () => {
     expect(convertSchedule({ kind: "daily", at: 30 }, "cron")).toEqual({ kind: "cron", expression: "30 0 * * *" })
   })
 
+  test("converts to and from events", () => {
+    expect(convertSchedule({ kind: "daily", at: 30 }, "event", "boot")).toEqual({ kind: "event", event: "boot" })
+    expect(convertSchedule({ kind: "daily", at: 30 }, "event")).toEqual({ kind: "event", event: "" })
+    expect(convertSchedule({ kind: "event", event: "boot" }, "daily")).toEqual({ kind: "daily", at: 540 })
+  })
+
+  test("turns interval windows into cron", () => {
+    const days = [1, 2, 3, 4, 5]
+    expect(toCron({ kind: "interval", every: 2, unit: "hours", window: { from: 480, to: 1200, days } })).toBe(
+      "0 8-20/2 * * 1,2,3,4,5",
+    )
+    expect(
+      toCron({
+        kind: "interval",
+        every: 15,
+        unit: "minutes",
+        window: { from: 495, to: 1020, days: [0, 1, 2, 3, 4, 5, 6] },
+      }),
+    ).toBe("15-59/15 8-17 * * *")
+    expect(toCron({ kind: "interval", every: 2, unit: "hours", window: { from: 900, to: 60, days } })).toBe(
+      "0 */2 * * *",
+    )
+  })
+
   test("cron output always validates", () => {
     const schedules: Schedule[] = [
       { kind: "interval", every: 90, unit: "minutes" },
@@ -228,6 +303,10 @@ describe("convertSchedule and toCron", () => {
       { kind: "interval", every: 0, unit: "hours" },
       { kind: "daily", at: Number.NaN },
       { kind: "weekly", days: [], at: 10 },
+      { kind: "event", event: "boot" },
+      { kind: "interval", every: 90, unit: "minutes", window: { from: 75, to: 1439, days: [3] } },
+      { kind: "interval", every: 24, unit: "hours", window: { from: 0, to: 1439, days: [3] } },
+      { kind: "interval", every: 59, unit: "minutes", window: { from: 59, to: 1439, days: [0, 6] } },
     ]
     for (const schedule of schedules) expect(validateCron(toCron(schedule)).ok).toBe(true)
   })

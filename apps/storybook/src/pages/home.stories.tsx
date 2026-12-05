@@ -2,18 +2,18 @@ import { sampleBars, sampleMatrix } from "@popcan/storybook-kit"
 import {
   Button,
   CountBadge,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
   Empty,
   EventCard,
   IconButton,
   Meter,
+  MoreMenu,
+  NeedsYouItem,
+  SectionHeading,
   StatusDot,
   Tag,
   WalletFace,
@@ -49,7 +49,6 @@ import {
   Check,
   ChevronRight,
   Code,
-  Ellipsis,
   Globe,
   HardDriveDownload,
   KeyRound,
@@ -323,46 +322,39 @@ function WidgetMenu({
 }) {
   const tones = (Object.keys(toneLabels) as WidgetTone[]).filter((t) => t !== "solid" || solidAccents.has(spec.accent))
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <IconButton label={`Menu for ${spec.title}`} size="sm">
-          <Ellipsis />
-        </IconButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Size</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={look.size} onValueChange={(v) => onLook({ ...look, size: v as WidgetSize })}>
-          {(Object.keys(sizeLabels) as WidgetSize[]).map((s) => (
-            <DropdownMenuRadioItem key={s} value={s}>
-              {sizeLabels[s]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Look</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={look.tone} onValueChange={(v) => onLook({ ...look, tone: v as WidgetTone })}>
-          {tones.map((t) => (
-            <DropdownMenuRadioItem key={t} value={t}>
-              {toneLabels[t]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={fn()}>
-          <Bot aria-hidden />
-          Ask the agent to change it
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>
-          <Code aria-hidden />
-          Open the skill
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem tone="danger" onSelect={onRemove}>
-          <Trash2 aria-hidden />
-          Remove
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <MoreMenu label={`Menu for ${spec.title}`} variant="quiet">
+      <DropdownMenuLabel>Size</DropdownMenuLabel>
+      <DropdownMenuRadioGroup value={look.size} onValueChange={(v) => onLook({ ...look, size: v as WidgetSize })}>
+        {(Object.keys(sizeLabels) as WidgetSize[]).map((s) => (
+          <DropdownMenuRadioItem key={s} value={s}>
+            {sizeLabels[s]}
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel>Look</DropdownMenuLabel>
+      <DropdownMenuRadioGroup value={look.tone} onValueChange={(v) => onLook({ ...look, tone: v as WidgetTone })}>
+        {tones.map((t) => (
+          <DropdownMenuRadioItem key={t} value={t}>
+            {toneLabels[t]}
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={fn()}>
+        <Bot aria-hidden />
+        Ask the agent to change it
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={fn()}>
+        <Code aria-hidden />
+        Open the skill
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem tone="danger" onSelect={onRemove}>
+        <Trash2 aria-hidden />
+        Remove
+      </DropdownMenuItem>
+    </MoreMenu>
   )
 }
 
@@ -450,7 +442,7 @@ const needs = [
   {
     id: "n1",
     icon: <ShieldCheck />,
-    tone: "text-agent inset-ring-agent/25",
+    tone: "agent" as const,
     title: "Allow a payment step?",
     from: "Built-in agent",
     time: "14:12",
@@ -458,7 +450,7 @@ const needs = [
   {
     id: "n2",
     icon: <KeyRound />,
-    tone: "text-primary inset-ring-primary/25",
+    tone: "primary" as const,
     title: "Which coupon code should I use?",
     from: "Claude via MCP",
     time: "14:03",
@@ -466,7 +458,7 @@ const needs = [
   {
     id: "n3",
     icon: <MessageCircle />,
-    tone: "text-ok inset-ring-ok/25",
+    tone: "ok" as const,
     title: "Mira: Are we still on for dinner tonight?",
     from: "Chatterly",
     time: "14:05",
@@ -533,17 +525,8 @@ const today: CalendarEvent[] = [
   { id: "h2", title: "Dinner at Café Example", start: at(19), end: at(21), tone: "ok" },
 ]
 
-function SectionTitle({ id, children, side }: { id?: string; children: ReactNode; side?: ReactNode }) {
-  return (
-    <div className="flex min-h-6 min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-      <h2 id={id} className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">
-        {children}
-      </h2>
-      {side && (
-        <span className="flex min-w-0 items-center gap-2 text-label font-medium text-muted-foreground">{side}</span>
-      )}
-    </div>
-  )
+function SectionTitle({ id, children, side }: { id?: string; children: string; side?: ReactNode }) {
+  return <SectionHeading title={children} action={side} as="h2" headingId={id} className="min-h-6 px-0" />
 }
 
 function SummaryRow() {
@@ -595,25 +578,7 @@ function NeedsYou() {
       <ul className="-mx-1.5 mt-1 grid min-w-0 gap-1">
         {needs.map((n) => (
           <li key={n.id} className="min-w-0">
-            <button
-              type="button"
-              onClick={fn()}
-              className="squircle grid min-h-12 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-2xl p-1.5 text-start not-disabled:hover:bg-surface/60"
-            >
-              <span
-                aria-hidden
-                className={`squircle grid size-7.5 place-items-center rounded-lg bg-surface inset-ring-[0.5px] [&_svg]:size-3.5 ${n.tone}`}
-              >
-                {n.icon}
-              </span>
-              <span className="grid min-w-0 leading-tight">
-                <span className="truncate text-body font-medium" dir="auto" title={n.title}>
-                  {n.title}
-                </span>
-                <span className="truncate text-label text-muted-foreground">{n.from}</span>
-              </span>
-              <span className="self-start pt-1 text-2xs text-muted-foreground tabular-nums">{n.time}</span>
-            </button>
+            <NeedsYouItem tone={n.tone} icon={n.icon} title={n.title} from={n.from} time={n.time} onClick={fn()} />
           </li>
         ))}
       </ul>

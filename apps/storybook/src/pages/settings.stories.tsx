@@ -12,15 +12,12 @@ import {
   SettingsAction,
   SettingsIcon,
   SettingsNote,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
   SegmentedControl,
   SegmentedControlItem,
   SettingsGroup,
   SettingsLayout,
   SettingsRow,
+  SettingsSelect,
   Slider,
   Switch,
   Tag,
@@ -215,21 +212,6 @@ const store = [
 ] as const
 const storageTotal = store.reduce((sum, part) => sum + part.gb, 0)
 
-function Pick({ label, value, options }: { label: string; value: string; options: readonly string[] }) {
-  return (
-    <Select defaultValue={value} onValueChange={fn()}>
-      <SelectTrigger aria-label={label} className="w-auto max-w-55" />
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option} value={option}>
-            {option}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
-
 function Seg({ label, value, options }: { label: string; value: string; options: readonly [string, string][] }) {
   return (
     <SegmentedControl aria-label={label} defaultValue={value} onValueChange={fn()}>
@@ -332,13 +314,19 @@ function General() {
       </SettingsGroup>
       <SettingsGroup title="Region">
         <SettingsRow label="Language">
-          <Pick label="Language" value="English" options={["English", "Deutsch", "Español", "Français", "Русский"]} />
+          <SettingsSelect
+            label="Language"
+            defaultValue="English"
+            options={["English", "Deutsch", "Español", "Français", "Русский"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Time zone" description="Tasks and calendars use it">
-          <Pick
+          <SettingsSelect
             label="Time zone"
-            value="Europe/Berlin"
+            defaultValue="Europe/Berlin"
             options={["Europe/Berlin", "Europe/London", "America/New_York", "Asia/Tokyo"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Week starts on">
@@ -364,7 +352,12 @@ function General() {
       </SettingsGroup>
       <SettingsGroup title="Behaviour">
         <SettingsRow label="Open on start">
-          <Pick label="Open on start" value="Overview" options={["Overview", "Devices", "Inbox", "Last page"]} />
+          <SettingsSelect
+            label="Open on start"
+            defaultValue="Overview"
+            options={["Overview", "Devices", "Inbox", "Last page"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Keyboard shortcuts" description="Press ? anywhere to see them">
           <Toggle label="Keyboard shortcuts" on />
@@ -522,7 +515,12 @@ function Security() {
       </SettingsGroup>
       <SettingsGroup title="Sessions">
         <SettingsRow label="Stay signed in for">
-          <Pick label="Stay signed in for" value="30 days" options={["1 day", "7 days", "30 days", "90 days"]} />
+          <SettingsSelect
+            label="Stay signed in for"
+            defaultValue="30 days"
+            options={["1 day", "7 days", "30 days", "90 days"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow
           label="Ask for a passkey before risky steps"
@@ -571,7 +569,12 @@ function Access() {
       </SettingsGroup>
       <SettingsGroup title="Limits">
         <SettingsRow label="Token lifetime" description="Longest a new token may live">
-          <Pick label="Token lifetime" value="30 days" options={["7 days", "30 days", "90 days"]} />
+          <SettingsSelect
+            label="Token lifetime"
+            defaultValue="30 days"
+            options={["7 days", "30 days", "90 days"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Requests per minute" description="Per client">
           <Input
@@ -640,7 +643,12 @@ function Nodes() {
       </SettingsGroup>
       <SettingsGroup title="Placement">
         <SettingsRow label="New devices go to">
-          <Pick label="New devices go to" value="Least busy" options={["Least busy", "Primary", "Ask every time"]} />
+          <SettingsSelect
+            label="New devices go to"
+            defaultValue="Least busy"
+            options={["Least busy", "Primary", "Ask every time"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Move devices when a node is full">
           <Toggle label="Move devices when a node is full" on={false} />
@@ -730,16 +738,27 @@ function Notify() {
       </SettingsGroup>
       <SettingsGroup title="What reaches you">
         <SettingsRow label="Agent needs approval">
-          <Pick label="Agent needs approval" value="Push and Inbox" options={["Push and Inbox", "Inbox only"]} />
+          <SettingsSelect
+            label="Agent needs approval"
+            defaultValue="Push and Inbox"
+            options={["Push and Inbox", "Inbox only"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="App notifications from devices">
-          <Pick label="App notifications" value="Inbox only" options={["Push and Inbox", "Inbox only", "Off"]} />
+          <SettingsSelect
+            label="App notifications"
+            defaultValue="Inbox only"
+            options={["Push and Inbox", "Inbox only", "Off"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Failed tasks and backups">
-          <Pick
+          <SettingsSelect
             label="Failed tasks and backups"
-            value="Push and Inbox"
+            defaultValue="Push and Inbox"
             options={["Push and Inbox", "Inbox only", "Daily digest"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Achievements">
@@ -799,28 +818,54 @@ function Storage() {
       <StorageBar />
       <SettingsGroup title="Keep">
         <SettingsRow label="Session recordings">
-          <Pick label="Session recordings" value="14 days" options={["3 days", "14 days", "30 days", "Forever"]} />
+          <SettingsSelect
+            label="Session recordings"
+            defaultValue="14 days"
+            options={["3 days", "14 days", "30 days", "Forever"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Captured traffic" description="Request and response bodies">
-          <Pick label="Captured traffic" value="3 days" options={["1 day", "3 days", "7 days"]} />
+          <SettingsSelect
+            label="Captured traffic"
+            defaultValue="3 days"
+            options={["1 day", "3 days", "7 days"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Logcat">
-          <Pick label="Logcat" value="7 days" options={["1 day", "7 days", "30 days"]} />
+          <SettingsSelect
+            label="Logcat"
+            defaultValue="7 days"
+            options={["1 day", "7 days", "30 days"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Skill artifacts" description="Agents read them to fix failing skills">
-          <Pick
+          <SettingsSelect
             label="Skill artifacts"
-            value="Last 20 runs"
+            defaultValue="Last 20 runs"
             options={["Last 5 runs", "Last 20 runs", "Last 100 runs"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Task run history">
-          <Pick label="Task run history" value="90 days" options={["30 days", "90 days", "1 year"]} />
+          <SettingsSelect
+            label="Task run history"
+            defaultValue="90 days"
+            options={["30 days", "90 days", "1 year"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup title="Clean up">
         <SettingsRow label="When a disk passes" description="Oldest recordings go first">
-          <Pick label="Cleanup threshold" value="85%" options={["75%", "85%", "95%"]} />
+          <SettingsSelect
+            label="Cleanup threshold"
+            defaultValue="85%"
+            options={["75%", "85%", "95%"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Free space now" description="About 38 GB can go">
           <Button size="sm" onClick={fn()}>
@@ -867,10 +912,11 @@ function Privacy() {
       </SettingsGroup>
       <SettingsGroup title="Agents and content">
         <SettingsRow label="Agents may read screen text of">
-          <Pick
+          <SettingsSelect
             label="Agents may read screen text"
-            value="Bound apps only"
+            defaultValue="Bound apps only"
             options={["Bound apps only", "All apps", "No apps"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
         <SettingsRow label="Blur sensitive fields in recordings">

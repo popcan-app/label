@@ -283,7 +283,7 @@ function Detail({
           <AppIcon name={note.sender} color={note.color} size="md" />
         )}
         <div className="grid min-w-0 flex-1">
-          <h2 dir="auto" className="text-[0.9375rem] font-semibold tracking-tight [overflow-wrap:anywhere]">
+          <h2 dir="auto" className="text-title font-semibold tracking-tight [overflow-wrap:anywhere]">
             {note.title}
           </h2>
           <p dir="auto" className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">

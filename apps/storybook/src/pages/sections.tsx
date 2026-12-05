@@ -74,7 +74,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     label: "Phones",
     sections: [
       { id: "devices", label: "Devices", icon: Smartphone, count: 3, countLabel: "3 devices" },
-      { id: "apps", label: "Apps", icon: Box, count: 2, countLabel: "2 updates" },
+      { id: "apps", label: "Apps", icon: Box, count: 5, countLabel: "5 updates" },
       { id: "files", label: "Files", icon: Folder },
       { id: "network", label: "Internet", icon: Globe },
       { id: "backups", label: "Backups", icon: HardDriveDownload, count: 11, countLabel: "11 backups" },
@@ -99,8 +99,8 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
   {
     label: "Your data",
     sections: [
-      { id: "wallet", label: "Wallet", icon: CreditCard, count: 2, countLabel: "2 need you", countAgent: true },
-      { id: "vault", label: "Stash", icon: KeyRound, count: 12, countLabel: "12 entries" },
+      { id: "wallet", label: "Wallet", icon: CreditCard, count: 5, countLabel: "5 need action", countAgent: true },
+      { id: "vault", label: "Stash", icon: KeyRound, count: 10, countLabel: "10 entries" },
       { id: "data", label: "Apps data", icon: Database },
       { id: "agentdata", label: "Agent data", icon: Box },
     ],
@@ -110,7 +110,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     sections: [
       { id: "agent", label: "Agent", icon: Bot, live: true },
       { id: "tasks", label: "Tasks", icon: ListChecks, count: 5, countLabel: "5 on", live: true },
-      { id: "skills", label: "Skills", icon: Code, count: 14, countLabel: "14 skills" },
+      { id: "skills", label: "Skills", icon: Code, count: 10, countLabel: "10 skills" },
       { id: "usage", label: "Usage", icon: Zap },
     ],
   },

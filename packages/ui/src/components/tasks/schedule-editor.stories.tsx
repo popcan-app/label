@@ -41,6 +41,36 @@ export const CronNeverRuns: Story = { args: { defaultValue: { kind: "cron", expr
 
 export const IntervalInvalid: Story = { args: { defaultValue: { kind: "interval", every: 0, unit: "minutes" } } }
 
+export const IntervalWindow: Story = {
+  args: {
+    defaultValue: {
+      kind: "interval",
+      every: 2,
+      unit: "hours",
+      window: { from: 8 * 60, to: 20 * 60, days: [1, 2, 3, 4, 5] },
+    },
+  },
+}
+
+export const IntervalWindowInvalid: Story = {
+  args: {
+    defaultValue: { kind: "interval", every: 30, unit: "minutes", window: { from: 20 * 60, to: 8 * 60, days: [] } },
+  },
+}
+
+const events = [
+  { id: "apk-installed", label: "A new APK is installed" },
+  { id: "device-boot", label: "A device boots" },
+  { id: "parcel", label: "A parcel arrives" },
+  { id: "long", label: "A message from an unknown number that mentions a one-time code arrives on any line" },
+]
+
+export const OnEvent: Story = { args: { events, defaultValue: { kind: "event", event: "apk-installed" } } }
+
+export const OnEventUnpicked: Story = { args: { events, defaultValue: { kind: "event", event: "" } } }
+
+export const OnEventNoEvents: Story = { args: { events: [], defaultValue: { kind: "event", event: "apk-installed" } } }
+
 export const Disabled: Story = { args: { disabled: true } }
 
 export const SundayFirst: Story = {

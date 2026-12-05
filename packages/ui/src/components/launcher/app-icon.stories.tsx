@@ -1,7 +1,7 @@
 import { LookGrid, Narrow, Row, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { AppIcon } from "./app-icon"
-import { appTones } from "./tint"
+import { appColors, appTones } from "./tint"
 
 const meta = {
   title: "Components/Launcher/AppIcon",
@@ -9,6 +9,7 @@ const meta = {
   args: { name: "Greenleaf Market", size: "lg" },
   argTypes: {
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
+    color: { control: "select", options: appColors },
     tone: { control: "select", options: appTones },
   },
 } satisfies Meta<typeof AppIcon>
@@ -41,6 +42,16 @@ export const Tints: Story = {
     <Row>
       {names.map((name) => (
         <AppIcon key={name} name={name} size="lg" label={name} />
+      ))}
+    </Row>
+  ),
+}
+
+export const AllColours: Story = {
+  render: () => (
+    <Row>
+      {appColors.map((color) => (
+        <AppIcon key={color} name={color} color={color} size="lg" label={color} />
       ))}
     </Row>
   ),

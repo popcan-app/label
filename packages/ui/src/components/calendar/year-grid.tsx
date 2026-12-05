@@ -18,7 +18,7 @@ import type { CalendarTimeProps } from "./event-card"
 
 const defaultCount = (count: number) => (count === 1 ? "1 event" : `${count} events`)
 
-const density = ["", "bg-primary/12", "bg-primary/22", "bg-primary/32", "bg-primary/45"] as const
+const density = ["", "bg-primary/14", "bg-primary/28", "bg-primary/42", "bg-primary/56"] as const
 
 export interface YearGridProps
   extends Omit<ComponentProps<"div">, "children">, Pick<CalendarTimeProps, "now" | "timeZone"> {
@@ -102,7 +102,6 @@ function YearGrid({
                       className={cn(
                         "grid aspect-square place-items-center rounded-xs text-muted-foreground",
                         density[level],
-                        level > 0 && "font-semibold text-foreground",
                         isToday && "bg-primary font-semibold text-primary-foreground",
                       )}
                     >
@@ -114,7 +113,7 @@ function YearGrid({
             </>
           )
           const cardClass =
-            "grid min-w-0 content-start gap-1.5 rounded-xl bg-surface p-2.5 text-start shadow-raise outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            "squircle grid min-w-0 content-start gap-1.5 rounded-xl border border-border bg-surface p-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
           return onMonthSelect ? (
             <button
               key={month}

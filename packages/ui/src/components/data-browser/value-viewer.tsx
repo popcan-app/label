@@ -8,6 +8,7 @@ import {
   cellLimits,
   hexDump,
   isBlob,
+  jsonTokens,
   makeTimeFormatter,
   prettyJson,
   stripBidi,
@@ -15,6 +16,7 @@ import {
   type BlobValue,
   type CellValue,
   type DataColumn,
+  type JsonTokenKind,
 } from "./cells"
 
 export interface ValueViewerLabels {
@@ -44,9 +46,38 @@ export interface ValueViewerProps extends Omit<ComponentProps<"div">, "children"
   value?: CellValue
   timeZone?: string
   actions?: ReactNode
+  blobPreview?: ReactNode
   maxChars?: number
   maxBytes?: number
   labels?: Partial<ValueViewerLabels>
+}
+
+const tokenTones: Record<JsonTokenKind, string> = {
+  key: "font-medium text-foreground",
+  string: "text-ok",
+  number: "text-agent",
+  literal: "text-primary",
+  plain: "",
+}
+
+const codeClass =
+  "max-h-80 min-w-0 overflow-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-[1.55] whitespace-pre [scrollbar-width:thin]"
+
+function JsonCode({ text }: { text: string }) {
+  const tokens = useMemo(() => jsonTokens(text), [text])
+  return (
+    <pre data-slot="value-viewer-json" dir="ltr" className={codeClass}>
+      {tokens.map((token) =>
+        token.kind === "plain" ? (
+          token.text
+        ) : (
+          <span key={token.start} data-token={token.kind} className={tokenTones[token.kind]}>
+            {token.text}
+          </span>
+        ),
+      )}
+    </pre>
+  )
 }
 
 const count = (value: number) => new Intl.NumberFormat("en-US").format(value)
@@ -58,10 +89,8 @@ function Note({ children }: { children: ReactNode }) {
 function Header({ type, meta, actions }: { type: string; meta?: ReactNode; actions?: ReactNode }) {
   return (
     <div data-slot="value-viewer-header" className="flex min-w-0 flex-wrap items-center gap-2">
-      <Tag size="sm" className="font-mono">
-        {type}
-      </Tag>
-      {meta && <span className="min-w-0 truncate text-xs text-muted-foreground tabular-nums">{meta}</span>}
+      <Tag mono>{type}</Tag>
+      {meta && <span className="min-w-0 truncate text-sm text-muted-foreground tabular-nums">{meta}</span>}
       {actions && <span className="ms-auto flex shrink-0 items-center gap-1">{actions}</span>}
     </div>
   )
@@ -75,7 +104,7 @@ function RevealedText({ text, maxChars, labels }: { text: string; maxChars: numb
       <p
         data-slot="value-viewer-text"
         dir="auto"
-        className="min-w-0 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]"
+        className="min-w-0 text-sm leading-normal whitespace-pre-wrap [overflow-wrap:anywhere]"
       >
         {lines.map((line, index) => {
           const number = index + 1
@@ -104,15 +133,40 @@ function RevealedText({ text, maxChars, labels }: { text: string; maxChars: numb
   )
 }
 
-function BlobBody({ blob, maxBytes, labels }: { blob: BlobValue; maxBytes: number; labels: ValueViewerLabels }) {
+function BlobBody({
+  blob,
+  preview,
+  maxBytes,
+  labels,
+}: {
+  blob: BlobValue
+  preview?: ReactNode
+  maxBytes: number
+  labels: ValueViewerLabels
+}) {
   const dump = useMemo(() => (blob.bytes ? hexDump(blob.bytes, { maxBytes }) : null), [blob.bytes, maxBytes])
-  if (!dump || dump.rows.length === 0) return <Note>{labels.noPreview}</Note>
+  const frame = preview ? (
+    <div
+      data-slot="value-viewer-blob-preview"
+      className="grid min-w-0 place-items-center overflow-hidden rounded-lg bg-[image:repeating-conic-gradient(var(--color-muted)_0_25%,var(--color-surface)_0_50%)] bg-size-[14px_14px] p-3"
+    >
+      {preview}
+    </div>
+  ) : null
+  if (!dump || dump.rows.length === 0)
+    return (
+      <>
+        {frame}
+        <Note>{labels.noPreview}</Note>
+      </>
+    )
   return (
     <>
+      {frame}
       <pre
         data-slot="value-viewer-hex"
         dir="ltr"
-        className="min-w-0 overflow-x-auto rounded-md bg-muted p-2 font-mono text-2xs tabular-nums"
+        className="max-h-80 min-w-0 overflow-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-2xs leading-normal tabular-nums"
       >
         {dump.rows.map((row) => (
           <span key={row.offset} className="block whitespace-pre">
@@ -136,6 +190,7 @@ function ValueViewer({
   value = null,
   timeZone = "UTC",
   actions,
+  blobPreview,
   maxChars = cellLimits.text,
   maxBytes = cellLimits.hexBytes,
   labels: labelOverrides,
@@ -166,15 +221,11 @@ function ValueViewer({
   switch (view.kind) {
     case "null":
       header = <Header type={typeName} actions={actions} />
-      body = (
-        <Tag size="sm" className="justify-self-start font-mono italic">
-          NULL
-        </Tag>
-      )
+      body = <span className="py-2 font-mono text-2xs text-muted-foreground italic">NULL</span>
       break
     case "blob":
       header = <Header type="BLOB" meta={[view.size, view.mime].filter(Boolean).join(" · ")} actions={actions} />
-      body = isBlob(value) ? <BlobBody blob={value} maxBytes={maxBytes} labels={labels} /> : null
+      body = isBlob(value) ? <BlobBody blob={value} preview={blobPreview} maxBytes={maxBytes} labels={labels} /> : null
       break
     case "json":
       header = (
@@ -186,13 +237,7 @@ function ValueViewer({
       )
       body = json && (
         <>
-          <pre
-            data-slot="value-viewer-json"
-            dir="ltr"
-            className="min-w-0 overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]"
-          >
-            {stripBidi(json.text)}
-          </pre>
+          <JsonCode text={stripBidi(json.text)} />
           {!json.valid && <Note>{labels.invalidJson}</Note>}
           {json.truncated && typeof value === "string" && (
             <Note>{labels.clippedText(count(json.text.length), count(value.length))}</Note>
@@ -201,14 +246,13 @@ function ValueViewer({
       )
       break
     case "time":
-      header = <Header type={typeName} actions={actions} />
+      header = <Header type={column.timeUnit === "ms" ? "UNIX TIME MS" : "UNIX TIME"} actions={actions} />
       body = (
-        <div data-slot="value-viewer-time" className="grid min-w-0 gap-0.5">
+        <div data-slot="value-viewer-time" className="grid min-w-0 gap-1">
           <span className="truncate font-mono text-sm tabular-nums">{view.raw}</span>
-          <span className="truncate text-sm tabular-nums">
-            {view.text} <span className="text-muted-foreground">{timeZone}</span>
+          <span className="truncate text-sm text-muted-foreground tabular-nums" title={view.iso}>
+            {view.text} {timeZone}
           </span>
-          <span className="truncate font-mono text-xs text-muted-foreground tabular-nums">{view.iso}</span>
         </div>
       )
       break
@@ -222,18 +266,12 @@ function ValueViewer({
       )
       break
     case "text":
-      header = (
-        <Header
-          type={typeName}
-          meta={typeof value === "string" ? `${count(value.length)} chars` : undefined}
-          actions={actions}
-        />
-      )
+      header = <Header type={typeName} actions={actions} />
       body =
         typeof value === "string" && value.length > 0 ? (
           <RevealedText text={value} maxChars={maxChars} labels={labels} />
         ) : (
-          <span className="text-sm text-muted-foreground italic">{labels.emptyString}</span>
+          <span className="font-mono text-2xs text-muted-foreground italic">{labels.emptyString}</span>
         )
       break
   }

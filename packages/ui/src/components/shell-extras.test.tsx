@@ -114,6 +114,17 @@ describe("AppearancePanel", () => {
     expect(markup).toContain(`aria-labelledby="${id}"`)
   })
 
+  test("lookLabel null drops the visible label and names the group from looksLabel", () => {
+    const markup = html(<AppearancePanel look="milk" onLookChange={noop} lookLabel={null} looksLabel="Theme" />)
+    expect(markup).not.toContain("<p id=")
+    expect(markup).toMatch(/role="radiogroup"[^>]*aria-label="Theme"/)
+  })
+
+  test("leaves the glass switch out without its callback", () => {
+    const markup = html(<AppearancePanel look="milk" onLookChange={noop} />)
+    expect(markup).not.toContain('role="switch"')
+  })
+
   test("shows follow system only with its callback", () => {
     const markup = html(
       <AppearancePanel
@@ -129,6 +140,22 @@ describe("AppearancePanel", () => {
     expect(markup).toContain("Match system")
     expect(markup).toMatch(/role="switch" aria-checked="true"/)
     expect(markup).toMatch(/role="switch" aria-checked="false"/)
+  })
+
+  test("following the system checks no look and marks the current one", () => {
+    const markup = html(
+      <AppearancePanel
+        look="ink"
+        onLookChange={noop}
+        glass
+        onGlassChange={noop}
+        followSystem
+        onFollowSystemChange={noop}
+        currentLabel="now"
+      />,
+    )
+    expect(markup).not.toMatch(/role="radio" aria-checked="true"/)
+    expect(markup.match(/ · now/g)?.length).toBe(1)
   })
 
   test("disables every control", () => {

@@ -85,6 +85,33 @@ export const Default: Story = {
   ),
 }
 
+export const Short: Story = {
+  args: { defaultOpen: true },
+  render: (args) => (
+    <DropdownMenu {...args}>
+      <DropdownMenuTrigger asChild>
+        <IconButton label="More for Daily" variant="secondary">
+          <Ellipsis aria-hidden />
+        </IconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={fn()} shortcut="↵">
+          Open
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={fn()}>
+          <Copy aria-hidden />
+          Duplicate
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem tone="danger" onSelect={fn()}>
+          <Trash2 aria-hidden />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+}
+
 export const ManyAndLong: Story = {
   args: { defaultOpen: true },
   render: (args) => (

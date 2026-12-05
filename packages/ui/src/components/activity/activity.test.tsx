@@ -18,6 +18,8 @@ const steps: LiveRunStep[] = Array.from({ length: 6 }, (_, index) => ({
   detail: `tap id=item_${index + 1}`,
 }))
 
+const previewMark = <i data-testid="preview" />
+
 const card = <LiveRunCard skill="Shop: weekly order" agent="Built-in agent" device="Tablet" steps={steps} />
 
 describe("ActivityPanel", () => {
@@ -28,7 +30,8 @@ describe("ActivityPanel", () => {
       </ActivityPanel>,
     )
     expect(markup).toMatch(/<section data-slot="activity-panel" data-state="open" aria-labelledby="[^"]+"/)
-    expect(markup).toContain('aria-expanded="true"')
+    expect(markup).toContain('data-slot="activity-panel-header"')
+    expect(markup).not.toContain("aria-expanded")
     expect(markup).toContain('role="status"')
     expect(markup).toContain("2 live · 1 queued")
     expect(markup).toContain("<p>body</p>")
@@ -41,14 +44,29 @@ describe("ActivityPanel", () => {
     expect(markup).toContain("Nothing running")
   })
 
-  test("a closed panel renders no body", () => {
+  test("a collapsible panel has a toggle and a closed one renders no body", () => {
+    const open = html(
+      <ActivityPanel counts={{ live: 1, queued: 0, scheduled: 0 }} collapsible>
+        <p>body</p>
+      </ActivityPanel>,
+    )
+    expect(open).toContain('aria-expanded="true"')
     const markup = html(
-      <ActivityPanel counts={{ live: 1, queued: 0, scheduled: 0 }} open={false} onOpenChange={noop}>
+      <ActivityPanel counts={{ live: 1, queued: 0, scheduled: 0 }} collapsible open={false} onOpenChange={noop}>
         <p>body</p>
       </ActivityPanel>,
     )
     expect(markup).toContain('aria-expanded="false"')
     expect(markup).not.toContain("<p>body</p>")
+  })
+
+  test("a panel that is not collapsible ignores open", () => {
+    const markup = html(
+      <ActivityPanel counts={{ live: 1, queued: 0, scheduled: 0 }} open={false} onOpenChange={noop}>
+        <p>body</p>
+      </ActivityPanel>,
+    )
+    expect(markup).toContain("<p>body</p>")
   })
 })
 
@@ -79,7 +97,7 @@ describe("LiveRunCard", () => {
         skill="Shop: weekly order"
         agent="Built-in agent"
         device="Tablet"
-        app={{ name: "Notewise" }}
+        app={{ name: "Notewise", icon: <span data-testid="app-icon">N</span> }}
         steps={steps}
         totalSteps={8}
         maxSteps={3}
@@ -98,6 +116,15 @@ describe("LiveRunCard", () => {
     expect(markup).toContain('aria-label="Stop"')
     expect(markup).toContain(">Watch<")
     expect(markup).toContain("<bdi")
+    expect(markup).toContain('data-slot="live-run-card-app"')
+    expect(markup).toContain('data-testid="app-icon"')
+    expect(markup).toContain("Built-in agent</bdi> · <bdi>Tablet")
+    expect(markup).toContain("motion-safe:animate-pulse")
+  })
+
+  test("the earlier-step count is for screen readers only", () => {
+    const markup = html(<LiveRunCard skill="S" agent="A" device="D" steps={steps} maxSteps={2} />)
+    expect(markup).toMatch(/data-slot="live-run-card-earlier" class="sr-only">4 earlier steps</)
   })
 
   test("a finished run has no current step and no stop", () => {
@@ -125,17 +152,40 @@ describe("LiveRunCard", () => {
 })
 
 describe("LiveRunStack", () => {
-  test("collapsed shows one card and a toggle for the rest", () => {
+  test("collapsed stacks the rest behind the first card, inert, with a toggle", () => {
     const markup = html(
-      <LiveRunStack>
+      <LiveRunStack preview={previewMark}>
         {card}
         {card}
         {card}
       </LiveRunStack>,
     )
-    expect(markup.match(/data-slot="live-run-card"/g)?.length).toBe(1)
+    expect(markup).toContain('data-state="closed"')
+    expect(markup.match(/data-slot="live-run-card"/g)?.length).toBe(3)
+    expect(markup.match(/data-behind="true"/g)?.length).toBe(2)
+    expect(markup.match(/inert=""/g)?.length).toBe(2)
     expect(markup).toContain('aria-expanded="false"')
     expect(markup).toContain("2 more working")
+    expect(markup).toContain('data-testid="preview"')
+  })
+
+  test("two runs sit side by side without a toggle unless asked", () => {
+    const two = html(
+      <LiveRunStack>
+        {card}
+        {card}
+      </LiveRunStack>,
+    )
+    expect(two).not.toContain("data-behind")
+    expect(two).not.toContain("live-run-stack-toggle")
+    const stacked = html(
+      <LiveRunStack minStacked={2}>
+        {card}
+        {card}
+      </LiveRunStack>,
+    )
+    expect(stacked).toContain('data-behind="true"')
+    expect(stacked).toContain("1 more working")
   })
 
   test("expanded shows up to maxItems cards", () => {
@@ -147,6 +197,7 @@ describe("LiveRunStack", () => {
       </LiveRunStack>,
     )
     expect(markup.match(/data-slot="live-run-card"/g)?.length).toBe(2)
+    expect(markup).not.toContain("data-behind")
     expect(markup).toContain("1 more not shown")
     expect(markup).toContain('aria-expanded="true"')
   })
@@ -182,7 +233,7 @@ describe("Rows", () => {
     expect(markup).toContain(">—<")
   })
 
-  test("queue rows show their position", () => {
+  test("queue rows show their position and keep the description out of sight", () => {
     const markup = html(
       <ul>
         <QueueRow label="Weekly digest" description="Tablet" position="next" />
@@ -190,6 +241,8 @@ describe("Rows", () => {
     )
     expect(markup).toContain('<li data-slot="queue-row"')
     expect(markup).toContain('data-slot="queue-row-position"')
+    expect(markup).toContain('title="Weekly digest · Tablet"')
+    expect(markup).toContain('<span class="sr-only">, Tablet</span>')
   })
 })
 
@@ -230,6 +283,16 @@ describe("UpdateCard", () => {
     expect(markup).toContain('role="alert"')
     expect(markup).toContain("Not enough space")
     expect(markup).toContain(">Try again<")
+  })
+
+  test("a notice has a subtitle, a dismiss and no toggle", () => {
+    const markup = html(
+      <UpdateCard kind="portal" title="Portal 2.4 is available" subtitle="Smoother streams" onDismiss={noop} />,
+    )
+    expect(markup).toContain("Smoother streams")
+    expect(markup).toContain('aria-label="Dismiss update"')
+    expect(markup).not.toContain("aria-expanded")
+    expect(markup).not.toContain('data-slot="update-card-body"')
   })
 
   test("collapsed hides the body", () => {
@@ -275,7 +338,7 @@ describe("Hostile text", () => {
           <QueueRow label={hostile} description={hostile} position={hostile} />
           <ScheduleRow label={hostile} time={hostile} />
         </ActivitySection>
-        <UpdateCard kind="portal" title={hostile} version={hostile} description={hostile} />
+        <UpdateCard kind="portal" title={hostile} subtitle={hostile} version={hostile} description={hostile} />
         <SupportBanner title={hostile} description={hostile} />
       </ActivityPanel>,
     )

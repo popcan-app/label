@@ -95,35 +95,34 @@ function GitPanel({
       data-slot="git-panel"
       aria-labelledby={titleId}
       aria-busy={busy || undefined}
-      className={cn("grid min-w-0 gap-3", className)}
+      className={cn("grid min-w-0 gap-2.5", className)}
       {...props}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-        <GitBranch aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <h2 id={titleId} dir="auto" className="min-w-0 truncate font-mono text-xs font-semibold" title={branch}>
-          {branch}
+      <div className="grid min-w-0 gap-1.5">
+        <h2 id={titleId} className="mx-1 text-2xs font-semibold text-muted-foreground">
+          {labels.changes}
         </h2>
-        <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">{syncText(ahead, behind)}</span>
-      </div>
-
-      <div className="grid min-w-0 gap-1">
-        <h3 className="text-xs font-semibold text-muted-foreground">
-          {labels.changes} <span className="tabular-nums">({changes.length})</span>
-        </h3>
         {changes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{labels.noChanges}</p>
+          <p className="mx-1 text-sm text-muted-foreground">{labels.noChanges}</p>
         ) : (
-          <ul aria-label={labels.changes} className="grid min-w-0 gap-px rounded-lg bg-surface p-1 shadow-raise">
+          <ul
+            aria-label={labels.changes}
+            className="grid min-w-0 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
+          >
             {shown.map((change) => {
               const content = (
                 <>
-                  <span dir="auto" className="min-w-0 flex-1 truncate text-start font-mono text-xs" title={change.path}>
+                  <span
+                    dir="auto"
+                    className="min-w-0 flex-1 truncate text-start font-mono text-xs text-foreground"
+                    title={change.path}
+                  >
                     {change.path}
                   </span>
                   <GitStatusMark status={change.status} label={statusLabels?.[change.status]} />
                 </>
               )
-              const row = "flex min-h-7 w-full min-w-0 items-center gap-2 rounded-md px-2"
+              const row = "flex min-h-8.5 w-full min-w-0 items-center gap-2.5 px-2.5 py-1"
               return (
                 <li key={change.path} data-slot="git-panel-change" data-status={change.status} className="min-w-0">
                   {onOpenChange ? (
@@ -179,6 +178,14 @@ function GitPanel({
           {pushing ? null : <Upload aria-hidden />}
           <span className="truncate">{labels.push}</span>
         </Button>
+        <span className="ms-auto flex min-w-0 items-center gap-1 text-2xs text-muted-foreground tabular-nums">
+          <GitBranch aria-hidden className="size-3.5 shrink-0" />
+          <span dir="auto" className="min-w-0 truncate font-mono" title={branch}>
+            {branch}
+          </span>
+          <span aria-hidden>·</span>
+          <span className="shrink-0">{syncText(ahead, behind)}</span>
+        </span>
       </div>
       <div aria-live="polite" className="grid min-w-0 gap-1 empty:sr-only">
         {commitReason && changes.length > 0 && (

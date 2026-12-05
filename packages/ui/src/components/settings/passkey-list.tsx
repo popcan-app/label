@@ -7,6 +7,7 @@ import { InlineConfirm } from "../inline-confirm"
 import { LoadError } from "../load-error"
 import { Skeleton } from "../skeleton"
 import { Tag } from "../tag"
+import { SettingsIcon } from "./settings-layout"
 import { defaultRelativeText, formatAgo, formatDay, type DayFormat, type RelativeText } from "./settings"
 
 const keyIcon = <Fingerprint />
@@ -18,6 +19,7 @@ export interface PasskeyItem {
   createdAt: number
   lastUsedAt?: number | null
   current?: boolean
+  icon?: ReactNode
 }
 
 export interface PasskeyListText {
@@ -101,8 +103,8 @@ function PasskeyList({
     body = (
       <div data-slot="passkey-list-loading" role="status" aria-label={text.loading} className="grid gap-px">
         {[0, 1].map((index) => (
-          <div key={index} className="flex min-h-12 items-center gap-3 px-3 py-2">
-            <Skeleton className="size-7 rounded-md" />
+          <div key={index} className="flex min-h-13 items-center gap-2.5 px-3 py-2">
+            <Skeleton className="size-7.5 rounded-lg" />
             <div className="grid flex-1 gap-1.5">
               <Skeleton className="w-32" />
               <Skeleton className="h-3 w-40" />
@@ -125,15 +127,10 @@ function PasskeyList({
             <li
               key={passkey.id}
               data-slot="passkey-list-item"
-              className="flex min-h-12 min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2"
+              className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2"
             >
-              <span
-                aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-md bg-primary-soft text-primary [&_svg]:size-4"
-              >
-                <Fingerprint />
-              </span>
-              <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
+              <SettingsIcon tone="warn">{passkey.icon ?? <Fingerprint />}</SettingsIcon>
+              <div className="grid min-w-0 flex-1 basis-32 gap-px leading-snug">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="min-w-0 truncate text-sm font-medium" dir="auto" title={passkey.name}>
                     {passkey.name}
@@ -173,15 +170,12 @@ function PasskeyList({
       data-slot="passkey-list"
       aria-label={label}
       aria-busy={loading || undefined}
-      className={cn(
-        "grid min-w-0 overflow-hidden rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70",
-        className,
-      )}
+      className={cn("grid min-w-0 overflow-hidden rounded-lg border border-border bg-surface", className)}
       {...props}
     >
       {body}
       {(hidden > 0 || (onRemove && onlyOne && !loading && !error) || onAdd) && (
-        <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 border-t border-border px-3 py-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 border-t border-border px-3 py-2 text-xs">
           {onAdd && (
             <Button size="sm" loading={adding} onClick={onAdd}>
               {plusIcon}
@@ -189,13 +183,11 @@ function PasskeyList({
             </Button>
           )}
           {onRemove && onlyOne && !loading && !error && (
-            <span data-slot="passkey-list-last" className="min-w-0 flex-1 text-xs text-muted-foreground">
+            <span data-slot="passkey-list-last" className="min-w-0 flex-1 text-muted-foreground">
               {text.lastOne}
             </span>
           )}
-          {hidden > 0 && (
-            <span className="min-w-0 text-xs text-muted-foreground tabular-nums">{text.more(hidden)}</span>
-          )}
+          {hidden > 0 && <span className="min-w-0 text-muted-foreground tabular-nums">{text.more(hidden)}</span>}
         </div>
       )}
     </section>

@@ -64,7 +64,7 @@ function EventCard({
       data-phase={progress.phase}
       data-tone={tone}
       className={cn(
-        "relative isolate grid min-h-13 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 overflow-hidden rounded-lg bg-surface py-2 ps-3.5 pe-2.5 text-sm text-foreground shadow-raise has-focus-visible:ring-2 has-focus-visible:ring-ring",
+        "squircle relative isolate grid min-h-13 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 overflow-hidden rounded-lg bg-surface py-2 ps-3.5 pe-2.5 text-sm text-foreground shadow-raise has-focus-visible:ring-2 has-focus-visible:ring-ring",
         progress.phase === "past" && "opacity-60",
         className,
       )}

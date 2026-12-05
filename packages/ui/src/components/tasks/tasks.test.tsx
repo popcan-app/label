@@ -23,11 +23,13 @@ describe("TaskStatusPill", () => {
     const markup = html(<TaskStatusPill status={status} />)
     expect(markup).toContain('data-slot="task-status-pill"')
     expect(markup).toContain(`data-status="${status}"`)
-    expect(markup).toMatch(/<span class="min-w-0 truncate" title="[^"]+">[^<]+<\/span>/)
+    expect(markup).toMatch(/data-slot="task-status-pill"[^>]*title="[^"]+"/)
+    expect(markup).toMatch(/<span class="min-w-0 truncate" dir="auto">[^<]+<\/span>/)
   })
 
-  test("running pulses only under motion-safe", () => {
-    expect(html(<TaskStatusPill status="running" />)).toContain("motion-safe:animate-ping")
+  test("only running shows the live dot", () => {
+    expect(html(<TaskStatusPill status="running" />)).toContain('data-slot="pill-live"')
+    expect(html(<TaskStatusPill status="done" />)).not.toContain('data-slot="pill-live"')
     expect(html(<TaskStatusPill status="waiting" />)).toContain("Waiting for you")
   })
 })
@@ -93,6 +95,16 @@ describe("KindPicker", () => {
 })
 
 describe("ScheduleEditor", () => {
+  test("shows the summary line inside the controls box", () => {
+    const markup = html(
+      <ScheduleEditor now={now} defaultValue={{ kind: "daily", at: 8 * 60 }} summary={`Every day ${hostile}`} />,
+    )
+    expect(markup).toMatch(
+      /data-slot="schedule-editor-controls"[\s\S]*data-slot="schedule-editor-summary"[^>]*>Every day &lt;img/,
+    )
+    expect(markup).not.toContain("<img")
+  })
+
   test("previews at most five next runs", () => {
     const markup = html(<ScheduleEditor now={now} defaultValue={{ kind: "interval", every: 5, unit: "minutes" }} />)
     expect(markup).toContain('data-slot="schedule-editor"')
@@ -196,7 +208,7 @@ describe("RunStrip", () => {
   test("shows the last runs as an image with a summary", () => {
     const markup = html(<RunStrip runs={runs} label="Last runs" maxRuns={10} />)
     expect(markup).toContain('role="img"')
-    expect(markup).toContain('aria-label="Last runs: 1 running, 8 done, 1 failed"')
+    expect(markup).toContain('aria-label="Last runs: 1 running, 8 succeeded, 1 failed"')
     expect(markup.match(/data-slot="run-strip-run"/g)?.length).toBe(10)
   })
 

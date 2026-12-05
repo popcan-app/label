@@ -13,13 +13,25 @@ export interface SplitterProps extends Omit<
   label: string
   edge: PanelEdge
   step?: number
+  resetValue?: number
 }
 
 function isRtl(element: HTMLElement): boolean {
   return getComputedStyle(element).direction === "rtl"
 }
 
-function Splitter({ value, onValueChange, min, max, label, edge, step = 16, className, ...props }: SplitterProps) {
+function Splitter({
+  value,
+  onValueChange,
+  min,
+  max,
+  label,
+  edge,
+  step = 16,
+  resetValue,
+  className,
+  ...props
+}: SplitterProps) {
   const [dragging, setDragging] = useState(false)
   const drag = useRef({ x: 0, start: 0, rtl: false })
 
@@ -66,8 +78,8 @@ function Splitter({ value, onValueChange, min, max, label, edge, step = 16, clas
       aria-valuemin={min}
       aria-valuemax={max}
       className={cn(
-        "group relative z-10 w-px shrink-0 cursor-col-resize bg-border outline-none touch-none select-none before:absolute before:inset-y-0 before:-inset-x-1.5",
-        "after:absolute after:inset-y-0 after:-inset-x-px after:opacity-0 after:bg-ring hover:after:opacity-60 focus-visible:after:opacity-100 data-dragging:cursor-col-resize data-dragging:after:opacity-100",
+        "relative z-10 w-px shrink-0 cursor-col-resize bg-border outline-none touch-none select-none before:absolute before:inset-y-0 before:-inset-x-1",
+        "after:absolute after:inset-y-0 after:start-0 after:w-0.5 after:bg-ring after:opacity-0 focus-visible:after:opacity-100 data-dragging:after:opacity-100",
         className,
       )}
       onPointerDown={onPointerDown}
@@ -75,6 +87,7 @@ function Splitter({ value, onValueChange, min, max, label, edge, step = 16, clas
       onPointerUp={stop}
       onPointerCancel={stop}
       onKeyDown={onKeyDown}
+      onDoubleClick={resetValue === undefined ? undefined : () => onValueChange(clampSize(resetValue, min, max))}
       {...props}
     />
   )

@@ -63,7 +63,7 @@ const failed = <LoadError title="Backups did not load" onRetry={fn()} />
 const meta = {
   title: "Components/Backups/BackupTable",
   component: BackupTable,
-  args: { backups: sample, now, onRestore: fn(), onDownload: fn(), onDelete: fn() },
+  args: { backups: sample, now, onRestore: fn(), onDownload: fn(), onPin: fn(), onDelete: fn() },
   decorators: [(Story) => <div className="w-[44rem] max-w-full rounded-xl bg-surface shadow-card">{Story()}</div>],
 } satisfies Meta<typeof BackupTable>
 
@@ -78,7 +78,7 @@ export const RestoringIndeterminate: Story = { args: { restoring: { id: "b2", pr
 
 export const Deleting: Story = { args: { deletingId: "b3" } }
 
-export const ReadOnly: Story = { args: { onRestore: undefined, onDelete: undefined } }
+export const ReadOnly: Story = { args: { onRestore: undefined, onPin: undefined, onDelete: undefined } }
 
 function PagedDemo() {
   const [page, setPage] = useState(1)

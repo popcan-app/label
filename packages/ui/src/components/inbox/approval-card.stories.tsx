@@ -6,8 +6,8 @@ import { ApprovalCard } from "./approval-card"
 const now = Date.UTC(2026, 11, 4, 14, 12, 0)
 
 const details = (
-  <pre className="min-w-0 overflow-x-auto rounded-md bg-muted px-2.5 py-2 font-mono text-xs">
-    {'{ "app": "net.example.parcelo", "action": "tap", "target": "Pay €2.50" }'}
+  <pre className="min-w-0 overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed">
+    {'{\n  "app": "net.example.parcelo",\n  "action": "tap",\n  "target": "Pay €2.50"\n}'}
   </pre>
 )
 
@@ -20,9 +20,6 @@ const meta = {
       "Parcelo asks for a €2.50 fee to redirect parcel EX-2041 to a locker. The agent stopped and needs your answer.",
     requester: "Built-in agent",
     task: "Track parcels and remind me",
-    device: "Daily phone",
-    risk: "high",
-    riskLabel: "Payment",
     details,
     now,
     expiresAt: now + 581_000,
@@ -37,6 +34,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const WithDevice: Story = { args: { device: "Daily phone" } }
 
 export const Risks: Story = {
   render: (args) => (
@@ -82,6 +81,7 @@ export const LongText: Story = {
         description={`${text.long} ${text.unbroken}`}
         requester={text.unbroken}
         device={text.unbroken}
+        risk="high"
         riskLabel={text.long}
       />
     </Narrow>
@@ -97,7 +97,6 @@ export const RightToLeft: Story = {
         description="يطلب التطبيق رسومًا لتحويل الطرد إلى خزانة."
         requester="الوكيل المدمج"
         task={undefined}
-        riskLabel="دفع"
         allowLabel="السماح مرة واحدة"
         denyLabel="رفض"
         details={undefined}

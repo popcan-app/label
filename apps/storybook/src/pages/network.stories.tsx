@@ -23,13 +23,13 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SettingsAction,
   SettingsGroup,
+  SettingsIcon,
   SettingsRow,
-  SpendBreakdown,
   StatusDot,
   Switch,
   Tag,
-  type SpendItem,
   type TagProps,
 } from "@popcan/ui"
 import {
@@ -240,12 +240,12 @@ const RULES: readonly Rule[] = [
   },
 ]
 
-const SHARE: readonly SpendItem[] = [
-  { id: "direct", label: "Direct", value: 5278, tone: "ok" },
-  { id: "mullvad", label: "Mullvad · Amsterdam", value: 2184, tone: "primary" },
-  { id: "proton", label: "Proton VPN · New York", value: 1183, tone: "agent" },
-  { id: "blocked", label: "Blocked", value: 455, tone: "danger" },
-]
+const SHARE = [
+  { id: "direct", label: "Direct", value: 58, tone: "bg-ok" },
+  { id: "mullvad", label: "Mullvad · Amsterdam", value: 24, tone: "bg-primary" },
+  { id: "proton", label: "Proton VPN · New York", value: 13, tone: "bg-agent" },
+  { id: "blocked", label: "Blocked", value: 5, tone: "bg-danger" },
+] as const
 
 const RECENT_BLOCKED = [
   { domain: "ads.example.net", app: "Greenleaf Market", device: "Pixel-ish 6.1″", time: "14:21" },
@@ -255,11 +255,8 @@ const RECENT_BLOCKED = [
 
 const TEST_APPS = ["StreamBox", "Bankly", "Test Shop", "Chatterly"] as const
 
-const box = "min-w-0 rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70"
-
-function formatTraffic(mb: number): string {
-  return `${(mb / 1000).toFixed(1)} GB`
-}
+const box = "min-w-0 rounded-lg border border-border bg-surface"
+const heading = "px-1 text-2xs font-semibold text-muted-foreground"
 
 function exitOf(id: string): Exit {
   return EXITS[id] ?? { label: id, tone: "neutral", icon: Globe }
@@ -269,7 +266,7 @@ function ExitTag({ id }: { id: string }) {
   const exit = exitOf(id)
   const Icon = exit.icon
   return (
-    <Tag tone={exit.tone} title={exit.label}>
+    <Tag tone={exit.tone} shape="pill" title={exit.label} className="min-h-6 max-w-50 gap-1.25 px-2.25 text-xs">
       <Icon aria-hidden />
       <span className="min-w-0 truncate">{exit.label}</span>
     </Tag>
@@ -279,7 +276,7 @@ function ExitTag({ id }: { id: string }) {
 function Choice({ label, value, options }: { label: string; value: string; options: readonly string[] }) {
   return (
     <Select defaultValue={value} onValueChange={fn()}>
-      <SelectTrigger aria-label={label} className="w-44" />
+      <SelectTrigger aria-label={label} className="w-auto max-w-55" />
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option} value={option}>
@@ -298,43 +295,41 @@ function DnsStats() {
     ["18 ms", "average answer"],
   ] as const
   return (
-    <section aria-label="DNS today" className={`${box} grid gap-3 p-4`}>
-      <div className="flex min-w-0 flex-wrap gap-x-8 gap-y-2">
+    <section aria-label="DNS today" className={`${box} grid gap-3 p-3.5`}>
+      <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map(([value, caption]) => (
-          <div key={caption} className="grid min-w-0">
-            <span className="text-lg font-semibold tabular-nums">{value}</span>
+          <div key={caption} className="grid min-w-0 gap-px">
+            <span className="text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
             <span className="truncate text-xs text-muted-foreground">{caption}</span>
           </div>
         ))}
       </div>
-      <Meter value={15.6} label="Queries blocked" valueText="15.6% of queries blocked" tone="agent" />
+      <Meter
+        value={15.6}
+        label="Queries blocked"
+        valueText="15.6% of queries blocked"
+        tone="agent"
+        className="h-2 bg-ok-soft"
+      />
     </section>
   )
 }
 
-function resolverDetails(r: Resolver): ReactNode {
+function resolverAddress(r: Resolver): ReactNode {
   return (
-    <span className="grid min-w-0 gap-1.5">
-      <span className="truncate font-mono" title={r.addr}>
-        {r.addr}
-      </span>
-      <span className="flex min-w-0 flex-wrap gap-1">
-        {r.tags.length === 0 ? (
-          <span>No filtering</span>
-        ) : (
-          r.tags.map(([text, tone]) => (
-            <Tag key={text} tone={tone} size="sm">
-              {text}
-            </Tag>
-          ))
-        )}
-      </span>
+    <span className="font-mono" title={r.addr}>
+      {r.addr}
     </span>
   )
 }
 
-function blockedDomain(domain: string): ReactNode {
-  return <span className="font-mono">{domain}</span>
+function resolverTags(r: Resolver): ReactNode {
+  if (r.tags.length === 0) return <span className="text-muted-foreground">No filtering</span>
+  return r.tags.map(([text, tone]) => (
+    <Tag key={text} tone={tone}>
+      {text}
+    </Tag>
+  ))
 }
 
 function blockedDetail(q: (typeof RECENT_BLOCKED)[number]): ReactNode {
@@ -360,20 +355,15 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
     <>
       <DnsStats />
       <section className="grid min-w-0 gap-1.5">
-        <h2 className="ps-1 text-xs font-semibold text-muted-foreground">Resolver</h2>
-        <RadioGroup
-          aria-label="DNS resolver"
-          value={resolver}
-          onValueChange={onResolver}
-          className="grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]"
-        >
+        <h2 className={heading}>Resolver</h2>
+        <RadioGroup variant="card" aria-label="DNS resolver" value={resolver} onValueChange={onResolver}>
           {RESOLVERS.map((r) => (
             <RadioGroupItem
               key={r.id}
               value={r.id}
               label={r.name}
-              description={resolverDetails(r)}
-              className={`${box} p-3 has-data-[state=checked]:inset-ring-2 has-data-[state=checked]:inset-ring-primary`}
+              description={resolverAddress(r)}
+              meta={resolverTags(r)}
             />
           ))}
         </RadioGroup>
@@ -388,12 +378,12 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
               <Input defaultValue={value} aria-label={`${label} DNS server`} className="w-44 font-mono" />
             </SettingsRow>
           ))}
-          <SettingsRow label="Add a server" description="IP address, or https:// for DNS over HTTPS">
+          <SettingsAction hint="IP address, or https:// for DNS over HTTPS">
             <Button size="sm" onClick={fn()}>
               <Plus aria-hidden />
               Add a server
             </Button>
-          </SettingsRow>
+          </SettingsAction>
         </SettingsGroup>
       ) : null}
       <SettingsGroup title="Encryption">
@@ -412,10 +402,15 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
         <SettingsRow label="Block lists" description="On top of the resolver's own filtering">
           <span className="text-sm text-muted-foreground tabular-nums">3 lists · 214,880 domains</span>
         </SettingsRow>
-        <SettingsRow icon={shieldIcon} label="Ads and trackers" description="Updated today 04:00">
+        <SettingsRow icon={shieldIcon} iconTone="agent" label="Ads and trackers" description="Updated today 04:00">
           <Switch aria-label="Ads and trackers" defaultChecked onCheckedChange={fn()} />
         </SettingsRow>
-        <SettingsRow icon={malwareIcon} label="Malware and phishing" description="Updated today 04:00">
+        <SettingsRow
+          icon={malwareIcon}
+          iconTone="danger"
+          label="Malware and phishing"
+          description="Updated today 04:00"
+        >
           <Switch aria-label="Malware and phishing" defaultChecked onCheckedChange={fn()} />
         </SettingsRow>
         <SettingsRow icon={adultIcon} label="Adult content" description="Not used">
@@ -441,8 +436,14 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
       </SettingsGroup>
       <SettingsGroup title="Recent blocked" action={fullLogAction}>
         {RECENT_BLOCKED.map((q) => (
-          <SettingsRow key={q.domain} icon={blockedIcon} label={blockedDomain(q.domain)} description={blockedDetail(q)}>
-            <Button size="sm" variant="ghost" onClick={fn()}>
+          <SettingsRow
+            key={q.domain}
+            icon={blockedIcon}
+            iconTone="danger"
+            label={q.domain}
+            description={blockedDetail(q)}
+          >
+            <Button size="sm" variant="flat" onClick={fn()}>
               Allow
             </Button>
           </SettingsRow>
@@ -455,34 +456,41 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
 function VpnCard({ vpn, rules }: { vpn: Vpn; rules: number }) {
   const [on, setOn] = useState(vpn.on)
   return (
-    <article aria-label={vpn.name} className={`${box} grid gap-3 p-3`}>
+    <article
+      aria-label={vpn.name}
+      data-state={on ? "on" : "off"}
+      className={`${box} grid gap-2.5 px-3.5 py-3 data-[state=on]:border-ok/35`}
+    >
       <div className="flex min-w-0 items-center gap-2.5">
-        <Tag tone={on ? "primary" : "neutral"} aria-hidden className="min-h-8 min-w-9 justify-center font-mono">
+        <span
+          aria-hidden
+          className={`grid size-8.5 shrink-0 place-items-center rounded-lg-plus font-mono text-2xs leading-none font-semibold ${on ? "bg-ok-soft text-ok" : "bg-surface-2 text-muted-foreground"}`}
+        >
           {vpn.flag}
-        </Tag>
-        <div className="grid min-w-0 flex-1">
+        </span>
+        <div className="grid min-w-0 flex-1 leading-snug">
           <span className="truncate text-sm font-semibold" title={vpn.name} dir="auto">
             {vpn.name}
           </span>
-          <span className="truncate text-xs text-muted-foreground">{vpn.kind}</span>
+          <span className="truncate text-2xs text-muted-foreground">{vpn.kind}</span>
         </div>
         <Switch aria-label={`Connect ${vpn.name}`} checked={on} onCheckedChange={setOn} />
       </div>
-      <dl className="grid min-w-0 grid-cols-3 gap-2 text-sm">
+      <dl className="grid min-w-0 grid-cols-[1.4fr_1fr_1fr] gap-2 text-xs">
         <div className="grid min-w-0">
-          <dt className="text-xs text-muted-foreground">Exit</dt>
-          <dd className="truncate font-mono text-xs">{vpn.ip}</dd>
+          <dt className="text-2xs text-muted-foreground">Exit</dt>
+          <dd className="truncate font-mono">{vpn.ip}</dd>
         </div>
         <div className="grid min-w-0">
-          <dt className="text-xs text-muted-foreground">Ping</dt>
+          <dt className="text-2xs text-muted-foreground">Ping</dt>
           <dd className="truncate tabular-nums">{vpn.ms ? `${vpn.ms} ms` : "—"}</dd>
         </div>
         <div className="grid min-w-0">
-          <dt className="text-xs text-muted-foreground">Today</dt>
+          <dt className="text-2xs text-muted-foreground">Today</dt>
           <dd className="truncate tabular-nums">{vpn.rx}</dd>
         </div>
       </dl>
-      <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
         <StatusDot status={on ? "ok" : "off"} label={null} />
         <span className="min-w-0 flex-1 truncate">{on ? `Connected · ${vpn.loc}` : "Off"}</span>
         <span className="shrink-0 tabular-nums">{rules} rules</span>
@@ -527,31 +535,28 @@ const ADD_CONNECTION = [
 function VpnView({ rules }: { rules: readonly Rule[] }) {
   return (
     <>
-      <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+      <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(16.25rem,1fr))] gap-3">
         {VPNS.map((v) => (
           <VpnCard key={v.id} vpn={v} rules={rules.filter((r) => r.to === v.id && r.on).length} />
         ))}
       </div>
       <section className="grid min-w-0 gap-1.5">
-        <h2 className="ps-1 text-xs font-semibold text-muted-foreground">Add a connection</h2>
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2">
+        <h2 className={heading}>Add a connection</h2>
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))] gap-2.5">
           {ADD_CONNECTION.map((a) => {
             const Icon = a.icon
             return (
               <Button
                 key={a.title}
                 onClick={fn()}
-                className="min-h-14 justify-start gap-3 px-3 py-2.5 text-start whitespace-normal"
+                className="min-h-14 items-center justify-start gap-2.5 rounded-xl px-3 py-2.5 text-start whitespace-normal"
               >
-                <span
-                  aria-hidden
-                  className="grid size-8 shrink-0 place-items-center rounded-md bg-primary-soft text-primary"
-                >
+                <SettingsIcon tone="primary">
                   <Icon />
-                </span>
-                <span className="grid min-w-0 flex-1">
-                  <span className="truncate">{a.title}</span>
-                  <span className="text-xs font-normal text-muted-foreground">{a.text}</span>
+                </SettingsIcon>
+                <span className="grid min-w-0 flex-1 leading-snug">
+                  <span className="truncate text-sm font-medium">{a.title}</span>
+                  <span className="text-label font-normal text-muted-foreground">{a.text}</span>
                 </span>
               </Button>
             )
@@ -602,32 +607,37 @@ function RuleRow({ rule, index, last, onChange, onMove, onDelete }: RuleRowProps
   return (
     <li
       data-state={rule.on ? "on" : "off"}
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 data-[state=off]:text-muted-foreground"
+      className="group/rule flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 py-2 ps-3 pe-2.5"
     >
-      <span aria-hidden className="w-4 shrink-0 text-xs text-muted-foreground tabular-nums">
+      <span
+        aria-hidden
+        className="grid size-5.5 shrink-0 place-items-center rounded-md bg-surface-2 text-2xs font-semibold text-muted-foreground tabular-nums"
+      >
         {n}
       </span>
-      <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-1.5 gap-y-1 group-data-[state=off]/rule:opacity-50">
         {rule.when.map(([kind, value], k) => {
           const Icon = WHEN[kind].icon
           return (
             <span key={`${kind}-${value}`} className="contents">
-              {k > 0 ? <span className="text-xs text-muted-foreground">and</span> : null}
-              <Tag tone="outline" className="min-h-6">
+              {k > 0 ? <span className="text-2xs text-muted-foreground">and</span> : null}
+              <span className="inline-flex min-h-6 max-w-full min-w-0 items-center gap-1.25 rounded-full bg-surface-2 px-2 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
                 <Icon aria-hidden />
                 <span className="shrink-0">{WHEN[kind].label}</span>
-                <span className="min-w-0 truncate font-semibold text-foreground" dir="auto" title={value}>
+                <b className="min-w-0 truncate font-medium text-foreground" dir="auto" title={value}>
                   {value}
-                </span>
-              </Tag>
+                </b>
+              </span>
             </span>
           )
         })}
-        {rule.note ? <span className="min-w-0 text-xs text-muted-foreground">{rule.note}</span> : null}
+        {rule.note ? <span className="min-w-0 basis-full text-label text-muted-foreground">{rule.note}</span> : null}
       </div>
-      <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-      <ExitTag id={rule.to} />
-      <span className="w-20 shrink-0 text-end text-xs text-muted-foreground tabular-nums">{rule.hits}</span>
+      <span className="flex shrink-0 items-center gap-2.5 group-data-[state=off]/rule:opacity-50">
+        <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
+        <ExitTag id={rule.to} />
+      </span>
+      <span className="shrink-0 text-2xs whitespace-nowrap text-muted-foreground tabular-nums">{rule.hits}</span>
       <Switch aria-label={`Rule ${n}`} checked={rule.on} onCheckedChange={(on) => onChange({ ...rule, on })} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -688,9 +698,9 @@ function RouteTest({ rules, defaultExit }: { rules: readonly Rule[]; defaultExit
   const matched = result !== null && result >= 0 ? rules[result] : undefined
   return (
     <section className="grid min-w-0 gap-1.5">
-      <h2 className="ps-1 text-xs font-semibold text-muted-foreground">Test a request</h2>
-      <div className={`${box} grid gap-3 p-3`}>
-        <div className="flex min-w-0 flex-wrap items-end gap-3">
+      <h2 className={heading}>Test a request</h2>
+      <div className={`${box} grid gap-2.5 p-3`}>
+        <div className="flex min-w-0 flex-wrap items-end gap-2.5">
           <Field label="Device" className="w-40">
             <Select value={device} onValueChange={setDevice}>
               <SelectTrigger />
@@ -715,19 +725,19 @@ function RouteTest({ rules, defaultExit }: { rules: readonly Rule[]; defaultExit
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Address" className="min-w-0 flex-1 basis-56">
+          <Field label="Address" className="min-w-0 flex-1 basis-50">
             <Input className="font-mono" value={address} onChange={(e) => setAddress(e.target.value)} />
           </Field>
-          <Button variant="primary" onClick={() => setResult(matchRule(rules, device, app, address))}>
+          <Button size="sm" variant="primary" onClick={() => setResult(matchRule(rules, device, app, address))}>
             Test
           </Button>
         </div>
-        <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-2 text-sm empty:hidden">
+        <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-2 text-body empty:hidden">
           {result === null ? null : (
             <>
               <span className="text-muted-foreground">Matches</span>
               <span className="font-semibold">{matched ? `rule ${result + 1}` : "Everything else"}</span>
-              <ArrowRight aria-hidden className="size-4 text-muted-foreground rtl:rotate-180" />
+              <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
               <ExitTag id={matched ? matched.to : defaultExit} />
             </>
           )}
@@ -748,18 +758,34 @@ function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules
   }
   return (
     <>
-      <section className={`${box} p-4`}>
-        <SpendBreakdown
-          items={SHARE}
-          label="Where traffic went today"
-          totalLabel="Where traffic went today"
-          format={formatTraffic}
-        />
+      <section aria-label="Where traffic went today" className={`${box} grid gap-2.5 p-3.5`}>
+        <div className="flex min-w-0 items-baseline gap-2">
+          <b className="min-w-0 flex-1 truncate text-sm font-semibold">Where traffic went today</b>
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">9.1 GB</span>
+        </div>
+        <div
+          role="img"
+          aria-label={SHARE.map((s) => `${s.label} ${s.value}%`).join(", ")}
+          className="flex h-2.5 min-w-0 gap-0.5 overflow-hidden rounded-full bg-muted"
+        >
+          {SHARE.map((s) => (
+            <span key={s.id} className={s.tone} style={{ width: `${s.value}%` }} />
+          ))}
+        </div>
+        <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5">
+          {SHARE.map((s) => (
+            <li key={s.id} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <span aria-hidden className={`size-2 shrink-0 rounded-xs ${s.tone}`} />
+              <span className="min-w-0 truncate">{s.label}</span>
+              <b className="font-semibold text-foreground tabular-nums">{s.value}%</b>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className="grid min-w-0 gap-1.5">
-        <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ps-1">
-          <h2 className="text-xs font-semibold text-muted-foreground">Rules</h2>
-          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 px-1">
+          <h2 className="text-2xs font-semibold text-muted-foreground">Rules</h2>
+          <span className="min-w-0 flex-1 truncate text-2xs text-muted-foreground">
             The first rule that matches decides
           </span>
           <Button size="sm" onClick={fn()}>
@@ -767,7 +793,7 @@ function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules
             Add a rule
           </Button>
         </div>
-        <ol aria-label="Routing rules" className={`${box} grid divide-y divide-border`}>
+        <ol aria-label="Routing rules" className={`${box} grid divide-y divide-border overflow-hidden`}>
           {rules.map((rule, index) => (
             <RuleRow
               key={rule.id}
@@ -779,10 +805,15 @@ function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules
               onDelete={() => onRules(rules.filter((r) => r.id !== rule.id))}
             />
           ))}
-          <li className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
-            <MoreHorizontal aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <li className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 bg-background py-2 ps-3 pe-2.5">
+            <span
+              aria-hidden
+              className="grid size-5.5 shrink-0 place-items-center rounded-md bg-surface-2 text-muted-foreground [&_svg]:size-3.5"
+            >
+              <MoreHorizontal />
+            </span>
             <span className="min-w-0 flex-1 text-sm font-semibold">Everything else</span>
-            <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+            <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="ghost" aria-label={`Everything else goes to ${exitOf(defaultExit).label}`}>
@@ -836,7 +867,7 @@ function NetworkPage({ initialTab, initialResolver, initialRules }: NetworkPageP
       tabs={viewTabs(tab, setTab)}
       status={`DNS: ${resolverName} · ${connected} VPN connected · ${rules.filter((r) => r.on).length} rules`}
     >
-      <div className="mx-auto grid max-w-4xl min-w-0 gap-5 px-4 py-5 md:px-6">
+      <div className="grid max-w-220 min-w-0 gap-4.5 px-5.5 pt-4 pb-8">
         {tab === "dns" ? <DnsView resolver={resolver} onResolver={setResolver} /> : null}
         {tab === "vpn" ? <VpnView rules={rules} /> : null}
         {tab === "route" ? <RouteView rules={rules} onRules={setRules} /> : null}

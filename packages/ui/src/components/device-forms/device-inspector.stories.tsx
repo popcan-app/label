@@ -56,6 +56,22 @@ export const Interactive: Story = {
   render: () => <InspectorDemo />,
 }
 
+export const AsInThePanel: Story = {
+  args: {
+    mode: "eco",
+    idleTimeout: undefined,
+    onIdleTimeoutChange: undefined,
+    screenOff: undefined,
+    onScreenOffChange: undefined,
+    economy: undefined,
+    onEconomyChange: undefined,
+  },
+}
+
+export const Eco: Story = {
+  args: { mode: "eco" },
+}
+
 export const AlwaysOn: Story = {
   args: { mode: "always-on" },
 }

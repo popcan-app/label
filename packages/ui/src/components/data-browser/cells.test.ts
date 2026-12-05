@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import {
+  jsonTokens,
   blobLabel,
   capText,
   columnTypeOf,
@@ -279,5 +280,37 @@ describe("labels", () => {
     expect(visibleFiles(["a", "b", "c"])).toEqual({ shown: ["a", "b", "c"], hidden: 0 })
     expect(visibleFiles(["a", "b", "c", "d"])).toEqual({ shown: ["a", "b"], hidden: 2 })
     expect(visibleFiles([])).toEqual({ shown: [], hidden: 0 })
+  })
+})
+
+describe("jsonTokens", () => {
+  test("splits pretty JSON into kinds and keeps every character", () => {
+    const text = '{\n  "a": [1, -2.5e3],\n  "b": "x\\"y",\n  "c": null,\n  "d": trueish\n}'
+    const tokens = jsonTokens(text)
+    expect(tokens.map((t) => t.text).join("")).toBe(text)
+    const kinds = tokens.filter((t) => t.kind !== "plain").map((t) => `${t.kind}:${t.text}`)
+    expect(kinds).toEqual([
+      'key:"a"',
+      "number:1",
+      "number:-2.5e3",
+      'key:"b"',
+      'string:"x\\"y"',
+      'key:"c"',
+      "literal:null",
+      'key:"d"',
+    ])
+  })
+
+  test("an unterminated string and the token cap never lose text", () => {
+    const open = '{"a": "never closed'
+    expect(
+      jsonTokens(open)
+        .map((t) => t.text)
+        .join(""),
+    ).toBe(open)
+    const many = "[" + "1,".repeat(1000) + "1]"
+    const capped = jsonTokens(many, 10)
+    expect(capped.length).toBeLessThanOrEqual(11)
+    expect(capped.map((t) => t.text).join("")).toBe(many)
   })
 })

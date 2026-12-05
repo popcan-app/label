@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react"
 import { cn } from "../../lib/utils"
-import { backupDays, type BackupAttempt, type BackupDayCell, type BackupDayState } from "./strip"
+import { backupDays, stripSummary, type BackupAttempt, type BackupDayCell, type BackupDayState } from "./strip"
 
 const stateWords: Record<BackupDayState, string> = {
   ok: "backed up",
@@ -11,15 +11,32 @@ const stateWords: Record<BackupDayState, string> = {
 
 function defaultDayLabel(cell: BackupDayCell): string {
   const when = cell.daysAgo === 0 ? "Today" : cell.daysAgo === 1 ? "Yesterday" : `${cell.daysAgo} days ago`
+  const state = cell.state === "ok" && cell.weekly ? "weekly backup" : stateWords[cell.state]
   const extra = cell.failed > 0 && cell.state !== "failed" ? `, ${cell.failed} failed` : ""
-  return `${when}: ${stateWords[cell.state]}${extra}`
+  return `${when}: ${state}${extra}`
+}
+
+function defaultSummary(label: string, cells: readonly BackupDayCell[]): string {
+  const counts = stripSummary(cells)
+  const parts = (["ok", "failed", "running", "missing"] as const)
+    .filter((state) => counts[state] > 0)
+    .map((state) => `${counts[state]} ${stateWords[state]}`)
+  return parts.length > 0 ? `${label}: ${parts.join(", ")}` : label
 }
 
 const markClass: Record<BackupDayState, string> = {
-  ok: "h-4 bg-ok",
-  failed: "h-2.5 bg-danger",
-  running: "h-4 bg-transparent inset-ring-2 inset-ring-agent motion-safe:animate-pulse",
-  missing: "h-1 bg-muted-foreground/40",
+  ok: "h-3 bg-ok/55",
+  failed: "h-3 bg-danger/50",
+  running: "h-3 bg-agent-soft inset-ring-2 inset-ring-agent motion-safe:animate-pulse",
+  missing: "h-3 bg-muted",
+}
+
+const weeklyClass = "h-5 bg-ok"
+
+const todayClass = "shadow-[0_0_0_2px_var(--color-surface),0_0_0_3px_var(--color-primary)]"
+
+function markOf(cell: BackupDayCell) {
+  return cell.state === "ok" && cell.weekly ? weeklyClass : markClass[cell.state]
 }
 
 export interface BackupStripProps extends Omit<ComponentProps<"div">, "children"> {
@@ -48,13 +65,41 @@ function BackupStrip({
 }: BackupStripProps) {
   const cells = backupDays(attempts, today, days)
   const selectable = selectedDay !== undefined
+  const interactive = selectable || onDayClick !== undefined
+  const columns = { gridTemplateColumns: `repeat(${Math.max(1, cells.length)}, minmax(0, 1fr))`, ...style }
+
+  if (!interactive) {
+    return (
+      <div
+        data-slot="backup-strip"
+        role="img"
+        aria-label={defaultSummary(label, cells)}
+        className={cn("grid h-5.5 min-w-0 items-center gap-0.75", className)}
+        style={columns}
+        {...props}
+      >
+        {cells.map((cell) => (
+          <span
+            key={cell.day}
+            data-slot="backup-strip-day"
+            data-state={cell.state}
+            data-weekly={cell.weekly || undefined}
+            data-today={cell.daysAgo === 0 || undefined}
+            title={dayLabel(cell)}
+            className={cn("block min-w-0 rounded-xs", markOf(cell), cell.daysAgo === 0 && todayClass)}
+          />
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div
       data-slot="backup-strip"
       role="group"
       aria-label={label}
-      className={cn("grid min-w-0 items-end gap-px", className)}
-      style={{ gridTemplateColumns: `repeat(${Math.max(1, cells.length)}, minmax(0, 1fr))`, ...style }}
+      className={cn("grid min-w-0 items-center gap-0.75", className)}
+      style={columns}
       {...props}
     >
       {cells.map((cell) => {
@@ -65,20 +110,24 @@ function BackupStrip({
             type="button"
             data-slot="backup-strip-day"
             data-state={cell.state}
+            data-weekly={cell.weekly || undefined}
             data-today={cell.daysAgo === 0 || undefined}
             aria-label={text}
             aria-pressed={selectable ? selectedDay === cell.day : undefined}
             title={text}
             disabled={disabled}
             onClick={onDayClick ? () => onDayClick(cell) : undefined}
-            className="relative flex min-h-6 min-w-0 flex-col items-center justify-end rounded-xs pb-1 outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-45 aria-pressed:bg-selected"
+            className="relative flex min-h-6 min-w-0 items-center rounded-xs outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-45 aria-pressed:bg-selected"
           >
-            <span aria-hidden className={cn("block w-full max-w-2 rounded-xs", markClass[cell.state])} />
+            <span aria-hidden className={cn("block w-full rounded-xs", markOf(cell))} />
             {cell.daysAgo === 0 && (
               <span
                 aria-hidden
                 data-slot="backup-strip-today"
-                className="absolute inset-x-0.5 bottom-0 h-0.5 rounded-full bg-primary"
+                className={cn(
+                  "pointer-events-none absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded-xs",
+                  todayClass,
+                )}
               />
             )}
           </button>
@@ -88,30 +137,42 @@ function BackupStrip({
   )
 }
 
+export type BackupLegendKey = BackupDayState | "weekly"
+
 export interface BackupLegendProps extends Omit<ComponentProps<"ul">, "children"> {
-  labels?: Partial<Record<BackupDayState, string>>
+  labels?: Partial<Record<BackupLegendKey, string>>
+  items?: readonly BackupLegendKey[]
 }
 
-const legendDefaults: Record<BackupDayState, string> = {
+const legendDefaults: Record<BackupLegendKey, string> = {
   ok: "Backed up",
+  weekly: "Weekly",
   failed: "Failed",
   running: "Running",
   missing: "No backup",
 }
 
-const legendOrder: readonly BackupDayState[] = ["ok", "failed", "running", "missing"]
+const legendMarks: Record<BackupLegendKey, string> = {
+  ok: "h-2 bg-ok/55",
+  weekly: "h-3 bg-ok",
+  failed: "h-2 bg-danger/50",
+  running: "h-2 bg-agent-soft inset-ring-1 inset-ring-agent",
+  missing: "h-2 bg-muted",
+}
 
-function BackupLegend({ labels, className, ...props }: BackupLegendProps) {
+const legendOrder: readonly BackupLegendKey[] = ["ok", "weekly", "failed", "running", "missing"]
+
+function BackupLegend({ labels, items = legendOrder, className, ...props }: BackupLegendProps) {
   return (
     <ul
       data-slot="backup-legend"
-      className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground", className)}
       {...props}
     >
-      {legendOrder.map((state) => (
-        <li key={state} data-state={state} className="flex min-w-0 items-end gap-1.5">
-          <span aria-hidden className={cn("block w-2 shrink-0 rounded-xs", markClass[state])} />
-          <span className="truncate">{labels?.[state] ?? legendDefaults[state]}</span>
+      {items.map((key) => (
+        <li key={key} data-state={key} className="flex min-w-0 items-center gap-1.5">
+          <span aria-hidden className={cn("block w-2.5 shrink-0 rounded-xs", legendMarks[key])} />
+          <span className="truncate">{labels?.[key] ?? legendDefaults[key]}</span>
         </li>
       ))}
     </ul>

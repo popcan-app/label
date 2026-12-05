@@ -1,7 +1,7 @@
 import { LookGrid, Narrow, Row, sampleBars, sampleMatrix, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Gift } from "lucide-react"
-import { WalletFace } from "./wallet-face"
+import { WalletFace, WalletStamps } from "./wallet-face"
 import { WidgetCode } from "./widget-code"
 
 const barcode = <WidgetCode kind="barcode" bars={sampleBars(61, 3)} label="Card barcode" caption="GL 4400 1234 5678" />
@@ -33,6 +33,45 @@ export const Default: Story = { args: { children: "≈ €184 in points" } }
 export const WithBarcode: Story = { args: { code: barcode, number: undefined } }
 
 export const WithQr: Story = { args: { code: qr, tone: "stage", name: "City Museum", subtitle: "Dec 12 · 14:00" } }
+
+export const AppColour: Story = {
+  args: { color: "green", name: "Greenleaf Market", subtitle: "Gold member", code: barcode, number: undefined },
+}
+
+export const AppColours: Story = {
+  decorators: [(Story) => <div className="w-full">{Story()}</div>],
+  render: (args) => (
+    <Row>
+      {(["green", "amber", "blue", "yellow", "violet", "red", "charcoal"] as const).map((color) => (
+        <div key={color} className="w-64">
+          <WalletFace {...args} color={color} subtitle={color} />
+        </div>
+      ))}
+    </Row>
+  ),
+}
+
+export const Stamps: Story = {
+  args: {
+    color: "brown",
+    name: "Bean & Co",
+    subtitle: "Stamps",
+    balance: "7",
+    unit: "of 10",
+    number: undefined,
+    code: barcode,
+    children: <WalletStamps have={7} of={10} label="7 of 10 stamps" />,
+  },
+}
+
+export const NoStamps: Story = {
+  args: { ...Stamps.args, balance: "0", children: <WalletStamps have={0} of={10} label="0 of 10 stamps" /> },
+}
+
+export const Fill: Story = {
+  decorators: [(Story) => <div className="h-42 w-84 max-w-full">{Story()}</div>],
+  args: { color: "green", fill: true, name: "Greenleaf", subtitle: "Gold member", code: barcode, number: undefined },
+}
 
 export const Revealed: Story = { args: { revealNumber: true } }
 

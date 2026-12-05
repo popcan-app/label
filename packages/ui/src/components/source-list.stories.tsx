@@ -1,6 +1,6 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Cloud, Inbox, Smartphone, Tablet } from "lucide-react"
+import { Cloud, HardDrive, Inbox, MessageSquare, Palette, Smartphone, Tablet, TriangleAlert } from "lucide-react"
 import { fn } from "storybook/test"
 import { CountBadge } from "./count-badge"
 import { SourceList, SourceListGroup, SourceListItem } from "./source-list"
@@ -22,7 +22,16 @@ const badges = {
   asleep: <StatusDot status="off" label="Asleep" />,
 }
 
-const icons = { cloud: <Cloud />, phone: <Smartphone />, tablet: <Tablet />, inbox: <Inbox /> }
+const icons = {
+  cloud: <Cloud />,
+  phone: <Smartphone />,
+  tablet: <Tablet />,
+  inbox: <Inbox />,
+  palette: <Palette />,
+  drive: <HardDrive />,
+  warning: <TriangleAlert />,
+  chat: <MessageSquare />,
+}
 
 export const Default: Story = {
   render: (args) => (
@@ -50,6 +59,101 @@ export const Default: Story = {
       </SourceListGroup>
       <SourceListGroup label="Storage">
         <SourceListItem icon={icons.cloud} label="Shared folder" href="#shared" />
+      </SourceListGroup>
+    </SourceList>
+  ),
+}
+
+const navBadges = {
+  inbox: <CountBadge count={4} label="4 need you" tone="agent-soft" />,
+  devices: <CountBadge count={3} label="3 devices" tone="brand" />,
+  achievements: <CountBadge count={6} text="6/12" label="6 of 12 earned" tone="brand" />,
+  tasks: (
+    <>
+      <StatusDot status="busy" label="Working" className="size-1.5" />
+      <CountBadge count={5} label="5 on" tone="brand" />
+    </>
+  ),
+}
+
+export const Navigation: Story = {
+  args: { highlightOnFocus: true },
+  render: (args) => (
+    <SourceList {...args}>
+      <SourceListGroup>
+        <SourceListItem icon={icons.inbox} label="Inbox" badge={navBadges.inbox} onClick={fn()} />
+      </SourceListGroup>
+      <SourceListGroup label="Phones">
+        <SourceListItem icon={icons.phone} label="Devices" badge={navBadges.devices} selected onClick={fn()} />
+        <SourceListItem icon={icons.tablet} label="Tasks" badge={navBadges.tasks} onClick={fn()} />
+        <SourceListItem icon={icons.cloud} label="Achievements" badge={navBadges.achievements} onClick={fn()} />
+      </SourceListGroup>
+    </SourceList>
+  ),
+}
+
+export const Sizes: Story = {
+  render: (args) => (
+    <SourceList {...args}>
+      <SourceListGroup label="Settings">
+        <SourceListItem size="md" iconTone="neutral" icon={icons.palette} label="Appearance" selected onClick={fn()} />
+        <SourceListItem size="md" iconTone="neutral" icon={icons.drive} label="Storage" onClick={fn()} />
+        <SourceListItem size="md" iconTone="danger" icon={icons.warning} label="Danger zone" onClick={fn()} />
+      </SourceListGroup>
+      <SourceListGroup label="Chats">
+        <SourceListItem
+          size="lg"
+          iconTone="agent"
+          icon={icons.chat}
+          label="Clear the old photos"
+          description="Pixel-ish 6.1″ · 2 min ago"
+          selected
+          onClick={fn()}
+        />
+        <SourceListItem
+          size="lg"
+          iconTone="agent"
+          icon={icons.chat}
+          label="Book a table for Friday"
+          description="Tablet 11″ · yesterday"
+          onClick={fn()}
+        />
+      </SourceListGroup>
+    </SourceList>
+  ),
+}
+
+export const Counts: Story = {
+  render: (args) => (
+    <SourceList {...args}>
+      <SourceListGroup label="Sorted by agents">
+        <SourceListItem
+          size="lg"
+          iconTone="ok"
+          icon={icons.inbox}
+          label="Receipts"
+          count={12}
+          countLabel="12 messages"
+          onClick={fn()}
+        />
+        <SourceListItem
+          size="lg"
+          iconTone="warn"
+          icon={icons.inbox}
+          label="Needs a reply"
+          count={0}
+          countLabel="No messages"
+          selected
+          onClick={fn()}
+        />
+        <SourceListItem
+          size="lg"
+          iconTone="primary"
+          icon={icons.inbox}
+          label={text.unbroken}
+          count={4821}
+          onClick={fn()}
+        />
       </SourceListGroup>
     </SourceList>
   ),

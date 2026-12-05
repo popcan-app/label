@@ -1,6 +1,6 @@
 import {
+  BackupDeviceRow,
   BackupLegend,
-  BackupStrip,
   BackupTable,
   Button,
   Empty,
@@ -9,9 +9,8 @@ import {
   KeyValueRow,
   KpiTile,
   Meter,
-  SwitchRow,
+  Switch,
   Tag,
-  cn,
   dayIndexOf,
   type BackupAttempt,
   type BackupEntry,
@@ -55,7 +54,7 @@ const backup = (
 
 const initialBackups: Record<DeviceId, BackupEntry[]> = {
   pixel: [
-    backup("p1", "Before update to image 16.2", "before-update", 3.1 * gb, at(11, 28, 17, 2), true),
+    backup("p1", "Before update to image 16.2", "manual", 3.1 * gb, at(11, 28, 17, 2), true),
     backup("p2", "Daily", "scheduled", 412 * mb, at(12, 4, 4)),
     backup("p3", "Daily", "scheduled", 388 * mb, at(12, 3, 4)),
     backup("p4", "Before Test Shop 0.9.0", "manual", 1.2 * gb, at(12, 2, 11, 40)),
@@ -77,7 +76,7 @@ function history(id: DeviceId): BackupAttempt[] {
   return Array.from({ length: 30 }, (_, i): BackupAttempt | null => {
     const k = (i * 7 + id.length * 3) % 11
     const day = today - 29 + i
-    if (i === 29 || k > 1) return { day, status: "ok" }
+    if (i === 29 || k > 1) return { day, status: "ok", weekly: i % 7 === 2 }
     if (id === "tablet" && i < 8) return null
     return { day, status: "failed" }
   }).filter((attempt): attempt is BackupAttempt => attempt !== null)
@@ -97,47 +96,11 @@ function storedGb(all: Record<DeviceId, BackupEntry[]>): number {
 
 function SectionTitle({ title, end }: { title: ReactNode; end?: ReactNode }) {
   return (
-    <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" dir="auto">
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+      <h2 className="min-w-0 flex-1 truncate text-2xs font-semibold text-muted-foreground" dir="auto">
         {title}
       </h2>
-      {end ? <div className="flex min-w-0 items-center text-xs text-muted-foreground">{end}</div> : null}
-    </div>
-  )
-}
-
-function DeviceCard({
-  device,
-  count,
-  selected,
-  onSelect,
-}: {
-  device: Device
-  count: number
-  selected: boolean
-  onSelect: () => void
-}) {
-  return (
-    <div
-      data-selected={selected || undefined}
-      className={cn(
-        "grid min-w-0 gap-2 rounded-xl bg-surface p-3 shadow-card",
-        selected && "inset-ring-2 inset-ring-primary",
-      )}
-    >
-      <button
-        type="button"
-        aria-pressed={selected}
-        onClick={onSelect}
-        className="flex min-h-7 min-w-0 items-center gap-2 rounded-sm text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
-      >
-        {device.icon}
-        <span className="min-w-0 flex-1 truncate text-sm font-medium" title={device.name} dir="auto">
-          {device.name}
-        </span>
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{count} backups</span>
-      </button>
-      <BackupStrip label={`${device.name}, last 30 days`} attempts={histories[device.id]} today={today} />
+      {end ? <div className="flex min-w-0 items-center text-2xs font-medium text-muted-foreground">{end}</div> : null}
     </div>
   )
 }
@@ -166,14 +129,20 @@ const copyTarget = (
 
 const copyTag = <Tag size="sm">Copy</Tag>
 
+const autoSwitch = <Switch aria-label="Automatic backups" defaultChecked onCheckedChange={fn()} />
+const beforeUpdatesSwitch = <Switch aria-label="Back up before updates" defaultChecked onCheckedChange={fn()} />
+const encryptSwitch = <Switch aria-label="Encrypt copies" defaultChecked onCheckedChange={fn()} />
+const backupKey = <span className="text-muted-foreground">from env:BACKUP_KEY</span>
+const timeValue = <span className="tabular-nums">Daily, 04:00</span>
+
 const inspector = (
   <div className="min-w-0">
     <InspectorGroup title="Schedule">
-      <SwitchRow label="Automatic backups" defaultChecked />
       <KeyValueList>
-        <KeyValueRow label="Time" value="Daily, 04:00" />
+        <KeyValueRow label="Automatic backups" value={autoSwitch} />
+        <KeyValueRow label="Time" value={timeValue} />
+        <KeyValueRow label="Before updates" value={beforeUpdatesSwitch} />
       </KeyValueList>
-      <SwitchRow label="Before updates" description="Back up before every image or app update" defaultChecked />
     </InspectorGroup>
     <InspectorGroup title="Keep">
       <KeyValueList>
@@ -189,9 +158,9 @@ const inspector = (
       </KeyValueList>
     </InspectorGroup>
     <InspectorGroup title="Encryption">
-      <SwitchRow label="Encrypt copies" defaultChecked />
       <KeyValueList>
-        <KeyValueRow label="Key" value="from env:BACKUP_KEY" mono />
+        <KeyValueRow label="Encrypt copies" value={encryptSwitch} />
+        <KeyValueRow label="Key" value={backupKey} mono />
       </KeyValueList>
     </InspectorGroup>
   </div>
@@ -204,7 +173,13 @@ const backUpNow = (
   </Button>
 )
 
-const legend = <BackupLegend />
+const legend = (
+  <BackupLegend
+    items={["ok", "weekly", "failed"]}
+    labels={{ ok: "daily", weekly: "weekly", failed: "missed" }}
+    className="text-2xs font-normal"
+  />
+)
 
 const emptyIcon = <HardDriveDownload />
 
@@ -245,8 +220,8 @@ function BackupsPage({
       inspectorLabel="Backup settings"
       status={`${stored.toFixed(1)} GB in backups`}
     >
-      <div className="grid min-w-0 gap-5 p-4">
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+      <div className="grid min-w-0 gap-2 px-4.5 py-4">
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] gap-2.5">
           <KpiTile label="Stored" value={`${stored.toFixed(1)} GB`} hint={`of ${quotaGb} GB quota`} loading={loading}>
             <Meter
               value={stored}
@@ -260,23 +235,26 @@ function BackupsPage({
           <KpiTile label="Next" value="Today 18:00" hint="daily task" loading={loading} />
           <KpiTile label="Restores" value="2" hint="this month" loading={loading} />
         </div>
-        <section className="grid min-w-0 gap-2" aria-label="Devices">
+        <section className="mt-2.5 grid min-w-0 gap-2" aria-label="Devices">
           <SectionTitle title="Devices" end={legend} />
-          <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
+          <div className="grid min-w-0 gap-1.5">
             {devices.map((d) => (
-              <DeviceCard
+              <BackupDeviceRow
                 key={d.id}
-                device={d}
-                count={backups[d.id].length}
+                name={d.name}
+                icon={d.icon}
+                count={`${backups[d.id].length} backups`}
+                attempts={histories[d.id]}
+                today={today}
                 selected={d.id === selected}
                 onSelect={() => setSelected(d.id)}
               />
             ))}
           </div>
         </section>
-        <section className="grid min-w-0 gap-2" aria-label={device?.name ?? "Backups"}>
+        <section className="mt-3 grid min-w-0 gap-2" aria-label={device?.name ?? "Backups"}>
           <SectionTitle title={device?.name} end="Restoring replaces everything on the device" />
-          <div className="min-w-0 overflow-auto rounded-xl bg-surface shadow-card">
+          <div className="squircle min-w-0 overflow-auto rounded-xl bg-surface inset-ring inset-ring-border">
             <BackupTable
               backups={rows}
               now={now}
@@ -286,6 +264,12 @@ function BackupsPage({
               restoring={restoring}
               onRestore={(b) => setRestoring({ id: b.id, progress: 46 })}
               onDownload={fn()}
+              onPin={(b) =>
+                setBackups((all) => ({
+                  ...all,
+                  [selected]: all[selected].map((row) => (row.id === b.id ? { ...row, pinned: !row.pinned } : row)),
+                }))
+              }
               onDelete={(b) =>
                 setBackups((all) => ({ ...all, [selected]: all[selected].filter((row) => row.id !== b.id) }))
               }

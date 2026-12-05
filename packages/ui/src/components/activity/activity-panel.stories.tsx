@@ -1,7 +1,7 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { NotebookPen, ShoppingBag } from "lucide-react"
 import { fn } from "storybook/test"
+import { AppIcon } from "../launcher/app-icon"
 import { ActivityPanel, ActivitySection } from "./activity-panel"
 import { QueueRow, ScheduleRow } from "./activity-row"
 import { LiveRunCard, type LiveRunStep } from "./live-run-card"
@@ -15,27 +15,49 @@ const steps: LiveRunStep[] = [
   { id: "3", label: "Activating ‘Double points on dairy’", detail: "tap id=promo_dairy" },
 ]
 
-const icons = { notes: <NotebookPen />, shop: <ShoppingBag /> }
+const icons = {
+  greenleaf: <AppIcon name="Greenleaf Market" color="green" size="sm" />,
+  parcelo: <AppIcon name="Parcelo" color="amber" size="sm" />,
+  bankly: <AppIcon name="Bankly" color="teal" size="sm" />,
+  notes: <AppIcon name="Notewise" color="yellow" size="sm" />,
+  shop: <AppIcon name="Test Shop" color="violet" size="sm" />,
+}
+
+const preview = (
+  <>
+    {icons.parcelo}
+    {icons.bankly}
+  </>
+)
 
 const lives = (
-  <LiveRunStack>
+  <LiveRunStack preview={preview}>
     <LiveRunCard
       skill="Greenleaf: activate promos"
       agent="Claude via MCP"
       device="Pixel-ish 6.1″"
+      app={{ name: "Greenleaf Market", icon: icons.greenleaf }}
       steps={steps}
       totalSteps={7}
       onWatch={fn()}
-      onStop={fn()}
     />
     <LiveRunCard
       skill="Parcelo: track parcels"
       agent="Built-in agent"
       device="Daily"
+      app={{ name: "Parcelo", icon: icons.parcelo }}
       steps={steps.slice(0, 1)}
       totalSteps={6}
       onWatch={fn()}
-      onStop={fn()}
+    />
+    <LiveRunCard
+      skill="Bankly: monthly statement"
+      agent="Built-in agent"
+      device="Tablet 11″"
+      app={{ name: "Bankly", icon: icons.bankly }}
+      steps={steps.slice(0, 2)}
+      totalSteps={6}
+      onWatch={fn()}
     />
   </LiveRunStack>
 )
@@ -53,11 +75,9 @@ const update = (
   <UpdateCard
     kind="portal"
     title="Portal 2.4 is available"
-    version="2.4.0"
-    changelogHref="https://popcan.app/changelog"
-    onUpdate={fn()}
-    onLater={fn()}
-    defaultOpen={false}
+    subtitle="Smoother streams, new looks"
+    onDismiss={fn()}
+    className="mt-2"
   />
 )
 
@@ -74,7 +94,7 @@ const support = (
 const meta = {
   title: "Components/Activity/ActivityPanel",
   component: ActivityPanel,
-  args: { counts: { live: 2, queued: 2, scheduled: 2 }, onOpenChange: fn() },
+  args: { counts: { live: 3, queued: 2, scheduled: 2 }, onOpenChange: fn() },
   decorators: [
     (Story) => <div className="max-h-[32rem] w-64 overflow-y-auto rounded-xl bg-sidebar px-2 pb-2">{Story()}</div>,
   ],
@@ -89,13 +109,18 @@ export const Default: Story = {
       {lives}
       {upNext}
       {update}
-      {support}
+      <div className="mt-2">{support}</div>
     </ActivityPanel>
   ),
 }
 
+export const Collapsible: Story = {
+  args: { collapsible: true },
+  render: (args) => <ActivityPanel {...args}>{lives}</ActivityPanel>,
+}
+
 export const Collapsed: Story = {
-  args: { defaultOpen: false },
+  args: { collapsible: true, defaultOpen: false },
   render: (args) => <ActivityPanel {...args}>{lives}</ActivityPanel>,
 }
 

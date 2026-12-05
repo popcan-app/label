@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { ActionTile } from "./action-tile"
 import { CallList } from "./call-list"
 import { CallView, Dialpad } from "./call-view"
 import { ContactAvatar } from "./contact-avatar"
@@ -10,6 +11,7 @@ import { LoadMore } from "./load-more"
 import { MailComposer, recipientError } from "./mail-composer"
 import { capFolders, MailFolderList } from "./mail-folder-list"
 import { MessageList } from "./message-list"
+import { MessageThread } from "./message-thread"
 import { MessageView, uniqueAddresses } from "./message-view"
 import { VoicemailPlayer, waveformPath } from "./voicemail-player"
 
@@ -65,6 +67,27 @@ describe("MailFolderList", () => {
     expect(markup).toContain('data-folder-kind="sent"')
   })
 
+  test("renders account dots, tinted icons and plain counts", () => {
+    const markup = html(
+      <MailFolderList
+        label="M"
+        groups={[
+          {
+            id: "g",
+            folders: [
+              { id: "a", name: "Personal", accent: "ok" as const, unread: 2 },
+              { id: "b", name: "Codes", tone: "ok" as const, count: 3 },
+            ],
+          },
+        ]}
+      />,
+    )
+    expect(markup).toContain('data-accent="ok"')
+    expect(markup).toContain("bg-ok-soft text-ok")
+    expect(markup).toContain('aria-label="3 messages"')
+    expect(markup).toContain('aria-label="2 unread"')
+  })
+
   test("caps folders across groups", () => {
     const capped = capFolders(groups, 2)
     expect(capped.map((g) => g.folders.length)).toEqual([2, 0])
@@ -87,7 +110,15 @@ describe("MessageList", () => {
     expect(markup).toContain('<span class="sr-only">Unread</span>')
     expect(markup).toContain("2 attachments")
     expect(markup).toContain("(no subject)")
-    expect(markup).toContain("line-clamp-2")
+    expect(count(markup, /data-slot="mail-account-dot"/g)).toBe(2)
+    expect(markup).toContain("opacity-35")
+  })
+
+  test("shows avatars and hides the subject line for conversations", () => {
+    const markup = html(<MessageList label="M" messages={messages} leading="avatar" showSubject={false} />)
+    expect(count(markup, /data-slot="contact-avatar"/g)).toBe(2)
+    expect(markup).not.toContain('data-slot="mail-account-dot"')
+    expect(markup).not.toContain("(no subject)")
   })
 
   test("one branch per state", () => {
@@ -103,6 +134,8 @@ describe("MessageList", () => {
     expect(markup).toContain('data-slot="load-more"')
   })
 })
+
+const replyFooter = <i>reply</i>
 
 const view = (body: string) =>
   html(
@@ -129,6 +162,14 @@ describe("MessageView", () => {
     expect(markup).toContain("line one\nline two")
     expect(markup).toContain('aria-label="Open agenda.pdf"')
     expect(markup).toContain("2 KB")
+    expect(markup).not.toContain("message-view-footer")
+  })
+
+  test("renders a footer after the body", () => {
+    const markup = html(
+      <MessageView subject="S" from={{ address: "a@example.com" }} time="1" body="b" footer={replyFooter} />,
+    )
+    expect(markup).toMatch(/data-slot="message-view-body"[\s\S]*data-slot="message-view-footer"[^>]*><i>reply<\/i>/)
   })
 
   test("HTML mail is shown as text, never as markup", () => {
@@ -182,6 +223,14 @@ describe("MailComposer", () => {
     expect(markup).not.toContain('aria-invalid="true"')
   })
 
+  test("the reply variant keeps only the message", () => {
+    const markup = html(<MailComposer variant="reply" from="me@example.com" defaultValue={draft} onSend={noop} />)
+    expect(markup).toContain('data-variant="reply"')
+    expect(count(markup, /<label/g)).toBe(1)
+    expect(markup).toContain("sr-only")
+    expect(markup).not.toContain(">Subject")
+  })
+
   test("sending disables fields and marks busy", () => {
     const markup = html(<MailComposer defaultValue={draft} onSend={noop} sending />)
     expect(markup).toContain('aria-busy="true"')
@@ -222,6 +271,34 @@ describe("CallList", () => {
     expect(markup).toContain(">Blocked<")
     expect(count(markup, /aria-label="Call /g)).toBe(2)
     expect(markup).toContain('data-slot="call-list-note"')
+    expect(count(markup, /data-slot="contact-avatar"/g)).toBe(3)
+  })
+
+  test("adds the device, opens a row and hides avatars", () => {
+    const markup = html(
+      <CallList
+        label="C"
+        showAvatars={false}
+        onSelect={noop}
+        calls={[{ id: "d", name: "Mira", direction: "incoming", time: "1", durationSeconds: 5, device: "Tablet" }]}
+      />,
+    )
+    expect(markup).toContain(">Incoming · 0:05 · Tablet<")
+    expect(markup).toContain('<button type="button" data-slot="call-list-name"')
+    expect(markup).not.toContain('data-slot="contact-avatar"')
+  })
+
+  test("note as a plain line and the line tag in its own column", () => {
+    const markup = html(
+      <CallList
+        label="C"
+        noteVariant="line"
+        calls={[{ id: "l", name: "Mira", direction: "incoming", time: "1", note: "Booked", line: <i>US</i> }]}
+      />,
+    )
+    expect(markup).toContain('data-variant="line"')
+    expect(markup).not.toContain('data-variant="box"')
+    expect(markup.indexOf("<i>US</i>")).toBeLessThan(markup.indexOf("<time"))
   })
 
   test("states", () => {
@@ -413,5 +490,119 @@ describe("Hostile text", () => {
     const markup = html(<MessageList label="M" messages={[{ id: "b", from: "‮evil", subject: "⁦s", time: "1" }]} />)
     expect(markup).not.toContain("‮")
     expect(markup).not.toContain("⁦")
+  })
+})
+
+const tileIcon = <svg />
+const agentNoteNode = <span>Built-in agent replied</span>
+const cardNode = <div>card</div>
+
+describe("ActionTile", () => {
+  test("primary by default, danger on request, icon inside a round well", () => {
+    const primary = html(<ActionTile icon={tileIcon} label="Call" onClick={noop} />)
+    expect(primary).toContain('data-slot="action-tile"')
+    expect(primary).toContain('data-tone="primary"')
+    expect(primary).toContain("bg-primary-soft")
+    expect(primary).toContain("[&amp;_svg]:size-4")
+    const danger = html(<ActionTile icon={tileIcon} label="Uninstall" tone="danger" onClick={noop} />)
+    expect(danger).toContain('data-tone="danger"')
+    expect(danger).toContain("bg-danger-soft")
+    expect(danger).toContain("text-danger")
+  })
+
+  test("a reason disables it and is read out", () => {
+    const markup = html(<ActionTile icon={tileIcon} label="Call" disabledReason="No phone number" />)
+    expect(markup).toMatch(/<button[^>]*disabled=""/)
+    expect(markup).toContain('title="No phone number"')
+    expect(markup).toContain('<span class="sr-only">, No phone number</span>')
+  })
+
+  test("escapes hostile labels", () => {
+    const markup = html(<ActionTile icon={tileIcon} label={hostile} disabledReason={hostile} />)
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("<script")
+  })
+})
+
+describe("MessageThread", () => {
+  const thread = [
+    { id: "1", direction: "in" as const, text: "Are we still on for dinner?", time: "14:05" },
+    {
+      id: "2",
+      direction: "out" as const,
+      text: "Yes! 19:00.",
+      time: "14:07",
+      note: agentNoteNode,
+    },
+    { id: "3", direction: "in" as const, text: "Code 739 204", sender: "Greenleaf", attachment: cardNode },
+  ]
+
+  test("renders in and out bubbles in order as a log", () => {
+    const markup = html(<MessageThread label="Conversation" messages={thread} />)
+    expect(markup).toMatch(/^<div data-slot="message-thread" role="log" aria-label="Conversation"/)
+    expect(count(markup, /data-slot="message-thread-item"/g)).toBe(3)
+    expect(markup.match(/data-direction="(in|out)"/g)).toEqual([
+      'data-direction="in"',
+      'data-direction="out"',
+      'data-direction="in"',
+    ])
+    expect(markup).toContain("bg-primary")
+    expect(markup).toContain("rounded-ee-sm-plus")
+    expect(markup).toContain("rounded-es-sm-plus")
+    expect(markup).toContain('<span class="sr-only">You: </span>')
+    expect(markup).toContain('<span class="sr-only">Them: </span>')
+    expect(markup).toContain(">14:07</time>")
+    expect(markup).toContain('data-slot="message-thread-sender"')
+    expect(markup).toContain('data-slot="message-thread-note"')
+    expect(markup).toContain('data-slot="message-thread-attachment"')
+  })
+
+  test("keeps only the latest messages under the cap", () => {
+    const many = Array.from({ length: 900 }, (_, index) => ({
+      id: `m${index}`,
+      direction: index % 2 ? ("out" as const) : ("in" as const),
+      text: `message ${index}`,
+    }))
+    const capped = html(<MessageThread label="T" messages={many} maxMessages={10} />)
+    expect(count(capped, /data-slot="message-thread-item"/g)).toBe(10)
+    expect(capped).toContain("message 899")
+    expect(capped).not.toContain("message 889<")
+    expect(
+      count(
+        html(<MessageThread label="T" messages={many} maxMessages={Infinity} />),
+        /data-slot="message-thread-item"/g,
+      ),
+    ).toBe(500)
+  })
+
+  test("long text is shortened and hidden controls are dropped", () => {
+    const markup = html(
+      <MessageThread
+        label="T"
+        maxTextLength={10}
+        messages={[{ id: "x", direction: "in", text: "\u202eabcdefghijklmnop" }]}
+      />,
+    )
+    expect(markup).not.toContain("\u202e")
+    expect(markup).toContain(">abcdefghij<")
+    expect(markup).toContain("… Shortened")
+  })
+
+  test("empty state and load earlier", () => {
+    const empty = html(<MessageThread label="T" messages={[]} empty="No messages yet" />)
+    expect(empty).toContain('data-slot="message-thread-empty"')
+    const earlier = html(<MessageThread label="T" messages={thread} hasEarlier onLoadEarlier={noop} />)
+    expect(earlier).toContain("Load earlier")
+  })
+
+  test("hostile text stays text", () => {
+    const markup = html(
+      <MessageThread
+        label="T"
+        messages={[{ id: "h", direction: "out", text: hostile, sender: hostile, time: hostile }]}
+      />,
+    )
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("<script")
   })
 })

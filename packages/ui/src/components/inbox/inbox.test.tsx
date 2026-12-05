@@ -27,6 +27,12 @@ function expectInert(markup: string) {
 }
 
 describe("NotificationRow", () => {
+  test("app rows show the app icon and sender with device", () => {
+    const markup = html(<NotificationRow title="Mira" sender="Chatterly" device="Pixel" app="Chatterly" />)
+    expect(markup).toContain('data-slot="notification-row-icon"')
+    expect(markup).toContain(">Chatterly · Pixel<")
+  })
+
   test("renders title, time, sender and level pills with slots", () => {
     const markup = html(
       <NotificationRow
@@ -114,6 +120,45 @@ describe("ReplyComposer", () => {
     expect(markup).toContain("Device asleep")
     expect(markup).toMatch(/aria-describedby="[^"]*-reason"/)
   })
+
+  test("inline variant: from line, textarea, agent button and small send", () => {
+    const markup = html(
+      <ReplyComposer
+        label="Message"
+        onSend={noop}
+        variant="inline"
+        from="From +1 555 0101"
+        onAssist={noop}
+        defaultValue="hi"
+      />,
+    )
+    expect(markup).toContain('data-variant="inline"')
+    expect(markup).toContain('data-slot="reply-composer-from"')
+    expect(markup).toContain("From +1 555 0101")
+    expect(markup).toMatch(/<textarea[^>]*data-slot="reply-composer-input"[^>]*rows="1"/)
+    expect(markup).toMatch(/aria-describedby="[^"]*-from"/)
+    expect(markup).toMatch(/data-slot="reply-composer-assist"[^>]*aria-label="Draft with the agent"/)
+    expect(markup).toMatch(/data-slot="reply-composer-send"[^>]*class="[^"]*min-h-6/)
+    expect(markup).not.toMatch(/data-slot="reply-composer-send"[^>]*disabled=""/)
+  })
+
+  test("inline variant without assist or from renders neither", () => {
+    const markup = html(
+      <ReplyComposer label="Message" onSend={noop} variant="inline" disabled disabledReason="No SMS" />,
+    )
+    expect(markup).not.toContain("reply-composer-assist")
+    expect(markup).not.toContain("reply-composer-from")
+    expect(markup).toMatch(/<textarea[^>]*disabled=""/)
+    expect(markup).toContain("No SMS")
+  })
+
+  test("inline variant keeps hostile text inert", () => {
+    const markup = html(
+      <ReplyComposer label="Message" onSend={noop} variant="inline" from={hostile} defaultValue={hostile} />,
+    )
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("<script")
+  })
 })
 
 describe("OptionPrompt", () => {
@@ -169,6 +214,23 @@ describe("OptionPrompt", () => {
     expect(markup).toContain('data-slot="option-prompt-reason"')
   })
 
+  test("instant options answer on click as buttons", () => {
+    const markup = html(<OptionPrompt label="Q" variant="instant" options={options} onSubmit={noop} />)
+    expect(markup).toContain('data-variant="instant"')
+    expect(markup).toMatch(/role="group" data-slot="option-prompt-options" aria-label="Q"/)
+    expect(markup).toContain('type="button" data-slot="option-prompt-option"')
+    expect(markup).not.toContain("option-prompt-submit")
+    expect(markup).not.toContain('role="radio"')
+  })
+
+  test("instant options disable with a reason", () => {
+    const markup = html(
+      <OptionPrompt label="Q" variant="instant" options={options} onSubmit={noop} disabled disabledReason="Expired" />,
+    )
+    expect(markup).toMatch(/data-slot="option-prompt-option" disabled=""/)
+    expect(markup).toContain('data-slot="option-prompt-reason"')
+  })
+
   test("model text in options stays text", () => {
     expectInert(html(<OptionPrompt label="Q" options={[{ value: "x", label: hostile }]} onSubmit={noop} />))
   })
@@ -189,7 +251,7 @@ describe("ApprovalCard", () => {
     const markup = html(<ApprovalCard {...base} expiresAt={now + 581_000} device="Daily phone" />)
     expect(markup).toContain('data-slot="approval-card" data-state="open" data-risk="high"')
     expect(markup).toContain('role="timer"')
-    expect(markup).toContain("Expires in 9:41")
+    expect(markup).toContain("expires in 9:41")
     expect(markup).toMatch(/data-slot="approval-card-risk"[^>]*data-level="high"/)
     expect(markup).not.toMatch(/data-slot="approval-card-allow"[^>]*disabled=""/)
     expect(markup).toMatch(/aria-labelledby="([^"]+)"[\s\S]*id="\1"/)

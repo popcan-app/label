@@ -1,8 +1,8 @@
-import { Clock, ShieldAlert, Smartphone } from "lucide-react"
+import { ShieldAlert } from "lucide-react"
 import { useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
-import { Pill } from "../tag"
+import { Tag } from "../tag"
 import { countdown, displayText } from "./inbox-format"
 
 export type ApprovalRisk = "low" | "medium" | "high"
@@ -17,8 +17,8 @@ export interface ApprovalCardProps extends Omit<ComponentProps<"section">, "titl
   requester: string
   task?: string
   device?: string
-  risk: ApprovalRisk
-  riskLabel: string
+  risk?: ApprovalRisk
+  riskLabel?: string
   details?: ReactNode
   expiresAt: number
   now: number
@@ -36,7 +36,7 @@ export interface ApprovalCardProps extends Omit<ComponentProps<"section">, "titl
 }
 
 function defaultExpires(remaining: string) {
-  return `Expires in ${remaining}`
+  return `expires in ${remaining}`
 }
 
 function ApprovalCard({
@@ -86,44 +86,63 @@ function ApprovalCard({
       aria-labelledby={ids.title}
       aria-busy={busy || undefined}
       className={cn(
-        "grid min-w-0 gap-2.5 rounded-xl bg-surface p-3 text-foreground shadow-card inset-ring-2 inset-ring-agent/45",
+        "squircle grid min-w-0 gap-2.5 rounded-xl bg-surface p-3 text-foreground shadow-card inset-ring-[1.5px] inset-ring-agent/45",
         timer.expired && "inset-ring-border",
         className,
       )}
       {...props}
     >
-      <div data-slot="approval-card-header" className="flex min-w-0 items-start gap-2.5">
+      <div data-slot="approval-card-header" className="flex min-w-0 items-center gap-2.5">
         <span
           data-slot="approval-card-icon"
           aria-hidden
           className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4",
+            "squircle grid size-7 shrink-0 place-items-center rounded-md-plus [&_svg]:size-4",
             timer.expired ? "bg-muted text-muted-foreground" : "bg-agent text-agent-foreground",
           )}
         >
           <ShieldAlert />
         </span>
-        <div className="grid min-w-0 flex-1 gap-0.5">
+        <div className="grid min-w-0 flex-1">
           <h3 id={ids.title} className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]" dir="auto">
             {safeTitle}
           </h3>
-          <p
-            data-slot="approval-card-requester"
-            className="min-w-0 truncate text-xs text-muted-foreground"
-            title={who}
-            dir="auto"
-          >
-            {who}
+          <p data-slot="approval-card-requester" className="flex min-w-0 items-center text-xs text-muted-foreground">
+            <span className="min-w-0 truncate" title={who} dir="auto">
+              {who}
+            </span>
+            {safeDevice && (
+              <span data-slot="approval-card-device" className="flex min-w-0 shrink items-center">
+                <span aria-hidden className="shrink-0 px-1">
+                  ·
+                </span>
+                <span className="min-w-0 truncate" title={safeDevice} dir="auto">
+                  {safeDevice}
+                </span>
+              </span>
+            )}
+            <span aria-hidden className="shrink-0 px-1">
+              ·
+            </span>
+            <span
+              data-slot="approval-card-expiry"
+              role="timer"
+              className={cn("shrink-0 tabular-nums", timer.expired && "text-danger")}
+            >
+              {timer.expired ? expiredLabel : expiresLabel(timer.text)}
+            </span>
           </p>
         </div>
-        <Pill data-slot="approval-card-risk" data-level={risk} tone={riskTones[risk]} size="sm">
-          {riskLabel}
-        </Pill>
+        {risk && riskLabel && (
+          <Tag data-slot="approval-card-risk" data-level={risk} tone={riskTones[risk]} size="sm">
+            {riskLabel}
+          </Tag>
+        )}
       </div>
       {safeDescription && (
         <p
           data-slot="approval-card-description"
-          className="min-w-0 text-sm whitespace-pre-line [overflow-wrap:anywhere]"
+          className="min-w-0 text-sm leading-normal whitespace-pre-line [overflow-wrap:anywhere]"
           dir="auto"
         >
           {safeDescription}
@@ -134,27 +153,6 @@ function ApprovalCard({
           {details}
         </div>
       )}
-      <div
-        data-slot="approval-card-meta"
-        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
-      >
-        {safeDevice && (
-          <span data-slot="approval-card-device" className="flex min-w-0 items-center gap-1">
-            <Smartphone aria-hidden className="size-3.5 shrink-0" />
-            <span className="min-w-0 truncate" title={safeDevice} dir="auto">
-              {safeDevice}
-            </span>
-          </span>
-        )}
-        <span
-          data-slot="approval-card-expiry"
-          role="timer"
-          className={cn("flex min-w-0 items-center gap-1 tabular-nums", timer.expired && "text-danger")}
-        >
-          <Clock aria-hidden className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate">{timer.expired ? expiredLabel : expiresLabel(timer.text)}</span>
-        </span>
-      </div>
       <div data-slot="approval-card-actions" className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           data-slot="approval-card-allow"
@@ -178,7 +176,7 @@ function ApprovalCard({
         {footnote && (
           <span
             data-slot="approval-card-footnote"
-            className="min-w-0 flex-1 text-end text-2xs text-muted-foreground [overflow-wrap:anywhere]"
+            className="ms-auto min-w-0 text-end text-2xs text-muted-foreground [overflow-wrap:anywhere]"
           >
             {footnote}
           </span>

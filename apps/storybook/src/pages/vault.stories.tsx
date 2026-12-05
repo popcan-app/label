@@ -4,9 +4,9 @@ import {
   BindingChips,
   Button,
   ChangeHistory,
+  Chip,
   CodeBlock,
   CopyButton,
-  CopyField,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -21,7 +21,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   SecretValue,
-  SwitchRow,
+  Switch,
   Tag,
   Textarea,
   VaultKindIcon,
@@ -95,6 +95,10 @@ const APPS: Record<string, string> = {
   B: "Bankly",
   S: "Example Post",
 }
+
+const appIcons: Record<string, ReactNode> = Object.fromEntries(
+  Object.entries(APPS).map(([key, name]) => [key, <AppIcon key={key} name={name} size="sm" />]),
+)
 
 const DEVICES: Record<string, string> = { pixel: "Pixel-ish 6.1″", daily: "Daily" }
 
@@ -368,7 +372,6 @@ const searchIcon = <Search aria-hidden />
 const emptyIcon = <Search />
 
 function EntryRow({ entry, selected, onSelect }: { entry: Entry; selected: boolean; onSelect: (id: string) => void }) {
-  const actor = useMemo(() => <ActorTag actor={entry.by[0]} size="sm" />, [entry.by])
   return (
     <div role="listitem" className="min-w-0">
       <VaultRow
@@ -376,48 +379,59 @@ function EntryRow({ entry, selected, onSelect }: { entry: Entry; selected: boole
         name={entry.name}
         detail={entry.slug}
         selected={selected}
-        actor={actor}
+        by={entry.by[0]}
+        byLabel={entry.by[1] || undefined}
         onClick={() => onSelect(entry.id)}
       />
     </div>
   )
 }
 
-function LockerOption({ locker, value, preferred }: { locker: Locker; value: string; preferred: boolean }) {
-  const label = useMemo(
-    () => (
-      <span className="flex min-w-0 flex-wrap items-center gap-2">
-        <AppIcon name={APPS[locker.app] ?? locker.app} size="sm" />
-        <span className="min-w-0 truncate" dir="auto" title={locker.name}>
-          {locker.name}
-        </span>
-        {preferred ? <Tag tone="ok">Preferred</Tag> : null}
-      </span>
-    ),
-    [locker, preferred],
-  )
-  return <RadioGroupItem value={value} label={label} description={locker.detail} />
-}
-
-function Group({ title, action, children }: { title: ReactNode; action?: ReactNode; children: ReactNode }) {
+function Group({ title, action, children }: { title?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="grid min-w-0 gap-1.5">
-      <div className="flex min-h-6 min-w-0 items-center gap-2">
-        <h3 className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">{title}</h3>
-        {action}
-      </div>
-      <div className="grid min-w-0 gap-2 rounded-lg bg-background p-3">{children}</div>
+      {title || action ? (
+        <div className="mx-1 flex min-h-5 min-w-0 items-center gap-2">
+          <h3 className="min-w-0 flex-1 truncate text-2xs font-semibold text-muted-foreground">{title}</h3>
+          {action}
+        </div>
+      ) : null}
+      {children}
     </section>
+  )
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return <KeyValueRow label={label} value={children} />
+}
+
+function Box({ children }: { children: ReactNode }) {
+  return <div className="grid min-w-0 gap-2 rounded-lg border border-border bg-surface p-2.5">{children}</div>
+}
+
+function PlainValue({ label, value, mono = true }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center justify-end gap-1.5">
+      <span className={mono ? "min-w-0 truncate font-mono" : "min-w-0 truncate"} dir="auto" title={value}>
+        {value}
+      </span>
+      <CopyButton copyLabel={`Copy ${label}`} onClick={fn()} />
+    </span>
   )
 }
 
 function RiskBanner() {
   return (
-    <div role="note" className="mx-4 mt-4 flex min-w-0 gap-2.5 rounded-lg bg-warn-soft p-3 text-sm">
-      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" />
-      <div className="grid min-w-0 gap-0.5">
+    <div
+      role="note"
+      className="mx-4.5 mt-3.5 flex min-w-0 items-start gap-3 rounded-2xl bg-warn/8 px-3.5 py-3 inset-ring inset-ring-warn/20"
+    >
+      <span aria-hidden className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-warn/16 text-warn">
+        <TriangleAlert className="size-4" />
+      </span>
+      <div className="grid min-w-0 gap-0.5 pt-px text-xs">
         <b className="font-semibold">This is not a secure store</b>
-        <p className="text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="text-foreground/80 [overflow-wrap:anywhere]">
           Values are kept in plain form so agents and skills can use them. Never keep recovery phrases or passwords you
           reuse anywhere else; cards and personal data are at your own risk.
         </p>
@@ -428,22 +442,17 @@ function RiskBanner() {
 
 function FilterChips({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
   return (
-    <div role="group" aria-label="Filter by type" className="flex min-w-0 flex-wrap gap-1">
-      {FILTERS.map(([key, label]) => {
-        const count = key === "all" ? ENTRIES.length : ENTRIES.filter((e) => e.kind === key).length
-        return (
-          <Button
-            key={key}
-            size="sm"
-            variant={value === key ? "secondary" : "ghost"}
-            aria-pressed={value === key}
-            onClick={() => onChange(key)}
-          >
-            <span className="min-w-0 truncate">{label}</span>
-            <span className="text-muted-foreground tabular-nums">{count}</span>
-          </Button>
-        )
-      })}
+    <div role="group" aria-label="Filter by type" className="flex min-w-0 flex-wrap gap-1.5 pt-1">
+      {FILTERS.map(([key, label]) => (
+        <Chip
+          key={key}
+          pressed={value === key}
+          count={key === "all" ? ENTRIES.length : ENTRIES.filter((e) => e.kind === key).length}
+          onClick={() => onChange(key)}
+        >
+          {label}
+        </Chip>
+      ))}
     </div>
   )
 }
@@ -452,28 +461,35 @@ function ValueGroup({ entry }: { entry: Entry }) {
   const label = entry.kind === "otp" ? "Code" : entry.kind === "password" ? "Password" : "Value"
   return (
     <Group title="Value">
-      {entry.user ? (
-        <KeyValueList>
-          <KeyValueRow label="Username" value={entry.user} mono />
-        </KeyValueList>
-      ) : null}
-      {entry.kind === "otp" ? (
-        <OtpCode code="537546" now={NOW} issuedAt={ISSUED} onCopy={fn()} />
-      ) : entry.kind === "passkey" ? (
-        <div className="flex min-w-0 items-center gap-2">
-          <Tag tone="warn">
-            <Fingerprint aria-hidden />
-            Passkey
-          </Tag>
-          <span className="min-w-0 truncate font-mono text-xs" title={entry.value}>
-            {entry.value}
-          </span>
-        </div>
-      ) : entry.kind === "variable" ? (
-        <CopyField label={label} value={entry.value} onCopy={fn()} copyLabel="Copy value" />
-      ) : (
-        <SecretValue label={label} value={entry.value} onCopy={fn()} maskLength={14} copyLabel="Copy value" />
-      )}
+      <KeyValueList>
+        {entry.user ? <KeyValueRow label="Username" value={entry.user} mono /> : null}
+        <Row label={label}>
+          {entry.kind === "otp" ? (
+            <OtpCode code="537546" now={NOW} issuedAt={ISSUED} onCopy={fn()} />
+          ) : entry.kind === "passkey" ? (
+            <span className="flex min-w-0 items-center justify-end gap-1.5">
+              <Tag>
+                <Fingerprint aria-hidden />
+                Passkey
+              </Tag>
+              <span className="min-w-0 truncate font-mono text-xs" title={entry.value}>
+                {entry.value}
+              </span>
+            </span>
+          ) : entry.kind === "variable" ? (
+            <PlainValue label="value" value={entry.value} />
+          ) : (
+            <SecretValue
+              label={label}
+              value={entry.value}
+              onCopy={fn()}
+              maskLength={14}
+              copyLabel="Copy value"
+              align="end"
+            />
+          )}
+        </Row>
+      </KeyValueList>
     </Group>
   )
 }
@@ -483,28 +499,39 @@ function PersonaGroups({ entry }: { entry: Entry }) {
   return (
     <>
       <Group title="Recipient">
-        {(entry.fields ?? []).map(([label, value, secret]) => (
-          <div key={label} className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,5fr)] items-center gap-3">
-            <span className="min-w-0 truncate text-sm text-muted-foreground">{label}</span>
-            {secret ? (
-              <SecretValue label={label} value={value} maskLength={4} onCopy={fn()} copyLabel={`Copy ${label}`} />
-            ) : (
-              <CopyField label={label} value={value} mono={false} onCopy={fn()} copyLabel={`Copy ${label}`} />
-            )}
-          </div>
-        ))}
+        <KeyValueList>
+          {(entry.fields ?? []).map(([label, value, secret]) => (
+            <Row key={label} label={label}>
+              {secret ? (
+                <SecretValue
+                  label={label}
+                  value={value}
+                  maskLength={4}
+                  onCopy={fn()}
+                  copyLabel={`Copy ${label}`}
+                  align="end"
+                />
+              ) : (
+                <PlainValue label={label} value={value} mono={false} />
+              )}
+            </Row>
+          ))}
+        </KeyValueList>
       </Group>
       <Group title="Pickup points nearby" action={findMoreButton}>
-        <RadioGroup value={preferred} onValueChange={setPreferred} aria-label="Preferred pickup point">
-          {(entry.lockers ?? []).map((locker, index) => (
-            <LockerOption
-              key={locker.name}
-              locker={locker}
-              value={String(index)}
-              preferred={preferred === String(index)}
-            />
-          ))}
-        </RadioGroup>
+        <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
+          <RadioGroup variant="row" value={preferred} onValueChange={setPreferred} aria-label="Preferred pickup point">
+            {(entry.lockers ?? []).map((locker, index) => (
+              <RadioGroupItem
+                key={locker.name}
+                value={String(index)}
+                icon={appIcons[locker.app]}
+                label={locker.name}
+                description={preferred === String(index) ? `Preferred · ${locker.detail}` : locker.detail}
+              />
+            ))}
+          </RadioGroup>
+        </div>
       </Group>
     </>
   )
@@ -528,8 +555,7 @@ function CardGroups({ entry, card }: { entry: Entry; card: CardInfo }) {
   const grouped = entry.value.replace(/(.{4})/g, "$1 ").trim()
   return (
     <>
-      <section className="grid min-w-0 gap-1.5">
-        <h3 className="text-xs font-semibold text-muted-foreground">Card</h3>
+      <Group title="Card">
         <WalletFace
           name={entry.name}
           subtitle={card.brand}
@@ -544,31 +570,33 @@ function CardGroups({ entry, card }: { entry: Entry; card: CardInfo }) {
             <span className="tabular-nums">{card.exp}</span>
           </span>
         </WalletFace>
-      </section>
-      <Group title="Details">
-        <div className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,5fr)] items-center gap-3">
-          <span className="text-sm text-muted-foreground">Number</span>
-          <SecretValue
-            label="Number"
-            value={grouped}
-            revealed={revealed}
-            onRevealedChange={setRevealed}
-            onCopy={fn()}
-            copyLabel="Copy number"
-          />
-        </div>
-        <KeyValueList>
+        <KeyValueList className="mt-1.5">
+          <Row label="Number">
+            <SecretValue
+              label="Number"
+              value={grouped}
+              revealed={revealed}
+              onRevealedChange={setRevealed}
+              onCopy={fn()}
+              copyLabel="Copy number"
+              align="end"
+            />
+          </Row>
           <KeyValueRow label="Expires" value={card.exp} mono />
           <KeyValueRow label="CVC" value={revealed ? card.cvc : "•••"} mono />
           <KeyValueRow label="Billing" value={billing} />
         </KeyValueList>
       </Group>
       <Group title="When an agent wants to pay">
-        <SwitchRow label="Ask me first" defaultChecked onCheckedChange={fn()} />
         <KeyValueList>
+          <Row label="Ask me first">
+            <Switch aria-label="Ask me first" defaultChecked />
+          </Row>
           <KeyValueRow label="Limit per purchase" value={card.max} />
+          <Row label="Only on bound sites and apps">
+            <Switch aria-label="Only on bound sites and apps" defaultChecked />
+          </Row>
         </KeyValueList>
-        <SwitchRow label="Only on bound sites and apps" defaultChecked onCheckedChange={fn()} />
       </Group>
     </>
   )
@@ -576,14 +604,14 @@ function CardGroups({ entry, card }: { entry: Entry; card: CardInfo }) {
 
 function Detail({ entry }: { entry: Entry }) {
   return (
-    <div className="grid min-w-0 gap-4 p-4">
-      <div className="flex min-w-0 items-start gap-3">
+    <div className="grid min-w-0 gap-3.5 px-4.5 py-4">
+      <div className="flex min-w-0 items-center gap-3">
         <VaultKindIcon kind={entry.kind} size="lg" />
-        <div className="grid min-w-0 flex-1 gap-1">
-          <h2 className="text-lg font-semibold [overflow-wrap:anywhere]" dir="auto">
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <h2 className="text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]" dir="auto">
             {entry.name}
           </h2>
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
             <span>{vaultKindLabels[entry.kind]}</span>
             <span aria-hidden>·</span>
             <span className="tabular-nums">edited {entry.at} by</span>
@@ -625,51 +653,57 @@ function Detail({ entry }: { entry: Entry }) {
         <ValueGroup entry={entry} />
       )}
       <Group title="Use in scripts">
-        <div className="flex min-w-0 items-center gap-3 text-sm">
-          <span className="min-w-0 flex-1 truncate text-muted-foreground">Slug</span>
-          <code className="min-w-0 truncate font-mono text-xs" title={entry.slug}>
-            {entry.slug}
-          </code>
-          <CopyButton size="sm" copyLabel="Copy slug" onClick={fn()} />
-        </div>
         <KeyValueList>
-          <KeyValueRow label="ID" value={`${entry.id}-8c41e2`} mono />
+          <Row label="Slug">
+            <span className="flex min-w-0 items-center justify-end gap-1">
+              <code className="min-w-0 truncate font-mono text-xs" title={entry.slug}>
+                {entry.slug}
+              </code>
+              <CopyButton copyLabel="Copy slug" onClick={fn()} />
+            </span>
+          </Row>
+          <Row label="ID">
+            <span className="font-mono text-xs text-muted-foreground">{`${entry.id}-8c41e2`}</span>
+          </Row>
         </KeyValueList>
-        <CodeBlock code={snippet(entry)} language="ts" label="Script snippet" onCopy={fn()} />
+        <CodeBlock code={snippet(entry)} language="ts" label="Script snippet" onCopy={fn()} className="mt-1.5" />
       </Group>
       <Group title="Bound to">
-        <BindingChips
-          label="Bound to"
-          items={bindings(entry)}
-          onRemove={fn()}
-          empty="Not bound. Any skill can read it."
-          action={bindButton}
-        />
+        <Box>
+          <BindingChips
+            label="Bound to"
+            items={bindings(entry)}
+            empty="Not bound. Any skill can read it."
+            action={bindButton}
+          />
+        </Box>
       </Group>
-      <section className="grid min-w-0 gap-1.5">
-        <h3 className="text-xs font-semibold text-muted-foreground">Comment</h3>
+      <Group title="Comment">
         <Textarea aria-label="Comment" placeholder="What is this for?" defaultValue={entry.note} />
-      </section>
+      </Group>
     </div>
   )
 }
 
 function HistoryPane({ entry }: { entry: Entry }) {
   return (
-    <div className="grid min-w-0 gap-4 p-4">
-      <div className="flex min-w-0 items-center gap-2">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">History</h2>
-        <span className="text-xs text-muted-foreground tabular-nums">{entry.hist.length} changes</span>
+    <div className="grid min-w-0 content-start">
+      <div className="sticky top-0 z-10 flex min-h-9.5 min-w-0 items-center gap-2 border-b border-border bg-background/88 px-3 py-1.5 backdrop-blur-sm">
+        <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">History</h2>
+        <span className="text-2xs text-muted-foreground tabular-nums">{entry.hist.length} changes</span>
       </div>
-      <ChangeHistory items={history(entry)} />
-      <section className="grid min-w-0 gap-1.5">
-        <h3 className="text-xs font-semibold text-muted-foreground">Who may read it</h3>
-        <KeyValueList className="rounded-lg bg-surface p-3">
-          {READERS.map(([label, value]) => (
-            <KeyValueRow key={label} label={label} value={value} />
-          ))}
-        </KeyValueList>
-      </section>
+      <div className="grid min-w-0 gap-3.5 px-4.5 py-4">
+        <ChangeHistory items={history(entry)} />
+        <Group title="Who may read it">
+          <KeyValueList>
+            {READERS.map(([label, value]) => (
+              <Row key={label} label={label}>
+                <span className="text-muted-foreground">{value}</span>
+              </Row>
+            ))}
+          </KeyValueList>
+        </Group>
+      </div>
     </div>
   )
 }
@@ -702,8 +736,9 @@ function VaultPage({ initialId = "v1", initialFilter = "all", initialQuery = "" 
     >
       <div className="flex h-full min-h-0 min-w-0">
         <div className="flex w-75 min-w-0 shrink-0 flex-col border-e border-border bg-background">
-          <div className="grid min-w-0 gap-2 border-b border-border p-3">
+          <div className="grid min-w-0 gap-2 border-b border-border px-3 py-1.5">
             <Input
+              variant="search"
               aria-label="Find"
               placeholder="Find by name or slug"
               value={query}
@@ -715,7 +750,7 @@ function VaultPage({ initialId = "v1", initialFilter = "all", initialQuery = "" 
           <div
             role="list"
             aria-label="Entries"
-            className="grid min-h-0 min-w-0 flex-1 content-start gap-0.5 overflow-y-auto p-2"
+            className="grid min-h-0 min-w-0 flex-1 content-start gap-px overflow-y-auto p-1.5"
           >
             {listed.length ? (
               listed.map((e) => <EntryRow key={e.id} entry={e} selected={e.id === selected} onSelect={setSelected} />)

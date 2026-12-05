@@ -1,4 +1,6 @@
 import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
+import { MapPin } from "lucide-react"
+import { Tag } from "./tag"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import { Field } from "./field"
@@ -58,10 +60,67 @@ export const RightToLeft: Story = {
   ),
 }
 
+const pin = <MapPin aria-hidden />
+
+export const Rows: Story = {
+  args: { "aria-label": "Preferred pickup point", defaultValue: "north" },
+  render: (args) => (
+    <div className="w-80 overflow-hidden rounded-xl bg-surface">
+      <RadioGroup {...args} variant="row">
+        <RadioGroupItem value="north" icon={pin} label="North Station locker" description="0.4 km, open 24 hours" />
+        <RadioGroupItem value="mall" icon={pin} label="Riverside Mall" description="1.2 km, closes at 22:00" />
+        <RadioGroupItem value="post" icon={pin} label="Post office" description="Closed for repairs" disabled />
+        <RadioGroupItem value="long" label={text.long} description={text.unbroken} />
+      </RadioGroup>
+    </div>
+  ),
+}
+
+export const Cards: Story = {
+  args: { "aria-label": "DNS resolver", defaultValue: "filter" },
+  render: (args) => (
+    <RadioGroup {...args} variant="card">
+      <RadioGroupItem value="system" label="System" description="dns.example.net" meta="No filtering" />
+      <RadioGroupItem
+        value="filter"
+        label="Filtered"
+        description="filter.example.org"
+        meta={
+          <>
+            <Tag tone="ok">Ads</Tag>
+            <Tag tone="warn">Trackers</Tag>
+          </>
+        }
+      />
+      <RadioGroupItem value="off" label="Custom" description="Set an address first" disabled />
+      <RadioGroupItem value="long" label={text.long} description={text.unbroken} meta={text.long} />
+    </RadioGroup>
+  ),
+}
+
+export const EmptyRows: Story = {
+  render: (args) => <RadioGroup {...args} variant="row" />,
+}
+
+export const RowsRightToLeft: Story = {
+  render: (args) => (
+    <div dir="rtl" className="w-80 overflow-hidden rounded-xl bg-surface">
+      <RadioGroup {...args} variant="row" defaultValue="a">
+        <RadioGroupItem value="a" icon={pin} label="المحطة الشمالية" description="٠٫٤ كم" />
+        <RadioGroupItem value="b" icon={pin} label="المركز التجاري" description="١٫٢ كم" />
+      </RadioGroup>
+    </div>
+  ),
+}
+
 export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>
       <RadioGroup {...args}>{items}</RadioGroup>
+      <RadioGroup aria-label="DNS resolver" variant="card" defaultValue="a">
+        <RadioGroupItem value="a" label="System" description="dns.example.net" />
+        <RadioGroupItem value="b" label="Filtered" description="filter.example.org" />
+      </RadioGroup>
     </LookGrid>
   ),
 }

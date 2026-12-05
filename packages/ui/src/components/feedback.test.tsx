@@ -20,7 +20,7 @@ describe("toastSwipeDirection", () => {
 })
 
 describe("Toast", () => {
-  test("viewport is a labelled region list at the bottom end", () => {
+  test("viewport is a labelled region list centred at the bottom", () => {
     const markup = html(
       <ToastProvider>
         <ToastViewport />
@@ -30,7 +30,8 @@ describe("Toast", () => {
     expect(markup).toContain('aria-label="Notifications (F8)"')
     expect(markup).toContain('data-slot="toast-viewport"')
     expect(markup).toContain("<ol")
-    expect(markup).toContain("end-0")
+    expect(markup).toContain("inset-x-0")
+    expect(markup).toContain("items-center")
     expect(markup).toContain("bottom-0")
     expect(markup).not.toMatch(/\b(left|right)-0\b/)
     expect(markup).toContain("pointer-events-none")
@@ -71,6 +72,7 @@ describe("InlineConfirm", () => {
       <InlineConfirm label="Delete backup" icon="x" question="Sure?" confirmLabel="Delete" onConfirm={noop} />,
     )
     expect(markup).toContain('aria-label="Delete backup"')
+    expect(markup).toContain('data-variant="quiet"')
   })
 
   test("open shows a labelled pair with the question described on confirm", () => {

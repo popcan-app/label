@@ -39,10 +39,7 @@ function ServerFacts({
       aria-label={name ? undefined : label}
       aria-labelledby={name ? nameId : undefined}
       aria-busy={loading || undefined}
-      className={cn(
-        "grid min-w-0 gap-3 rounded-xl bg-surface p-4 shadow-card inset-ring inset-ring-border/70",
-        className,
-      )}
+      className={cn("grid min-w-0 gap-3 rounded-lg border border-border bg-surface p-3.5", className)}
       {...props}
     >
       {(name || status || action) && (

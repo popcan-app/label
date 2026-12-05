@@ -24,8 +24,8 @@ export const defaultStepStatusLabels: Record<RunStepStatus, string> = {
 const markers: Record<RunStepStatus, string> = {
   done: "size-1.5 bg-ok",
   current: "size-2 bg-agent ring-3 ring-agent/25",
-  failed: "size-2 rounded-xs bg-danger",
-  pending: "size-1.5 bg-transparent inset-ring-[1.5px] inset-ring-muted-foreground",
+  failed: "size-1.5 bg-danger",
+  pending: "size-1.5 bg-current opacity-50",
   skipped: "size-1.5 bg-border",
 }
 
@@ -79,14 +79,14 @@ function RunTimeline({
             data-status={step.status}
             aria-current={step.status === "current" ? "step" : undefined}
             className={cn(
-              "grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)_auto] items-start gap-x-2 py-1 text-xs",
-              step.status === "current" || step.status === "failed" ? "text-foreground" : "text-muted-foreground",
+              "grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)_auto] items-start gap-x-2 py-1.25 text-xs",
+              step.status === "current" ? "text-foreground" : "text-muted-foreground",
             )}
           >
-            <span aria-hidden className="grid h-4.5 place-items-center">
+            <span aria-hidden className="grid h-4.25 place-items-center">
               <span className={cn("block rounded-full", markers[step.status])} />
             </span>
-            <span className="grid min-w-0 gap-0.5">
+            <span className="grid min-w-0">
               <span className="min-w-0 [overflow-wrap:anywhere]" dir="auto">
                 <span className="sr-only">{labels[step.status]}: </span>
                 {step.label}

@@ -5,6 +5,8 @@ import { Empty } from "../empty"
 import { LoadError } from "../load-error"
 import { Skeleton } from "../skeleton"
 import { previewText } from "./comms-format"
+import { ContactAvatar } from "./contact-avatar"
+import { MailAccountDot, type MailAccent } from "./mail-account-dot"
 import { moveListFocus } from "./list-focus"
 import { LoadMore } from "./load-more"
 
@@ -18,8 +20,11 @@ export interface MailMessageSummary {
   dateTime?: string
   unread?: boolean
   attachments?: number
+  accent?: MailAccent
   badge?: ReactNode
 }
+
+export type MessageListLeading = "dot" | "avatar"
 
 export type MessageListState = "ready" | "loading" | "error"
 
@@ -42,6 +47,8 @@ export interface MessageListProps extends Omit<ComponentProps<"div">, "onSelect"
   noSubjectLabel?: string
   loadingLabel?: string
   attachmentsLabel?: (count: number) => string
+  leading?: MessageListLeading
+  showSubject?: boolean
   maxItems?: number
 }
 
@@ -60,9 +67,20 @@ interface ItemProps {
   unreadLabel: string
   noSubjectLabel: string
   attachmentsLabel: (count: number) => string
+  leading: MessageListLeading
+  showSubject: boolean
 }
 
-function MessageListItem({ message, selected, onSelect, unreadLabel, noSubjectLabel, attachmentsLabel }: ItemProps) {
+function MessageListItem({
+  message,
+  selected,
+  onSelect,
+  unreadLabel,
+  noSubjectLabel,
+  attachmentsLabel,
+  leading,
+  showSubject,
+}: ItemProps) {
   const subject = previewText(message.subject, 300) || noSubjectLabel
   const preview = message.preview ? previewText(message.preview, 300) : ""
   const attachments = Math.max(0, Math.floor(message.attachments ?? 0))
@@ -76,12 +94,14 @@ function MessageListItem({ message, selected, onSelect, unreadLabel, noSubjectLa
         data-unread={message.unread || undefined}
         aria-current={selected ? "true" : undefined}
         onClick={onSelect ? () => onSelect(message.id) : undefined}
-        className="flex w-full min-w-0 items-start gap-2.5 rounded-lg px-3 py-2.5 text-start outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-[current=true]:bg-selected"
+        className="flex w-full min-w-0 items-start gap-2.5 border-b border-border px-3 py-2.5 text-start outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=true]:bg-selected"
       >
-        <span aria-hidden className="mt-1.5 flex size-2 shrink-0 items-center justify-center">
-          {message.unread && <span className="size-2 rounded-full bg-primary" />}
-        </span>
-        <span className="grid min-w-0 flex-1 gap-px">
+        {leading === "avatar" ? (
+          <ContactAvatar name={from} seed={address || from} />
+        ) : (
+          <MailAccountDot accent={message.accent} faded={!message.unread} className="mt-1.25" />
+        )}
+        <span className="grid min-w-0 flex-1 gap-px leading-snug">
           <span className="flex min-w-0 items-baseline gap-2">
             <span
               dir="auto"
@@ -97,20 +117,22 @@ function MessageListItem({ message, selected, onSelect, unreadLabel, noSubjectLa
               {message.time}
             </time>
           </span>
-          <span
-            dir="auto"
-            title={subject}
-            className={cn("min-w-0 truncate text-sm", message.unread && "font-semibold")}
-          >
-            {subject}
-          </span>
+          {showSubject && (
+            <span
+              dir="auto"
+              title={subject}
+              className={cn("min-w-0 truncate text-sm", message.unread && "font-semibold")}
+            >
+              {subject}
+            </span>
+          )}
           {preview && (
-            <span dir="auto" className="line-clamp-2 min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            <span dir="auto" title={preview} className="min-w-0 truncate text-xs text-muted-foreground">
               {preview}
             </span>
           )}
           {(attachments > 0 || message.badge || message.unread) && (
-            <span className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 empty:hidden">
+            <span className="mt-1 flex min-w-0 flex-wrap items-center gap-1 empty:hidden">
               {message.unread && <span className="sr-only">{unreadLabel}</span>}
               {attachments > 0 && (
                 <span
@@ -134,9 +156,9 @@ function MessageListItem({ message, selected, onSelect, unreadLabel, noSubjectLa
 
 function LoadingRows({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="grid gap-1 px-3 py-2">
+    <div role="status" aria-label={label} className="grid">
       {[0, 1, 2, 3].map((row) => (
-        <div key={row} className="grid gap-1.5 py-2 ps-4.5">
+        <div key={row} className="grid gap-1.5 border-b border-border py-2.5 ps-8 pe-3">
           <Skeleton className="w-2/5" />
           <Skeleton className="w-4/5" />
           <Skeleton className="h-3 w-3/5" />
@@ -165,6 +187,8 @@ function MessageList({
   noSubjectLabel = "(no subject)",
   loadingLabel = "Loading",
   attachmentsLabel = defaultAttachmentsLabel,
+  leading = "dot",
+  showSubject = true,
   maxItems = 200,
   className,
   ...props
@@ -186,11 +210,7 @@ function MessageList({
         <Empty icon={inboxIcon} title={emptyTitle} description={emptyDescription} />
       ) : (
         <>
-          <ul
-            aria-label={label}
-            className="grid min-w-0 gap-px p-1"
-            onKeyDown={(event) => moveListFocus(event, itemSelector)}
-          >
+          <ul aria-label={label} className="grid min-w-0" onKeyDown={(event) => moveListFocus(event, itemSelector)}>
             {shown.map((message) => (
               <MessageListItem
                 key={message.id}
@@ -200,6 +220,8 @@ function MessageList({
                 unreadLabel={unreadLabel}
                 noSubjectLabel={noSubjectLabel}
                 attachmentsLabel={attachmentsLabel}
+                leading={leading}
+                showSubject={showSubject}
               />
             ))}
           </ul>

@@ -1,12 +1,36 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Bell, Box, Eye, Globe, Plug, Settings, Shield, TriangleAlert } from "lucide-react"
+import {
+  Bell,
+  Bot,
+  Box,
+  Eye,
+  Globe,
+  HardDrive,
+  HardDriveDownload,
+  History,
+  KeyRound,
+  Plug,
+  Plus,
+  Settings,
+  Shield,
+  Smartphone,
+  TriangleAlert,
+} from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { Button } from "../button"
 import { Input } from "../input"
 import { Switch } from "../switch"
-import { SettingsGroup, SettingsLayout, SettingsRow } from "./settings-layout"
+import {
+  SettingsAction,
+  SettingsGroup,
+  SettingsIcon,
+  SettingsLayout,
+  SettingsNote,
+  SettingsRow,
+  type SettingsTone,
+} from "./settings-layout"
 
 const sections = [
   { id: "general", label: "General", icon: <Settings /> },
@@ -16,8 +40,16 @@ const sections = [
   { id: "network", label: "Network and domain", icon: <Globe />, group: "Server" },
   { id: "storage", label: "Storage and retention", icon: <Box />, group: "Server" },
   { id: "privacy", label: "Privacy and logs", icon: <Eye />, group: "Server" },
-  { id: "danger", label: "Export and reset", icon: <TriangleAlert />, group: "Server" },
+  { id: "danger", label: "Export and reset", icon: <TriangleAlert />, iconTone: "danger" as const, group: "Server" },
 ]
+
+const links = [
+  { id: "agent", label: "Agent and models", icon: <Bot /> },
+  { id: "backups", label: "Backups", icon: <HardDriveDownload /> },
+  { id: "vault", label: "Stash", icon: <KeyRound /> },
+]
+
+const tones: SettingsTone[] = ["neutral", "primary", "ok", "warn", "danger", "agent"]
 
 const search = <Input aria-label="Find a setting" placeholder="Find a setting" />
 
@@ -44,7 +76,15 @@ const generalBody = (
 const meta = {
   title: "Components/Settings/SettingsLayout",
   component: SettingsLayout,
-  args: { sections, value: "general", onValueChange: fn(), search, children: generalBody },
+  args: {
+    sections,
+    value: "general",
+    onValueChange: fn(),
+    search,
+    links,
+    onLinkClick: fn(),
+    children: generalBody,
+  },
   decorators: [(Story) => <div className="h-[560px] overflow-hidden rounded-xl bg-background">{Story()}</div>],
   parameters: { docs: { story: { inline: false, height: "600px" } } },
 } satisfies Meta<typeof SettingsLayout>
@@ -72,8 +112,58 @@ export const WithDescription: Story = {
   },
 }
 
+export const ItemsAndActions: Story = {
+  args: {
+    value: "security",
+    children: (
+      <>
+        <SettingsNote icon={<Shield />}>
+          Popcan keeps nothing outside your servers. Logs hold ids, counts and timings.
+        </SettingsNote>
+        <SettingsGroup title="Connected">
+          <SettingsRow icon={<HardDrive />} iconTone="primary" label="lab.example.net" description="Primary · up 21 d">
+            <Button size="sm" variant="ghost">
+              Manage
+            </Button>
+          </SettingsRow>
+          <SettingsRow icon={<Smartphone />} label="Popcan on a phone" description="Last seen 2 h ago">
+            <Button size="sm" variant="danger-ghost">
+              Revoke
+            </Button>
+          </SettingsRow>
+          <SettingsRow icon={<History />} iconTone="agent" label={text.long} description={text.unbroken} />
+          <SettingsAction hint="Run one command on the new machine">
+            <Button size="sm">
+              <Plus aria-hidden />
+              Pair a node
+            </Button>
+          </SettingsAction>
+        </SettingsGroup>
+      </>
+    ),
+  },
+}
+
+export const IconTones: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-3 p-4">
+      {tones.map((tone) => (
+        <SettingsIcon key={tone} tone={tone}>
+          <Shield />
+        </SettingsIcon>
+      ))}
+      <SettingsIcon size="sm">
+        <Settings />
+      </SettingsIcon>
+      <SettingsIcon size="lg" tone="ok">
+        <Shield />
+      </SettingsIcon>
+    </div>
+  ),
+}
+
 export const NothingMatches: Story = {
-  args: { sections: [], emptyNav: "No settings match", children: null },
+  args: { sections: [], links: [], emptyNav: "No settings match", children: null },
 }
 
 export const ManySections: Story = {

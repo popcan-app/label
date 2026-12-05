@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react"
 import { cn } from "../../lib/utils"
-import { areaPath, barRects, linePath, linePoints } from "./chart-path"
+import { areaPath, barRects, fmt, linePath, linePoints } from "./chart-path"
 
 export type WidgetChartKind = "line" | "spark" | "bar"
 
@@ -28,52 +28,46 @@ function WidgetChart({
   ...props
 }: WidgetChartProps) {
   if (kind === "bar") {
-    const rects = barRects(values, { width, height, gap: 8, minHeight: 3 })
-    const shownLabels =
-      labels && labels.length === rects.length && rects.length <= maxLabels
-        ? labels.map((text, index) => ({ text, id: rects[index]?.x ?? index }))
-        : undefined
+    const rects = barRects(values, { width: 100, height: 100, minHeight: 6 })
+    const withLabels = labels && labels.length === rects.length && rects.length <= maxLabels ? labels : undefined
     return (
       <div
         data-slot="widget-chart"
         data-kind={kind}
-        className={cn("mt-2 grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-1.5", className)}
+        role={rects.length === 0 ? undefined : "img"}
+        aria-label={rects.length === 0 ? undefined : label}
+        className={cn(
+          "mt-3.5 grid min-h-0 min-w-0 flex-1 auto-cols-fr grid-flow-col items-end gap-2",
+          rects.length === 0 && "flex items-center",
+          className,
+        )}
         {...props}
       >
         {rects.length === 0 ? (
-          <p className="self-center text-xs text-(--wa-muted)">{empty}</p>
+          <p className="text-xs text-(--wa-muted)">{empty}</p>
         ) : (
-          <svg
-            role="img"
-            aria-label={label}
-            viewBox={`0 0 ${width} ${height}`}
-            preserveAspectRatio="none"
-            className="block size-full min-h-8 overflow-visible"
-          >
-            {rects.map((rect, index) => (
-              <rect
-                key={rect.x}
-                x={rect.x}
-                y={rect.y}
-                width={rect.width}
-                height={rect.height}
-                className={index === rects.length - 1 ? "fill-(--wa-ink)" : "fill-(--wa-track)"}
+          rects.map((rect, index) => (
+            <span
+              key={rect.x}
+              aria-hidden
+              className="grid h-full min-w-0 grid-rows-[minmax(0,1fr)_auto] items-end gap-1.5 text-center"
+            >
+              <i
+                className={cn(
+                  "block min-h-1.5 rounded-lg",
+                  index === rects.length - 1
+                    ? "bg-(--wa-ink)"
+                    : "bg-[color-mix(in_oklab,var(--wa)_22%,var(--wa-track))]",
+                )}
+                style={{ height: `${fmt(rect.height)}%` }}
               />
-            ))}
-          </svg>
-        )}
-        {shownLabels && (
-          <div
-            aria-hidden
-            className="grid min-w-0 gap-2"
-            style={{ gridTemplateColumns: `repeat(${shownLabels.length}, minmax(0, 1fr))` }}
-          >
-            {shownLabels.map((item) => (
-              <span key={item.id} className="min-w-0 truncate text-center text-2xs text-(--wa-muted)" dir="auto">
-                {item.text}
-              </span>
-            ))}
-          </div>
+              {withLabels && (
+                <em className="min-w-0 truncate text-2xs text-(--wa-muted) not-italic" dir="auto">
+                  {withLabels[index]}
+                </em>
+              )}
+            </span>
+          ))
         )}
       </div>
     )
@@ -104,11 +98,11 @@ function WidgetChart({
             preserveAspectRatio="none"
             className="block size-full overflow-visible"
           >
-            {kind === "line" && <path d={areaPath(points, height)} className="fill-(--wa-ink)/15" />}
+            {kind === "line" && <path d={areaPath(points, height)} className="fill-(--wa-ink)/18" />}
             <path
               d={linePath(points)}
               vectorEffect="non-scaling-stroke"
-              strokeWidth="2"
+              strokeWidth="2.25"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="fill-none stroke-(--wa-ink)"

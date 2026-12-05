@@ -7,6 +7,7 @@ import {
   menuInset,
   menuItem,
   menuItemDanger,
+  menuItemIcon,
   menuLabel,
   menuSeparator,
   menuShortcut,
@@ -29,7 +30,7 @@ function ItemText({ children, shortcut }: { children: ReactNode; shortcut?: stri
       ) : (
         children
       )}
-      {shortcut && <span className={menuShortcut}>{shortcut}</span>}
+      {shortcut && <kbd className={menuShortcut}>{shortcut}</kbd>}
     </>
   )
 }
@@ -65,7 +66,7 @@ function DropdownMenuItem({ className, shortcut, tone = "default", inset, childr
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      className={cn(menuItem, tone === "danger" && menuItemDanger, inset && menuInset, className)}
+      className={cn(menuItem, menuItemIcon, tone === "danger" && menuItemDanger, inset && menuInset, className)}
       {...props}
     >
       <ItemText shortcut={shortcut}>{children}</ItemText>
@@ -81,12 +82,12 @@ function DropdownMenuCheckboxItem({ className, shortcut, children, ...props }: D
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
-      className={cn(menuItem, menuInset, className)}
+      className={cn(menuItem, menuItemIcon, menuInset, className)}
       {...props}
     >
       <span className={menuIndicator}>
         <DropdownMenuPrimitive.ItemIndicator>
-          <Check aria-hidden className="text-foreground!" />
+          <Check aria-hidden />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       <ItemText shortcut={shortcut}>{children}</ItemText>
@@ -100,11 +101,11 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
-      className={cn(menuItem, menuInset, className)}
+      className={cn(menuItem, menuItemIcon, menuInset, className)}
       {...props}
     >
       <span className={menuIndicator}>
-        <DropdownMenuPrimitive.ItemIndicator className="size-1.5 rounded-full bg-foreground" />
+        <DropdownMenuPrimitive.ItemIndicator className="size-1.5 rounded-full bg-current" />
       </span>
       <ItemText>{children}</ItemText>
     </DropdownMenuPrimitive.RadioItem>
@@ -135,7 +136,7 @@ function DropdownMenuSubTrigger({ className, children, ...props }: DropdownMenuS
   return (
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
-      className={cn(menuItem, "data-[state=open]:bg-selected", className)}
+      className={cn(menuItem, menuItemIcon, "data-[state=open]:bg-selected", className)}
       {...props}
     >
       <ItemText>{children}</ItemText>

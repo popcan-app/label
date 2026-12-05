@@ -21,13 +21,14 @@ const roots: StorageRoot[] = sampleRoots.map((root) => ({
   total: root.total,
   folders: root.folders,
   icon: icons[root.id],
+  tone: root.id === "shared" ? "primary" : "muted",
 }))
 
 const meta = {
   title: "Components/Files/StorageTree",
   component: StorageTree,
   args: { label: "Storage", roots, selected: { rootId: "shared" }, onSelect: fn(), onExpandedChange: fn() },
-  decorators: [(Story) => <div className="w-64 rounded-xl bg-sidebar p-2">{Story()}</div>],
+  decorators: [(Story) => <div className="w-62.5 rounded-xl bg-background p-2">{Story()}</div>],
 } satisfies Meta<typeof StorageTree>
 
 export default meta

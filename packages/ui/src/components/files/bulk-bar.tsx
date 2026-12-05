@@ -56,7 +56,7 @@ function BulkBar({
       aria-label={text.toolbar}
       aria-busy={busy || undefined}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-1.5 rounded-2xl bg-glass px-2.5 py-2 shadow-float inset-ring inset-ring-border/70 animate-pop-in motion-safe:backdrop-blur-md",
+        "squircle flex min-w-0 flex-wrap items-center gap-1.5 rounded-2xl bg-glass px-2.5 py-2 animate-pop-in motion-safe:backdrop-blur-md",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ function BulkBar({
       <span
         data-slot="bulk-bar-count"
         aria-live="polite"
-        className="min-w-0 flex-1 truncate text-sm font-semibold tabular-nums"
+        className="min-w-0 flex-1 truncate text-sm font-bold tabular-nums"
       >
         {countText(shown)}
       </span>

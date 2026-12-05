@@ -22,9 +22,9 @@ export interface PhoneLayoutProps extends Omit<ComponentProps<"div">, "children"
 }
 
 const gridByMode = {
-  auto: "grid-cols-1 @3xl/phone-layout:grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)]",
+  auto: "grid-cols-1 @3xl/phone-layout:grid-cols-[17.5rem_minmax(0,1fr)]",
   narrow: "grid-cols-1",
-  wide: "grid-cols-[minmax(14rem,20rem)_minmax(0,1fr)]",
+  wide: "grid-cols-[17.5rem_minmax(0,1fr)]",
 } as const
 
 const hiddenByMode = {
@@ -97,7 +97,7 @@ function PhoneLayout({
           aria-label={listLabel}
           tabIndex={-1}
           className={cn(
-            "min-h-0 min-w-0 overflow-auto outline-none",
+            "min-h-0 min-w-0 overflow-auto bg-background outline-none [scrollbar-width:thin]",
             listByMode[mode],
             showingDetail && hiddenByMode[mode],
           )}
@@ -113,7 +113,7 @@ function PhoneLayout({
           animate={{ "--push": showingDetail ? 0 : 1 }}
           transition={showingDetail ? enter : leave}
           className={cn(
-            "flex min-h-0 min-w-0 flex-col bg-background outline-none",
+            "flex min-h-0 min-w-0 flex-col bg-surface outline-none",
             pushByMode[mode],
             !showingDetail && hiddenByMode[mode],
           )}
@@ -121,7 +121,7 @@ function PhoneLayout({
           <header
             data-slot="phone-layout-header"
             className={cn(
-              "flex min-h-11 min-w-0 shrink-0 items-center gap-1 border-b border-border px-2 py-1",
+              "flex min-h-9.5 min-w-0 shrink-0 items-center gap-2 border-b border-border px-1.5 py-1.5",
               headerByMode[mode],
             )}
           >
@@ -129,12 +129,12 @@ function PhoneLayout({
               <ChevronLeft aria-hidden className="rtl:-scale-x-100" />
             </IconButton>
             {detailTitle != null && detailTitle !== false && detailTitle !== "" && (
-              <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" dir="auto">
+              <h2 className="min-w-0 flex-1 truncate text-xs font-semibold" dir="auto">
                 {detailTitle}
               </h2>
             )}
           </header>
-          <div data-slot="phone-layout-body" className="min-h-0 min-w-0 flex-1 overflow-auto">
+          <div data-slot="phone-layout-body" className="min-h-0 min-w-0 flex-1 overflow-auto [scrollbar-width:thin]">
             {showingDetail ? detail : (placeholder ?? detail)}
           </div>
         </motion.section>

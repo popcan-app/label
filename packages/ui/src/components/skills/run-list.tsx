@@ -1,8 +1,7 @@
-import { Ban, CircleCheck, CircleX, LoaderCircle } from "lucide-react"
 import type { ReactNode } from "react"
 import { DataTable, type DataTableColumn, type DataTablePaging, type DataTableProps } from "../data-display/data-table"
 import { Empty } from "../empty"
-import { Pill, type PillProps } from "../tag"
+import { Tag, type TagProps } from "../tag"
 import { formatRunDuration } from "./skills-format"
 
 export type RunResult = "ok" | "failed" | "running" | "cancelled"
@@ -26,24 +25,19 @@ export const runResultLabels: Record<RunResult, string> = {
 
 const resultTones = { ok: "ok", failed: "danger", running: "agent", cancelled: "neutral" } as const
 
-const resultIcons = {
-  ok: <CircleCheck aria-hidden />,
-  failed: <CircleX aria-hidden />,
-  running: <LoaderCircle aria-hidden className="motion-safe:animate-spin" />,
-  cancelled: <Ban aria-hidden />,
-}
-
-export interface RunResultPillProps extends Omit<PillProps, "children" | "tone"> {
+export interface RunResultPillProps extends Omit<TagProps, "children" | "tone" | "shape"> {
   result: RunResult
   label?: string
 }
 
-function RunResultPill({ result, label, size = "sm", ...props }: RunResultPillProps) {
+function RunResultPill({ result, label, size = "md", ...props }: RunResultPillProps) {
   return (
-    <Pill data-slot="run-result" data-result={result} tone={resultTones[result]} size={size} {...props}>
-      {resultIcons[result]}
+    <Tag data-slot="run-result" data-result={result} tone={resultTones[result]} size={size} {...props}>
+      {result === "running" && (
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-agent motion-safe:animate-pulse" />
+      )}
       <span className="min-w-0 truncate">{label ?? runResultLabels[result]}</span>
-    </Pill>
+    </Tag>
   )
 }
 

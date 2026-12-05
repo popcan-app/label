@@ -234,6 +234,14 @@ describe("CalendarList", () => {
     expect(html(<CalendarList events={[running]} {...time} />)).not.toContain("calendar-list-paging")
   })
 
+  test("flat layout lists events without day headings or paging", () => {
+    const markup = html(<CalendarList events={upcoming} grouped={false} maxItems={2} {...time} />)
+    expect(markup).toContain('data-layout="flat"')
+    expect(markup).not.toContain("<h3")
+    expect(markup).not.toContain("calendar-list-paging")
+    expect(count(markup, 'data-slot="event-card"')).toBe(2)
+  })
+
   test("hostile titles are escaped", () => {
     expectSafe(html(<CalendarList events={[storyHostile]} onSelect={noop} {...time} />))
   })

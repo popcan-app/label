@@ -30,7 +30,7 @@ function ToastViewport({ className, ...props }: ComponentProps<typeof ToastPrimi
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed end-0 bottom-0 z-50 m-0 flex max-h-dvh w-full max-w-sm min-w-0 list-none flex-col-reverse gap-2 p-4 outline-none",
+        "pointer-events-none fixed inset-x-0 bottom-0 z-50 m-0 flex max-h-dvh min-w-0 list-none flex-col-reverse items-center gap-1.5 px-4 pt-4 pb-10 outline-none",
         className,
       )}
       {...props}
@@ -60,6 +60,7 @@ export interface ToastProps extends Omit<ComponentProps<typeof ToastPrimitive.Ro
   icon?: ReactNode
   action?: ToastAction
   closeLabel?: string
+  closable?: boolean
 }
 
 function Toast({
@@ -69,6 +70,7 @@ function Toast({
   icon,
   action,
   closeLabel = "Close",
+  closable = false,
   className,
   children,
   ...props
@@ -80,7 +82,7 @@ function Toast({
       data-slot="toast"
       data-tone={tone}
       className={cn(
-        "pointer-events-auto relative flex w-full min-w-0 items-start gap-2.5 rounded-xl bg-glass py-2 ps-3 pe-2 text-sm text-foreground shadow-float inset-ring inset-ring-border/70 backdrop-blur-glass",
+        "pointer-events-auto relative flex w-fit max-w-full min-w-0 items-center sm:max-w-md gap-2.5 rounded-lg-plus bg-popover/90 px-3 py-2 text-sm text-foreground shadow-float inset-ring inset-ring-border/80 backdrop-blur-glass backdrop-saturate-150 has-data-[slot=toast-close]:pe-1.5",
         "animate-pop-in [--pop-y:8px] data-[state=closed]:animate-pop-out",
         "data-[swipe=cancel]:translate-x-0 data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=end]:animate-fade-out",
         className,
@@ -88,12 +90,15 @@ function Toast({
       {...props}
     >
       {lead && (
-        <span data-slot="toast-icon" className={cn("mt-0.5 flex shrink-0 [&_svg]:size-4", toastTones[tone].className)}>
+        <span
+          data-slot="toast-icon"
+          className={cn("mt-px flex shrink-0 self-start [&_svg]:size-4", toastTones[tone].className)}
+        >
           {lead}
         </span>
       )}
-      <div data-slot="toast-content" className="grid min-w-0 flex-1 gap-0.5 py-0.5 [overflow-wrap:anywhere]">
-        <ToastPrimitive.Title data-slot="toast-title" dir="auto" className="font-medium">
+      <div data-slot="toast-content" className="grid min-w-0 flex-1 gap-0.5 [overflow-wrap:anywhere]">
+        <ToastPrimitive.Title data-slot="toast-title" dir="auto">
           {title}
         </ToastPrimitive.Title>
         {description && (
@@ -105,22 +110,18 @@ function Toast({
       </div>
       {action && (
         <ToastPrimitive.Action altText={action.altText} asChild>
-          <Button
-            data-slot="toast-action"
-            size="sm"
-            variant="ghost"
-            className="mt-0.5 max-w-1/2"
-            onClick={action.onClick}
-          >
+          <Button data-slot="toast-action" size="sm" variant="ghost" className="max-w-1/2" onClick={action.onClick}>
             {action.label}
           </Button>
         </ToastPrimitive.Action>
       )}
-      <ToastPrimitive.Close asChild>
-        <IconButton data-slot="toast-close" label={closeLabel} size="sm">
-          <X aria-hidden />
-        </IconButton>
-      </ToastPrimitive.Close>
+      {closable && (
+        <ToastPrimitive.Close asChild>
+          <IconButton data-slot="toast-close" label={closeLabel} size="sm">
+            <X aria-hidden />
+          </IconButton>
+        </ToastPrimitive.Close>
+      )}
     </ToastPrimitive.Root>
   )
 }

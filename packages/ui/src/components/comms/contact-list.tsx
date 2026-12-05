@@ -63,15 +63,15 @@ function ContactItem({
         data-slot="contact-list-item"
         aria-current={selected ? "true" : undefined}
         onClick={onSelect ? () => onSelect(contact.id) : undefined}
-        className="flex min-h-10 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-start outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-[current=true]:bg-selected"
+        className="flex min-h-11.5 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-start outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-[current=true]:bg-selected"
       >
         <ContactAvatar name={name} seed={contact.id} />
-        <span className="grid min-w-0 flex-1">
+        <span className="grid min-w-0 flex-1 leading-snug">
           <span dir="auto" title={name} className="min-w-0 truncate text-sm font-medium">
             {name}
           </span>
           {detail && (
-            <span dir="auto" title={detail} className="min-w-0 truncate text-xs text-muted-foreground">
+            <span dir="auto" title={detail} className="min-w-0 truncate text-2xs text-muted-foreground">
               {detail}
             </span>
           )}
@@ -95,8 +95,11 @@ function ContactGroupSection({
 }) {
   const headingId = useId()
   return (
-    <div data-slot="contact-list-group" className="grid min-w-0 gap-px">
-      <h3 id={headingId} className="min-w-0 truncate px-2 pt-2 pb-0.5 text-2xs font-semibold text-muted-foreground">
+    <div data-slot="contact-list-group" className="group/contacts grid min-w-0 gap-px">
+      <h3
+        id={headingId}
+        className="min-w-0 truncate px-1 pt-3.5 pb-1.5 text-2xs font-semibold text-muted-foreground group-first/contacts:pt-0.5"
+      >
         {heading}
       </h3>
       <ul aria-labelledby={headingId} className="grid min-w-0 gap-px">
@@ -140,7 +143,7 @@ function ContactList({
       data-state={state}
       aria-label={label}
       aria-busy={state === "loading" || loadingMore || undefined}
-      className={cn("grid min-w-0 content-start gap-1 p-1", className)}
+      className={cn("grid min-w-0 content-start p-1.5", className)}
       onKeyDown={(event) => {
         onKeyDown?.(event)
         moveListFocus(event, itemSelector)
@@ -151,7 +154,7 @@ function ContactList({
         <div role="status" aria-label={loadingLabel} className="grid gap-1">
           {[0, 1, 2, 3].map((row) => (
             <div key={row} className="flex items-center gap-2.5 px-2 py-1.5">
-              <Skeleton className="size-8 rounded-full" />
+              <Skeleton className="size-7.5 rounded-full" />
               <Skeleton className="w-1/2" />
             </div>
           ))}

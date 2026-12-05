@@ -65,6 +65,30 @@ export const Default: Story = {}
 
 export const NoCallBack: Story = { args: { onCallBack: undefined } }
 
+export const PlainNotes: Story = { args: { noteVariant: "line", showAvatars: false } }
+
+export const Contacts: Story = {
+  args: {
+    onCallBack: undefined,
+    onSelect: fn(),
+    calls: [
+      {
+        id: "k1",
+        name: "Parcelo Courier",
+        direction: "incoming",
+        time: "14:31",
+        durationSeconds: 72,
+        device: "Daily phone",
+        note: "Screened by the built-in agent: courier will leave the parcel in locker 14.",
+      },
+      { id: "k2", name: "Mira Okafor", direction: "missed", time: "13:58", device: "Pixel-ish 6.1″" },
+      { id: "k3", name: "", number: "+1 555 0188", direction: "blocked", time: "10:02", device: "Daily phone" },
+    ],
+  },
+}
+
+export const WithoutAvatars: Story = { args: { showAvatars: false } }
+
 export const Paging: Story = { args: { hasMore: true, onLoadMore: fn(), summary: "5 of 240" } }
 
 export const Loading: Story = { args: { state: "loading" } }

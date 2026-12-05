@@ -92,7 +92,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
     <section data-slot="skill-detail-section" aria-labelledby={id} className="grid min-w-0 gap-2">
-      <h3 id={id} className="min-w-0 truncate text-xs font-semibold text-muted-foreground">
+      <h3 id={id} className="mx-1 min-w-0 truncate text-2xs font-semibold text-muted-foreground">
         {title}
       </h3>
       {children}
@@ -151,7 +151,7 @@ function SkillDetail({
       </header>
 
       <Section title={labels.source}>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-surface p-2 shadow-raise">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-2">
           <FileCode aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className="grid min-w-0 flex-1">
             <span dir="ltr" className="truncate text-start font-mono text-xs" title={entry}>
@@ -196,7 +196,7 @@ function SkillDetail({
         {params.length === 0 ? (
           <p className="text-sm text-muted-foreground">{labels.noParams}</p>
         ) : (
-          <div className="min-w-0 overflow-x-auto rounded-lg bg-surface shadow-raise [scrollbar-width:thin]">
+          <div className="min-w-0 overflow-x-auto rounded-lg border border-border bg-surface [scrollbar-width:thin]">
             <table aria-label={labels.params} className="w-full min-w-0 border-separate border-spacing-0 text-sm">
               <thead>
                 <tr className="text-xs text-muted-foreground">

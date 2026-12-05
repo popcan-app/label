@@ -38,7 +38,30 @@ const chipTones: Record<LauncherActivityTone, string> = {
   warn: "bg-warn-soft text-warn",
 }
 
-const gridClass = "grid min-w-0 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1"
+export type LauncherGridVariant = "panel" | "screen"
+
+const gridClasses: Record<LauncherGridVariant, string> = {
+  panel: "grid min-w-0 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1",
+  screen: "grid min-w-0 gap-x-1.5 gap-y-3.5",
+}
+
+const tileClasses: Record<LauncherGridVariant, string> = {
+  panel: "gap-1.5 rounded-xl px-1 pt-2.5 pb-2 not-disabled:hover:bg-hover data-[state=open]:bg-selected",
+  screen: "gap-1.25 rounded-lg py-1 not-disabled:hover:bg-stage-foreground/10 data-[state=open]:bg-stage-foreground/15",
+}
+
+const labelClasses: Record<LauncherGridVariant, string> = {
+  panel: "text-xs",
+  screen: "text-2xs",
+}
+
+const maxColumns = 12
+
+function columnStyle(variant: LauncherGridVariant, columns: number | undefined) {
+  if (variant !== "screen") return undefined
+  const count = Math.min(maxColumns, Math.max(1, Math.floor(Number.isFinite(columns) ? (columns ?? 4) : 4)))
+  return { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }
+}
 
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   if (!isGridKey(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
@@ -85,6 +108,7 @@ function TileBadge({ app }: { app: LauncherApp }) {
 
 interface TileProps {
   app: LauncherApp
+  variant: LauncherGridVariant
   active: boolean
   actions: TileAction[]
   labels: LauncherLabels
@@ -92,7 +116,7 @@ interface TileProps {
   onOpen?: (app: LauncherApp) => void
 }
 
-function LauncherTile({ app, active, actions, labels, onFocusTile, onOpen }: TileProps) {
+function LauncherTile({ app, variant, active, actions, labels, onFocusTile, onOpen }: TileProps) {
   const tabIndex = active ? 0 : -1
   const tile = (
     <button
@@ -103,15 +127,24 @@ function LauncherTile({ app, active, actions, labels, onFocusTile, onOpen }: Til
       tabIndex={tabIndex}
       onFocus={() => onFocusTile(app.id)}
       onClick={() => onOpen?.(app)}
-      className="flex size-full min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 pt-2.5 pb-2 text-center outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-[state=open]:bg-selected"
+      className={cn(
+        "flex size-full min-w-0 flex-col items-center text-center outline-none focus-visible:outline-2 focus-visible:outline-ring",
+        tileClasses[variant],
+      )}
     >
       <span className="relative shrink-0">
-        <AppIcon name={app.name} src={app.src} size="lg" className={cn(app.blocked && "opacity-60 grayscale")} />
+        <AppIcon
+          name={app.name}
+          src={app.src}
+          color={app.color}
+          size="lg"
+          className={cn(app.blocked && "opacity-60 grayscale")}
+        />
         <span aria-hidden className="absolute -end-1 -top-1 flex">
           <TileBadge app={app} />
         </span>
       </span>
-      <span className="w-full min-w-0 truncate text-xs" dir="auto" title={app.name}>
+      <span className={cn("w-full min-w-0 truncate", labelClasses[variant])} dir="auto" title={app.name}>
         {app.name}
       </span>
       {app.running && <span className="sr-only">{labels.running}</span>}
@@ -134,7 +167,7 @@ function LauncherTile({ app, active, actions, labels, onFocusTile, onOpen }: Til
       ) : (
         tile
       )}
-      {actions.length > 0 && (
+      {actions.length > 0 && variant === "panel" && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton
@@ -191,6 +224,8 @@ export interface LauncherGridProps extends Omit<ComponentProps<"div">, "children
   loading?: boolean
   empty?: ReactNode
   labels?: Partial<LauncherLabels>
+  variant?: LauncherGridVariant
+  columns?: number
 }
 
 function LauncherGrid({
@@ -201,6 +236,8 @@ function LauncherGrid({
   loading = false,
   empty,
   labels: labelOverrides,
+  variant = "panel",
+  columns,
   onOpen,
   onStop,
   onUninstall,
@@ -216,14 +253,16 @@ function LauncherGrid({
   const ids = capped.sections.flatMap((section) => section.apps.map((app) => app.id))
   const activeId = focusedId !== null && ids.includes(focusedId) ? focusedId : ids[0]
   const handlers = { onOpen, onStop, onUninstall, onBlockedChange }
+  const gridClass = gridClasses[variant]
+  const gridStyle = columnStyle(variant, columns)
 
   let body: ReactNode
   if (loading) {
     body = (
-      <ul className={gridClass}>
+      <ul className={gridClass} style={gridStyle}>
         {Array.from({ length: 8 }, (_, i) => (
           <li key={i} className="grid min-w-0 justify-items-center gap-2 px-1 pt-2.5 pb-2">
-            <Skeleton className="size-12 rounded-xl" />
+            <Skeleton className="size-10 rounded-xl" />
             <Skeleton className="h-3 w-12" />
           </li>
         ))}
@@ -251,11 +290,12 @@ function LauncherGrid({
               {section.title}
             </h2>
           )}
-          <ul className={gridClass}>
+          <ul className={gridClass} style={gridStyle}>
             {section.apps.map((app) => (
               <LauncherTile
                 key={app.id}
                 app={app}
+                variant={variant}
                 active={app.id === activeId}
                 actions={tileActions(app, handlers, labels)}
                 labels={labels}
@@ -272,6 +312,7 @@ function LauncherGrid({
   return (
     <div
       data-slot="launcher-grid"
+      data-variant={variant}
       role="group"
       aria-label={label}
       aria-busy={loading || undefined}

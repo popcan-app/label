@@ -52,7 +52,10 @@ export interface Section {
   label: string
   icon: LucideIcon
   count?: number
+  countText?: string
   countLabel?: string
+  countAgent?: boolean
+  live?: boolean
 }
 
 export interface SectionGroup {
@@ -64,7 +67,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
   {
     sections: [
       { id: "home", label: "Overview", icon: LayoutDashboard },
-      { id: "inbox", label: "Inbox", icon: Bell, count: 4, countLabel: "4 need you" },
+      { id: "inbox", label: "Inbox", icon: Bell, count: 4, countLabel: "4 need you", countAgent: true },
     ],
   },
   {
@@ -82,14 +85,21 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     sections: [
       { id: "mail", label: "Mail", icon: Mail, count: 5, countLabel: "5 unread" },
       { id: "sip", label: "Numbers", icon: MessageSquare, count: 2, countLabel: "2 unread" },
-      { id: "contacts", label: "Contacts and calls", icon: Phone, count: 2, countLabel: "2 missed calls" },
+      {
+        id: "contacts",
+        label: "Contacts and calls",
+        icon: Phone,
+        count: 2,
+        countLabel: "2 missed calls",
+        countAgent: true,
+      },
       { id: "calendar", label: "Calendar", icon: CalendarDays, count: 3, countLabel: "3 today" },
     ],
   },
   {
     label: "Your data",
     sections: [
-      { id: "wallet", label: "Wallet", icon: CreditCard, count: 2, countLabel: "2 need you" },
+      { id: "wallet", label: "Wallet", icon: CreditCard, count: 2, countLabel: "2 need you", countAgent: true },
       { id: "vault", label: "Stash", icon: KeyRound, count: 12, countLabel: "12 entries" },
       { id: "data", label: "Apps data", icon: Database },
       { id: "agentdata", label: "Agent data", icon: Box },
@@ -98,8 +108,8 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
   {
     label: "Agents",
     sections: [
-      { id: "agent", label: "Agent", icon: Bot },
-      { id: "tasks", label: "Tasks", icon: ListChecks, count: 5, countLabel: "5 on" },
+      { id: "agent", label: "Agent", icon: Bot, live: true },
+      { id: "tasks", label: "Tasks", icon: ListChecks, count: 5, countLabel: "5 on", live: true },
       { id: "skills", label: "Skills", icon: Code, count: 14, countLabel: "14 skills" },
       { id: "usage", label: "Usage", icon: Zap },
     ],
@@ -108,7 +118,14 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     label: "Popcan",
     sections: [
       { id: "settings", label: "Settings", icon: Settings },
-      { id: "achievements", label: "Achievements", icon: Trophy, count: 6, countLabel: "6 of 12 earned" },
+      {
+        id: "achievements",
+        label: "Achievements",
+        icon: Trophy,
+        count: 6,
+        countText: "6/12",
+        countLabel: "6 of 12 earned",
+      },
       { id: "support", label: "Support Popcan", icon: Heart },
     ],
   },

@@ -67,12 +67,12 @@ function BottomPanel({
         }}
         className="min-h-0 flex-1 gap-0"
       >
-        <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-border px-2 py-1">
-          <TabsList aria-label={label} className="min-w-0 flex-1">
+        <div className="flex min-h-9.5 min-w-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
+          <TabsList aria-label={label} className="me-auto min-w-0">
             {tabOrder.map((id) => (
               <TabsTrigger key={id} value={id}>
                 <span className="truncate">{tabLabels?.[id] ?? defaultTabLabels[id]}</span>
-                {id === "problems" && (
+                {id === "problems" && problemCount > 0 && (
                   <CountBadge count={problemCount} label={problemCountLabel(problemCount)} tone="neutral" />
                 )}
               </TabsTrigger>
@@ -148,7 +148,7 @@ function OutputLog({
       role="log"
       aria-label={label}
       aria-live={live ? "polite" : "off"}
-      className={cn("min-w-0 py-1.5 font-mono text-xs leading-5", className)}
+      className={cn("min-w-0 py-2.5 font-mono text-xs leading-4.5", className)}
       {...props}
     >
       {hidden > 0 && <p className="px-3 pb-1 font-sans text-2xs text-muted-foreground">{earlierLines(hidden)}</p>}

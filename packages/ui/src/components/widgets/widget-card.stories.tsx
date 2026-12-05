@@ -1,6 +1,18 @@
 import { LookGrid, many, Narrow, sampleMatrix, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Camera, Coins, Ellipsis, Package, Quote, Sparkles, Star } from "lucide-react"
+import {
+  Camera,
+  Coins,
+  Ellipsis,
+  MessageSquare,
+  Package,
+  Quote,
+  RefreshCw,
+  Shield,
+  Sparkles,
+  Star,
+  Zap,
+} from "lucide-react"
 import type { ReactNode } from "react"
 import { fn } from "storybook/test"
 import { IconButton } from "../button"
@@ -63,11 +75,44 @@ function Grid({ children }: { children: ReactNode }) {
 }
 
 export const Balance: Story = {
-  args: { size: "m", menu },
+  args: { size: "m", tone: "tint", menu, maker: "Built-in agent", updated: "14:03" },
   render: (args) => (
     <WidgetCard {...args}>
       <WidgetStat value="18,450" unit="pts" delta="+1,200" caption="this week" />
-      <WidgetChart kind="spark" values={trend} label="Points over the last month" bleed />
+      <WidgetChart values={trend} label="Points over the last month" bleed />
+    </WidgetCard>
+  ),
+}
+
+export const MenuShown: Story = {
+  args: { menu, menuShown: true, maker: "Claude via MCP" },
+  render: (args) => (
+    <WidgetCard {...args}>
+      <WidgetStat value="42" unit="items" />
+    </WidgetCard>
+  ),
+}
+
+export const HeaderAside: Story = {
+  args: {
+    title: "lab.example.net",
+    mono: true,
+    aside: <span className="text-2xs text-muted-foreground">Primary</span>,
+  },
+  render: (args) => (
+    <WidgetCard {...args} size="m">
+      <WidgetStat value="37%" unit="CPU" />
+    </WidgetCard>
+  ),
+}
+
+export const Flush: Story = {
+  args: { flush: true, hideHeader: true, size: "m", menu },
+  render: (args) => (
+    <WidgetCard {...args}>
+      <div className="grid size-full place-items-center rounded-3xl bg-muted text-xs text-muted-foreground">
+        Any face fills a flush card
+      </div>
     </WidgetCard>
   ),
 }
@@ -93,14 +138,21 @@ export const Blocks: Story = {
   render: () => (
     <>
       <WidgetCard title="Parcels" icon={icons.package} accent="warn" size="m" menu={menu}>
-        <WidgetList items={parcels} />
+        <WidgetList items={parcels} mono />
       </WidgetCard>
       <WidgetCard title="Note" icon={icons.quote} accent="agent" tone="tint">
         <WidgetText>The bakery offer ends on Sunday; use it before the weekend.</WidgetText>
         <WidgetUpdated at={now - 3 * 3_600_000} now={now} by="Built-in agent" />
       </WidgetCard>
       <WidgetCard title="Offers activated" accent="brand" tone="solid" hideHeader>
-        <WidgetProgress value={6} max={8} label="Offers activated" valueText="6/8" caption="Offers activated" />
+        <WidgetProgress
+          value={6}
+          max={8}
+          label="Offers activated"
+          valueText="6"
+          suffix="/8"
+          caption="Offers activated"
+        />
       </WidgetCard>
       <WidgetCard title="Tier" icon={icons.star} accent="ok">
         <WidgetTier name="Gold" value={74} label="Progress to Platinum" next="Platinum at 25,000" />
@@ -131,6 +183,60 @@ export const Blocks: Story = {
         <WidgetImage src={imageSrc} alt="A grey placeholder receipt" />
       </WidgetCard>
     </>
+  ),
+}
+
+const zapIcon = <Zap />
+const shieldIcon = <Shield />
+const cacheIcon = <RefreshCw />
+const requestsIcon = <MessageSquare />
+const budgetRing = <WidgetProgress variant="mini" value={59} label="Monthly budget used" />
+const emptyRing = <WidgetProgress variant="mini" value={0} label="Monthly budget used" />
+const overRing = <WidgetProgress variant="mini" value={104} label="Monthly budget used" />
+const halfRing = <WidgetProgress variant="mini" value={42} label="Used" />
+const rtlRing = <WidgetProgress variant="mini" value={59} label="المستخدم" />
+
+export const UsageTiles: Story = {
+  render: () => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(11.875rem,1fr))] gap-3.5">
+      <WidgetCard title="Spent" icon={zapIcon} accent="agent" tone="solid" tile>
+        <WidgetStat variant="tile" value="$14.82" caption="estimated · last 30 days" />
+      </WidgetCard>
+      <WidgetCard title="Monthly budget" icon={shieldIcon} accent="primary" tone="tint" tile>
+        <WidgetStat variant="tile" value="59%" caption="$14.82 of $25.00" aside={budgetRing} />
+      </WidgetCard>
+      <WidgetCard title="Cache" icon={cacheIcon} accent="ok" tone="tint" tile>
+        <WidgetStat variant="tile" value="61%" caption="of input read from cache · saved ~$36.20" />
+      </WidgetCard>
+      <WidgetCard title="Requests" icon={requestsIcon} accent="primary" tile>
+        <WidgetStat variant="tile" value="12,230" caption="38.1M tokens in all" />
+      </WidgetCard>
+    </div>
+  ),
+}
+
+export const UsageTileStates: Story = {
+  render: () => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(11.875rem,1fr))] gap-3.5">
+      <WidgetCard title="Monthly budget" icon={shieldIcon} accent="primary" tone="tint" tile>
+        <WidgetStat variant="tile" value="0%" caption="$0.00 of $25.00" aside={emptyRing} />
+      </WidgetCard>
+      <WidgetCard title="Monthly budget" icon={shieldIcon} accent="warn" tone="tint" tile>
+        <WidgetStat variant="tile" value="104%" caption="Over budget · AI tasks paused" aside={overRing} />
+      </WidgetCard>
+      <WidgetCard title="Spent" icon={zapIcon} accent="agent" tone="solid" tile loading />
+      <WidgetCard title="Cache" icon={cacheIcon} accent="ok" tone="tint" tile error="No usage data yet." />
+      <Narrow width={190}>
+        <WidgetCard title={text.long} icon={shieldIcon} accent="primary" tone="tint" tile>
+          <WidgetStat variant="tile" value={text.unbroken} caption={text.long} aside={halfRing} />
+        </WidgetCard>
+      </Narrow>
+      <div dir="rtl">
+        <WidgetCard title="الميزانية الشهرية" icon={shieldIcon} accent="primary" tone="tint" tile>
+          <WidgetStat variant="tile" value="59%" caption="14.82 من 25.00" aside={rtlRing} />
+        </WidgetCard>
+      </div>
+    </div>
   ),
 }
 

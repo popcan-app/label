@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils"
 import { CopyButton } from "../data-display/copy-button"
 import { otpCountdown, ringDash, splitOtp } from "./vault"
 
-const radius = 8
+const radius = 6.5
 const lowSeconds = 5
 
 function defaultSecondsLabel(seconds: number) {
@@ -59,15 +59,15 @@ function OtpCode({
       <svg
         data-slot="otp-code-ring"
         aria-hidden
-        viewBox="0 0 20 20"
-        strokeWidth={3}
-        className="size-5 shrink-0 -rotate-90 fill-none"
+        viewBox="0 0 18 18"
+        strokeWidth={5}
+        className="size-4.5 shrink-0 -rotate-90 fill-none"
       >
-        <circle cx="10" cy="10" r={radius} className="stroke-muted" />
+        <circle cx="9" cy="9" r={radius} className="stroke-muted" />
         {state === "active" && (
           <circle
-            cx="10"
-            cy="10"
+            cx="9"
+            cy="9"
             r={radius}
             strokeDasharray={dash.length}
             strokeDashoffset={dash.offset}
@@ -79,7 +79,7 @@ function OtpCode({
         data-slot="otp-code-digits"
         dir="ltr"
         className={cn(
-          "flex min-w-0 gap-2 font-mono text-base font-medium tracking-wider tabular-nums",
+          "flex min-w-0 gap-1.5 font-mono text-lg leading-tight font-medium tracking-wide tabular-nums",
           state !== "active" && "text-muted-foreground line-through",
         )}
       >
@@ -88,7 +88,7 @@ function OtpCode({
       </span>
       <span
         data-slot="otp-code-status"
-        className={cn("min-w-0 text-xs text-muted-foreground tabular-nums", low && "text-warn")}
+        className={cn("min-w-0 text-sm text-muted-foreground tabular-nums", low && "text-warn")}
       >
         {state === "invalid" ? (
           invalidLabel

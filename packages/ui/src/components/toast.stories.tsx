@@ -31,6 +31,8 @@ export const WithDescription: Story = {
 
 export const WithAction: Story = { args: { title: "Widget removed", action: undo } }
 
+export const Closable: Story = { args: { title: "Snapshot saved", closable: true } }
+
 export const Ok: Story = { args: { tone: "ok", title: "Restored Pixel 8" } }
 
 export const Danger: Story = {
@@ -44,7 +46,12 @@ export const LongText: Story = {
 }
 
 export const RightToLeft: Story = {
-  args: { title: "تم النسخ", closeLabel: "إغلاق", action: { label: "تراجع", altText: "تراجع", onClick: fn() } },
+  args: {
+    title: "تم النسخ",
+    closable: true,
+    closeLabel: "إغلاق",
+    action: { label: "تراجع", altText: "تراجع", onClick: fn() },
+  },
   render: (args) => (
     <div dir="rtl">
       <ToastProvider dir="rtl">

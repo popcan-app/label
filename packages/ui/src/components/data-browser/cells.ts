@@ -402,3 +402,63 @@ export function visibleFiles<T>(files: readonly T[], max = 3): { shown: readonly
   if (files.length <= limit) return { shown: files, hidden: 0 }
   return { shown: files.slice(0, limit - 1), hidden: files.length - (limit - 1) }
 }
+
+export type JsonTokenKind = "key" | "string" | "number" | "literal" | "plain"
+
+export interface JsonToken {
+  kind: JsonTokenKind
+  text: string
+  start: number
+}
+
+const literals = new Set(["true", "false", "null"])
+
+function isDigit(char: string): boolean {
+  return char >= "0" && char <= "9"
+}
+
+function isWordChar(char: string): boolean {
+  return char >= "a" && char <= "z"
+}
+
+export function jsonTokens(text: string, maxTokens = 20_000): JsonToken[] {
+  const tokens: JsonToken[] = []
+  const cap = Math.max(1, Math.floor(Number.isFinite(maxTokens) ? maxTokens : 20_000))
+  let plainStart = 0
+  let index = 0
+  const flushPlain = (end: number) => {
+    if (end > plainStart) tokens.push({ kind: "plain", text: text.slice(plainStart, end), start: plainStart })
+  }
+  while (index < text.length) {
+    if (tokens.length >= cap - 1) break
+    const char = text.charAt(index)
+    let end = index
+    let kind: JsonTokenKind | null = null
+    if (char === '"') {
+      end = index + 1
+      while (end < text.length && text.charAt(end) !== '"') end += text.charAt(end) === "\\" ? 2 : 1
+      end = Math.min(text.length, end + 1)
+      let next = end
+      while (next < text.length && (text.charAt(next) === " " || text.charAt(next) === "\t")) next += 1
+      kind = text.charAt(next) === ":" ? "key" : "string"
+    } else if (isDigit(char) || (char === "-" && isDigit(text.charAt(index + 1)))) {
+      end = index + 1
+      while (end < text.length && /[0-9.eE+-]/.test(text.charAt(end))) end += 1
+      kind = "number"
+    } else if (isWordChar(char) && (index === 0 || !isWordChar(text.charAt(index - 1)))) {
+      end = index
+      while (end < text.length && isWordChar(text.charAt(end))) end += 1
+      kind = literals.has(text.slice(index, end)) ? "literal" : null
+    }
+    if (kind) {
+      flushPlain(index)
+      tokens.push({ kind, text: text.slice(index, end), start: index })
+      plainStart = end
+      index = end
+    } else {
+      index = Math.max(index + 1, end)
+    }
+  }
+  if (plainStart < text.length) tokens.push({ kind: "plain", text: text.slice(plainStart), start: plainStart })
+  return tokens
+}

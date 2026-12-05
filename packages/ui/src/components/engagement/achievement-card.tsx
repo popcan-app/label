@@ -5,40 +5,31 @@ import { Meter } from "../meter"
 import { Tag } from "../tag"
 import { formatShortDate } from "./engagement-format"
 
-export type AchievementTier = "bronze" | "silver" | "gold"
+export type AchievementTier = "bronze" | "silver" | "gold" | "platinum"
 
 export interface AchievementLabels {
   tiers: Record<AchievementTier, string>
   locked: string
   unlocked: string
+  hidden: string
   points: (points: number) => string
   progress: (value: number, max: number) => string
 }
 
 export const defaultAchievementLabels: AchievementLabels = {
-  tiers: { bronze: "Bronze", silver: "Silver", gold: "Gold" },
+  tiers: { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum" },
   locked: "Locked",
   unlocked: "Unlocked",
+  hidden: "Hidden",
   points: (points) => `${points} points`,
   progress: (value, max) => `${value} / ${max}`,
 }
 
-const tierShapes: Record<AchievementTier, string> = {
-  bronze: "M26 3a23 23 0 1 1 0 46a23 23 0 1 1 0-46z",
-  silver: "M26 2l22 12v24L26 50L4 38V14z",
-  gold: "M26 2l6.6 15.2L49 18l-12.4 11L40 46l-14-8.4L12 46l3.4-17L3 18l16.4-.8z",
-}
-
 const tierFills: Record<AchievementTier, string> = {
-  bronze: "fill-warn-soft stroke-warn",
-  silver: "fill-surface-2 stroke-muted-foreground",
-  gold: "fill-brand stroke-brand",
-}
-
-const tierInk: Record<AchievementTier, string> = {
-  bronze: "text-warn",
-  silver: "text-foreground",
-  gold: "text-brand-foreground",
+  bronze: "from-tier-bronze to-tier-bronze-deep",
+  silver: "from-tier-silver to-tier-silver-deep",
+  gold: "from-tier-gold to-tier-gold-deep",
+  platinum: "from-tier-platinum to-tier-platinum-deep",
 }
 
 export interface AchievementProgress {
@@ -73,19 +64,11 @@ function AchievementBadge({ tier, unlocked, icon }: { tier: AchievementTier; unl
       data-tier={tier}
       aria-hidden
       className={cn(
-        "relative grid size-13 shrink-0 place-items-center [&_svg:not([data-shape])]:relative [&_svg:not([data-shape])]:size-5",
-        unlocked ? tierInk[tier] : "text-muted-foreground",
+        "squircle grid size-13 shrink-0 place-items-center rounded-2xl [&_svg]:size-5",
+        unlocked ? ["bg-linear-145 text-paper shadow-badge", tierFills[tier]] : "bg-muted text-muted-foreground",
       )}
     >
-      <svg data-shape viewBox="0 0 52 52" className="absolute inset-0 size-full">
-        <path
-          d={tierShapes[tier]}
-          strokeWidth={2}
-          strokeLinejoin="round"
-          className={unlocked ? tierFills[tier] : "fill-muted stroke-border"}
-        />
-      </svg>
-      {unlocked ? icon : <Lock />}
+      {icon ?? <Lock />}
     </span>
   )
 }
@@ -121,7 +104,7 @@ function AchievementCard({
       data-state={unlocked ? "unlocked" : "locked"}
       aria-label={`${name}, ${stateLabel}`}
       className={cn(
-        "flex min-w-0 items-center gap-3 rounded-xl bg-surface p-3 inset-ring inset-ring-border",
+        "squircle flex min-w-0 items-center gap-3 rounded-xl bg-surface p-3 inset-ring inset-ring-border",
         className,
       )}
       {...props}
@@ -133,7 +116,7 @@ function AchievementCard({
             data-slot="achievement-card-name"
             dir="auto"
             title={name}
-            className={cn("min-w-0 truncate text-sm font-semibold", !unlocked && "text-muted-foreground")}
+            className={cn("min-w-0 truncate text-sm font-bold", !unlocked && "text-muted-foreground")}
           >
             {name}
           </h3>
@@ -144,7 +127,7 @@ function AchievementCard({
           )}
         </div>
         {description && (
-          <p dir="auto" className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+          <p dir="auto" className="min-w-0 text-xs leading-snug text-muted-foreground [overflow-wrap:anywhere]">
             {description}
           </p>
         )}
@@ -155,7 +138,7 @@ function AchievementCard({
           </p>
         ) : (
           <div data-slot="achievement-card-progress" className="mt-1 flex min-w-0 items-center gap-2 text-2xs">
-            <span className="shrink-0 font-semibold text-muted-foreground">{tierLabel}</span>
+            <span className="sr-only">{tierLabel}</span>
             {progress && progressMax > 0 ? (
               <>
                 <Meter
@@ -169,7 +152,10 @@ function AchievementCard({
                 </span>
               </>
             ) : (
-              <span className="min-w-0 truncate text-muted-foreground">{labels.locked}</span>
+              <>
+                <span aria-hidden className="block h-1 min-w-0 flex-1 rounded-full bg-muted" />
+                <span className="shrink-0 text-muted-foreground">{labels.hidden}</span>
+              </>
             )}
           </div>
         )}
@@ -177,7 +163,7 @@ function AchievementCard({
       {pointCount !== undefined && (
         <span
           data-slot="achievement-card-points"
-          className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-semibold tabular-nums"
+          className="min-w-8.5 shrink-0 rounded-full bg-muted px-1.5 py-0.75 text-center text-2xs font-semibold tabular-nums"
         >
           <span aria-hidden>{pointCount}</span>
           <span className="sr-only">{labels.points(pointCount)}</span>

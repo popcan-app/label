@@ -1,7 +1,37 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { KeyRound, Package, Receipt, Shield } from "lucide-react"
 import { fn } from "storybook/test"
 import { MailFolderList, type MailFolderGroup } from "./mail-folder-list"
+
+const inboxes: MailFolderGroup[] = [
+  { id: "all", folders: [{ id: "all", name: "All inboxes", kind: "inbox", unread: 6 }] },
+  {
+    id: "boxes",
+    label: "Mailboxes",
+    folders: [
+      { id: "me", name: "Personal", description: "alex@example.com", accent: "primary", unread: 4 },
+      { id: "work", name: "Work", description: "alex@corp.example", accent: "ok", unread: 2 },
+      {
+        id: "old",
+        name: "Old mailbox",
+        description: "alex.old@example.net",
+        accent: "warn",
+        error: "Password rejected",
+      },
+    ],
+  },
+  {
+    id: "labels",
+    label: "Sorted by agents",
+    folders: [
+      { id: "code", name: "Codes", icon: <KeyRound />, tone: "ok", count: 1 },
+      { id: "receipt", name: "Receipts", icon: <Receipt />, tone: "primary", count: 2 },
+      { id: "ship", name: "Shipping", icon: <Package />, tone: "warn", count: 1 },
+      { id: "alias", name: "Via aliases", icon: <Shield />, tone: "agent", count: 5 },
+    ],
+  },
+]
 
 const groups: MailFolderGroup[] = [
   { id: "all", folders: [{ id: "all", name: "All inboxes", kind: "inbox", unread: 6 }] },
@@ -27,14 +57,16 @@ const groups: MailFolderGroup[] = [
 const meta = {
   title: "Components/Comms/MailFolderList",
   component: MailFolderList,
-  args: { label: "Mailboxes", groups, selectedId: "p-inbox", onSelect: fn() },
-  decorators: [(Story) => <div className="w-60 rounded-xl bg-sidebar p-2">{Story()}</div>],
+  args: { label: "Mailboxes", groups: inboxes, selectedId: "all", onSelect: fn() },
+  decorators: [(Story) => <div className="w-60 rounded-xl bg-background p-1.5">{Story()}</div>],
 } satisfies Meta<typeof MailFolderList>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const Folders: Story = { args: { groups, selectedId: "p-inbox" } }
 
 export const Disabled: Story = {
   args: {

@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, KeyRound, TriangleAlert } from "lucide-react"
-import type { ComponentProps, ReactNode } from "react"
+import { ChevronLeft, ChevronRight, KeyRound, Plug, TriangleAlert } from "lucide-react"
+import { useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { IconButton } from "../button"
 import { pageInfo } from "../data-display/table"
@@ -7,7 +7,7 @@ import { Empty } from "../empty"
 import { InlineConfirm } from "../inline-confirm"
 import { LoadError } from "../load-error"
 import { Skeleton } from "../skeleton"
-import { Pill, Tag } from "../tag"
+import { Tag } from "../tag"
 import {
   capabilitiesOf,
   defaultRelativeText,
@@ -17,6 +17,7 @@ import {
   type CapabilityDef,
   type RelativeText,
 } from "./settings"
+import { SettingsIcon } from "./settings-layout"
 
 const keyIcon = <KeyRound />
 
@@ -54,6 +55,13 @@ export interface TokenListText {
   emptyTitle: string
   emptyDescription: string
   loading: string
+  client: string
+  can: string
+  devices: string
+  lastUsedColumn: string
+  actions: string
+  allDevices: string
+  nothing: string
 }
 
 export const defaultTokenListText: TokenListText = {
@@ -71,13 +79,25 @@ export const defaultTokenListText: TokenListText = {
   emptyTitle: "No tokens yet",
   emptyDescription: "Create a token to let a script or client reach your devices.",
   loading: "Loading tokens",
+  client: "Client",
+  can: "Can",
+  devices: "Devices",
+  lastUsedColumn: "Last used",
+  actions: "Actions",
+  allDevices: "All",
+  nothing: "Nothing",
 }
+
+export type TokenListLayout = "list" | "table"
 
 export interface TokenListProps extends Omit<ComponentProps<"section">, "title"> {
   tokens: readonly TokenItem[]
   capabilities: readonly CapabilityDef[]
   now: number
   label?: string
+  title?: ReactNode
+  action?: ReactNode
+  layout?: TokenListLayout
   paging?: TokenListPaging
   onRevoke?: (id: string) => void
   revokingId?: string | null
@@ -105,32 +125,23 @@ function CapabilityPills({ ids, catalog, max, text }: CapabilityPillsProps) {
   const rest = ordered.length - shown.length
   if (ordered.length === 0) return null
   return (
-    <ul data-slot="token-list-capabilities" className="flex min-w-0 flex-wrap gap-1">
-      {shown.map((capability) => (
-        <li key={capability.id} className="flex max-w-full min-w-0">
+    <span data-slot="token-list-capabilities" className="inline min-w-0">
+      {shown.map((capability, index) => (
+        <span key={capability.id}>
+          {index > 0 && <span aria-hidden> · </span>}
           {capability.risky ? (
-            <Pill tone="warn" size="sm" data-risky="true" title={`${capability.label} · ${text.risky}`}>
-              <TriangleAlert aria-hidden />
-              <span className="min-w-0 truncate" dir="auto">
-                {capability.label}
-              </span>
-              <span className="shrink-0">· {text.risky}</span>
-            </Pill>
+            <span data-risky="true" className="font-medium text-warn" title={`${capability.label} · ${text.risky}`}>
+              <TriangleAlert aria-hidden className="me-0.5 inline size-3 align-[-0.125em]" />
+              <span dir="auto">{capability.label}</span>
+              <span className="sr-only"> · {text.risky}</span>
+            </span>
           ) : (
-            <Pill size="sm" title={capability.label}>
-              {capability.label}
-            </Pill>
+            <span dir="auto">{capability.label}</span>
           )}
-        </li>
+        </span>
       ))}
-      {rest > 0 && (
-        <li className="flex">
-          <Pill size="sm" tone="outline" className="tabular-nums">
-            {text.morePills(rest)}
-          </Pill>
-        </li>
-      )}
-    </ul>
+      {rest > 0 && <span className="tabular-nums"> · {text.morePills(rest)}</span>}
+    </span>
   )
 }
 
@@ -139,6 +150,9 @@ function TokenList({
   capabilities,
   now,
   label = "Tokens",
+  title,
+  action,
+  layout = "list",
   paging,
   onRevoke,
   revokingId = null,
@@ -158,6 +172,8 @@ function TokenList({
   const info = paging ? pageInfo(paging.page, paging.pageSize, paging.total) : null
   const cap = Math.max(0, Math.floor(Number.isFinite(maxItems) ? maxItems : 0))
   const rows = tokens.slice(0, info ? Math.min(cap, Math.max(1, Math.floor(paging?.pageSize ?? cap))) : cap)
+  const titleId = useId()
+  const hasHeader = Boolean(title) || Boolean(action)
   const skeletons = Array.from({ length: Math.min(5, Math.max(1, paging?.pageSize ?? 3)) }, (_, index) => index)
 
   let body: ReactNode
@@ -167,8 +183,8 @@ function TokenList({
     body = (
       <div data-slot="token-list-loading" role="status" aria-label={text.loading} className="grid gap-px">
         {skeletons.map((index) => (
-          <div key={index} className="flex min-h-14 items-center gap-3 px-3 py-2">
-            <Skeleton className="size-7 rounded-md" />
+          <div key={index} className="flex min-h-13 items-center gap-2.5 px-3 py-2">
+            <Skeleton className="size-7.5 rounded-lg" />
             <div className="grid flex-1 gap-1.5">
               <Skeleton className="w-32" />
               <Skeleton className="h-3 w-48" />
@@ -187,6 +203,114 @@ function TokenList({
         className="py-6"
       />
     )
+  } else if (layout === "table") {
+    body = (
+      <div data-slot="token-list-table" className="min-w-0 overflow-x-auto">
+        <table className="w-full border-collapse text-start tabular-nums">
+          <thead>
+            <tr>
+              {[text.client, text.can, text.devices, text.lastUsedColumn].map((heading) => (
+                <th
+                  key={heading}
+                  scope="col"
+                  className="h-7.5 border-b border-border bg-surface px-2.5 text-start text-label font-semibold whitespace-nowrap text-muted-foreground"
+                >
+                  {heading}
+                </th>
+              ))}
+              {onRevoke && (
+                <th scope="col" className="h-7.5 border-b border-border bg-surface px-2.5">
+                  <span className="sr-only">{text.actions}</span>
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((token) => {
+              const expired = isExpired(token.expiresAt, now)
+              const granted = capabilitiesOf(token.capabilities, capabilities)
+              const risky = granted.some((capability) => capability.risky)
+              const can = granted.map((capability) => capability.label).join(", ")
+              const cell = "h-8 border-b border-border px-2.5 align-middle group-last:border-b-0"
+              return (
+                <tr
+                  key={token.id}
+                  data-slot="token-list-item"
+                  data-expired={expired || undefined}
+                  className="group hover:bg-hover"
+                >
+                  <td className={cell}>
+                    <span className="flex max-w-70 min-w-0 items-center gap-1.5">
+                      <span
+                        className={cn("min-w-0 truncate font-medium", expired && "text-muted-foreground")}
+                        dir="auto"
+                        title={token.hint ? `${token.name} · ${token.hint}` : token.name}
+                      >
+                        {token.name}
+                        {token.kind && <span className="sr-only"> · {token.kind}</span>}
+                      </span>
+                      {expired && (
+                        <Tag tone="danger" size="sm">
+                          {formatExpiry(token.expiresAt, now, relative)}
+                        </Tag>
+                      )}
+                    </span>
+                  </td>
+                  <td className={cell}>
+                    {can ? (
+                      <Tag
+                        data-slot="token-list-capabilities"
+                        data-risky={risky || undefined}
+                        tone={risky ? "warn" : "neutral"}
+                        className="max-w-60"
+                        title={risky ? `${can} · ${text.risky}` : can}
+                      >
+                        {risky && <TriangleAlert aria-hidden />}
+                        <span className="min-w-0 truncate" dir="auto">
+                          {can}
+                        </span>
+                        {risky && <span className="sr-only"> · {text.risky}</span>}
+                      </Tag>
+                    ) : (
+                      <span className="text-muted-foreground">{text.nothing}</span>
+                    )}
+                  </td>
+                  <td className={cell}>
+                    <span className="block max-w-50 min-w-0 truncate" dir="auto" title={token.scope ?? text.allDevices}>
+                      {token.scope ?? text.allDevices}
+                    </span>
+                  </td>
+                  <td className={cn(cell, "whitespace-nowrap text-muted-foreground")}>
+                    {formatAgo(token.lastUsedAt, now, { ...relative, never: text.neverUsed })}
+                  </td>
+                  {onRevoke && (
+                    <td className={cn(cell, "text-end")}>
+                      <InlineConfirm
+                        label={text.revoke}
+                        question={text.revokeQuestion(token.name)}
+                        confirmLabel={text.revoke}
+                        cancelLabel={text.cancel}
+                        confirming={revokingId === token.id}
+                        disabled={Boolean(token.revokeDisabledReason)}
+                        onConfirm={() => onRevoke(token.id)}
+                      />
+                      {token.revokeDisabledReason && (
+                        <p
+                          data-slot="token-list-revoke-reason"
+                          className="ms-auto max-w-56 min-w-0 pb-1 text-end text-2xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere]"
+                        >
+                          {token.revokeDisabledReason}
+                        </p>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
   } else {
     body = (
       <ul data-slot="token-list-items" className="grid min-w-0 divide-y divide-border">
@@ -201,40 +325,39 @@ function TokenList({
               key={token.id}
               data-slot="token-list-item"
               data-expired={expired || undefined}
-              className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 px-3 py-2.5"
+              className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2"
             >
-              <span
-                aria-hidden
-                className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground [&_svg]:size-4"
-              >
-                <KeyRound />
-              </span>
-              <div className="grid min-w-0 flex-1 basis-48 gap-1">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="min-w-0 truncate text-sm font-medium" dir="auto" title={token.name}>
-                    {token.name}
-                  </span>
+              <SettingsIcon tone={token.kind ? "primary" : "agent"}>
+                {token.kind ? <Plug /> : <KeyRound />}
+              </SettingsIcon>
+              <div className="grid min-w-0 flex-1 basis-48 gap-px leading-snug">
+                <span className="min-w-0 truncate text-sm font-medium" dir="auto" title={token.name}>
+                  {token.name}
+                  {token.kind && <span className="sr-only"> · {token.kind}</span>}
+                </span>
+                <p className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                   {token.hint && (
-                    <code className="min-w-0 truncate font-mono text-xs text-muted-foreground" title={token.hint}>
-                      {token.hint}
-                    </code>
+                    <>
+                      <code className="font-mono" title={token.hint}>
+                        {token.hint}
+                      </code>
+                      <span aria-hidden> · </span>
+                    </>
                   )}
-                  {token.kind && (
-                    <Tag size="sm" tone="outline">
-                      {token.kind}
-                    </Tag>
+                  {capabilitiesOf(token.capabilities, capabilities).length > 0 && (
+                    <>
+                      <CapabilityPills ids={token.capabilities} catalog={capabilities} max={maxPills} text={text} />
+                      <span aria-hidden> · </span>
+                    </>
                   )}
-                </div>
-                <CapabilityPills ids={token.capabilities} catalog={capabilities} max={maxPills} text={text} />
-                <p className="flex min-w-0 flex-wrap gap-x-1.5 text-xs text-muted-foreground tabular-nums">
                   {token.scope && (
-                    <span className="min-w-0 truncate" dir="auto" title={token.scope}>
-                      {token.scope}
-                    </span>
+                    <>
+                      <span dir="auto">{token.scope}</span>
+                      <span aria-hidden> · </span>
+                    </>
                   )}
-                  {token.scope && <span aria-hidden>·</span>}
                   <span>{lastUsed}</span>
-                  <span aria-hidden>·</span>
+                  <span aria-hidden> · </span>
                   <span className={cn(expired && "font-medium text-danger")}>
                     {formatExpiry(token.expiresAt, now, relative)}
                   </span>
@@ -268,23 +391,14 @@ function TokenList({
     )
   }
 
-  return (
-    <section
-      data-slot="token-list"
-      aria-label={label}
-      aria-busy={loading || undefined}
-      className={cn(
-        "grid min-w-0 overflow-hidden rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70",
-        className,
-      )}
-      {...props}
-    >
+  const card = (
+    <>
       {body}
       {info && paging && !error && !loading && info.total > 0 && (
         <nav
           data-slot="token-list-pager"
           aria-label={text.pages}
-          className="flex min-h-10 min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border px-3 py-1"
+          className="flex min-h-10 min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border px-3 py-1.5"
         >
           <span className="min-w-0 text-xs text-muted-foreground tabular-nums" aria-live="polite">
             {text.range(info.from, info.to, info.total)}
@@ -307,6 +421,48 @@ function TokenList({
           </IconButton>
         </nav>
       )}
+    </>
+  )
+
+  if (!hasHeader) {
+    return (
+      <section
+        data-slot="token-list"
+        aria-label={label}
+        data-layout={layout}
+        aria-busy={loading || undefined}
+        className={cn("grid min-w-0 overflow-hidden rounded-lg-plus border border-border bg-surface", className)}
+        {...props}
+      >
+        {card}
+      </section>
+    )
+  }
+
+  return (
+    <section
+      data-slot="token-list"
+      data-layout={layout}
+      aria-label={title ? undefined : label}
+      aria-labelledby={title ? titleId : undefined}
+      aria-busy={loading || undefined}
+      className={cn("grid min-w-0 gap-2", className)}
+      {...props}
+    >
+      <div data-slot="token-list-header" className="flex min-w-0 flex-wrap items-center gap-2">
+        {title && (
+          <h3 id={titleId} className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">
+            {title}
+          </h3>
+        )}
+        {action && <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center gap-1.5">{action}</div>}
+      </div>
+      <div
+        data-slot="token-list-card"
+        className="grid min-w-0 overflow-hidden rounded-xl border border-border bg-surface"
+      >
+        {card}
+      </div>
     </section>
   )
 }

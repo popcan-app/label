@@ -20,7 +20,7 @@ function PopoverContent({ className, sideOffset = 6, align = "start", ...props }
         collisionPadding={8}
         className={cn(
           popover,
-          "w-72 max-w-(--radix-popover-content-available-width) p-3 text-sm origin-(--radix-popover-content-transform-origin)",
+          "w-75 max-w-(--radix-popover-content-available-width) p-3 text-sm origin-(--radix-popover-content-transform-origin)",
           className,
         )}
         {...props}

@@ -2,7 +2,7 @@ import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Archive, Reply, Trash } from "lucide-react"
 import { fn } from "storybook/test"
-import { IconButton } from "../button"
+import { Button, IconButton } from "../button"
 import { MessageView } from "./message-view"
 
 const actions = (
@@ -59,6 +59,21 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 export const WithNotice: Story = { args: { notice } }
+
+export const WithFooter: Story = {
+  args: {
+    footer: (
+      <div className="flex flex-wrap gap-1.5">
+        <Button size="sm" onClick={fn()}>
+          Thanks!
+        </Button>
+        <Button size="sm" onClick={fn()}>
+          Can we move it?
+        </Button>
+      </div>
+    ),
+  },
+}
 
 export const NoAttachments: Story = { args: { attachments: [] } }
 

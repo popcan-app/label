@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AppIcon } from "./app-icon"
+import { appColors, appInk } from "./tint"
 import { LauncherEditor } from "./launcher-editor"
 import { LauncherGrid } from "./launcher-grid"
 import type { LauncherSection } from "./launcher-order"
@@ -28,7 +29,7 @@ const sections: LauncherSection[] = [
 describe("AppIcon", () => {
   test("is decorative without a label and an image with one", () => {
     expect(html(<AppIcon name="Parcelo" />)).toMatch(
-      /^<span data-slot="app-icon" data-tone="[a-z-]+" aria-hidden="true"/,
+      /^<span data-slot="app-icon" data-color="[a-z]+" aria-hidden="true"/,
     )
     const labelled = html(<AppIcon name="Parcelo" label="Parcelo" />)
     expect(labelled).toContain('role="img"')
@@ -40,6 +41,26 @@ describe("AppIcon", () => {
     const markup = html(<AppIcon name="Parcelo" src="/icon.png" />)
     expect(markup).toContain('<img src="/icon.png" alt=""')
     expect(markup).not.toContain("data-tone")
+    expect(markup).not.toContain("data-color")
+  })
+
+  test("fills with a solid app colour, the one given or one picked from the name", () => {
+    expect(html(<AppIcon name="Parcelo" color="amber" />)).toContain('data-color="amber"')
+    expect(html(<AppIcon name="Parcelo" color="amber" />)).toContain("bg-app-amber text-app-ink-dark")
+    expect(html(<AppIcon name="Parcelo" />)).toBe(html(<AppIcon name="Parcelo" />))
+  })
+
+  test("dark ink only on the light app colours", () => {
+    for (const color of appColors) {
+      const dark = html(<AppIcon name="X" color={color} />).includes("text-app-ink-dark")
+      expect(dark).toBe(appInk(color) === "dark")
+    }
+  })
+
+  test("a tone overrides the app colour", () => {
+    const markup = html(<AppIcon name="Agent" tone="agent-solid" color="green" />)
+    expect(markup).toContain('data-tone="agent-solid"')
+    expect(markup).not.toContain("data-color")
   })
 
   test("renders a badge slot only when given one", () => {
@@ -59,9 +80,30 @@ const grid = (props: Partial<Parameters<typeof LauncherGrid>[0]> = {}) =>
   html(<LauncherGrid label="Apps" sections={sections} onOpen={noop} onStop={noop} onBlockedChange={noop} {...props} />)
 
 describe("LauncherGrid", () => {
+  test("the screen variant lays tiles in a clamped number of columns", () => {
+    expect(grid({ variant: "screen", columns: 6 })).toContain("grid-template-columns:repeat(6, minmax(0, 1fr))")
+    expect(grid({ variant: "screen", columns: 400 })).toContain("grid-template-columns:repeat(12, minmax(0, 1fr))")
+    expect(grid({ variant: "screen", columns: Number.NaN })).toContain(
+      "grid-template-columns:repeat(4, minmax(0, 1fr))",
+    )
+    expect(grid()).not.toContain("grid-template-columns")
+  })
+
+  test("the screen variant keeps the wallpaper clear of the more button", () => {
+    expect(grid()).toContain('data-slot="launcher-tile-more"')
+    expect(grid({ variant: "screen" })).not.toContain('data-slot="launcher-tile-more"')
+  })
+
+  test("tiles take the app colour", () => {
+    const markup = html(
+      <LauncherGrid label="Apps" sections={[{ id: "s", apps: [{ id: "a", name: "Parcelo", color: "teal" }] }]} />,
+    )
+    expect(markup).toContain('data-color="teal"')
+  })
+
   test("labelled group with titled sections and one tab stop", () => {
     const markup = grid()
-    expect(markup).toMatch(/^<div data-slot="launcher-grid" role="group" aria-label="Apps"/)
+    expect(markup).toMatch(/^<div data-slot="launcher-grid" data-variant="panel" role="group" aria-label="Apps"/)
     expect(markup.match(/data-slot="launcher-section"/g)?.length).toBe(2)
     expect(markup).toMatch(/<section data-slot="launcher-section" aria-labelledby="[^"]+"/)
     expect(markup.match(/data-slot="launcher-tile"/g)?.length).toBe(3)

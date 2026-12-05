@@ -10,6 +10,7 @@ import {
   eventProgress,
   formatHourMinute,
   formatDayTitle,
+  formatTimeOf,
   formatTimeRange,
   hourWindow,
   isAllDayLike,
@@ -64,8 +65,9 @@ function WeekEvent({
   const progress = eventProgress(event.start, event.end, now)
   const width = 100 / item.lanes
   const range = formatTimeRange(event.start, event.end, timeZone, clock)
+  const startTime = formatTimeOf(event.start, timeZone, clock)
   const className = cn(
-    "absolute isolate grid min-h-4.5 content-start overflow-hidden rounded-md py-0.5 ps-2 pe-1 text-start text-xs text-foreground outline-none before:absolute before:inset-y-0 before:start-0 before:w-0.75 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring",
+    "absolute isolate grid min-h-4.5 content-start overflow-hidden rounded-md py-0.75 ps-2 pe-1.5 text-start text-2xs leading-snug text-foreground outline-none before:absolute before:inset-y-0 before:start-0 before:w-0.75 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring",
     toneSoft[tone],
     toneEdge[tone],
     progress.phase === "past" && "opacity-55",
@@ -91,7 +93,10 @@ function WeekEvent({
       <span dir="auto" className="min-w-0 truncate font-semibold">
         {event.title}
       </span>
-      <span className="min-w-0 truncate text-2xs text-muted-foreground tabular-nums">{range}</span>
+      <span className="min-w-0 truncate text-2xs text-muted-foreground tabular-nums">
+        <span aria-hidden>{startTime}</span>
+        <span className="sr-only">{range}</span>
+      </span>
     </>
   )
   const data = { "data-slot": "week-grid-event", "data-phase": progress.phase, "data-lane": item.lane }

@@ -114,6 +114,47 @@ export const States: Story = {
   ),
 }
 
+const levels = [
+  ["never", "Never", "neutral"],
+  ["ask", "Ask", "primary"],
+  ["agent", "Agent", "agent"],
+  ["warn", "Warn first", "warn"],
+  ["always", "Always", "ok"],
+] as const
+
+const levelItems = (
+  <SelectContent>
+    {levels.map(([value, label]) => (
+      <SelectItem key={value} value={value}>
+        {label}
+      </SelectItem>
+    ))}
+  </SelectContent>
+)
+
+export const Pills: Story = {
+  render: (args) => (
+    <Row>
+      {levels.map(([value, label, tone]) => (
+        <Select {...args} key={value} defaultValue={value}>
+          <SelectTrigger variant="pill" tone={tone} aria-label={`Calls: ${label}`} />
+          {levelItems}
+        </Select>
+      ))}
+      <Select {...args} defaultValue="ask" disabled>
+        <SelectTrigger variant="pill" tone="primary" aria-label="Messages" />
+        {levelItems}
+      </Select>
+      <Narrow width={90}>
+        <Select {...args} defaultValue="warn">
+          <SelectTrigger variant="pill" tone="warn" aria-label="Location" />
+          {levelItems}
+        </Select>
+      </Narrow>
+    </Row>
+  ),
+}
+
 const longItems = (
   <SelectContent>
     <SelectItem value="long" description={text.long}>

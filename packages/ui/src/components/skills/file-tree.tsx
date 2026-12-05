@@ -1,4 +1,4 @@
-import { ChevronRight, FileCode, Folder, FolderOpen } from "lucide-react"
+import { ChevronRight, File, Folder } from "lucide-react"
 import { useState, type ComponentProps, type KeyboardEvent, type MouseEvent } from "react"
 import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
@@ -114,7 +114,7 @@ function FileTree({
         data-slot="file-tree-list"
         role="tree"
         aria-label={label}
-        className="grid min-w-0 gap-px p-1"
+        className="grid min-w-0 gap-px px-1.5 py-1"
         onKeyDown={handleKeyDown}
       >
         {rows.map((row) => {
@@ -122,7 +122,6 @@ function FileTree({
           const folder = node.kind === "folder"
           const selected = !folder && node.id === selectedId
           const childCount = folder ? (node.children?.length ?? 0) : 0
-          const FolderIcon = row.expanded ? FolderOpen : Folder
           return (
             <li
               key={node.id}
@@ -137,33 +136,35 @@ function FileTree({
               aria-selected={folder ? undefined : selected}
               tabIndex={node.id === tabStop ? 0 : -1}
               title={node.name}
-              style={{ paddingInlineStart: `calc(${row.level - 1} * 0.875rem + 0.25rem)` }}
+              style={{
+                paddingInlineStart: folder
+                  ? `calc(${row.level - 1} * 1.25rem + 0.375rem)`
+                  : `max(0.375rem, calc(${row.level - 2} * 1.25rem + 1.75rem))`,
+              }}
               className={cn(
-                "flex min-h-7 min-w-0 items-center gap-1.5 rounded-md pe-1.5 text-sm outline-none select-none hover:bg-hover",
+                "flex min-h-6.5 min-w-0 items-center gap-1.5 rounded-md pe-1.5 text-sm outline-none select-none hover:bg-hover",
                 "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-selected:bg-selected",
-                "[&_svg]:size-4 [&_svg]:shrink-0",
+                "[&_svg]:size-3.5 [&_svg]:shrink-0",
               )}
               onClick={(event) => handleClick(event, node)}
               onFocus={() => setFocusedId(node.id)}
             >
-              {folder ? (
+              {folder && (
                 <ChevronRight
                   aria-hidden
                   className={cn("text-muted-foreground rtl:-scale-x-100", row.expanded && "rotate-90 rtl:scale-x-100")}
                 />
-              ) : (
-                <span aria-hidden className="size-4 shrink-0" />
               )}
               {folder ? (
-                <FolderIcon aria-hidden className="text-muted-foreground" />
+                <Folder aria-hidden className="text-muted-foreground" />
               ) : (
-                <FileCode aria-hidden className="text-muted-foreground" />
+                <File aria-hidden className="text-muted-foreground" />
               )}
               <span dir="auto" className={cn("min-w-0 flex-1 truncate", folder ? "font-medium" : "font-mono text-xs")}>
                 {node.name}
               </span>
               {folder && childCount > 0 && (
-                <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
+                <span className="inline-flex min-h-4.5 shrink-0 items-center rounded-sm bg-muted px-1.5 text-2xs font-medium text-muted-foreground tabular-nums">
                   <span aria-hidden>{childCount}</span>
                   <span className="sr-only">{countLabel(childCount)}</span>
                 </span>

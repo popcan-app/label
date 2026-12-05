@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
+import { dialogTitle, menuContent, menuItem } from "../lib/overlay"
+import { cn } from "../lib/utils"
 import { duration } from "../motion/tokens"
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from "./alert-dialog"
 import { Button } from "./button"
@@ -72,6 +74,22 @@ describe("closed overlays", () => {
     expect(markup).not.toContain("hidden-")
     expect(markup.match(/aria-haspopup="(menu|dialog)"/g)?.length).toBeGreaterThanOrEqual(3)
     expect(markup).toContain('aria-expanded="false"')
+  })
+})
+
+describe("overlay shape", () => {
+  test("menus round at 10px, their items at 6px, dialog titles use the 16px step", () => {
+    expect(
+      cn(menuContent)
+        .split(" ")
+        .filter((c) => c.startsWith("rounded-")),
+    ).toEqual(["rounded-lg-plus"])
+    expect(
+      cn(menuItem)
+        .split(" ")
+        .filter((c) => c.startsWith("rounded-")),
+    ).toEqual(["rounded-sm-plus"])
+    expect(cn(dialogTitle)).toContain("text-md")
   })
 })
 

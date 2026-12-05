@@ -27,6 +27,30 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const Rows: Story = {
+  args: {
+    variant: "rows",
+    label: "Where the money goes",
+    items: [
+      { id: "devices", label: "Test devices and SIMs", value: 38, tone: "primary" },
+      { id: "servers", label: "Build and image servers", value: 27, tone: "agent" },
+      { id: "domains", label: "Domains and email", value: 9, tone: "ok" },
+      { id: "time", label: "Time for new features", value: 26, tone: "brand" },
+    ],
+  },
+}
+
+export const RowsLongText: Story = {
+  decorators: [(Story) => <Narrow width={220}>{Story()}</Narrow>],
+  args: {
+    variant: "rows",
+    items: [
+      { id: "a", label: text.unbroken, value: 1 },
+      { id: "b", label: text.long, value: 3 },
+    ],
+  },
+}
+
 export const ByAgent: Story = {
   args: {
     label: "Spend by agent",

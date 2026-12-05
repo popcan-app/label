@@ -16,6 +16,7 @@ export interface StorageRoot {
   label: string
   subtitle?: string
   icon?: ReactNode
+  tone?: "muted" | "primary"
   used?: number
   total?: number
   folders?: readonly StorageFolder[]
@@ -78,7 +79,7 @@ function defaultExpandLabel(root: StorageRoot) {
 }
 
 const rowClass =
-  "flex w-full min-w-0 items-center gap-2 rounded-md text-start outline-none not-disabled:hover:bg-hover aria-[current=page]:bg-selected focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
+  "flex w-full min-w-0 items-center gap-2.5 rounded-lg text-start outline-none not-disabled:hover:bg-hover aria-[current=page]:bg-selected focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
 
 const noRoots: readonly string[] = []
 
@@ -145,22 +146,26 @@ function StorageTree({
                     onSelect({ rootId: root.id })
                     if (!openSet.has(root.id) && folders.length > 0) setOpen([...open, root.id])
                   }}
-                  className={cn(rowClass, "min-h-11 flex-1 px-2 py-1.5")}
+                  className={cn(rowClass, "min-h-11.5 flex-1 px-2 py-1.5")}
                 >
                   {root.icon && (
                     <span
                       aria-hidden
-                      className="grid size-7 shrink-0 place-items-center rounded-md bg-surface text-muted-foreground shadow-raise [&_svg]:size-4"
+                      data-tone={root.tone ?? "muted"}
+                      className={cn(
+                        "squircle grid size-7.5 shrink-0 place-items-center rounded-lg [&_svg]:size-3.5",
+                        root.tone === "primary" ? "bg-primary-soft text-primary" : "bg-muted text-muted-foreground",
+                      )}
                     >
                       {root.icon}
                     </span>
                   )}
-                  <span className="grid min-w-0 flex-1">
+                  <span className="grid min-w-0 flex-1 leading-snug">
                     <span className="truncate text-sm font-medium" dir="auto" title={root.label}>
                       {root.label}
                     </span>
                     {root.subtitle && (
-                      <span className="truncate text-2xs text-muted-foreground" dir="auto" title={root.subtitle}>
+                      <span className="truncate text-label text-muted-foreground" dir="auto" title={root.subtitle}>
                         {root.subtitle}
                       </span>
                     )}
@@ -185,7 +190,7 @@ function StorageTree({
                 )}
               </div>
               {isOpen && (
-                <ul id={groupId} data-slot="storage-tree-folders" className="grid min-w-0 gap-px ps-6">
+                <ul id={groupId} data-slot="storage-tree-folders" className="grid min-w-0 gap-px ps-5.5">
                   {shown.map((folder) => (
                     <li key={folder.id} className="min-w-0">
                       <button
@@ -198,10 +203,10 @@ function StorageTree({
                         onClick={() => onSelect({ rootId: root.id, folderId: folder.id })}
                         className={cn(
                           rowClass,
-                          "min-h-8 px-2 text-sm text-muted-foreground aria-[current=page]:text-foreground",
+                          "min-h-8 gap-2 px-2 text-sm text-muted-foreground aria-[current=page]:text-foreground",
                         )}
                       >
-                        <Folder aria-hidden className="size-4 shrink-0" />
+                        <Folder aria-hidden className="size-3.5 shrink-0" />
                         <span className="min-w-0 flex-1 truncate" dir="auto" title={folder.name}>
                           {folder.name}
                         </span>
@@ -218,7 +223,7 @@ function StorageTree({
               {hasUsage && root.used !== undefined && root.total !== undefined && (
                 <div
                   data-slot="storage-tree-usage"
-                  className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 ps-11 pe-2 pb-2"
+                  className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 ps-12 pe-2 pt-0.5 pb-2.5"
                 >
                   <Meter
                     value={root.used}

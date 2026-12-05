@@ -12,12 +12,15 @@ export interface DataTableColumn<Row> {
   header: string
   cell: (row: Row, index: number) => ReactNode
   sortable?: boolean
+  headerHidden?: boolean
   align?: "start" | "end"
   mono?: boolean
   className?: string
 }
 
 export type DataTableLayout = "auto" | "table" | "cards"
+
+export type DataTableDensity = "regular" | "compact"
 
 export interface DataTablePaging {
   page: number
@@ -38,6 +41,7 @@ export interface DataTableProps<Row> extends Omit<ComponentProps<"div">, "childr
   rowLabel?: (row: Row) => string
   paging?: DataTablePaging
   layout?: DataTableLayout
+  density?: DataTableDensity
   loading?: boolean
   empty?: ReactNode
   locale?: string
@@ -71,6 +75,25 @@ const layoutClass = {
   table: { table: "", head: "", headRow: "", headCell: "", body: "", row: "", cell: "", select: "" },
 } as const
 
+const densityClass = {
+  regular: {
+    table: "text-sm",
+    head: "h-7.5 px-2.5",
+    select: "h-8 w-8 ps-2.5 pe-1",
+    selectHead: "h-7.5 w-8 ps-2.5 pe-1",
+    cell: "h-8 px-2.5 py-1",
+    divider: "border-b",
+  },
+  compact: {
+    table: "text-body",
+    head: "px-3 py-2",
+    select: "w-8 ps-3 pe-1 py-2",
+    selectHead: "w-8 ps-3 pe-1 py-2",
+    cell: "px-3 py-2",
+    divider: "",
+  },
+} as const
+
 const emptyClass = { auto: "@max-md:block", cards: "block", table: "" } as const
 
 const sortIcons = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpDown } as const
@@ -93,6 +116,7 @@ function DataTable<Row>({
   rowLabel,
   paging,
   layout = "auto",
+  density = "regular",
   loading = false,
   empty = defaultEmpty,
   locale = "en-US",
@@ -104,6 +128,8 @@ function DataTable<Row>({
   ...props
 }: DataTableProps<Row>) {
   const look = layoutClass[layout]
+  const dense = densityClass[density]
+  const rowDivider = (index: number) => (density === "compact" && index > 0 ? "border-t" : dense.divider)
   const selectable = onSelectedIdsChange !== undefined
   const selected = selectedIds ?? []
   const chosen = new Set(selected)
@@ -117,6 +143,7 @@ function DataTable<Row>({
     <div
       data-slot="data-table"
       data-layout={layout}
+      data-density={density}
       className={cn("@container flex min-w-0 flex-col", className)}
       {...props}
     >
@@ -124,7 +151,7 @@ function DataTable<Row>({
         <table
           aria-label={label}
           aria-busy={loading || undefined}
-          className={cn("w-full min-w-0 border-separate border-spacing-0 text-sm", look.table)}
+          className={cn("w-full min-w-0 border-separate border-spacing-0", dense.table, look.table)}
         >
           <thead className={look.head}>
             <tr className={look.headRow}>
@@ -132,7 +159,8 @@ function DataTable<Row>({
                 <th
                   scope="col"
                   className={cn(
-                    "sticky top-0 z-10 w-8 border-b border-border bg-surface ps-3 pe-1 text-start",
+                    "sticky top-0 z-10 border-b border-border bg-surface text-start",
+                    dense.selectHead,
                     look.headCell,
                   )}
                 >
@@ -146,7 +174,7 @@ function DataTable<Row>({
               )}
               {columns.map((column) => {
                 const ariaSort = ariaSortOf(sort, column.id)
-                const sortable = Boolean(column.sortable && onSortChange)
+                const sortable = Boolean(column.sortable && onSortChange && !column.headerHidden)
                 const SortIcon = sortIcons[ariaSort]
                 return (
                   <th
@@ -155,12 +183,15 @@ function DataTable<Row>({
                     aria-sort={sortable ? ariaSort : undefined}
                     data-sortable={sortable}
                     className={cn(
-                      "sticky top-0 z-10 min-w-0 border-b border-border bg-surface px-3 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground",
+                      "sticky top-0 z-10 min-w-0 border-b border-border bg-surface text-label font-semibold whitespace-nowrap text-muted-foreground",
+                      dense.head,
                       column.align === "end" ? "text-end" : "text-start",
                       look.headCell,
                     )}
                   >
-                    {sortable ? (
+                    {column.headerHidden ? (
+                      <span className="sr-only">{column.header}</span>
+                    ) : sortable ? (
                       <button
                         type="button"
                         data-slot="data-table-sort"
@@ -194,7 +225,7 @@ function DataTable<Row>({
               ? Array.from({ length: skeletonRows }, (_, index) => (
                   <tr key={index} data-slot="data-table-row" data-state="loading" className={look.row}>
                     {Array.from({ length: span }, (__, cell) => (
-                      <td key={cell} className="border-b border-border px-3 py-2.5">
+                      <td key={cell} className={cn("border-border", dense.cell, rowDivider(index))}>
                         <Skeleton className={cell === 0 && selectable ? "size-4" : "w-3/4"} />
                       </td>
                     ))}
@@ -208,10 +239,10 @@ function DataTable<Row>({
                       key={id}
                       data-slot="data-table-row"
                       data-state={isSelected ? "selected" : undefined}
-                      className={cn("data-[state=selected]:bg-selected", look.row)}
+                      className={cn("hover:[&>td]:bg-hover data-[state=selected]:[&>td]:bg-primary-soft", look.row)}
                     >
                       {selectable && (
-                        <td className={cn("w-8 border-b border-border ps-3 pe-1 align-middle", look.select)}>
+                        <td className={cn("border-border align-middle", dense.select, rowDivider(index), look.select)}>
                           <Checkbox
                             aria-label={rowLabel ? rowLabel(row) : `Select row ${index + 1}`}
                             checked={isSelected}
@@ -224,9 +255,11 @@ function DataTable<Row>({
                       {columns.map((column) => (
                         <td
                           key={column.id}
-                          data-label={column.header}
+                          data-label={column.headerHidden ? undefined : column.header}
                           className={cn(
-                            "min-w-0 border-b border-border px-3 py-1.5 align-middle [overflow-wrap:break-word]",
+                            "min-w-0 border-border align-middle [overflow-wrap:break-word]",
+                            dense.cell,
+                            rowDivider(index),
                             column.align === "end" ? "text-end tabular-nums" : "text-start",
                             column.mono && "font-mono text-xs",
                             look.cell,
@@ -252,7 +285,7 @@ function DataTable<Row>({
       {info && paging && (
         <div
           data-slot="data-table-footer"
-          className="flex min-h-9 min-w-0 flex-wrap items-center gap-2 border-t border-border px-3 py-1 text-xs text-muted-foreground"
+          className="flex min-h-9 min-w-0 flex-wrap items-center gap-2 border-t border-border px-3 py-1 text-label text-muted-foreground"
         >
           <span aria-live="polite" className="min-w-0 flex-1 truncate tabular-nums">
             {rangeText({

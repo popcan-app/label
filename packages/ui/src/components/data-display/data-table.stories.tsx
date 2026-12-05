@@ -2,6 +2,8 @@ import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
+import { Ellipsis } from "lucide-react"
+import { IconButton } from "../button"
 import { Tag } from "../tag"
 import { DataTable, type DataTableColumn } from "./data-table"
 import { formatBytes } from "./files"
@@ -110,6 +112,38 @@ export const Selection: Story = {
     onSortChange: fn(),
   },
 }
+
+const usageColumns: DataTableColumn<FileRow>[] = [
+  {
+    id: "name",
+    header: "Database",
+    cell: (row) => (
+      <span className="block truncate" dir="auto" title={row.name}>
+        {row.name}
+      </span>
+    ),
+  },
+  { id: "size", header: "Size", align: "end", cell: (row) => formatBytes(row.size) },
+  {
+    id: "actions",
+    header: "Actions",
+    headerHidden: true,
+    align: "end",
+    cell: (row) => (
+      <IconButton size="sm" label={`More for ${row.name}`} onClick={fn()}>
+        <Ellipsis aria-hidden />
+      </IconButton>
+    ),
+  },
+]
+
+export const Compact: Story = { args: { density: "compact", columns: usageColumns } }
+
+export const CompactEmpty: Story = { args: { density: "compact", columns: usageColumns, rows: [] } }
+
+export const CompactLoading: Story = { args: { density: "compact", columns: usageColumns, loading: true } }
+
+export const HiddenActionsHeader: Story = { args: { columns: usageColumns } }
 
 export const Cards: Story = {
   args: { layout: "cards", selectedIds: ["f1"], onSelectedIdsChange: fn(), onSortChange: fn() },

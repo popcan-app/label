@@ -1,4 +1,4 @@
-export { ActorTag, type ActorTagProps } from "./actor-tag"
+export { ActorIcon, ActorTag, type ActorIconProps, type ActorTagProps } from "./actor-tag"
 export { BindingChips, type BindingChipsProps, type BindingItem, type BindingKind } from "./binding-chips"
 export { ChangeHistory, type ChangeHistoryItem, type ChangeHistoryProps, type ChangeKind } from "./change-history"
 export { OtpCode, type OtpCodeProps } from "./otp-code"

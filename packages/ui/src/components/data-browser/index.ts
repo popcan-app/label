@@ -7,6 +7,7 @@ export {
   compactJson,
   hexDump,
   isBlob,
+  jsonTokens,
   makeTimeFormatter,
   prettyJson,
   previewCellText,
@@ -22,11 +23,13 @@ export {
   type DataColumn,
   type HexDump,
   type HexRow,
+  type JsonToken,
+  type JsonTokenKind,
   type PrettyJson,
   type TimeFormatter,
   type TimeUnit,
 } from "./cells"
-export { DataGrid, type DataGridProps } from "./data-grid"
+export { DataGrid, type DataGridProps, type DataGridValues } from "./data-grid"
 export {
   DatabaseStack,
   DatabaseStackGrid,

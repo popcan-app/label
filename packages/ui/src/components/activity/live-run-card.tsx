@@ -1,11 +1,10 @@
-import { Bot, Square } from "lucide-react"
+import { Sparkles, Square } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { duration, spring } from "../../motion/tokens"
 import { Button, IconButton } from "../button"
 import { Progress } from "../meter"
-import { StatusDot } from "../status-dot"
 import { capItems, stepPosition } from "./activity-format"
 
 export interface LiveRunStep {
@@ -22,10 +21,10 @@ export interface LiveRunApp {
 }
 
 const statusTone = {
-  live: { dot: "busy", text: "text-agent" },
-  done: { dot: "ok", text: "text-ok" },
-  failed: { dot: "error", text: "text-danger" },
-  stopped: { dot: "off", text: "text-muted-foreground" },
+  live: { dot: "bg-agent motion-safe:animate-pulse", text: "text-agent" },
+  done: { dot: "bg-ok", text: "text-ok" },
+  failed: { dot: "bg-danger", text: "text-danger" },
+  stopped: { dot: "bg-muted-foreground", text: "text-muted-foreground" },
 } as const
 
 const defaultStatusLabels: Record<LiveRunStatus, string> = {
@@ -46,7 +45,7 @@ function stepStateFor(index: number, last: number, status: LiveRunStatus): StepS
 
 const markers = {
   done: "size-1.5 bg-ok",
-  now: "size-2 bg-agent ring-3 ring-agent-soft",
+  now: "size-2 bg-agent ring-3 ring-agent/25",
   failed: "size-1.5 bg-danger",
 } as const
 
@@ -84,7 +83,7 @@ function LiveRunCard({
   steps,
   totalSteps,
   status = "live",
-  maxSteps = 4,
+  maxSteps = 8,
   statusLabels,
   earlierLabel = defaultEarlier,
   stepCountLabel = defaultStepCount,
@@ -99,7 +98,7 @@ function LiveRunCard({
 }: LiveRunCardProps) {
   const titleId = useId()
   const timeline = useRef<HTMLOListElement>(null)
-  const { shown, hidden } = capItems(steps, maxSteps, 4)
+  const { shown, hidden } = capItems(steps, maxSteps, 8)
   const position = stepPosition(steps.length, totalSteps)
   const label = { ...defaultStatusLabels, ...statusLabels }[status]
   const tone = statusTone[status]
@@ -116,7 +115,7 @@ function LiveRunCard({
       data-status={status}
       aria-labelledby={titleId}
       className={cn(
-        "grid min-w-0 gap-2 rounded-xl bg-glass p-2.5 text-foreground shadow-card inset-ring inset-ring-border/70 backdrop-blur-glass",
+        "relative min-w-0 rounded-xl bg-surface/90 px-2.5 pt-2.5 pb-2.25 text-foreground shadow-raised inset-ring inset-ring-border/70 backdrop-blur-glass backdrop-saturate-150",
         className,
       )}
       {...props}
@@ -124,41 +123,35 @@ function LiveRunCard({
       <div data-slot="live-run-card-header" className="flex min-w-0 items-center gap-2">
         <span
           aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-lg bg-agent text-agent-foreground [&_svg]:size-4"
+          className="squircle grid size-7 shrink-0 place-items-center rounded-lg bg-agent text-agent-foreground [&_svg]:size-4"
         >
-          <Bot />
+          <Sparkles />
         </span>
-        <span className="grid min-w-0 flex-1">
+        <span className="grid min-w-0 flex-1 leading-tight">
           <span id={titleId} className="truncate text-sm font-semibold" dir="auto" title={skill}>
             {skill}
           </span>
-          <span className="flex min-w-0 gap-1 text-2xs text-muted-foreground">
-            <span className="min-w-0 truncate" dir="auto" title={agent}>
-              {agent}
-            </span>
-            <span aria-hidden>·</span>
-            <span className="min-w-0 truncate" dir="auto" title={device}>
-              {device}
-            </span>
+          <span className="truncate text-2xs text-muted-foreground" title={`${agent} · ${device}`}>
+            <bdi>{agent}</bdi> · <bdi>{device}</bdi>
           </span>
         </span>
         <span
           data-slot="live-run-card-status"
-          className={cn("inline-flex shrink-0 items-center gap-1.5 text-2xs font-semibold", tone.text)}
+          className={cn("inline-flex shrink-0 items-center gap-1.25 text-2xs font-semibold", tone.text)}
         >
-          <StatusDot status={tone.dot} label={null} />
+          <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", tone.dot)} />
           {label}
         </span>
       </div>
       {app && (
         <div
           data-slot="live-run-card-app"
-          className="flex min-h-5 min-w-0 items-center gap-1.5 text-2xs text-muted-foreground"
+          className="mt-2 mb-0.5 flex min-h-5 min-w-0 items-center gap-1.5 text-2xs text-muted-foreground"
         >
           {app.icon && (
             <span
               aria-hidden
-              className="grid size-4 shrink-0 place-items-center overflow-hidden rounded-xs [&_svg]:size-3.5"
+              className="squircle grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm bg-surface-2 text-muted-foreground [&_svg]:size-3.5"
             >
               {app.icon}
             </span>
@@ -172,10 +165,7 @@ function LiveRunCard({
         </div>
       )}
       {hidden > 0 && (
-        <p
-          data-slot="live-run-card-earlier"
-          className="min-w-0 truncate ps-5 text-2xs text-muted-foreground tabular-nums"
-        >
+        <p data-slot="live-run-card-earlier" className="sr-only">
           {earlierLabel(hidden)}
         </p>
       )}
@@ -183,7 +173,7 @@ function LiveRunCard({
         <ol
           ref={timeline}
           data-slot="live-run-card-steps"
-          className="grid max-h-24 min-w-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,var(--color-foreground)_1rem)] motion-safe:scroll-smooth"
+          className="mt-1 mb-1.5 grid h-21 min-w-0 content-start overflow-hidden pt-7.5 [mask-image:linear-gradient(transparent,var(--color-foreground)_22px)] motion-safe:scroll-smooth"
         >
           <AnimatePresence initial={false}>
             {shown.map((step, index) => {
@@ -195,16 +185,16 @@ function LiveRunCard({
                   data-slot="live-run-step"
                   data-state={state}
                   aria-current={state === "now" ? "step" : undefined}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: duration.fast } }}
                   transition={spring.enter}
                   className={cn(
-                    "grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-start gap-x-2 py-0.5 text-xs",
+                    "grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] items-start gap-x-2 py-0.75 text-xs",
                     state === "now" ? "text-foreground" : "text-muted-foreground",
                   )}
                 >
-                  <span aria-hidden className="grid min-h-4 place-items-center">
+                  <span aria-hidden className="grid h-4.25 place-items-center">
                     <span className={cn("rounded-full", markers[state])} />
                   </span>
                   <span className="min-w-0 truncate" dir="auto" title={step.label}>
@@ -226,15 +216,21 @@ function LiveRunCard({
           </AnimatePresence>
         </ol>
       )}
-      <div data-slot="live-run-card-footer" className="flex min-w-0 items-center gap-2 text-2xs text-muted-foreground">
-        <span role="status" className="shrink-0 tabular-nums">
+      <div
+        data-slot="live-run-card-footer"
+        className={cn(
+          "flex min-w-0 items-center gap-2 text-2xs whitespace-nowrap text-muted-foreground tabular-nums",
+          shown.length === 0 && "mt-2",
+        )}
+      >
+        <span role="status" className="shrink-0">
           {stepCountLabel(position.current, position.total)}
         </span>
         {position.total === null ? (
           <span className="min-w-0 flex-1" />
         ) : (
           <Progress
-            className="flex-1"
+            className="min-w-0 flex-1"
             tone={status === "failed" ? "danger" : status === "done" ? "ok" : "agent"}
             value={position.current}
             max={position.total}

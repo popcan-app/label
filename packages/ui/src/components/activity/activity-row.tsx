@@ -16,20 +16,15 @@ function RowContent({ icon, label, description, action, children }: RowContentPr
       {icon && (
         <span
           aria-hidden
-          className="grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm bg-muted text-muted-foreground [&_svg]:size-3.5"
+          data-slot="activity-row-icon"
+          className="squircle grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm bg-surface-2 text-muted-foreground [&_svg]:size-3.5"
         >
           {icon}
         </span>
       )}
-      <span className="grid min-w-0 flex-1">
-        <span className="truncate" dir="auto" title={label}>
-          {label}
-        </span>
-        {description && (
-          <span className="truncate text-2xs text-muted-foreground" dir="auto" title={description}>
-            {description}
-          </span>
-        )}
+      <span className="min-w-0 flex-1 truncate" dir="auto" title={description ? `${label} · ${description}` : label}>
+        {label}
+        {description && <span className="sr-only">, {description}</span>}
       </span>
       {children}
       {action && <span className="flex shrink-0 items-center">{action}</span>}
@@ -37,7 +32,7 @@ function RowContent({ icon, label, description, action, children }: RowContentPr
   )
 }
 
-const rowClass = "flex min-h-7 min-w-0 items-center gap-2 rounded-md px-1.5 py-0.5 text-xs"
+const rowClass = "flex min-h-6.5 min-w-0 items-center gap-2 rounded-md px-1.5 text-xs"
 const metaClass = "max-w-[40%] shrink-0 truncate text-2xs text-muted-foreground tabular-nums"
 
 export interface QueueRowProps extends Omit<ComponentProps<"li">, "children">, RowContentProps {

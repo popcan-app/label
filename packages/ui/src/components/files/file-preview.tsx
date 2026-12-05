@@ -6,6 +6,7 @@ import { Empty } from "../empty"
 import { KeyValueList, KeyValueRow } from "../inspector"
 import { Skeleton } from "../skeleton"
 import { AppIcon } from "../launcher/app-icon"
+import type { AppColor } from "../launcher/tint"
 import { FileActorName, FileIcon, FileThumb } from "./file-icon"
 import { clampPeaks, formatModified, formatSize, waveformPeaks, type FileEntry, type FileKind } from "./file-model"
 
@@ -69,6 +70,7 @@ export interface FileApkInfo {
   appName: string
   packageName: string
   iconSrc?: string
+  color?: AppColor
   onInstall?: () => void
 }
 
@@ -107,11 +109,14 @@ export interface FilePreviewProps extends Omit<ComponentProps<"div">, "children"
 
 const defaultEmpty = <Empty title="Nothing selected" />
 
-const panel = "grid min-w-0 justify-items-center gap-1.5 rounded-2xl bg-surface px-3 py-5 text-center shadow-raise"
+const panel =
+  "squircle grid min-w-0 justify-items-center gap-1.5 rounded-2xl bg-surface px-3 py-5 text-center inset-ring inset-ring-border"
 
-const pdfLines = ["w-3/5 h-2.5", "w-full", "w-[85%]", "w-full", "w-2/5"] as const
+const pdfLines = ["w-3/5 h-2.5", "w-full h-1.5", "w-[85%] h-1.5", "w-full h-1.5", "w-2/5 h-1.5"] as const
 
 const maxPreviewChars = 200_000
+
+const wrapValue = "[&>dd]:whitespace-normal [&>dd]:[overflow-wrap:anywhere]"
 
 function FilePreview({
   entry,
@@ -184,7 +189,7 @@ function FilePreview({
       <pre
         data-slot="file-preview-text"
         dir="auto"
-        className="m-0 max-h-80 min-w-0 overflow-auto rounded-xl bg-surface p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap inset-ring inset-ring-border [overflow-wrap:anywhere] [scrollbar-width:thin]"
+        className="m-0 max-h-80 min-w-0 overflow-auto rounded-xl bg-surface p-3 font-mono text-xs leading-[1.55] whitespace-pre-wrap inset-ring inset-ring-border [overflow-wrap:anywhere] [scrollbar-width:thin]"
       >
         {shownText}
       </pre>
@@ -193,19 +198,21 @@ function FilePreview({
     body = (
       <div
         data-slot="file-preview-pdf"
-        className="mx-auto grid aspect-3/4 w-full max-w-64 content-start gap-2 rounded-xl bg-paper px-4 py-5 text-paper-foreground shadow-card"
+        className="squircle grid aspect-3/4 w-full min-w-0 content-start gap-1.75 rounded-xl bg-surface px-4 py-4.5 shadow-card inset-ring inset-ring-border"
       >
         {pdfLines.map((line) => (
-          <span key={line} aria-hidden className={cn("block h-1.5 rounded-full bg-current opacity-15", line)} />
+          <span key={line} aria-hidden className={cn("block rounded-xs bg-muted", line)} />
         ))}
-        {pdfPageText && <span className="mt-auto text-2xs opacity-60 tabular-nums">{pdfPageText}</span>}
+        {pdfPageText && (
+          <span className="mt-auto self-end text-2xs text-muted-foreground tabular-nums">{pdfPageText}</span>
+        )}
       </div>
     )
   } else if (entry.kind === "apk" && apk) {
     body = (
       <div data-slot="file-preview-apk" className={panel}>
-        <AppIcon name={apk.appName} src={apk.iconSrc} size="xl" />
-        <span className="max-w-full min-w-0 truncate text-sm font-semibold" dir="auto" title={apk.appName}>
+        <AppIcon name={apk.appName} src={apk.iconSrc} color={apk.color} size="xl" />
+        <span className="max-w-full min-w-0 truncate text-sm font-bold" dir="auto" title={apk.appName}>
           {apk.appName}
         </span>
         <span className="max-w-full min-w-0 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">
@@ -226,22 +233,25 @@ function FilePreview({
     body = (
       <div
         data-slot="file-preview-audio"
-        className="flex min-w-0 items-center gap-3 rounded-2xl bg-surface p-3 shadow-raise"
+        className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl bg-hover px-3 py-2.5"
       >
         <IconButton
           variant="primary"
           label={audio.playing ? copy.pause : copy.play}
           disabled={!audio.onPlayToggle}
           onClick={audio.onPlayToggle}
-          className="rounded-full"
+          className="size-8 rounded-full [&_svg]:size-3.5"
         >
           {audio.playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </IconButton>
-        <span aria-hidden className="flex h-8 min-w-0 flex-1 items-center gap-px overflow-hidden">
-          {bars.map((bar) => (
+        <span aria-hidden className="flex h-7 min-w-0 items-center gap-0.5 overflow-hidden">
+          {bars.map((bar, position) => (
             <span
               key={bar.id}
-              className="block min-w-px flex-1 rounded-full bg-primary opacity-60"
+              className={cn(
+                "block max-w-1 min-w-0.5 flex-1 rounded-xs bg-primary",
+                audio.playing && position < 16 ? "opacity-100" : "opacity-45",
+              )}
               style={{ height: `${bar.height}%` }}
             />
           ))}
@@ -252,7 +262,7 @@ function FilePreview({
   } else if (entry.kind === "folder") {
     body = (
       <div data-slot="file-preview-folder" className={panel}>
-        <Folder aria-hidden className="size-10 text-warn" />
+        <Folder aria-hidden className="size-5" />
         {folderItemsText && <span className="text-sm text-muted-foreground tabular-nums">{folderItemsText}</span>}
         {onOpen && (
           <Button size="sm" className="mt-1" onClick={onOpen}>
@@ -273,8 +283,8 @@ function FilePreview({
     >
       <div data-slot="file-preview-header" className="flex min-w-0 items-center gap-2.5">
         <FileIcon name={entry.name} kind={entry.kind} />
-        <div className="grid min-w-0 flex-1">
-          <span className="truncate text-sm font-semibold" dir="auto" title={entry.name}>
+        <div className="grid min-w-0 flex-1 leading-snug">
+          <span className="truncate text-sm font-medium" dir="auto" title={entry.name}>
             {entry.name}
           </span>
           <span className="truncate text-xs text-muted-foreground tabular-nums">
@@ -286,9 +296,9 @@ function FilePreview({
         <div
           data-slot="file-preview-sensitive"
           role="note"
-          className="flex min-w-0 items-start gap-2 rounded-xl bg-warn-soft px-3 py-2 text-xs [overflow-wrap:anywhere]"
+          className="flex min-w-0 items-start gap-1.5 text-xs text-warn [overflow-wrap:anywhere]"
         >
-          <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0 text-warn" />
+          <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           <span className="min-w-0">{sensitiveNotice}</span>
         </div>
       )}
@@ -329,14 +339,16 @@ function FilePreview({
         )}
         {actions}
       </div>
-      <KeyValueList className="rounded-xl bg-surface p-3 shadow-raise">
-        {location !== undefined && <KeyValueRow label={copy.where} value={location} mono />}
+      <KeyValueList data-slot="file-preview-meta">
+        {location !== undefined && <KeyValueRow className={wrapValue} label={copy.where} value={location} mono />}
         <KeyValueRow
           label={copy.modified}
           value={formatDate ? formatDate(entry.modifiedAt) : formatModified(entry.modifiedAt, { now, offsetMinutes })}
         />
-        {madeBy && <KeyValueRow label={copy.madeBy} value={madeBy} />}
-        {agentAccess !== undefined && <KeyValueRow label={copy.agents} value={agentAccess} />}
+        {madeBy && <KeyValueRow className={wrapValue} label={copy.madeBy} value={madeBy} />}
+        {agentAccess !== undefined && (
+          <KeyValueRow className="[&>dd]:text-muted-foreground" label={copy.agents} value={agentAccess} />
+        )}
       </KeyValueList>
     </div>
   )

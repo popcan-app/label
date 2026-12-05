@@ -10,14 +10,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../dropdown-menu"
-import { Pill } from "../tag"
+import { AppIcon, type AppIconProps } from "../launcher/app-icon"
+import { Tag } from "../tag"
 import { displayText, needsClamp } from "./inbox-format"
 
 export type NotificationSource = "app" | "agent"
 
 export type NotificationLevel = "info" | "attention" | "urgent"
-
-const levelTones = { info: "neutral", attention: "warn", urgent: "danger" } as const
 
 export interface NotificationAction {
   id: string
@@ -36,6 +35,10 @@ export interface NotificationRowProps extends Omit<ComponentProps<"article">, "t
   dateTime?: string
   source?: NotificationSource
   sender: string
+  device?: string
+  app?: string
+  appColor?: AppIconProps["color"]
+  appSrc?: string
   icon?: ReactNode
   level?: NotificationLevel
   levelLabel?: string
@@ -63,6 +66,10 @@ function NotificationRow({
   dateTime,
   source = "app",
   sender,
+  device,
+  app,
+  appColor,
+  appSrc,
   icon,
   level,
   levelLabel,
@@ -88,7 +95,10 @@ function NotificationRow({
   const [isExpanded, setExpanded] = useControllable(expanded, defaultExpanded, onExpandedChange)
   const safeTitle = displayText(title, 300).text
   const safeBody = body === undefined ? "" : displayText(body).text
-  const safeSender = displayText(sender, 120).text
+  const safeSender = [sender, device ?? ""]
+    .map((part) => displayText(part, 120).text)
+    .filter((part) => part !== "")
+    .join(" · ")
   const clampable = safeBody !== "" && needsClamp(safeBody, clampChars)
   const shownActions = actions.slice(0, Math.max(0, Math.floor(maxActions)))
   const hasMenu = shownActions.length > 0 || Boolean(onMute)
@@ -100,27 +110,38 @@ function NotificationRow({
       data-unread={unread || undefined}
       data-source={source}
       className={cn(
-        "group/row relative flex min-w-0 items-start gap-2.5 rounded-lg p-2 text-foreground",
+        "group/row relative flex min-w-0 items-start gap-2.5 rounded-lg-plus p-2 text-foreground",
         "hover:bg-hover data-[state=selected]:bg-selected",
         className,
       )}
       {...props}
     >
-      <span
-        data-slot="notification-row-icon"
-        aria-hidden
-        className={cn(
-          "mt-0.5 grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg [&_svg]:size-4",
-          source === "agent" ? "bg-agent text-agent-foreground" : "bg-muted text-muted-foreground",
-        )}
-      >
-        {icon ?? (source === "agent" ? <Bot /> : null)}
-      </span>
+      {app ? (
+        <AppIcon
+          data-slot="notification-row-icon"
+          name={app}
+          color={appColor}
+          src={appSrc}
+          size="md"
+          className="mt-0.5"
+        />
+      ) : (
+        <span
+          data-slot="notification-row-icon"
+          aria-hidden
+          className={cn(
+            "squircle mt-0.5 grid size-7 shrink-0 place-items-center overflow-hidden rounded-md-plus [&_svg]:size-4",
+            source === "agent" ? "bg-agent text-agent-foreground" : "bg-muted text-muted-foreground",
+          )}
+        >
+          {icon ?? (source === "agent" ? <Bot /> : null)}
+        </span>
+      )}
       <div data-slot="notification-row-content" className="grid min-w-0 flex-1 gap-0.5">
         <div data-slot="notification-row-header" className="flex min-w-0 items-baseline gap-2">
           {unread && (
-            <span data-slot="notification-row-unread" className="flex shrink-0 items-center self-center">
-              <span aria-hidden className="size-2 rounded-full bg-primary" />
+            <span data-slot="notification-row-unread" className="-me-0.5 flex shrink-0 items-center self-center">
+              <span aria-hidden className="size-1.75 rounded-full bg-primary" />
               <span className="sr-only">{unreadLabel}</span>
             </span>
           )}
@@ -132,8 +153,7 @@ function NotificationRow({
             onClick={onSelect}
             title={safeTitle}
             className={cn(
-              "min-w-0 flex-1 truncate rounded-xs text-start text-sm outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-ring",
-              unread ? "font-semibold" : "font-medium",
+              "min-w-0 flex-1 truncate rounded-xs text-start text-sm font-semibold outline-none after:absolute after:inset-0 after:rounded-lg-plus focus-visible:after:outline-2 focus-visible:after:outline-ring",
             )}
             dir="auto"
           >
@@ -155,7 +175,7 @@ function NotificationRow({
             data-slot="notification-row-body"
             data-clamped={clampable && !isExpanded ? true : undefined}
             className={cn(
-              "min-w-0 text-xs whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]",
+              "min-w-0 text-xs whitespace-pre-line text-foreground/80 [overflow-wrap:anywhere]",
               clampable && !isExpanded && "line-clamp-2",
             )}
             dir="auto"
@@ -163,19 +183,22 @@ function NotificationRow({
             {safeBody}
           </p>
         )}
-        <div data-slot="notification-row-meta" className="flex min-w-0 flex-wrap items-center gap-1 pt-0.5">
-          <Pill
-            data-slot="notification-row-sender"
-            size="sm"
-            tone={source === "agent" ? "agent" : "neutral"}
-            title={safeSender}
-          >
+        <div
+          data-slot="notification-row-meta"
+          className="flex min-w-0 flex-wrap items-center gap-1 pt-0.5 text-2xs text-muted-foreground"
+        >
+          <span data-slot="notification-row-sender" className="min-w-0 truncate" title={safeSender} dir="auto">
             {safeSender}
-          </Pill>
+          </span>
           {level && levelLabel && (
-            <Pill data-slot="notification-row-level" data-level={level} size="sm" tone={levelTones[level]}>
+            <Tag
+              data-slot="notification-row-level"
+              data-level={level}
+              size="sm"
+              tone={source === "agent" ? "agent" : "primary"}
+            >
               {levelLabel}
-            </Pill>
+            </Tag>
           )}
           {clampable && (
             <button

@@ -2,7 +2,13 @@ export { Button, buttonVariants, IconButton, type ButtonProps, type IconButtonPr
 export { Checkbox, type CheckboxProps } from "./components/checkbox"
 export { Field, useFieldControl, type FieldProps } from "./components/field"
 export { Input, type InputProps } from "./components/input"
-export { RadioGroup, RadioGroupItem, type RadioGroupItemProps, type RadioGroupProps } from "./components/radio-group"
+export {
+  RadioGroup,
+  RadioGroupItem,
+  type RadioGroupItemProps,
+  type RadioGroupProps,
+  type RadioGroupVariant,
+} from "./components/radio-group"
 export {
   SegmentedControl,
   SegmentedControlItem,
@@ -30,7 +36,7 @@ export { LoadError, type LoadErrorProps } from "./components/load-error"
 export { Meter, Progress, type MeterProps, type MeterTone, type ProgressProps } from "./components/meter"
 export { Skeleton, type SkeletonProps } from "./components/skeleton"
 export { StatusDot, type Status, type StatusDotProps } from "./components/status-dot"
-export { Pill, Tag, tagVariants, type PillProps, type TagProps } from "./components/tag"
+export { Chip, Pill, Tag, tagVariants, type ChipProps, type PillProps, type TagProps } from "./components/tag"
 export {
   AlertDialog,
   AlertDialogContent,
@@ -83,6 +89,7 @@ export { Tooltip, type TooltipProps } from "./components/tooltip"
 export { AppWindow, type AppWindowProps } from "./components/app-window"
 export { CommandPalette, type CommandPaletteProps, type PaletteCommand } from "./components/command-palette"
 export {
+  InspectorBox,
   InspectorGroup,
   KeyValueList,
   KeyValueRow,
@@ -93,13 +100,22 @@ export {
   type SegmentedRowProps,
   type SwitchRowProps,
 } from "./components/inspector"
-export { Sidebar, type SidebarProps } from "./components/sidebar"
+export {
+  Sidebar,
+  SidebarBrand,
+  SidebarButton,
+  type SidebarBrandProps,
+  type SidebarButtonProps,
+  type SidebarProps,
+} from "./components/sidebar"
 export {
   SourceList,
   SourceListGroup,
   SourceListItem,
   type SourceListGroupProps,
+  type SourceListIconTone,
   type SourceListItemProps,
+  type SourceListItemSize,
   type SourceListProps,
 } from "./components/source-list"
 export { Splitter, type SplitterProps } from "./components/splitter"
@@ -127,6 +143,7 @@ export {
   type SelectProps,
   type SelectSeparatorProps,
   type SelectTriggerProps,
+  type SelectTriggerTone,
 } from "./components/select"
 export { normalizeSliderValue, Slider, sliderBounds, type SliderBounds, type SliderProps } from "./components/slider"
 export { Separator, type SeparatorProps } from "./components/separator"

@@ -31,6 +31,7 @@ export interface SpendBreakdownProps extends Omit<ComponentProps<"section">, "ch
   otherLabel?: string
   emptyText?: string
   totalLabel?: string
+  variant?: "stacked" | "rows"
 }
 
 function formatShare(share: number): string {
@@ -45,6 +46,7 @@ function SpendBreakdown({
   otherLabel = "Other",
   emptyText = "Nothing spent",
   totalLabel,
+  variant = "stacked",
   className,
   ...props
 }: SpendBreakdownProps) {
@@ -57,6 +59,48 @@ function SpendBreakdown({
     return { slice, index, tone: tones[tone], detail: item?.detail }
   })
   const summary = slices.map((slice) => `${slice.label} ${formatShare(slice.share)}`).join(", ")
+  if (variant === "rows") {
+    return (
+      <section
+        data-slot="spend-breakdown"
+        data-variant="rows"
+        aria-label={label}
+        className={cn("grid min-w-0 gap-2.5", className)}
+        {...props}
+      >
+        {empty ? (
+          <p data-slot="spend-breakdown-empty" className="text-sm text-muted-foreground">
+            {emptyText}
+          </p>
+        ) : (
+          <ul data-slot="spend-breakdown-legend" className="grid min-w-0 gap-2.5">
+            {shown.map(({ slice, index, tone, detail }) => (
+              <li
+                key={index}
+                data-slot="spend-breakdown-item"
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-0.5 text-sm"
+              >
+                <span dir="auto" title={detail ? `${slice.label}, ${detail}` : slice.label} className="truncate">
+                  {slice.label}
+                </span>
+                <span className="text-muted-foreground tabular-nums">
+                  {formatShare(slice.share)}
+                  <span className="sr-only">, {format(slice.value)}</span>
+                </span>
+                <span
+                  data-slot="spend-breakdown-segment"
+                  aria-hidden
+                  className="col-span-2 block h-1 min-w-0 overflow-hidden rounded-full bg-muted"
+                >
+                  <span className={cn("block h-full rounded-full", tone)} style={{ width: `${slice.share}%` }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
   return (
     <section data-slot="spend-breakdown" aria-label={label} className={cn("grid min-w-0 gap-3", className)} {...props}>
       {totalLabel && (

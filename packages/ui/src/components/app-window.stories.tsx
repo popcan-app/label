@@ -1,6 +1,6 @@
 import { many } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Cloud, FolderPlus, Inbox, Settings, Smartphone, Tablet, Upload } from "lucide-react"
+import { Cloud, Cylinder, FolderPlus, Inbox, Search, Smartphone, Tablet, Upload } from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { AppWindow } from "./app-window"
@@ -9,7 +9,7 @@ import { CountBadge } from "./count-badge"
 import { Empty } from "./empty"
 import { InspectorGroup, KeyValueList, KeyValueRow, SwitchRow } from "./inspector"
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control"
-import { Sidebar } from "./sidebar"
+import { Sidebar, SidebarBrand } from "./sidebar"
 import { SourceList, SourceListGroup, SourceListItem } from "./source-list"
 import { StatusBar, StatusBarItem, StatusBarSpacer } from "./status-bar"
 import { StatusDot } from "./status-dot"
@@ -27,19 +27,21 @@ type Story = StoryObj<typeof meta>
 
 const sidebar = (
   <Sidebar
-    header={<span className="truncate text-sm font-semibold">Popcan</span>}
-    footer={
-      <IconButton label="Settings" onClick={fn()}>
-        <Settings aria-hidden />
-      </IconButton>
+    header={
+      <>
+        <SidebarBrand logo={<Cylinder />} name="popcan" tagline="Your phones, your server" />
+        <IconButton label="Search and commands" onClick={fn()}>
+          <Search aria-hidden />
+        </IconButton>
+      </>
     }
   >
-    <SourceList label="Sections">
+    <SourceList label="Sections" highlightOnFocus>
       <SourceListGroup>
         <SourceListItem
           icon={<Inbox />}
           label="Inbox"
-          badge={<CountBadge count={4} label="4 waiting" />}
+          badge={<CountBadge count={4} label="4 waiting" tone="agent-soft" />}
           onClick={fn()}
         />
       </SourceListGroup>
@@ -124,7 +126,7 @@ const files = (
 )
 
 function FilesDemo() {
-  const [sidebarWidth, setSidebarWidth] = useState(240)
+  const [sidebarWidth, setSidebarWidth] = useState(276)
   const [inspectorWidth, setInspectorWidth] = useState(300)
   return (
     <AppWindow

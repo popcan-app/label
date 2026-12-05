@@ -18,6 +18,7 @@ export interface ToolCallData {
   result?: unknown
   error?: string
   duration?: string
+  defaultOpen?: boolean
 }
 
 export const defaultToolStatusLabels: Record<ToolCallStatus, string> = {
@@ -88,7 +89,7 @@ function ToolCall({
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-8 w-full min-w-0 items-center gap-2 px-2.5 py-1 text-start text-xs outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_svg]:size-3.5 [&_svg]:shrink-0"
+        className="flex min-h-7.5 w-full min-w-0 items-center gap-2 bg-background px-2.5 py-1 text-start text-xs outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_svg]:size-3.5 [&_svg]:shrink-0"
       >
         <Zap aria-hidden className="text-agent" />
         <span data-slot="tool-call-name" className="max-w-1/2 min-w-0 shrink-0 truncate font-mono" title={name}>
@@ -97,26 +98,35 @@ function ToolCall({
         <span
           data-slot="tool-call-summary"
           dir="auto"
-          className="min-w-0 flex-1 truncate text-muted-foreground"
+          className="min-w-0 truncate text-muted-foreground"
           title={summary}
         >
           {summary}
         </span>
+        <span aria-hidden className="flex-1" />
         {duration && <span className="shrink-0 text-muted-foreground tabular-nums">{duration}</span>}
         <span data-slot="tool-call-status" className="flex shrink-0 items-center" title={statusLabel}>
-          {statusIcons[status]}
+          {status !== "ok" && statusIcons[status]}
           <span className="sr-only">{statusLabel}</span>
         </span>
-        <span aria-hidden className="flex shrink-0 text-muted-foreground rtl:-scale-x-100">
+        <span aria-hidden className="ms-auto flex shrink-0 text-muted-foreground rtl:-scale-x-100">
           <motion.span initial={false} animate={{ rotate: open ? 90 : 0 }} transition={spring.ui} className="flex">
             <ChevronRight />
           </motion.span>
         </span>
       </button>
       <Collapse open={open} id={bodyId}>
-        <div data-slot="tool-call-body" className="grid min-w-0 gap-2 p-2 pt-0">
+        <div data-slot="tool-call-body" className="grid min-w-0 border-t border-border">
           {args !== undefined && (
-            <CodeBlock code={argsText} label={argsLabel} title={argsLabel} maxHeight="sm" maxLines={maxLines} wrap />
+            <CodeBlock
+              code={argsText}
+              label={argsLabel}
+              title={result === undefined ? undefined : argsLabel}
+              maxHeight="sm"
+              maxLines={maxLines}
+              wrap
+              className="rounded-none inset-ring-0 [&_[data-slot=code-block-body]]:bg-surface"
+            />
           )}
           {result !== undefined && (
             <CodeBlock
@@ -126,13 +136,14 @@ function ToolCall({
               maxHeight="sm"
               maxLines={maxLines}
               wrap
+              className="rounded-none border-t border-border inset-ring-0 [&_[data-slot=code-block-body]]:bg-surface"
             />
           )}
           {error && (
             <p
               data-slot="tool-call-error"
               dir="auto"
-              className="flex min-w-0 items-start gap-1.5 rounded-md bg-danger-soft px-2 py-1.5 text-xs text-danger [overflow-wrap:anywhere] [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
+              className="flex min-w-0 items-start gap-1.5 bg-danger-soft px-3 py-2 text-xs text-danger [overflow-wrap:anywhere] [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0"
             >
               <CircleAlert aria-hidden />
               <span className="min-w-0 whitespace-pre-wrap">

@@ -89,13 +89,17 @@ function Field({
   )
 
   const text = (
-    <div data-slot="field-text" className={cn("grid min-w-0 gap-0.5", layout === "choice" && "pt-px")}>
+    <div
+      data-slot="field-text"
+      className={cn("grid min-w-0", layout === "stack" ? "gap-0.5" : "gap-px", layout === "choice" && "pt-px")}
+    >
       <label
         id={ids.label}
         htmlFor={ids.control}
         data-slot="field-label"
         className={cn(
-          "min-w-0 text-sm font-medium [overflow-wrap:anywhere]",
+          "min-w-0 [overflow-wrap:anywhere]",
+          layout === "stack" ? "text-xs text-muted-foreground" : "text-sm font-medium",
           disabled && "opacity-45",
           hideLabel && "sr-only",
         )}
@@ -125,7 +129,7 @@ function Field({
         data-slot="field"
         data-invalid={hasError || undefined}
         data-disabled={disabled || undefined}
-        className={cn("grid min-w-0 gap-y-1.5", layouts[layout], className)}
+        className={cn("grid min-w-0", layout === "stack" ? "gap-y-1" : "gap-y-1.5", layouts[layout], className)}
         {...props}
       >
         {layout === "choice" ? (
@@ -139,7 +143,10 @@ function Field({
             <div className="min-w-0">{children}</div>
           </>
         )}
-        <div aria-live="polite" className="col-span-full -mt-1.5 not-empty:mt-0">
+        <div
+          aria-live="polite"
+          className={cn("col-span-full not-empty:mt-0", layout === "stack" ? "-mt-1" : "-mt-1.5")}
+        >
           {hasError && (
             <p
               id={ids.error}

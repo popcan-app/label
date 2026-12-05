@@ -1,9 +1,9 @@
 import { Table2 } from "lucide-react"
-import { ToggleGroup } from "radix-ui"
 import { useState, type ComponentProps } from "react"
 import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
 import { formatCount } from "../data-display/table"
+import { Chip } from "../tag"
 
 export interface TableChip {
   name: string
@@ -27,9 +27,6 @@ function defaultMore(hidden: number) {
   return `+${hidden} more`
 }
 
-const chipClass =
-  "inline-flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full bg-surface px-2.5 text-sm shadow-raise outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-45 data-[state=on]:bg-primary-soft data-[state=on]:text-primary data-[state=on]:inset-ring data-[state=on]:inset-ring-ring"
-
 function TableChips({
   label,
   tables,
@@ -49,40 +46,32 @@ function TableChips({
   const hidden = tables.length - visible.length
   return (
     <div data-slot="table-chips" className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)} {...props}>
-      <ToggleGroup.Root
-        type="single"
-        aria-label={label}
-        value={current}
-        onValueChange={(next) => {
-          if (next) setCurrent(next)
-        }}
-        className="contents"
-      >
+      <div role="group" aria-label={label} className="contents">
         {visible.map((table) => (
-          <ToggleGroup.Item
+          <Chip
             key={table.name}
-            value={table.name}
             data-slot="table-chip"
-            className={chipClass}
+            pressed={table.name === current}
             title={table.name}
+            count={table.rowCount === undefined ? undefined : formatCount(table.rowCount)}
+            onClick={() => {
+              if (table.name !== current) setCurrent(table.name)
+            }}
           >
-            <Table2 aria-hidden className="size-3.5 shrink-0" />
-            <span className="min-w-0 truncate font-mono text-xs">{table.name}</span>
-            {table.rowCount !== undefined && (
-              <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
-                {formatCount(table.rowCount)}
-              </span>
-            )}
-          </ToggleGroup.Item>
+            <Table2 aria-hidden />
+            <span className="min-w-0 truncate" dir="auto">
+              {table.name}
+            </span>
+          </Chip>
         ))}
-      </ToggleGroup.Root>
+      </div>
       {(hidden > 0 || expanded) && tables.length > cap && (
         <button
           type="button"
           data-slot="table-chips-more"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="inline-flex min-h-7 items-center rounded-full px-2.5 text-xs text-muted-foreground outline-none not-disabled:hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring tabular-nums"
+          className="inline-flex min-h-6 items-center rounded-full px-2.25 text-xs text-muted-foreground tabular-nums not-disabled:hover:bg-hover"
         >
           {expanded ? lessText : moreText(hidden)}
         </button>

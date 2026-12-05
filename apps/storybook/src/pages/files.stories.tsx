@@ -209,6 +209,7 @@ const roots: StorageRoot[] = rootIds.map((id) => {
     label: v.label,
     subtitle: v.subtitle,
     icon: v.icon,
+    tone: id === "shared" ? "primary" : "muted",
     used: v.used * gb,
     total: v.total * gb,
     folders: (v.folders[""] ?? [])
@@ -322,7 +323,6 @@ function FilesInspector({
   const more = useMemo(() => (entry ? <MoreMenu entry={entry} /> : undefined), [entry])
   return (
     <FilePreview
-      className="p-3"
       entry={entry}
       now={now}
       loading={loading}
@@ -354,7 +354,7 @@ function FilesInspector({
       pdfPageText={`Page 1 of ${pages}`}
       apk={
         entry?.extra?.packageName
-          ? { appName: "Test Shop", packageName: entry.extra.packageName, onInstall: fn() }
+          ? { appName: "Test Shop", packageName: entry.extra.packageName, color: "violet", onInstall: fn() }
           : undefined
       }
       audio={entry?.extra?.duration ? { durationText: entry.extra.duration, onPlayToggle: fn() } : undefined}
@@ -473,7 +473,7 @@ function FilesPage({
       status={`${visible.length} items · ${volume.used} of ${volume.total} GB used`}
     >
       <div className="flex h-full min-h-0 min-w-0">
-        <div className="w-64 shrink-0 overflow-y-auto border-e border-border bg-background p-2">
+        <div className="w-62.5 shrink-0 overflow-y-auto border-e border-border bg-background p-2">
           <StorageTree
             label="Storage"
             roots={roots}
@@ -482,10 +482,12 @@ function FilesPage({
           />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
+          <div className="flex min-h-9.5 min-w-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5">
             <Breadcrumbs className="min-w-0 flex-1" segments={segments} onNavigate={(id) => go(rootId, id)} />
             <Input
-              className="w-44"
+              type="search"
+              variant="search"
+              className="w-45"
               start={searchStart}
               placeholder="Find in folder"
               aria-label="Find in folder"
@@ -493,7 +495,7 @@ function FilesPage({
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-2">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-2.5 py-1.5">
             <FileBrowser
               label="Files"
               view={view}
@@ -513,7 +515,7 @@ function FilesPage({
             />
           </div>
           {checked.length > 0 ? (
-            <div className="min-w-0 p-2">
+            <div className="min-w-0 px-2.5 py-2">
               <BulkBar
                 count={checked.length}
                 onDownload={fn()}

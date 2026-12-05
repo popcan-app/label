@@ -1,4 +1,4 @@
-import { Bot, Hand } from "lucide-react"
+import { Hand, Sparkles } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { agentName, badgeText, type StageDriver } from "./device-state"
@@ -28,16 +28,16 @@ function StageBadge({
       data-slot="stage-badge"
       data-driver={driver}
       className={cn(
-        "flex max-w-full min-w-0 items-center gap-2 rounded-full bg-glass py-1 ps-2.5 text-xs font-medium shadow-float backdrop-blur-glass",
+        "flex min-h-8 max-w-full min-w-0 items-center gap-2 rounded-full bg-glass py-1 ps-2.5 text-xs font-medium whitespace-nowrap shadow-float backdrop-blur-glass",
         driver === "agent" ? "text-agent" : "text-foreground",
-        action ? "pe-1" : "pe-2.5",
+        action ? "pe-1.5" : "pe-2.5",
         outline && (driver === "agent" ? "inset-ring-[1.5px] inset-ring-agent/60" : "inset-ring inset-ring-border/70"),
         className,
       )}
       {...props}
     >
       {driver === "agent" ? (
-        <Bot aria-hidden className="size-3.5 shrink-0" />
+        <Sparkles aria-hidden className="size-3.5 shrink-0" />
       ) : (
         <Hand aria-hidden className="size-3.5 shrink-0" />
       )}

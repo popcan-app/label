@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react"
+import { Bot, CircleAlert } from "lucide-react"
 import { motion } from "motion/react"
 import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../../lib/utils"
@@ -7,6 +7,7 @@ import { Button, type ButtonProps } from "../button"
 import { ratioOf } from "../meter"
 import { Skeleton } from "../skeleton"
 import { StatusDot, type Status } from "../status-dot"
+import { WidgetRing } from "./widget-tiles"
 import { accentVars, shownTone, toneClasses, type WidgetAccent, type WidgetTone } from "./accent"
 import { ringDash } from "./chart-path"
 import { updatedText } from "./format"
@@ -26,12 +27,23 @@ export interface WidgetCardProps extends Omit<ComponentProps<"article">, "title"
   tone?: WidgetTone
   accent?: WidgetAccent
   size?: WidgetSize
+  tile?: boolean
   hideHeader?: boolean
   menu?: ReactNode
+  menuShown?: boolean
   badge?: ReactNode
+  aside?: ReactNode
+  mono?: boolean
+  flush?: boolean
+  maker?: string
+  updated?: string
+  makerLabel?: (maker: string, updated?: string) => string
   loading?: boolean
   error?: ReactNode
 }
+
+const defaultMakerLabel = (maker: string, updated?: string) =>
+  updated ? `Made by ${maker}, updated ${updated}` : `Made by ${maker}`
 
 function WidgetCard({
   title,
@@ -39,9 +51,17 @@ function WidgetCard({
   tone = "plain",
   accent = "primary",
   size = "s",
+  tile = false,
   hideHeader = false,
   menu,
+  menuShown = false,
   badge,
+  aside,
+  mono = false,
+  flush = false,
+  maker,
+  updated,
+  makerLabel = defaultMakerLabel,
   loading = false,
   error,
   className,
@@ -50,42 +70,75 @@ function WidgetCard({
 }: WidgetCardProps) {
   const toneShown = shownTone(tone, accent)
   const hasError = error !== undefined && error !== null && error !== false && error !== ""
+  const makerText = maker ? makerLabel(maker, updated) : undefined
+  const corner = Boolean(menu || badge || makerText)
   return (
     <article
       data-slot="widget-card"
       data-tone={toneShown}
       data-accent={accent}
       data-size={size}
+      data-flush={flush || undefined}
+      data-tile={tile || undefined}
       aria-label={title}
       aria-busy={loading || undefined}
       className={cn(
-        "squircle relative isolate flex min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden rounded-3xl p-3.5 shadow-card",
+        "group/widget squircle relative isolate flex min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden rounded-3xl p-3.5 shadow-tile",
         accentVars[accent],
         toneClasses[toneShown],
+        flush && "bg-transparent bg-none p-0 shadow-none",
+        tile && "min-h-29.5 justify-between",
         sizes[size],
         className,
       )}
       {...props}
     >
-      {(menu || badge) && (
-        <div data-slot="widget-card-menu" className="absolute end-2 top-2 z-10 flex items-center gap-0.5">
+      {corner && (
+        <div
+          data-slot="widget-card-menu"
+          className={cn("absolute end-2 top-2 z-10 flex items-center gap-0.5", flush && "end-2.5 top-2.5")}
+        >
           {badge}
-          {menu}
+          {makerText && (
+            <span
+              data-slot="widget-card-maker"
+              role="img"
+              aria-label={makerText}
+              title={makerText}
+              className="grid size-5 place-items-center rounded-full text-agent opacity-70 group-data-flush/widget:text-paper group-data-[tone=solid]/widget:text-current [&_svg]:size-3.5"
+            >
+              <Bot aria-hidden />
+            </span>
+          )}
+          {menu && (
+            <span
+              data-slot="widget-card-menu-button"
+              data-shown={menuShown || undefined}
+              className="flex opacity-0 transition-opacity group-focus-within/widget:opacity-100 group-hover/widget:opacity-100 data-shown:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100 [&_button]:bg-glass [&_button]:backdrop-blur-sm group-data-[tone=solid]/widget:[&_button]:text-current"
+            >
+              {menu}
+            </span>
+          )}
         </div>
       )}
       {!hideHeader && (
         <header
           data-slot="widget-card-header"
-          className={cn("flex min-w-0 items-center gap-1.5 text-xs", (menu || badge) && "pe-8")}
+          className={cn("flex min-w-0 items-center gap-1.5 text-label", corner && "pe-7")}
         >
           {icon && (
             <span aria-hidden className="flex shrink-0 text-(--wa-ink) [&_svg]:size-3.5">
               {icon}
             </span>
           )}
-          <h3 className="min-w-0 truncate font-semibold text-(--wa-muted)" title={title} dir="auto">
+          <h3
+            className={cn("min-w-0 truncate font-semibold text-(--wa-title)", mono && "font-mono")}
+            title={title}
+            dir="auto"
+          >
             {title}
           </h3>
+          {aside && <span className="flex min-w-0 shrink-0 items-center gap-1">{aside}</span>}
         </header>
       )}
       <div data-slot="widget-card-body" className="flex min-h-0 min-w-0 flex-1 flex-col gap-0.5">
@@ -117,7 +170,7 @@ function WidgetText({ className, ...props }: ComponentProps<"p">) {
       data-slot="widget-text"
       dir="auto"
       className={cn(
-        "mt-1 line-clamp-4 min-w-0 text-base font-medium tracking-tight [overflow-wrap:anywhere]",
+        "mt-1 line-clamp-4 min-w-0 text-[0.9375rem] leading-snug font-medium tracking-tight [overflow-wrap:anywhere]",
         className,
       )}
       {...props}
@@ -125,22 +178,44 @@ function WidgetText({ className, ...props }: ComponentProps<"p">) {
   )
 }
 
+export type WidgetStatVariant = "widget" | "tile"
+
 export interface WidgetStatProps extends Omit<ComponentProps<"div">, "children"> {
   value: ReactNode
   unit?: ReactNode
   delta?: ReactNode
   caption?: ReactNode
+  variant?: WidgetStatVariant
+  aside?: ReactNode
 }
 
-function WidgetStat({ value, unit, delta, caption, className, ...props }: WidgetStatProps) {
+function WidgetStat({ value, unit, delta, caption, variant = "widget", aside, className, ...props }: WidgetStatProps) {
+  const tile = variant === "tile"
   return (
-    <div data-slot="widget-stat" className={cn("mt-1.5 grid min-w-0 gap-1", className)} {...props}>
-      <p className="flex min-w-0 items-baseline gap-1.5">
-        <span className="min-w-0 truncate text-3xl leading-none font-semibold tracking-tight tabular-nums">
-          {value}
-        </span>
-        {unit && <span className="shrink-0 text-sm font-medium text-(--wa-muted)">{unit}</span>}
-      </p>
+    <div
+      data-slot="widget-stat"
+      data-variant={variant}
+      className={cn("grid min-w-0", tile ? "mt-auto gap-1" : "mt-1.5 gap-0.5", className)}
+      {...props}
+    >
+      <div className={cn("flex min-w-0 gap-2", tile ? "items-end justify-between" : "items-baseline")}>
+        <p className="flex min-w-0 items-baseline gap-1.5">
+          <span
+            className={cn(
+              "min-w-0 truncate leading-none font-semibold tracking-tighter tabular-nums",
+              tile ? "text-[1.875rem]" : "text-[2.125rem]",
+            )}
+          >
+            {value}
+          </span>
+          {unit && <span className="shrink-0 text-sm font-medium text-(--wa-muted)">{unit}</span>}
+        </p>
+        {aside && (
+          <span data-slot="widget-stat-aside" className="flex shrink-0 items-center">
+            {aside}
+          </span>
+        )}
+      </div>
       {(delta || caption) && (
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs text-(--wa-muted)">
           {delta && <span className="font-semibold text-(--wa-ink) tabular-nums">{delta}</span>}
@@ -151,12 +226,16 @@ function WidgetStat({ value, unit, delta, caption, className, ...props }: Widget
   )
 }
 
+export type WidgetProgressVariant = "ring" | "mini"
+
 export interface WidgetProgressProps extends Omit<ComponentProps<"div">, "children"> {
   value: number
   max?: number
   label: string
   valueText?: string
+  suffix?: string
   caption?: ReactNode
+  variant?: WidgetProgressVariant
 }
 
 const ringRadius = 42
@@ -166,7 +245,34 @@ function meterNow(value: number, max: number): number {
   return Math.min(max, Math.max(0, value))
 }
 
-function WidgetProgress({ value, max = 100, label, valueText, caption, className, ...props }: WidgetProgressProps) {
+function WidgetProgress({
+  value,
+  max = 100,
+  label,
+  valueText,
+  suffix,
+  caption,
+  variant = "ring",
+  className,
+  ...props
+}: WidgetProgressProps) {
+  if (variant === "mini") {
+    return (
+      <WidgetRing
+        data-slot="widget-progress"
+        data-variant="mini"
+        role="meter"
+        value={value}
+        max={max}
+        label={label}
+        aria-valuemin={0}
+        aria-valuemax={Number.isFinite(max) && max > 0 ? max : 0}
+        aria-valuenow={meterNow(value, max)}
+        aria-valuetext={valueText}
+        className={cn("size-8", className)}
+      />
+    )
+  }
   const ratio = ratioOf(value, max)
   const { length, filled } = ringDash(ratio, ringRadius)
   const safeMax = Number.isFinite(max) && max > 0 ? max : 0
@@ -201,15 +307,16 @@ function WidgetProgress({ value, max = 100, label, valueText, caption, className
           />
         </svg>
         {valueText && (
-          <span aria-hidden className="relative text-xl font-semibold tracking-tight tabular-nums">
+          <span aria-hidden className="relative text-[1.625rem] font-semibold tracking-tight tabular-nums">
             {valueText}
+            {suffix && <small className="text-base font-semibold opacity-70">{suffix}</small>}
           </span>
         )}
       </div>
       {caption && (
-        <p className="max-w-full min-w-0 truncate text-xs font-semibold" dir="auto">
+        <div className="flex max-w-full min-w-0 justify-center truncate text-xs font-semibold" dir="auto">
           {caption}
-        </p>
+        </div>
       )}
     </div>
   )
@@ -265,6 +372,7 @@ export interface WidgetListProps extends Omit<ComponentProps<"div">, "children">
   maxItems?: number
   moreLabel?: (hidden: number) => string
   empty?: ReactNode
+  mono?: boolean
 }
 
 const defaultMore = (hidden: number) => `+${hidden} more`
@@ -274,6 +382,7 @@ function WidgetList({
   maxItems = 4,
   moreLabel = defaultMore,
   empty = "Nothing here",
+  mono = false,
   className,
   ...props
 }: WidgetListProps) {
@@ -294,11 +403,11 @@ function WidgetList({
           <li
             key={item.id}
             data-slot="widget-list-item"
-            className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5"
+            className="grid min-h-8 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5"
           >
             <StatusDot status={item.status ?? "off"} label={item.statusLabel ?? null} />
             <span className="grid min-w-0 leading-tight">
-              <span className="truncate text-xs font-medium" title={item.title} dir="auto">
+              <span className={cn("truncate text-xs font-medium", mono && "font-mono")} title={item.title} dir="auto">
                 {item.title}
               </span>
               {item.detail && (

@@ -18,6 +18,7 @@ export interface SecretValueProps extends Omit<ComponentProps<"div">, "children"
   onCopy?: (value: string) => void
   copied?: boolean
   mono?: boolean
+  align?: "start" | "end"
   maskLength?: number
   disabled?: boolean
   hiddenLabel?: string
@@ -37,6 +38,7 @@ function SecretValue({
   onCopy,
   copied = false,
   mono = true,
+  align = "start",
   maskLength = 12,
   disabled = false,
   hiddenLabel = "Hidden",
@@ -56,15 +58,20 @@ function SecretValue({
       data-state={shown ? "revealed" : "masked"}
       role="group"
       aria-label={label}
-      className={cn("flex min-h-7 w-full min-w-0 items-center gap-0.5 text-sm", className)}
+      className={cn("flex min-h-7 w-full min-w-0 items-center gap-1.5 text-sm", className)}
       {...props}
     >
       <span
         data-slot="secret-value-text"
-        className={cn("min-w-0 flex-1 py-1", mono && "font-mono text-xs", disabled && "opacity-45")}
+        className={cn(
+          "min-w-0 flex-1 truncate py-1",
+          mono && "font-mono",
+          align === "end" && "text-end",
+          disabled && "opacity-45",
+        )}
       >
         {clipped ? (
-          <span dir="auto" className="[overflow-wrap:anywhere] select-text">
+          <span dir="auto" className="select-text">
             {clipped.text}
             {clipped.clipped && <span aria-hidden>…</span>}
           </span>

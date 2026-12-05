@@ -4,6 +4,7 @@ import {
   Button,
   ChatComposer,
   ChatThread,
+  Chip,
   DeviceCode,
   Field,
   IconButton,
@@ -65,12 +66,17 @@ const thread: ChatMessage[] = [
     id: "1",
     role: "you",
     text: "Find the cheapest milk this week across Greenleaf and the market app, and add it to my list.",
-    time: "14:10",
   },
   {
     id: "2",
     role: "tool",
-    tool: { name: "device.launch", status: "ok", summary: "Launched in 1.2 s", args: { app: "com.example.greenleaf" } },
+    tool: {
+      name: "device.launch",
+      status: "ok",
+      summary: "Launched in 1.2 s",
+      args: { app: "com.example.greenleaf" },
+      defaultOpen: true,
+    },
   },
   {
     id: "3",
@@ -96,7 +102,6 @@ const thread: ChatMessage[] = [
     id: "6",
     role: "agent",
     text: "Added it to your Shopping note. Want me to activate the dairy promo too?",
-    time: "14:11",
   },
 ]
 
@@ -186,16 +191,16 @@ const serverIcon = <HardDrive />
 const composerMeta = <span className="tabular-nums">$0.08 so far</span>
 const composerContext = (
   <>
-    <Button size="sm" variant="ghost" onClick={fn()}>
+    <Chip onClick={fn()}>
       <Smartphone aria-hidden />
-      <span className="truncate">Pixel-ish 6.1″</span>
+      <span className="min-w-0 truncate">Pixel-ish 6.1″</span>
       <ChevronDown aria-hidden />
-    </Button>
-    <Button size="sm" variant="ghost" onClick={fn()}>
+    </Chip>
+    <Chip onClick={fn()}>
       <Bot aria-hidden />
-      <span className="truncate">Claude</span>
+      <span className="min-w-0 truncate">Claude</span>
       <ChevronDown aria-hidden />
-    </Button>
+    </Chip>
   </>
 )
 const newTokenAction = (
@@ -252,11 +257,11 @@ function ChatInspector() {
       <InspectorGroup title="Touched">
         <div className="flex min-w-0 flex-wrap gap-1.5">
           <Tag>
-            <AppIcon name="Greenleaf Market" size="sm" />
+            <AppIcon name="Greenleaf Market" color="green" size="sm" />
             <span className="min-w-0 truncate">Greenleaf</span>
           </Tag>
           <Tag>
-            <AppIcon name="Notewise" size="sm" />
+            <AppIcon name="Notewise" color="yellow" size="sm" />
             <span className="min-w-0 truncate">Notewise</span>
           </Tag>
           <Tag>
@@ -298,19 +303,21 @@ function Chats() {
   const [messages, setMessages] = useState<readonly ChatMessage[]>(thread)
   return (
     <div className="grid h-full min-h-0 grid-cols-[minmax(0,16.25rem)_minmax(0,1fr)]">
-      <div className="flex min-h-0 min-w-0 flex-col border-e border-border bg-sidebar">
-        <div className="flex min-w-0 items-center gap-2 px-3 pt-2.5 pb-1">
-          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Chats</h2>
+      <div className="flex min-h-0 min-w-0 flex-col border-e border-border bg-background">
+        <div className="flex min-h-9.5 min-w-0 items-center gap-2 border-b border-border px-3 py-1.5">
+          <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">Chats</h2>
           <IconButton label="New chat" size="sm" onClick={fn()}>
             <Plus aria-hidden />
           </IconButton>
         </div>
         <ScrollArea label="Chats" className="min-h-0 flex-1">
-          <div className="p-2">
+          <div className="p-1.5">
             <SourceList label="Chats">
               {CHATS.map((c) => (
                 <SourceListItem
                   key={c.id}
+                  size="lg"
+                  iconTone="agent"
                   icon={chatIcon}
                   label={c.title}
                   description={`${c.device} · ${c.when}`}
@@ -325,14 +332,12 @@ function Chats() {
       </div>
       <div className="flex min-h-0 min-w-0 flex-col">
         <ChatThread className="min-h-0 flex-1" messages={messages} typing agentLabel="Claude" />
-        <div className="p-3 pt-0">
+        <div className="px-4.5 pb-3.5">
           <ChatComposer
             placeholder="Ask the agent to do something on a device"
             context={composerContext}
             meta={composerMeta}
-            onSend={(text) =>
-              setMessages([...messages, { id: String(messages.length + 1), role: "you", text, time: "14:12" }])
-            }
+            onSend={(text) => setMessages([...messages, { id: String(messages.length + 1), role: "you", text }])}
           />
         </div>
       </div>
@@ -344,12 +349,12 @@ function ConnectionsView({ signing: initialSigning = false }: { signing?: boolea
   const [signing, setSigning] = useState(initialSigning)
   return (
     <ScrollArea label="Connections" className="h-full min-h-0">
-      <div className="grid max-w-5xl min-w-0 gap-4 p-5">
-        <p className="text-sm text-muted-foreground">
+      <div className="grid min-w-0 gap-3.5 px-4.5 py-4">
+        <p className="max-w-[64ch] text-sm leading-normal text-muted-foreground">
           The built-in agent runs in its own container on your server. Connect the models it may use; the default
           handles chats and AI tasks.
         </p>
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,16.25rem),1fr))] gap-2.5">
           {BACKENDS.map((b) => {
             const status = b.status === "signin" && signing ? "signing" : b.status
             return (
@@ -395,14 +400,15 @@ function ConnectionsView({ signing: initialSigning = false }: { signing?: boolea
           })}
         </div>
         <TokenList
-          label="MCP clients"
+          className="mt-2"
+          layout="table"
+          title="MCP clients"
+          action={newTokenAction}
           tokens={clients}
           capabilities={capabilities}
           now={now}
           onRevoke={fn()}
-          emptyAction={newTokenAction}
         />
-        {clients.length > 0 ? <div className="flex min-w-0 flex-wrap">{newTokenAction}</div> : null}
       </div>
     </ScrollArea>
   )
@@ -413,8 +419,9 @@ function SettingsView() {
   const count = rules.split("\n").filter((l) => l.trim()).length
   const rulesHelp = useMemo(
     () => (
-      <span className="flex min-w-0 flex-wrap justify-between gap-x-3">
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-2xs">
         <span className="tabular-nums">{count} rules · one per line</span>
+        <span className="flex-1" />
         <span>Skills and tasks can add their own rules on top.</span>
       </span>
     ),
@@ -422,39 +429,51 @@ function SettingsView() {
   )
   return (
     <ScrollArea label="Agent settings" className="h-full min-h-0">
-      <div className="grid max-w-3xl min-w-0 gap-5 p-5">
-        <SettingsGroup title="Prompt rules">
-          <div data-slot="prompt-rule" data-locked="" className="grid min-w-0 gap-2 p-3">
-            <div className="flex min-w-0 items-start gap-2.5">
+      <div className="grid max-w-180 min-w-0 gap-5 px-4.5 py-4">
+        <section aria-labelledby="prompt-rules" className="grid min-w-0 gap-2.5">
+          <h2 id="prompt-rules" className="mx-1 text-2xs font-semibold text-muted-foreground">
+            Prompt rules
+          </h2>
+          <div
+            data-slot="prompt-rule"
+            data-locked=""
+            className="squircle grid min-w-0 gap-2.5 rounded-2xl bg-muted/40 px-3.5 py-3 shadow-raise"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground [&_svg]:size-4"
+                className="squircle grid size-7.5 shrink-0 place-items-center rounded-lg bg-selected text-muted-foreground [&_svg]:size-3.5"
               >
                 <Lock />
               </span>
               <div className="grid min-w-0 flex-1">
-                <span className="truncate text-sm font-medium">Popcan rules</span>
-                <span className="text-xs text-muted-foreground">Always first. Set by Popcan, can't be changed.</span>
+                <span className="truncate text-sm font-semibold">Popcan rules</span>
+                <span className="truncate text-2xs text-muted-foreground">
+                  Always first. Set by Popcan, can't be changed.
+                </span>
               </div>
             </div>
             <pre
               dir="auto"
-              className="min-w-0 rounded-md bg-muted px-3 py-2 font-sans text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]"
+              className="min-w-0 rounded-lg bg-hover px-3 py-2.5 font-sans text-xs leading-relaxed whitespace-pre-wrap text-foreground/80 [overflow-wrap:anywhere] select-text"
             >
               {LOCKED}
             </pre>
           </div>
-          <div data-slot="prompt-rule" className="grid min-w-0 gap-2 p-3">
-            <div className="flex min-w-0 items-start gap-2.5">
+          <div
+            data-slot="prompt-rule"
+            className="squircle grid min-w-0 gap-2.5 rounded-2xl bg-surface px-3.5 py-3 shadow-raise"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-md bg-primary-soft text-primary [&_svg]:size-4"
+                className="squircle grid size-7.5 shrink-0 place-items-center rounded-lg bg-agent-soft text-agent [&_svg]:size-3.5"
               >
                 <SlidersHorizontal />
               </span>
               <div className="grid min-w-0 flex-1">
-                <span className="truncate text-sm font-medium">Your rules</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="truncate text-sm font-semibold">Your rules</span>
+                <span className="truncate text-2xs text-muted-foreground">
                   Added to every chat and AI task, after Popcan rules
                 </span>
               </div>
@@ -463,10 +482,16 @@ function SettingsView() {
               </Button>
             </div>
             <Field label="Your rules" hideLabel description={rulesHelp}>
-              <Textarea rows={6} spellCheck value={rules} onChange={(e) => setRules(e.target.value)} />
+              <Textarea
+                rows={6}
+                spellCheck
+                value={rules}
+                onChange={(e) => setRules(e.target.value)}
+                className="min-h-30 text-xs leading-relaxed"
+              />
             </Field>
           </div>
-        </SettingsGroup>
+        </section>
         <SettingsGroup title="Container">
           <SettingsRow label="Status">
             <Tag tone="ok">Running</Tag>

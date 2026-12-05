@@ -5,17 +5,20 @@ import {
   Button,
   Empty,
   IconButton,
+  MessageThread,
   NotificationRow,
   OptionPrompt,
   ReplyComposer,
   ScrollArea,
   SegmentedControl,
   SegmentedControlItem,
+  type AppIconProps,
   type NotificationLevel,
   type PromptAnswer,
+  type ThreadMessage,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Activity, Bell, BellOff, Check, CheckCheck, Landmark, MessageCircle, Package, Settings } from "lucide-react"
+import { Bell, BellOff, Bot, Check, CheckCheck, KeyRound, Settings, ShieldAlert, X } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -35,6 +38,7 @@ interface Note {
   day: "Today" | "Yesterday"
   unread: boolean
   device: string
+  color?: AppIconProps["color"]
   icon?: ReactNode
   reply?: boolean
   thread?: readonly (readonly [string, string])[]
@@ -47,8 +51,8 @@ const now = Date.UTC(2026, 11, 5, 14, 12, 0)
 const bellIcon = <Bell />
 
 const approvalDetails = (
-  <pre className="min-w-0 overflow-x-auto rounded-md bg-muted px-2.5 py-2 font-mono text-xs">
-    {'{ "app": "net.example.parcelo", "action": "tap", "target": "Pay €2.50" }'}
+  <pre className="min-w-0 overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed">
+    {'{\n  "app": "net.example.parcelo",\n  "action": "tap",\n  "target": "Pay €2.50"\n}'}
   </pre>
 )
 
@@ -65,6 +69,7 @@ const NOTES: readonly Note[] = [
     day: "Today",
     unread: true,
     device: "Daily",
+    icon: <ShieldAlert />,
   },
   {
     id: "n2",
@@ -76,7 +81,7 @@ const NOTES: readonly Note[] = [
     day: "Today",
     unread: true,
     device: "Pixel-ish 6.1″",
-    icon: <MessageCircle />,
+    color: "blue",
     reply: true,
     thread: [
       ["Mira", "Hey! Long time no see"],
@@ -108,7 +113,7 @@ const NOTES: readonly Note[] = [
     day: "Today",
     unread: false,
     device: "Daily",
-    icon: <Package />,
+    color: "amber",
     actions: ["Track", "Change delivery"],
   },
   {
@@ -134,7 +139,7 @@ const NOTES: readonly Note[] = [
     day: "Yesterday",
     unread: false,
     device: "Daily",
-    icon: <Landmark />,
+    color: "teal",
     actions: ["Not me?"],
   },
   {
@@ -147,7 +152,7 @@ const NOTES: readonly Note[] = [
     day: "Yesterday",
     unread: false,
     device: "Daily",
-    icon: <Activity />,
+    color: "pink",
   },
   {
     id: "n8",
@@ -159,7 +164,7 @@ const NOTES: readonly Note[] = [
     day: "Yesterday",
     unread: false,
     device: "Pixel-ish 6.1″",
-    icon: <MessageCircle />,
+    color: "blue",
     reply: true,
     thread: [["Sam", "Chapter 7 is wild, no spoilers please"]],
   },
@@ -179,40 +184,15 @@ function levelOf(note: Note): { level: NotificationLevel; label: string } | unde
   return undefined
 }
 
-function Thread({ messages, sent }: { messages: readonly (readonly [string, string])[]; sent?: string }) {
-  const all = messages.map(([who, body], index) => ({ id: `m${index}`, who, body }))
-  if (sent) all.push({ id: "sent", who: "You · via Popcan", body: sent })
-  return (
-    <div data-slot="notification-thread" className="grid min-w-0 gap-2">
-      {all.map(({ id, who, body }) => {
-        const mine = who.startsWith("You")
-        return (
-          <div
-            key={id}
-            className={
-              mine
-                ? "grid max-w-[85%] min-w-0 justify-items-end gap-0.5 justify-self-end"
-                : "grid max-w-[85%] min-w-0 gap-0.5 justify-self-start"
-            }
-          >
-            <span className="truncate text-2xs text-muted-foreground" dir="auto">
-              {who}
-            </span>
-            <p
-              dir="auto"
-              className={
-                mine
-                  ? "min-w-0 rounded-2xl rounded-ee-sm bg-primary px-3 py-2 text-sm text-primary-foreground [overflow-wrap:anywhere]"
-                  : "min-w-0 rounded-2xl rounded-es-sm bg-muted px-3 py-2 text-sm [overflow-wrap:anywhere]"
-              }
-            >
-              {body}
-            </p>
-          </div>
-        )
-      })}
-    </div>
-  )
+function threadOf(messages: readonly (readonly [string, string])[], sent?: string): ThreadMessage[] {
+  const all: ThreadMessage[] = messages.map(([who, text], index) => ({
+    id: `m${index}`,
+    direction: who === "You" ? "out" : "in",
+    sender: who,
+    text,
+  }))
+  if (sent) all.push({ id: "sent", direction: "out", sender: "You · via Popcan", text: sent })
+  return all
 }
 
 function Detail({
@@ -232,7 +212,7 @@ function Detail({
       ? `${note.sender} · ${note.device} · ${note.day} ${note.when}`
       : `${note.sender} · ${note.task ?? ""} · ${note.device} · ${note.day} ${note.when}`
   let body: ReactNode = (
-    <p dir="auto" className="min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere]">
+    <p dir="auto" className="min-w-0 text-base leading-relaxed [overflow-wrap:anywhere]">
       {note.text}
     </p>
   )
@@ -240,21 +220,13 @@ function Detail({
     body = answer ? (
       <AnsweredBanner
         outcome={answer === "allow" ? "allowed" : "denied"}
-        who="You"
-        answer={answer === "allow" ? "once" : undefined}
-        at={now}
-        timeZone="UTC"
-        detail={answer === "allow" ? "The agent continued." : "The agent skipped this step."}
+        verb={answer === "allow" ? "Allowed once. The agent continued." : "Denied. The agent skipped this step."}
       />
     ) : (
       <ApprovalCard
         title={note.title}
         description={note.text}
         requester={note.sender}
-        task={note.task}
-        device={note.device}
-        risk="high"
-        riskLabel="Payment"
         details={approvalDetails}
         now={now}
         expiresAt={now + 581_000}
@@ -269,11 +241,15 @@ function Detail({
       <>
         {body}
         {answer ? (
-          <AnsweredBanner outcome="answered" who="You" verb="chose" answer={answer} at={now} timeZone="UTC" />
+          <AnsweredBanner outcome="answered" who="You" verb="chose" answer={answer} />
         ) : (
           <OptionPrompt
             label={note.title}
-            options={(note.options ?? []).map((o) => ({ value: o, label: o, mono: !o.startsWith("Skip") }))}
+            variant="instant"
+            options={(note.options ?? []).map((o) => {
+              const skip = o.startsWith("Skip")
+              return { value: o, label: o, mono: !skip, icon: skip ? <X aria-hidden /> : <KeyRound aria-hidden /> }
+            })}
             onSubmit={(a: PromptAnswer) => onAnswer(a.kind === "option" ? a.value : a.text)}
           />
         )}
@@ -283,7 +259,7 @@ function Detail({
   if (note.reply) {
     body = (
       <>
-        <Thread messages={note.thread ?? []} sent={answer} />
+        <MessageThread label={`Conversation in ${note.sender}`} messages={threadOf(note.thread ?? [], answer)} />
         <ReplyComposer
           label="Reply"
           placeholder={`Reply as you through ${note.sender}`}
@@ -294,14 +270,23 @@ function Detail({
     )
   }
   return (
-    <div className="grid max-w-3xl min-w-0 gap-4 p-5">
-      <header className="flex min-w-0 items-start gap-3">
-        <AppIcon name={note.sender} size="md" tone={note.from === "agent" ? "agent-solid" : undefined} />
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <h2 dir="auto" className="text-lg font-semibold [overflow-wrap:anywhere]">
+    <div className="grid max-w-190 min-w-0 gap-3 px-4.5 py-4">
+      <header className="flex min-w-0 items-center gap-3">
+        {note.from === "agent" ? (
+          <span
+            aria-hidden
+            className="squircle grid size-7 shrink-0 place-items-center rounded-lg bg-agent text-agent-foreground [&_svg]:size-4"
+          >
+            {note.kind === "approval" ? <ShieldAlert /> : <Bot />}
+          </span>
+        ) : (
+          <AppIcon name={note.sender} color={note.color} size="md" />
+        )}
+        <div className="grid min-w-0 flex-1">
+          <h2 dir="auto" className="text-[0.9375rem] font-semibold tracking-tight [overflow-wrap:anywhere]">
             {note.title}
           </h2>
-          <p dir="auto" className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+          <p dir="auto" className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
             {meta}
           </p>
         </div>
@@ -378,17 +363,17 @@ function InboxPage({ initial = "n1", notes = NOTES }: { initial?: string; notes?
   return (
     <PageShell section="inbox" title="Inbox" subtitle="Apps and agents" tabs={tabs} actions={actions} status={status}>
       <div className="grid h-full min-h-0 grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]">
-        <ScrollArea label="Notifications" className="min-h-0 border-e border-border bg-sidebar">
+        <ScrollArea label="Notifications" className="min-h-0 border-e border-border bg-background">
           {listed.length === 0 ? (
             <Empty icon={bellIcon} title="All caught up" description="Notifications from apps and agents land here." />
           ) : (
-            <div className="grid min-w-0 gap-1 p-2">
+            <div className="grid min-w-0 px-1.5 pb-2">
               {(["Today", "Yesterday"] as const).map((day) => {
                 const group = listed.filter((n) => n.day === day)
                 if (group.length === 0) return null
                 return (
-                  <section key={day} aria-label={day} className="grid min-w-0 gap-0.5">
-                    <h2 className="px-2 pt-2 pb-1 text-2xs font-semibold text-muted-foreground uppercase">{day}</h2>
+                  <section key={day} aria-label={day} className="grid min-w-0">
+                    <h2 className="px-1.5 pt-3 pb-1 text-label font-semibold text-muted-foreground">{day}</h2>
                     {group.map((n) => {
                       const level = needsYou(n) ? levelOf(n) : undefined
                       return (
@@ -398,7 +383,10 @@ function InboxPage({ initial = "n1", notes = NOTES }: { initial?: string; notes?
                           body={n.text}
                           time={n.when}
                           source={n.from}
-                          sender={`${n.sender} · ${n.device}`}
+                          sender={n.sender}
+                          device={n.device}
+                          app={n.from === "app" ? n.sender : undefined}
+                          appColor={n.color}
                           icon={n.icon}
                           level={level?.level}
                           levelLabel={level?.label}

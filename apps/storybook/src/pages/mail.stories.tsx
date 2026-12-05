@@ -1,6 +1,7 @@
 import {
+  AppIcon,
   Button,
-  ContactAvatar,
+  Chip,
   CopyButton,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -8,6 +9,7 @@ import {
   IconButton,
   Input,
   KpiTile,
+  MailAccountDot,
   MailComposer,
   MailFolderList,
   MessageList,
@@ -20,7 +22,9 @@ import {
   Switch,
   Tag,
   cn,
+  type MailAccent,
   type MailFolderGroup,
+  type MailFolderTone,
   type MailMessageSummary,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -30,9 +34,7 @@ import {
   Forward,
   Globe,
   KeyRound,
-  Mail,
   Package,
-  PenLine,
   Plus,
   Receipt,
   Reply,
@@ -58,6 +60,7 @@ interface Account {
   kind: string
   ok: boolean
   unread: number
+  accent: MailAccent
   err?: string
 }
 
@@ -91,8 +94,16 @@ interface Alias {
 }
 
 const ACCOUNTS: Account[] = [
-  { id: "me", name: "Personal", addr: "alex@example.com", kind: "IMAP · SMTP", ok: true, unread: 4 },
-  { id: "work", name: "Work", addr: "alex@corp.example", kind: "Exchange via DavMail", ok: true, unread: 2 },
+  { id: "me", name: "Personal", addr: "alex@example.com", kind: "IMAP · SMTP", ok: true, unread: 4, accent: "primary" },
+  {
+    id: "work",
+    name: "Work",
+    addr: "alex@corp.example",
+    kind: "Exchange via DavMail",
+    ok: true,
+    unread: 2,
+    accent: "ok",
+  },
   {
     id: "old",
     name: "Old mailbox",
@@ -100,15 +111,16 @@ const ACCOUNTS: Account[] = [
     kind: "IMAP",
     ok: false,
     unread: 0,
+    accent: "warn",
     err: "Password rejected 2 days ago",
   },
 ]
 
-const LABELS: { id: LabelId; name: string; icon: ReactNode }[] = [
-  { id: "code", name: "Codes", icon: <KeyRound /> },
-  { id: "receipt", name: "Receipts", icon: <Receipt /> },
-  { id: "ship", name: "Shipping", icon: <Package /> },
-  { id: "alias", name: "Via aliases", icon: <Shield /> },
+const LABELS: { id: LabelId; name: string; icon: ReactNode; tone: MailFolderTone }[] = [
+  { id: "code", name: "Codes", icon: <KeyRound />, tone: "ok" },
+  { id: "receipt", name: "Receipts", icon: <Receipt />, tone: "primary" },
+  { id: "ship", name: "Shipping", icon: <Package />, tone: "warn" },
+  { id: "alias", name: "Via aliases", icon: <Shield />, tone: "agent" },
 ]
 
 const MESSAGES: Message[] = [
@@ -273,11 +285,6 @@ const packageIcon = <Package />
 const shieldIcon = <Shield />
 const serverIcon = <Server />
 const searchIcon = <Search aria-hidden />
-const mailIcon = <Mail />
-
-const aliasIcons = new Map<string, ReactNode>(
-  ALIASES.map((x) => [x.a, x.app ? <ContactAvatar name={x.app} seed={x.a} size="sm" /> : <Globe />]),
-)
 
 const rewriteAction = (
   <Button size="sm" variant="agent" onClick={fn()}>
@@ -299,7 +306,7 @@ function folderGroups(unread: number): MailFolderGroup[] {
       folders: ACCOUNTS.map((a) => ({
         id: a.id,
         name: a.name,
-        icon: mailIcon,
+        accent: a.accent,
         description: a.addr,
         unread: a.unread,
         error: a.ok ? undefined : a.err,
@@ -310,7 +317,7 @@ function folderGroups(unread: number): MailFolderGroup[] {
       label: "Sorted by agents",
       folders: LABELS.map((l) => {
         const count = MESSAGES.filter((m) => m.labels.includes(l.id)).length
-        return { id: l.id, name: l.name, icon: l.icon, unread: count, unreadLabel: `${count} messages` }
+        return { id: l.id, name: l.name, icon: l.icon, tone: l.tone, count, countLabel: `${count} messages` }
       }),
     },
   ]
@@ -376,7 +383,7 @@ function ReaderNotice({ m }: { m: Message }) {
           tone="ok"
           icon={keyIcon}
           title={m.code}
-          mono
+          code
           detail="Sign-in code · expires 14:32"
           copyLabel="Copy code"
         />
@@ -400,6 +407,36 @@ function Reader({ m }: { m: Message }) {
   const [draft, setDraft] = useState(false)
   const notice = useMemo(() => <ReaderNotice m={m} />, [m])
   const from = useMemo(() => <span className="min-w-0 truncate font-mono">{m.to}</span>, [m.to])
+  const footer = useMemo(
+    () =>
+      draft ? (
+        <div className="rounded-lg border border-border bg-surface p-3">
+          <MailComposer
+            variant="reply"
+            fromLabel="Reply from"
+            from={from}
+            bodyLabel="Reply"
+            defaultValue={{ to: m.fa, cc: "", subject: `Re: ${m.subj}`, body: "Thanks, see you then." }}
+            onSend={fn()}
+            onDiscard={() => setDraft(false)}
+            extraActions={rewriteAction}
+          />
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-wrap gap-1.5">
+          {["Thanks!", "Can we move it?", "Please cancel"].map((q) => (
+            <Chip key={q} onClick={() => setDraft(true)}>
+              {q}
+            </Chip>
+          ))}
+          <Chip onClick={() => setDraft(true)}>
+            <Sparkles aria-hidden />
+            Draft a reply
+          </Chip>
+        </div>
+      ),
+    [draft, from, m],
+  )
   return (
     <div className="grid min-w-0 content-start">
       <MessageView
@@ -408,6 +445,7 @@ function Reader({ m }: { m: Message }) {
         time={m.at}
         body={`${m.snip}\n\nThis is a preview of the message body. Remote images are blocked until you load them.`}
         notice={notice}
+        footer={footer}
         actions={
           <>
             <IconButton size="sm" variant="ghost" label="Reply" onClick={() => setDraft(true)}>
@@ -428,31 +466,6 @@ function Reader({ m }: { m: Message }) {
           </>
         }
       />
-      <div className="px-4 pb-4">
-        {draft ? (
-          <div className="rounded-xl bg-surface-2 p-3 inset-ring inset-ring-border/70">
-            <MailComposer
-              from={from}
-              defaultValue={{ to: m.fa, cc: "", subject: `Re: ${m.subj}`, body: "Thanks, see you then." }}
-              onSend={fn()}
-              onDiscard={() => setDraft(false)}
-              extraActions={rewriteAction}
-            />
-          </div>
-        ) : (
-          <div className="flex min-w-0 flex-wrap gap-1.5">
-            {["Thanks!", "Can we move it?", "Please cancel"].map((q) => (
-              <Button key={q} size="sm" onClick={() => setDraft(true)}>
-                {q}
-              </Button>
-            ))}
-            <Button size="sm" variant="agent" onClick={() => setDraft(true)}>
-              <Sparkles aria-hidden />
-              Draft a reply
-            </Button>
-          </div>
-        )}
-      </div>
     </div>
   )
 }
@@ -470,12 +483,13 @@ function MailTab({ initialBox }: { initialBox: string }) {
     preview: m.snip,
     time: m.at,
     unread: isUnread(m),
+    accent: ACCOUNTS.find((a) => a.id === m.acc)?.accent,
     badge: messageBadge(m),
   }))
   const current = MESSAGES.find((m) => m.id === selected) ?? MESSAGES[0]
   return (
     <div className="grid h-full min-h-0 grid-cols-[15rem_minmax(17rem,1fr)_minmax(0,1.25fr)]">
-      <div className="min-h-0 overflow-y-auto border-e border-border bg-background p-2">
+      <div className="min-h-0 overflow-y-auto border-e border-border bg-background p-1.5">
         <MailFolderList
           label="Mailboxes"
           groups={folderGroups(MESSAGES.filter(isUnread).length)}
@@ -484,10 +498,16 @@ function MailTab({ initialBox }: { initialBox: string }) {
         />
       </div>
       <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] border-e border-border">
-        <div className="flex min-w-0 items-center gap-2 border-b border-border p-2">
-          <Input aria-label="Search mail" placeholder="Search mail" start={searchIcon} className="flex-1" />
-          <IconButton size="sm" label="Write" onClick={fn()}>
-            <PenLine aria-hidden />
+        <div className="flex min-h-9.5 min-w-0 items-center gap-2 border-b border-border px-3 py-1.5">
+          <Input
+            variant="search"
+            aria-label="Search mail"
+            placeholder="Search mail"
+            start={searchIcon}
+            className="flex-1"
+          />
+          <IconButton label="Write" onClick={fn()}>
+            <Plus aria-hidden />
           </IconButton>
         </div>
         <div className="min-h-0 overflow-y-auto">
@@ -511,23 +531,40 @@ function MailTab({ initialBox }: { initialBox: string }) {
 
 function AliasRow({ x }: { x: Alias }) {
   return (
-    <SettingsRow
-      icon={aliasIcons.get(x.a)}
-      label={x.a}
-      description={`For ${x.for} · made ${x.made} by ${x.by}`}
-      className={cn(!x.on && "opacity-60")}
-    >
-      {x.leak && (
-        <Tag size="sm" tone="danger">
-          <TriangleExclamationPoint aria-hidden />
-          {x.leak} unexpected senders
-        </Tag>
+    <div
+      className={cn(
+        "grid min-h-14 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto_auto] items-center gap-2.5 py-2 ps-3 pe-2.5",
+        x.leak && "bg-danger/5",
       )}
-      <span className="grid text-end text-xs leading-tight">
-        <b className="tabular-nums">{x.mails}</b>
-        <span className="text-muted-foreground">mails</span>
+    >
+      <span aria-hidden className={cn("grid size-5 place-items-center", !x.on && "opacity-50")}>
+        {x.app ? (
+          <AppIcon name={x.app} size="sm" />
+        ) : (
+          <span className="squircle grid size-5 place-items-center rounded-md bg-muted text-muted-foreground [&_svg]:size-3.5">
+            <Globe />
+          </span>
+        )}
       </span>
-      <span className="w-16 text-end text-xs text-muted-foreground tabular-nums">{x.last}</span>
+      <span className={cn("grid min-w-0 leading-snug", !x.on && "opacity-50")}>
+        <span className="min-w-0 truncate font-mono text-xs font-medium" title={x.a}>
+          {x.a}
+        </span>
+        <span className="min-w-0 truncate text-2xs text-muted-foreground" dir="auto">
+          For {x.for} · made {x.made} by {x.by}
+        </span>
+        {x.leak && (
+          <Tag size="sm" tone="danger" className="mt-0.75 justify-self-start">
+            <TriangleExclamationPoint aria-hidden />
+            {x.leak} unexpected senders
+          </Tag>
+        )}
+      </span>
+      <span className={cn("grid justify-items-end leading-tight", !x.on && "opacity-50")}>
+        <b className="text-base font-semibold tabular-nums">{x.mails}</b>
+        <span className="text-2xs text-muted-foreground">mails</span>
+      </span>
+      <span className="min-w-14 text-end text-2xs whitespace-nowrap text-muted-foreground tabular-nums">{x.last}</span>
       <CopyButton copyLabel={`Copy ${x.a}`} onClick={fn()} />
       <Switch aria-label={`Alias ${x.a}`} defaultChecked={x.on} onCheckedChange={fn()} />
       <MoreMenu label={`Menu for ${x.a}`}>
@@ -539,7 +576,7 @@ function AliasRow({ x }: { x: Alias }) {
           Delete alias
         </DropdownMenuItem>
       </MoreMenu>
-    </SettingsRow>
+    </div>
   )
 }
 
@@ -548,7 +585,7 @@ function AliasesTab() {
   const q = query.trim().toLowerCase()
   const shown = ALIASES.filter((x) => !q || `${x.a} ${x.for}`.toLowerCase().includes(q))
   return (
-    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
+    <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
       <SettingsGroup>
         <SettingsRow
           icon={shieldIcon}
@@ -572,6 +609,7 @@ function AliasesTab() {
         action={
           <>
             <Input
+              variant="search"
               aria-label="Find an alias"
               placeholder="Find an alias"
               start={searchIcon}
@@ -625,17 +663,17 @@ function AccountCard({ a }: { a: Account }) {
   return (
     <article
       className={cn(
-        "grid min-w-0 content-start gap-2.5 rounded-xl bg-surface p-3 shadow-card inset-ring inset-ring-border/70",
-        !a.ok && "inset-ring-danger/40",
+        "grid min-w-0 content-start gap-2 rounded-lg border border-border bg-surface p-3",
+        !a.ok && "border-danger/35",
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <ContactAvatar name={a.name} seed={a.id} />
+        <MailAccountDot accent={a.accent} />
         <div className="grid min-w-0 flex-1">
           <span className="min-w-0 truncate text-sm font-medium" title={a.name}>
             {a.name}
           </span>
-          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground" title={a.addr}>
+          <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground" title={a.addr}>
             {a.addr}
           </span>
         </div>
@@ -648,7 +686,7 @@ function AccountCard({ a }: { a: Account }) {
           </DropdownMenuItem>
         </MoreMenu>
       </div>
-      <div className="flex min-w-0 flex-wrap gap-1.5">
+      <div className="flex min-w-0 flex-wrap gap-1">
         <Tag>{a.kind}</Tag>
         {a.ok ? <Tag tone="ok">Synced 2 min ago</Tag> : <Tag tone="danger">{a.err ?? ""}</Tag>}
       </div>
@@ -672,10 +710,10 @@ const ports = [
 
 function AccountsTab() {
   return (
-    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
+    <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
       <section className="grid min-w-0 gap-1.5">
         <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-2 ps-1">
-          <h2 className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">Mailboxes</h2>
+          <h2 className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">Mailboxes</h2>
           <Button size="sm" variant="primary" onClick={fn()}>
             <Plus aria-hidden />
             Add a mailbox

@@ -1,10 +1,10 @@
 import {
   Button,
   GoalMeter,
+  KeyValueList,
+  KeyValueRow,
   SegmentedControl,
   SegmentedControlItem,
-  SettingsGroup,
-  SettingsRow,
   SpendBreakdown,
   SupportAmounts,
   formatMinor,
@@ -13,7 +13,7 @@ import {
   type SupportSelection,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Bug, Heart, Share2, Star } from "lucide-react"
+import { Heart } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -26,17 +26,21 @@ const presets: Record<Frequency, readonly number[]> = {
 }
 
 const spending: SpendItem[] = [
-  { id: "devices", label: "Test devices and SIMs", value: 380, tone: "primary" },
-  { id: "servers", label: "Build and image servers", value: 270, tone: "agent" },
-  { id: "domains", label: "Domains and email", value: 90, tone: "ok" },
-  { id: "time", label: "Time for new features", value: 260, tone: "brand" },
+  { id: "devices", label: "Test devices and SIMs", value: 38, tone: "primary" },
+  { id: "servers", label: "Build and image servers", value: 27, tone: "agent" },
+  { id: "domains", label: "Domains and email", value: 9, tone: "ok" },
+  { id: "time", label: "Time for new features", value: 26, tone: "brand" },
 ]
 
 const helps = [
-  { id: "star", label: "Star the project", detail: "Takes a second", icon: <Star /> },
-  { id: "tell", label: "Tell a friend", detail: "Share popcan.app", icon: <Share2 /> },
-  { id: "bug", label: "Report a bug", detail: "Inbox → Support", icon: <Bug /> },
-]
+  { id: "star", label: "Star the project", detail: "Takes a second" },
+  { id: "tell", label: "Tell a friend", detail: "Share popcan.app" },
+  { id: "bug", label: "Report a bug", detail: "Inbox → Support" },
+].map((h) => ({
+  id: h.id,
+  label: <span className="text-foreground">{h.label}</span>,
+  detail: <span className="text-muted-foreground">{h.detail}</span>,
+}))
 
 const story = [
   { id: "s1", when: "Nov 2025", text: "A weekend hack to read loyalty cards from an emulator." },
@@ -46,6 +50,7 @@ const story = [
 ]
 
 const euros = (value: number) => formatMinor(value * 100)
+const percent = (value: number) => `${value}%`
 
 function CanArt() {
   return (
@@ -56,7 +61,7 @@ function CanArt() {
       strokeWidth={2}
       strokeLinecap="round"
       aria-hidden
-      className="size-28 shrink-0 text-brand"
+      className="size-27.5 shrink-0 text-brand"
     >
       <path
         d="M34 40c0-6 11.6-10 26-10s26 4 26 10v52c0 6-11.6 10-26 10s-26-4-26-10z"
@@ -75,15 +80,22 @@ function CanArt() {
   )
 }
 
-function Heading({ id, children }: { id?: string; children: ReactNode }) {
+function Heading({ id, first = false, children }: { id?: string; first?: boolean; children: ReactNode }) {
   return (
-    <h2 id={id} className="text-sm font-semibold">
+    <h2
+      id={id}
+      className={
+        first
+          ? "mx-1 mt-0.5 mb-1.5 text-label font-semibold text-muted-foreground"
+          : "mx-1 mt-3.5 mb-1.5 text-label font-semibold text-muted-foreground"
+      }
+    >
       {children}
     </h2>
   )
 }
 
-const card = "min-w-0 rounded-xl bg-surface p-4 shadow-card inset-ring inset-ring-border/70"
+const card = "squircle min-w-0 rounded-xl bg-surface inset-ring inset-ring-border"
 
 function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Frequency }) {
   const [frequency, setFrequency] = useState<Frequency>(initialFrequency)
@@ -95,23 +107,25 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
   const period = frequency === "month" ? " a month" : ""
   return (
     <PageShell section="support" title="Support Popcan" subtitle="Free, open and ad-free">
-      <div className="mx-auto grid max-w-4xl min-w-0 gap-6 p-5">
+      <div className="grid max-w-260 min-w-0 gap-5.5 px-4.5 py-4">
         <section aria-labelledby="sup-title" className="flex min-w-0 flex-wrap items-center gap-5">
           <CanArt />
-          <div className="grid min-w-0 flex-1 basis-72 gap-1.5">
-            <h2 id="sup-title" className="text-2xl font-semibold tracking-tight">
+          <div className="grid min-w-0 flex-1 basis-72">
+            <h2 id="sup-title" className="text-xl leading-tight font-semibold tracking-tight">
               Keep the can popping
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-0.5 max-w-[64ch] text-sm leading-normal text-muted-foreground">
               Popcan is independent. No ads, no tracking, no investors. Your support pays for test devices, build
               servers and the time to make new device images.
             </p>
           </div>
         </section>
 
-        <div className="grid min-w-0 items-start gap-6 md:grid-cols-2">
-          <section aria-labelledby="sup-how" className={`grid gap-3 ${card}`}>
-            <Heading id="sup-how">How often</Heading>
+        <div className="grid min-w-0 items-start gap-4.5 md:grid-cols-2">
+          <section aria-labelledby="sup-how" className={`grid p-4 ${card}`}>
+            <Heading id="sup-how" first>
+              How often
+            </Heading>
             <SegmentedControl
               aria-labelledby="sup-how"
               value={frequency}
@@ -135,25 +149,27 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
               customPlaceholder="Any amount"
               periodText={frequency === "month" ? "a month" : "once"}
             />
-            <Button variant="brand" size="lg" className="mt-1 w-full" disabled={!parsed.ok} onClick={fn()}>
+            <Button variant="brand" size="lg" className="mt-3.5 w-full" disabled={!parsed.ok} onClick={fn()}>
               <Heart aria-hidden />
               <span className="truncate">
                 {parsed.ok ? `Support with ${formatMinor(parsed.amount)}${period}` : "Choose an amount"}
               </span>
             </Button>
-            <p className="text-center text-xs text-muted-foreground">
+            <p className="mt-2 text-center text-sm text-muted-foreground">
               Payment opens on the payment provider's page. Cancel a monthly gift any time.
             </p>
           </section>
 
-          <div className="grid min-w-0 gap-5">
-            <section aria-labelledby="sup-where" className="grid min-w-0 gap-2">
-              <Heading id="sup-where">Where the money goes</Heading>
-              <div className={card}>
-                <SpendBreakdown items={spending} label="Where the money goes" format={euros} totalLabel="Last month" />
+          <div className="grid min-w-0">
+            <section aria-labelledby="sup-where" className="grid min-w-0">
+              <Heading id="sup-where" first>
+                Where the money goes
+              </Heading>
+              <div className={`p-3 ${card}`}>
+                <SpendBreakdown items={spending} label="Where the money goes" format={percent} variant="rows" />
               </div>
             </section>
-            <section aria-labelledby="sup-goal" className="grid min-w-0 gap-2">
+            <section aria-labelledby="sup-goal" className="grid min-w-0">
               <Heading id="sup-goal">Goal for December</Heading>
               <GoalMeter
                 title="Android 16 tablet image"
@@ -164,26 +180,26 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
                 reachedText="Goal reached"
               />
             </section>
-            <SettingsGroup title="Other ways to help">
-              {helps.map((h) => (
-                <SettingsRow key={h.id} icon={h.icon} label={h.label}>
-                  <span className="text-xs text-muted-foreground">{h.detail}</span>
-                </SettingsRow>
-              ))}
-            </SettingsGroup>
+            <section aria-labelledby="sup-help" className="grid min-w-0">
+              <Heading id="sup-help">Other ways to help</Heading>
+              <KeyValueList>
+                {helps.map((h) => (
+                  <KeyValueRow key={h.id} label={h.label} value={h.detail} />
+                ))}
+              </KeyValueList>
+            </section>
           </div>
         </div>
 
-        <section aria-labelledby="sup-story" className="grid min-w-0 gap-3">
-          <h2 id="sup-story" className="text-lg font-semibold tracking-tight">
+        <section aria-labelledby="sup-story" className="grid min-w-0 gap-2.5">
+          <h2 id="sup-story" className="text-[0.9375rem] font-semibold tracking-tight">
             The story so far
           </h2>
-          <ol className="grid min-w-0 gap-0 border-s-2 border-border ps-4">
+          <ol className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(12.5rem,100%),1fr))] gap-2.5">
             {story.map((s) => (
-              <li key={s.id} className="relative grid min-w-0 gap-0.5 pb-4 last:pb-0">
-                <span aria-hidden className="absolute -start-5.5 top-1.5 size-2.5 rounded-full bg-brand" />
-                <time className="text-xs font-semibold text-muted-foreground tabular-nums">{s.when}</time>
-                <p className="min-w-0 text-sm [overflow-wrap:anywhere]">{s.text}</p>
+              <li key={s.id} className={`grid content-start p-3 ${card}`}>
+                <time className="text-label font-semibold text-brand tabular-nums">{s.when}</time>
+                <p className="mt-1 min-w-0 text-sm leading-normal [overflow-wrap:anywhere]">{s.text}</p>
               </li>
             ))}
           </ol>

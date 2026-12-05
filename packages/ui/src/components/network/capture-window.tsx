@@ -79,7 +79,7 @@ function CaptureWindow({
       data-slot="capture-window"
       data-state={capturing ? "capturing" : "idle"}
       aria-labelledby={titleId}
-      className={cn("grid min-w-0 gap-3 rounded-xl bg-surface p-3 shadow-card", className)}
+      className={cn("grid min-w-0 gap-3 rounded-lg border border-border bg-surface p-3.5", className)}
       {...props}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">

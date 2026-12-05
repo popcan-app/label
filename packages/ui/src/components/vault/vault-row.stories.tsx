@@ -5,11 +5,7 @@ import { ActorTag } from "./actor-tag"
 import { vaultKinds, type VaultKind } from "./vault"
 import { VaultRow } from "./vault-row"
 
-const actors = {
-  agent: <ActorTag actor="agent" size="sm" />,
-  you: <ActorTag actor="you" size="sm" />,
-  skill: <ActorTag actor="skill" size="sm" />,
-}
+const agentTag = <ActorTag actor="agent" size="sm" />
 
 const meta = {
   title: "Components/Vault/VaultRow",
@@ -17,8 +13,8 @@ const meta = {
   args: {
     kind: "password",
     name: "Greenleaf login",
-    detail: "shopper@example.com",
-    actor: actors.agent,
+    detail: "greenleaf-login",
+    by: "agent",
     onClick: fn(),
   },
   decorators: [(Story) => <div className="w-80">{Story()}</div>],
@@ -37,8 +33,10 @@ export const WithRisk: Story = {
 
 export const Disabled: Story = { args: { disabled: true } }
 
+export const WithActorTag: Story = { args: { by: undefined, actor: agentTag } }
+
 export const NoDetail: Story = {
-  args: { kind: "variable", name: "Max grocery budget", detail: undefined, actor: undefined },
+  args: { kind: "variable", name: "Max grocery budget", detail: undefined, by: undefined },
 }
 
 const samples: Record<VaultKind, { name: string; detail: string }> = {
@@ -80,7 +78,7 @@ export const Many: Story = {
           kind={vaultKinds[index % vaultKinds.length] ?? "password"}
           name={`Entry ${index + 1}`}
           detail={`entry-${index + 1}`}
-          actor={index % 2 ? actors.you : actors.skill}
+          by={index % 2 ? "you" : "skill"}
         />
       ))}
     </div>

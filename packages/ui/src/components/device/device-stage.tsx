@@ -39,20 +39,35 @@ function DeviceStage({
       )}
       {...props}
     >
-      {badge && (
-        <div data-slot="device-stage-badge" className="flex min-w-0 shrink-0 justify-center px-3 pt-3">
-          {badge}
-        </div>
-      )}
-      <div data-slot="device-stage-viewport" className="min-h-0 min-w-0 flex-1 p-5 [container-type:size]">
+      <div
+        aria-hidden
+        data-slot="device-stage-dots"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_oklab,var(--color-stage-foreground)_8%,transparent)_1px,transparent_1.3px)] bg-size-[18px_18px] bg-center [mask-image:radial-gradient(closest-side,var(--color-stage)_40%,transparent)]"
+      />
+      <div
+        data-slot="device-stage-viewport"
+        className={cn(
+          "relative min-h-0 min-w-0 flex-1 px-5 [container-type:size]",
+          badge ? "pt-14" : "pt-7",
+          controls ? "pb-21" : "pb-7",
+        )}
+      >
+        <div
+          aria-hidden
+          data-slot="device-stage-shadow"
+          className={cn(
+            "absolute inset-x-0 -z-10 mx-auto h-7 w-[min(16.25rem,70%)] rounded-full bg-bezel/80 blur-lg",
+            controls ? "bottom-18" : "bottom-4",
+          )}
+        />
         <div className="grid size-full place-items-center">
           <div
             data-slot="device-frame"
             data-kind={kind}
             data-outline={outline}
             className={cn(
-              "relative max-h-full max-w-full bg-stage-foreground/6 p-2.5 shadow-overlay ring-1 ring-stage-foreground/10",
-              kind === "phone" ? "rounded-4xl" : "rounded-3xl",
+              "relative max-h-full bg-bezel p-2.5 shadow-overlay ring-1 ring-stage-foreground/10",
+              kind === "phone" ? "max-w-75 rounded-4xl" : "max-w-115 rounded-3xl",
               outline === "agent" && "ring-2 ring-agent",
             )}
             style={{ aspectRatio: ratio, width: fitWidth(ratio) }}
@@ -61,7 +76,9 @@ function DeviceStage({
               data-slot="device-screen"
               className={cn(
                 "relative size-full overflow-hidden bg-stage [&>img]:size-full [&>img]:object-contain [&>video]:size-full [&>video]:object-contain",
-                kind === "phone" ? "rounded-3xl" : "rounded-2xl",
+                kind === "phone"
+                  ? "rounded-[calc(var(--radius-4xl)-0.625rem)]"
+                  : "rounded-[calc(var(--radius-3xl)-0.625rem)]",
               )}
             >
               {children}
@@ -70,8 +87,13 @@ function DeviceStage({
           </div>
         </div>
       </div>
+      {badge && (
+        <div data-slot="device-stage-badge" className="absolute inset-x-3 top-3.5 z-10 flex min-w-0 justify-center">
+          {badge}
+        </div>
+      )}
       {controls && (
-        <div data-slot="device-stage-controls" className="flex min-w-0 shrink-0 justify-center px-3 pb-4">
+        <div data-slot="device-stage-controls" className="absolute inset-x-3 bottom-5 z-10 flex min-w-0 justify-center">
           {controls}
         </div>
       )}

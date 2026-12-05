@@ -31,6 +31,7 @@ export interface MailComposerProps extends Omit<
   onSend: (draft: MailDraft) => void
   onDiscard?: () => void
   from?: ReactNode
+  variant?: "full" | "reply"
   showCc?: boolean
   attachments?: readonly MailAttachment[]
   onAttach?: () => void
@@ -83,6 +84,7 @@ function MailComposer({
   onSend,
   onDiscard,
   from,
+  variant = "full",
   showCc = false,
   attachments = noAttachments,
   onAttach,
@@ -115,6 +117,7 @@ function MailComposer({
   const ccError = recipientError(draft.cc, false, maxRecipients, messages)
   const locked = disabled || sending
   const update = (patch: Partial<MailDraft>) => setDraft({ ...draft, ...patch })
+  const reply = variant === "reply"
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -129,25 +132,28 @@ function MailComposer({
       noValidate
       aria-busy={sending || undefined}
       onSubmit={submit}
-      className={cn("grid min-w-0 gap-3", className)}
+      data-variant={variant}
+      className={cn("grid min-w-0", reply ? "gap-2" : "gap-3", className)}
       {...props}
     >
       {from && (
-        <div data-slot="mail-composer-from" className="flex min-w-0 items-center gap-2 text-xs">
+        <div data-slot="mail-composer-from" className="flex min-w-0 items-center gap-1.5 text-xs">
           <span className="shrink-0 text-muted-foreground">{fromLabel}</span>
           <span className="min-w-0 truncate font-mono">{from}</span>
         </div>
       )}
-      <Field label={toLabel} error={attempted ? toError : undefined} required disabled={locked}>
-        <Input
-          type="text"
-          inputMode="email"
-          autoComplete="email"
-          value={draft.to}
-          onChange={(event) => update({ to: event.target.value })}
-        />
-      </Field>
-      {showCc && (
+      {!reply && (
+        <Field label={toLabel} error={attempted ? toError : undefined} required disabled={locked}>
+          <Input
+            type="text"
+            inputMode="email"
+            autoComplete="email"
+            value={draft.to}
+            onChange={(event) => update({ to: event.target.value })}
+          />
+        </Field>
+      )}
+      {showCc && !reply && (
         <Field label={ccLabel} error={attempted ? ccError : undefined} disabled={locked}>
           <Input
             type="text"
@@ -157,17 +163,19 @@ function MailComposer({
           />
         </Field>
       )}
-      <Field label={subjectLabel} disabled={locked}>
-        <Input
-          type="text"
-          maxLength={998}
-          value={draft.subject}
-          onChange={(event) => update({ subject: event.target.value })}
-        />
-      </Field>
-      <Field label={bodyLabel} disabled={locked}>
+      {!reply && (
+        <Field label={subjectLabel} disabled={locked}>
+          <Input
+            type="text"
+            maxLength={998}
+            value={draft.subject}
+            onChange={(event) => update({ subject: event.target.value })}
+          />
+        </Field>
+      )}
+      <Field label={bodyLabel} hideLabel={reply} disabled={locked}>
         <Textarea
-          rows={8}
+          rows={reply ? 4 : 8}
           maxLength={maxBodyLength}
           value={draft.body}
           onChange={(event) => update({ body: event.target.value })}
@@ -205,25 +213,25 @@ function MailComposer({
         </ul>
       )}
       <div aria-live="polite">
-        {error && (
+        {(error || (reply && attempted && toError)) && (
           <p data-slot="mail-composer-error" className="min-w-0 text-xs text-danger [overflow-wrap:anywhere]">
-            {error}
+            {error || toError}
           </p>
         )}
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Button type="submit" variant="primary" loading={sending} disabled={disabled}>
-          {!sending && <Send aria-hidden />}
+      <div className={cn("flex min-w-0 flex-wrap items-center", reply ? "gap-1.5" : "gap-2")}>
+        <Button type="submit" variant="primary" size={reply ? "sm" : "md"} loading={sending} disabled={disabled}>
+          {!sending && !reply && <Send aria-hidden />}
           <span className="truncate">{sendLabel}</span>
         </Button>
         {onAttach && (
-          <IconButton label={attachLabel} disabled={locked} onClick={onAttach}>
+          <IconButton label={attachLabel} size={reply ? "sm" : "md"} disabled={locked} onClick={onAttach}>
             <Paperclip aria-hidden />
           </IconButton>
         )}
         {extraActions}
         {onDiscard && (
-          <Button variant="quiet" className="ms-auto" disabled={sending} onClick={onDiscard}>
+          <Button variant="quiet" size={reply ? "sm" : "md"} className="ms-auto" disabled={sending} onClick={onDiscard}>
             {discardLabel}
           </Button>
         )}

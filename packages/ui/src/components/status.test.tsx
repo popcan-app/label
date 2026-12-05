@@ -116,6 +116,16 @@ describe("AsyncView", () => {
   })
 })
 
+describe("LoadError", () => {
+  test("follows the banner: body text, a warn ring and a 10px icon tile", () => {
+    const markup = renderToStaticMarkup(<LoadError description="The device did not answer." />)
+    expect(markup).toContain("text-body")
+    expect(markup).toContain("inset-ring-warn/22")
+    expect(markup).toContain("rounded-lg-plus")
+    expect(markup).toContain('role="alert"')
+  })
+})
+
 describe("Hostile text", () => {
   const hostile = "<script>alert(1)</script>‮txt.exe"
 

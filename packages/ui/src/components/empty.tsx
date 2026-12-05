@@ -13,28 +13,29 @@ function Empty({ icon, title, description, action, className, children, ...props
     <div
       data-slot="empty"
       className={cn(
-        "mx-auto grid max-w-sm min-w-0 justify-items-center gap-1.5 px-4 py-8 text-center [overflow-wrap:anywhere]",
+        "mx-auto grid max-w-sm min-w-0 justify-items-center gap-1.5 px-4 py-10 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]",
         className,
       )}
       {...props}
     >
       {icon && (
-        <span
-          aria-hidden
-          className="mb-1 grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground [&_svg]:size-5"
-        >
+        <span data-slot="empty-icon" aria-hidden className="flex [&_svg]:size-5 [&_svg]:shrink-0">
           {icon}
         </span>
       )}
-      <p data-slot="empty-title" className="min-w-0 text-base font-medium">
+      <p data-slot="empty-title" dir="auto" className="min-w-0 font-semibold text-foreground">
         {title}
       </p>
       {description && (
-        <p data-slot="empty-description" className="min-w-0 text-sm text-muted-foreground">
+        <p data-slot="empty-description" dir="auto" className="min-w-0">
           {description}
         </p>
       )}
-      {action && <div className="mt-2 flex max-w-full flex-wrap justify-center gap-2">{action}</div>}
+      {action && (
+        <div data-slot="empty-action" className="flex max-w-full flex-wrap justify-center gap-2">
+          {action}
+        </div>
+      )}
       {children}
     </div>
   )

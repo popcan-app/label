@@ -1,6 +1,7 @@
 export {
   defaultDeviceInspectorText,
   DeviceInspector,
+  deviceModes,
   type DeviceInspectorProps,
   type DeviceInspectorText,
 } from "./device-inspector"

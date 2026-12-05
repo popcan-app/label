@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
 import { Button, IconButton } from "../button"
+import { Tag } from "../tag"
 import { visibleCount } from "./vault"
 
 export type BindingKind = "skill" | "agent" | "mcp" | "device" | "site" | "app"
@@ -82,35 +83,30 @@ function BindingChips({
             const Icon = icons[item.kind]
             const removable = onRemove !== undefined && item.removable !== false
             return (
-              <li
-                key={item.id}
-                data-slot="binding-chip"
-                data-kind={item.kind}
-                className={cn(
-                  "inline-flex max-w-full min-h-6 min-w-0 items-center gap-1 rounded-sm bg-muted ps-2 text-xs text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
-                  removable ? "pe-0" : "pe-2",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn("grid shrink-0 place-items-center text-muted-foreground", disabled && "opacity-45")}
+              <li key={item.id} className="flex max-w-full min-w-0">
+                <Tag
+                  data-slot="binding-chip"
+                  data-kind={item.kind}
+                  className={cn("[&_svg]:size-3.5", removable && "pe-0")}
                 >
-                  {item.icon ?? <Icon />}
-                </span>
-                <span className={cn("min-w-0 truncate", disabled && "opacity-45")} dir="auto" title={item.label}>
-                  {item.label}
-                </span>
-                {removable && (
-                  <IconButton
-                    data-slot="binding-chip-remove"
-                    size="sm"
-                    label={removeLabel(item.label)}
-                    disabled={disabled}
-                    onClick={() => onRemove(item.id)}
-                  >
-                    <X aria-hidden />
-                  </IconButton>
-                )}
+                  <span aria-hidden className={cn("grid shrink-0 place-items-center", disabled && "opacity-45")}>
+                    {item.icon ?? <Icon />}
+                  </span>
+                  <span className={cn("min-w-0 truncate", disabled && "opacity-45")} dir="auto" title={item.label}>
+                    {item.label}
+                  </span>
+                  {removable && (
+                    <IconButton
+                      data-slot="binding-chip-remove"
+                      size="sm"
+                      label={removeLabel(item.label)}
+                      disabled={disabled}
+                      onClick={() => onRemove(item.id)}
+                    >
+                      <X aria-hidden />
+                    </IconButton>
+                  )}
+                </Tag>
               </li>
             )
           })}

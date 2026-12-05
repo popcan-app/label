@@ -1,4 +1,6 @@
 import { Bot, Code, ListChecks, Plug, UserRound, type LucideIcon } from "lucide-react"
+import type { ComponentProps } from "react"
+import { cn } from "../../lib/utils"
 import { Tag, type TagProps } from "../tag"
 import { actorLabels, type ActorKind } from "./vault"
 
@@ -45,4 +47,26 @@ function ActorTag({ actor, label, detail, className, ...props }: ActorTagProps) 
   )
 }
 
-export { ActorTag }
+export interface ActorIconProps extends Omit<ComponentProps<"span">, "children"> {
+  actor: ActorKind
+  label?: string
+}
+
+function ActorIcon({ actor, label, className, ...props }: ActorIconProps) {
+  const Icon = icons[actor]
+  const name = label ?? actorLabels[actor]
+  return (
+    <span
+      data-slot="actor-icon"
+      data-actor={actor}
+      title={name}
+      className={cn("inline-grid shrink-0 place-items-center text-muted-foreground [&_svg]:size-3.5", className)}
+      {...props}
+    >
+      <Icon aria-hidden />
+      <span className="sr-only">{name}</span>
+    </span>
+  )
+}
+
+export { ActorIcon, ActorTag }

@@ -50,8 +50,8 @@ const thumbTones: Record<PlaceholderTone, string> = {
 }
 
 const sizes = {
-  sm: "size-7 rounded-md [&_svg]:size-4",
-  lg: "size-12 rounded-xl [&_svg]:size-6",
+  sm: "size-7.5 rounded-lg [&_svg]:size-3.5",
+  lg: "size-11 rounded-xl [&_svg]:size-4",
 } as const
 
 export type FileIconSize = keyof typeof sizes
@@ -70,7 +70,7 @@ function FileIcon({ name, kind, size = "sm", className, ...props }: FileIconProp
       data-slot="file-icon"
       data-kind={kind}
       aria-hidden
-      className={cn("relative grid shrink-0 place-items-center", sizes[size], kindTones[kind], className)}
+      className={cn("squircle relative grid shrink-0 place-items-center", sizes[size], kindTones[kind], className)}
       {...props}
     >
       <Icon className={cn(badge && "-translate-y-1")} />
@@ -99,8 +99,8 @@ function FileThumb({ name, src, shape = "square", className, ...props }: FileThu
       data-tone={showImage ? undefined : tone}
       aria-hidden
       className={cn(
-        "relative block w-full shrink-0 overflow-hidden rounded-lg",
-        shape === "wide" ? "aspect-4/3" : "aspect-square",
+        "squircle relative block w-full shrink-0 overflow-hidden",
+        shape === "wide" ? "aspect-4/3 rounded-lg-plus" : "aspect-square rounded-md-plus",
         !showImage && thumbTones[tone],
         className,
       )}

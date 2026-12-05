@@ -38,23 +38,28 @@ function TaskDetail({
       data-slot="task-detail"
       data-kind={kind}
       aria-labelledby={titleId}
-      className={cn("grid min-w-0 content-start gap-4", className)}
+      className={cn("grid min-w-0 content-start gap-2", className)}
       {...props}
     >
-      <header data-slot="task-detail-header" className="flex min-w-0 flex-wrap items-start gap-3">
+      <header data-slot="task-detail-header" className="flex min-w-0 flex-wrap items-center gap-3">
         <TaskKindIcon kind={kind} size="lg" />
         <div className="grid min-w-0 flex-1 basis-48 gap-1">
-          <h2 id={titleId} className="truncate text-base font-semibold" title={name} dir="auto">
+          <h2
+            id={titleId}
+            className="truncate text-xl leading-tight font-semibold tracking-tight"
+            title={name}
+            dir="auto"
+          >
             {name}
           </h2>
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <TaskKindTag kind={kind} label={kindLabel} />
             {status && <TaskStatusPill status={status} label={statusLabel} size="md" />}
             {tags}
           </div>
         </div>
         {actions && (
-          <div data-slot="task-detail-actions" className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+          <div data-slot="task-detail-actions" className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
             {actions}
           </div>
         )}
@@ -62,14 +67,17 @@ function TaskDetail({
       {facts && facts.length > 0 && (
         <div data-slot="task-detail-facts" className="grid min-w-0 gap-1.5">
           {factsLabel && (
-            <h3 id={factsId} className="min-w-0 text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]">
+            <h3
+              id={factsId}
+              className="mx-1 min-w-0 text-2xs font-semibold text-muted-foreground [overflow-wrap:anywhere]"
+            >
               {factsLabel}
             </h3>
           )}
           <KeyValueGrid
             items={facts}
             aria-labelledby={factsLabel ? factsId : undefined}
-            className="rounded-xl bg-surface p-3 shadow-raise"
+            className="rounded-lg border border-border bg-surface px-2.5 py-2"
           />
         </div>
       )}

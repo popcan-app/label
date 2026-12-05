@@ -1,7 +1,7 @@
 import { X } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import type { ComponentProps, ReactNode } from "react"
-import { scrim } from "../lib/overlay"
+import { dialogActions, dialogTitle, scrim } from "../lib/overlay"
 import { cn } from "../lib/utils"
 import { IconButton } from "./button"
 
@@ -16,11 +16,11 @@ function SheetClose(props: ComponentProps<typeof DialogPrimitive.Close>) {
 }
 
 const sheetBox =
-  "fixed z-50 flex min-w-0 flex-col overflow-hidden bg-popover text-popover-foreground shadow-overlay inset-ring inset-ring-border/70 outline-none animate-dialog-in data-[state=closed]:animate-dialog-out [--pop-scale:1]"
+  "fixed z-50 flex min-w-0 flex-col overflow-hidden bg-popover/96 text-popover-foreground shadow-dialog backdrop-blur-glass backdrop-saturate-150 outline-none [&_[data-variant=secondary]]:bg-hover [&_[data-variant=secondary]]:shadow-none animate-dialog-in data-[state=closed]:animate-dialog-out [--pop-scale:1]"
 
 export const sheetSides = {
   bottom: "inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] [--pop-y:100%]",
-  end: "inset-y-2 end-2 w-[calc(100%-1rem)] max-w-md rounded-2xl [--pop-x:calc(100%+0.5rem)] rtl:[--pop-x:calc(-100%-0.5rem)]",
+  end: "inset-y-2 end-2 w-[calc(100%-1rem)] max-w-md rounded-3xl squircle-strong [--pop-x:calc(100%+0.5rem)] rtl:[--pop-x:calc(-100%-0.5rem)]",
 } as const
 
 export type SheetSide = keyof typeof sheetSides
@@ -58,9 +58,9 @@ function SheetContent({
         {side === "bottom" && (
           <div data-slot="sheet-handle" aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border" />
         )}
-        <div data-slot="sheet-header" className="flex min-w-0 items-start gap-3 px-5 pt-4 pb-2">
-          <div data-slot="sheet-heading" className="grid min-w-0 flex-1 gap-1 [overflow-wrap:anywhere]">
-            <DialogPrimitive.Title data-slot="sheet-title" dir="auto" className="text-base font-semibold">
+        <div data-slot="sheet-header" className="flex min-w-0 items-start gap-3 px-5 pt-5 last:pb-5">
+          <div data-slot="sheet-heading" className="grid min-w-0 flex-1 gap-2 [overflow-wrap:anywhere]">
+            <DialogPrimitive.Title data-slot="sheet-title" dir="auto" className={dialogTitle}>
               {title}
             </DialogPrimitive.Title>
             {description && (
@@ -82,14 +82,17 @@ function SheetContent({
           )}
         </div>
         {children && (
-          <div data-slot="sheet-body" className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-2 text-sm">
+          <div
+            data-slot="sheet-body"
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pt-2 pb-1 text-sm last:pb-5"
+          >
             {children}
           </div>
         )}
         {footer && (
           <div
             data-slot="sheet-footer"
-            className="mt-auto flex flex-wrap items-center justify-end gap-2 px-5 pt-3 pb-4"
+            className={cn(dialogActions, "mt-auto px-5 pt-3.5 pb-5 [[data-slot=sheet-header]+&]:pt-4.5")}
           >
             {footer}
           </div>

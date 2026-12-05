@@ -16,23 +16,27 @@ function Toolbar({ title, subtitle, leading, tabs, actions, className, ...props 
     <header
       data-slot="toolbar"
       className={cn(
-        "flex min-h-12 min-w-0 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-3 py-1.5",
+        "flex min-h-12 min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border ps-3.5 pe-2.5 py-1.5",
         className,
       )}
       {...props}
     >
       {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
-      <div data-slot="toolbar-title" className="grid max-w-full min-w-0 shrink">
-        <h1 className="truncate text-base font-semibold" dir="auto">
+      <div data-slot="toolbar-title" className="me-1.5 grid max-w-full min-w-0 shrink leading-tight">
+        <h1 className="truncate text-sm font-semibold" dir="auto" title={typeof title === "string" ? title : undefined}>
           {title}
         </h1>
         {subtitle && (
-          <p className="truncate text-xs text-muted-foreground" dir="auto">
+          <p
+            className="truncate text-label text-muted-foreground"
+            dir="auto"
+            title={typeof subtitle === "string" ? subtitle : undefined}
+          >
             {subtitle}
           </p>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 items-center">{tabs}</div>
+      <div className="flex min-w-0 flex-1 items-center gap-2">{tabs}</div>
       {actions && (
         <div data-slot="toolbar-actions" className="flex max-w-full min-w-0 flex-wrap items-center gap-1">
           {actions}
@@ -54,7 +58,7 @@ function SearchTrigger({ label = "Search", shortcut, className, ...props }: Sear
       data-slot="search-trigger"
       aria-keyshortcuts={shortcut}
       className={cn(
-        "inline-flex min-h-7 max-w-full min-w-0 items-center gap-2 rounded-md bg-muted px-2.5 text-sm text-muted-foreground not-disabled:hover:bg-selected not-disabled:hover:text-foreground disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
+        "inline-flex min-h-7 w-50 max-w-full min-w-0 items-center gap-1.5 rounded-md bg-surface-2 ps-2 pe-1.5 text-sm text-muted-foreground not-disabled:hover:text-foreground disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0",
         className,
       )}
       {...props}

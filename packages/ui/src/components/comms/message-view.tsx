@@ -33,6 +33,7 @@ export interface MessageViewProps extends Omit<ComponentProps<"article">, "child
   onOpenAttachment?: (id: string) => void
   actions?: ReactNode
   notice?: ReactNode
+  footer?: ReactNode
   state?: MessageViewState
   error?: ReactNode
   onRetry?: () => void
@@ -114,12 +115,12 @@ function LoadingView({ label, className, ...props }: { label: string } & Compone
       data-state="loading"
       role="status"
       aria-label={label}
-      className={cn("grid min-w-0 content-start gap-3 p-4", className)}
+      className={cn("grid min-w-0 content-start gap-3 px-5.5 pt-3.5 pb-7", className)}
       {...props}
     >
       <Skeleton className="h-6 w-3/5" />
       <div className="flex items-center gap-2.5">
-        <Skeleton className="size-10 rounded-full" />
+        <Skeleton className="size-9 rounded-full" />
         <div className="grid flex-1 gap-1.5">
           <Skeleton className="w-1/3" />
           <Skeleton className="h-3 w-1/2" />
@@ -144,6 +145,7 @@ function MessageView({
   onOpenAttachment,
   actions,
   notice,
+  footer,
   state = "ready",
   error,
   onRetry,
@@ -183,15 +185,19 @@ function MessageView({
       data-slot="message-view"
       data-state="ready"
       aria-labelledby={headingId}
-      className={cn("grid min-w-0 content-start gap-4 p-4", className)}
+      className={cn("grid max-w-180 min-w-0 content-start gap-3 px-5.5 pt-3.5 pb-7", className)}
       {...props}
     >
       {actions && (
-        <div data-slot="message-view-actions" className="flex min-w-0 flex-wrap items-center gap-1">
+        <div data-slot="message-view-actions" className="-mx-1.5 flex min-w-0 flex-wrap items-center gap-0.5">
           {actions}
         </div>
       )}
-      <h2 id={headingId} dir="auto" className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">
+      <h2
+        id={headingId}
+        dir="auto"
+        className="min-w-0 text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]"
+      >
         {title}
       </h2>
       <header data-slot="message-view-header" className="grid min-w-0 gap-2">
@@ -202,7 +208,7 @@ function MessageView({
               {fromName || fromAddress}
             </span>
             {fromName && (
-              <span className="min-w-0 truncate font-mono text-xs text-muted-foreground" title={fromAddress}>
+              <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground" title={fromAddress}>
                 {fromAddress}
               </span>
             )}
@@ -223,7 +229,7 @@ function MessageView({
         <div
           data-slot="message-view-body"
           dir="auto"
-          className="min-w-0 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]"
+          className="min-w-0 text-base leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"
         >
           {text.text}
         </div>
@@ -286,6 +292,11 @@ function MessageView({
             })}
           </ul>
         </section>
+      )}
+      {footer && (
+        <div data-slot="message-view-footer" className="min-w-0">
+          {footer}
+        </div>
       )}
     </article>
   )

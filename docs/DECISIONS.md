@@ -171,3 +171,32 @@
   product-neutral (MOD-11). Popcan's web panel composes the same components with real data.
 - **Missing pieces.** Where a screen needs something the kit lacks, the story composes it from primitives and the
   piece is listed in `docs/COMPONENTS.md` as open, so it moves into the kit instead of growing in the pages.
+
+## 2026-12-05: agent messages show bold
+
+- **What.** `ChatThread` renders `**text**` pairs in agent messages as `<strong>`, as the reviewed prototype does.
+  This narrows "agent text is plain text": a bounded scanner (`strongSpans`) splits the text into spans that React
+  renders as text; nothing else (links, code, HTML) is interpreted, and your own messages stay literal.
+
+## 2026-12-05: app icons are solid app colours
+
+- **What.** `AppIcon` fills with one of 17 `--color-app-*` tokens and a white letter (dark on amber and yellow), as
+  in the reviewed screens, instead of a soft theme tint. The colours are an app's identity, not chrome, so they are the
+  same in every look, like `--color-paper`. A test keeps the letter at 3:1 or more on each colour. `tone` still picks a
+  theme tone where a page wants one (an agent sender, a wallet card).
+- **Device screen tokens.** `--color-bezel` (the stage darkened) and `--color-wallpaper-*` (the sample wallpaper of a
+  launcher screen) exist so the stage and the screen launcher match the screens without raw colours.
+- **Eco mode.** `DeviceMode` gains `eco` (sleeps when idle and streams at a lower frame rate), shown first as in the
+  screens; the inspector's idle, screen-off and economy rows appear only when their callbacks are given.
+
+## 2026-12-05: the kit follows the screens prototype
+
+- **What.** Every component family was compared with the reviewed screens prototype (its `app.css`, `pages.css` and
+  markup) and changed to match it: sizes, type, surfaces, radii, states and missing parts.
+- **Tokens.** Steps the prototype uses were added between the existing ones instead of renumbering:
+  `rounded-2xs` (2px), `rounded-sm-plus` (6px), `rounded-md-plus` (8px), `rounded-lg-plus` (10px), `text-label`
+  (11.5px), `text-body` (12.5px), `text-md` (16px), and `animate-live-pulse`. The body is 13px, the focus offset 1px
+  and the glass blur 28px, as in the prototype. New non-t-shirt steps must also be registered in `cn`
+  (`lib/utils.ts`) so tailwind-merge keeps them.
+- **Left on purpose.** Toolbars wrap instead of clipping; toasts stay 5 s with tone icons; free per-item hues in the
+  prototype map to the nearest token tone.

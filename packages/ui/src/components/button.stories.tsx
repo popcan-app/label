@@ -11,7 +11,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary", "brand", "agent", "danger", "ghost", "quiet", "danger-ghost"],
+      options: ["primary", "secondary", "flat", "brand", "agent", "danger", "ghost", "quiet", "danger-ghost"],
     },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     tilt: { control: { type: "range", min: 0, max: 12, step: 0.5 } },
@@ -49,6 +49,25 @@ export const Variants: Story = {
       </Button>
       <Button {...args} variant="danger-ghost">
         Stop
+      </Button>
+    </Row>
+  ),
+}
+
+export const RowActions: Story = {
+  render: (args) => (
+    <Row>
+      <Button {...args} size="sm" variant="flat">
+        Open Stash
+      </Button>
+      <Button {...args} size="sm" variant="ghost">
+        Make default
+      </Button>
+      <Button {...args} size="sm" variant="danger-ghost">
+        Revoke
+      </Button>
+      <Button {...args} size="sm" variant="danger-ghost" disabled title="No data">
+        Clear data
       </Button>
     </Row>
   ),
@@ -92,6 +111,9 @@ export const IconOnly: Story = {
         <Power aria-hidden />
       </IconButton>
       <IconButton label="Take snapshot" onClick={fn()}>
+        <Camera aria-hidden />
+      </IconButton>
+      <IconButton label="Show inspector" aria-pressed onClick={fn()}>
         <Camera aria-hidden />
       </IconButton>
       <IconButton label="Remove device" variant="danger-ghost" onClick={fn()}>

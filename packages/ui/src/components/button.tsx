@@ -8,22 +8,24 @@ import { composeHandlers } from "../motion/compose"
 import { usePress } from "../motion/use-press"
 
 const buttonVariants = cva(
-  "relative inline-flex max-w-full shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] disabled:opacity-45 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative inline-flex max-w-full shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] disabled:opacity-45 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground shadow-raise",
         secondary: "bg-surface text-foreground shadow-raise",
+        flat: "bg-surface text-foreground",
         brand: "bg-brand text-brand-foreground shadow-raise",
         agent: "bg-agent text-agent-foreground shadow-raise",
         danger: "bg-danger text-danger-foreground shadow-raise",
         ghost: "bg-transparent text-foreground not-disabled:hover:bg-hover",
-        quiet: "bg-transparent text-muted-foreground not-disabled:hover:bg-hover not-disabled:hover:text-foreground",
+        quiet:
+          "bg-transparent text-muted-foreground not-disabled:hover:bg-hover not-disabled:hover:text-foreground aria-pressed:text-primary",
         "danger-ghost": "bg-transparent text-danger not-disabled:hover:bg-danger-soft",
       },
       size: {
-        sm: "min-h-6 rounded-sm px-2 text-xs",
-        md: "min-h-7 px-3 text-sm",
+        sm: "min-h-6 rounded-sm-plus px-2 text-xs",
+        md: "min-h-7 px-2.75 text-sm",
         lg: "min-h-9 rounded-lg px-4 text-base",
       },
     },
@@ -31,7 +33,7 @@ const buttonVariants = cva(
   },
 )
 
-const flatVariants = new Set(["ghost", "quiet", "danger-ghost"])
+const flatVariants = new Set(["flat", "ghost", "quiet", "danger-ghost"])
 
 const MotionSlot = motion.create(Slot.Root)
 
@@ -113,7 +115,7 @@ export interface IconButtonProps extends Omit<ButtonProps, "asChild" | "size"> {
   size?: "sm" | "md" | "lg"
 }
 
-const iconSizes = { sm: "size-6 rounded-sm", md: "size-7", lg: "size-9 rounded-lg" } as const
+const iconSizes = { sm: "size-6 rounded-sm-plus", md: "h-7 w-7.5", lg: "size-9 rounded-lg" } as const
 
 function IconButton({ label, size = "md", variant = "quiet", className, title, children, ...props }: IconButtonProps) {
   return (
@@ -122,7 +124,7 @@ function IconButton({ label, size = "md", variant = "quiet", className, title, c
       title={title ?? label}
       variant={variant}
       tilt={5}
-      className={cn("px-0", iconSizes[size], className)}
+      className={cn("px-0 [&_svg]:size-4", iconSizes[size], className)}
       {...props}
     >
       {children}

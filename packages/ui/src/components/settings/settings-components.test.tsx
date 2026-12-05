@@ -11,11 +11,20 @@ import { PasswordForm } from "./password-form"
 import { PushSettings } from "./push-settings"
 import { ServerFacts } from "./server-facts"
 import type { CapabilityDef } from "./settings"
-import { SettingsGroup, SettingsLayout, SettingsRow } from "./settings-layout"
+import {
+  SettingsAction,
+  SettingsGroup,
+  SettingsIcon,
+  SettingsLayout,
+  SettingsNote,
+  SettingsRow,
+} from "./settings-layout"
 import { TokenList } from "./token-list"
 import { UsageMeter } from "./usage-meter"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
+const glyph = <svg />
+const phoneGlyph = <svg data-testid="phone" />
 const noop = () => {}
 const hostile = "<img src=x onerror=alert(1)><script>alert(2)</script>"
 const now = Date.UTC(2026, 11, 4, 12)
@@ -71,6 +80,41 @@ describe("SettingsLayout", () => {
     expect(markup).toContain('data-slot="settings-layout-empty"')
     expect(markup).toContain("No settings match")
     expect(markup).not.toContain("source-list")
+  })
+})
+
+describe("Settings parts", () => {
+  test("nav icons sit in tinted squares and links render after the sections", () => {
+    const markup = html(
+      <SettingsLayout
+        sections={[{ id: "danger", label: "Export and reset", icon: glyph, iconTone: "danger" }]}
+        value="danger"
+        onValueChange={noop}
+        links={[{ id: "agent", label: "Agent and models", icon: glyph }]}
+        onLinkClick={noop}
+      />,
+    )
+    expect(markup).toContain('data-slot="settings-icon" data-tone="danger"')
+    expect(markup).toContain('<nav data-slot="source-list" aria-label="Elsewhere"')
+    expect(markup.indexOf("Export and reset")).toBeLessThan(markup.indexOf("Agent and models"))
+    expect(markup.match(/aria-current="page"/g)?.length).toBe(1)
+  })
+
+  test("a row with an icon is an item that truncates its label", () => {
+    const item = html(<SettingsRow icon={glyph} iconTone="agent" label="Audit log" description="41,208 entries" />)
+    expect(item).toContain('data-item="true"')
+    expect(item).toContain('data-tone="agent"')
+    expect(item).toContain('title="Audit log"')
+    expect(item).toContain("truncate")
+    const row = html(<SettingsRow label="Name" />)
+    expect(row).not.toContain("data-item")
+    expect(row).not.toContain("settings-icon")
+  })
+
+  test("action rows, notes and icons render their parts", () => {
+    expect(html(<SettingsAction hint="Run one command">x</SettingsAction>)).toContain("Run one command")
+    expect(html(<SettingsNote icon={glyph}>Kept local</SettingsNote>)).toContain('data-slot="settings-note"')
+    expect(html(<SettingsIcon size="lg" tone="ok" />)).toContain("size-11")
   })
 })
 
@@ -164,6 +208,8 @@ describe("DeviceScopePicker", () => {
   })
 })
 
+const newTokenButton = <button type="button">New token</button>
+
 describe("TokenList", () => {
   const tokens = [
     {
@@ -200,6 +246,22 @@ describe("TokenList", () => {
     expect(markup).toMatch(
       /data-slot="inline-confirm-trigger"[^>]*disabled=""|disabled=""[^>]*data-slot="inline-confirm-trigger"/,
     )
+  })
+
+  test("MCP clients get the primary icon, plain tokens the agent icon, kind stays readable", () => {
+    const markup = html(
+      <TokenList
+        tokens={[
+          { id: "a", name: "Desktop client", kind: "MCP client", capabilities: [] },
+          { id: "b", name: "script", hint: "pk_…7f3a", capabilities: [] },
+        ]}
+        capabilities={catalog}
+        now={now}
+      />,
+    )
+    expect(markup.indexOf('data-tone="primary"')).toBeLessThan(markup.indexOf('data-tone="agent"'))
+    expect(markup).toContain('<span class="sr-only"> · MCP client</span>')
+    expect(markup).toContain(">pk_…7f3a</code>")
   })
 
   test("caps pills per token", () => {
@@ -243,6 +305,68 @@ describe("TokenList", () => {
     const empty = html(<TokenList tokens={[]} capabilities={catalog} now={now} />)
     expect(empty).toContain('data-slot="empty"')
     expect(empty).not.toContain("token-list-pager")
+  })
+
+  test("table layout shows client, can, devices, last used and revoke columns", () => {
+    const markup = html(<TokenList tokens={tokens} capabilities={catalog} now={now} onRevoke={noop} layout="table" />)
+    expect(markup).toContain('data-layout="table"')
+    expect(markup.match(/<th scope="col"/g)?.length).toBe(5)
+    for (const heading of [">Client<", ">Can<", ">Devices<", ">Last used<", ">Actions<"])
+      expect(markup).toContain(heading)
+    expect(markup.match(/<tr data-slot="token-list-item"/g)?.length).toBe(2)
+    expect(markup).toContain(">See screens, Act, unknown.cap<")
+    expect(markup.match(/data-risky="true"/g)?.length).toBe(1)
+    expect(markup).toContain("· risky</span>")
+    expect(markup).toContain(">All devices<")
+    expect(markup).toContain(">5 min ago<")
+    expect(markup).toContain(">Never used<")
+    expect(markup).toContain(">Expired<")
+    expect(markup.match(/data-slot="inline-confirm-trigger"/g)?.length).toBe(2)
+  })
+
+  test("table layout without revoke drops the action column and fills empty cells", () => {
+    const markup = html(
+      <TokenList
+        tokens={[{ id: "x", name: "bare", capabilities: [] }]}
+        capabilities={catalog}
+        now={now}
+        layout="table"
+      />,
+    )
+    expect(markup.match(/<th scope="col"/g)?.length).toBe(4)
+    expect(markup).toContain(">Nothing<")
+    expect(markup).toContain(">All<")
+    expect(markup).not.toContain("inline-confirm-trigger")
+  })
+
+  test("a header names the list and carries the action outside the card", () => {
+    const markup = html(
+      <TokenList
+        tokens={tokens}
+        capabilities={catalog}
+        now={now}
+        title="MCP clients"
+        action={newTokenButton}
+        layout="table"
+      />,
+    )
+    const id = /aria-labelledby="([^"]+)"/.exec(markup)?.[1]
+    expect(id).toBeTruthy()
+    expect(markup).toContain(`<h3 id="${id}"`)
+    expect(markup).not.toMatch(/data-slot="token-list"[^>]*aria-label=/)
+    expect(markup.indexOf("New token")).toBeLessThan(markup.indexOf('data-slot="token-list-card"'))
+  })
+
+  test("table cells escape hostile names and scopes", () => {
+    const markup = html(
+      <TokenList
+        tokens={[{ id: "h", name: hostile, scope: hostile, capabilities: [hostile] }]}
+        capabilities={[...catalog, { id: hostile, label: hostile, group: "x" }]}
+        now={now}
+        layout="table"
+      />,
+    )
+    expectEscaped(markup)
   })
 })
 
@@ -441,6 +565,12 @@ describe("PasskeyList", () => {
     expect(markup).toContain("never used")
     expect(markup).toContain(">This device<")
     expect(markup).toContain("Add a passkey")
+    expect(markup.match(/data-slot="settings-icon" data-tone="warn"/g)?.length).toBe(2)
+  })
+
+  test("a passkey can carry its own icon", () => {
+    const markup = html(<PasskeyList passkeys={[{ ...passkeys[1]!, icon: phoneGlyph }]} now={now} />)
+    expect(markup).toContain('data-testid="phone"')
   })
 
   test("the only passkey cannot be removed and says why", () => {
@@ -494,6 +624,9 @@ describe("Hostile text", () => {
           onRevoke={noop}
         />
         <PasskeyList passkeys={[{ id: "x", name: hostile, createdAt: now }]} now={now} />
+        <SettingsRow icon={glyph} label={hostile} description={hostile} />
+        <SettingsAction hint={hostile} />
+        <SettingsNote>{hostile}</SettingsNote>
         <UsageMeter label={hostile} spent={1} budget={2} note={hostile} />
         <NewToken
           capabilities={evil}

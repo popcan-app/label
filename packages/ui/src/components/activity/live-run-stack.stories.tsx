@@ -1,6 +1,8 @@
-import { LookGrid, many } from "@popcan/storybook-kit"
+import { LookGrid } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
+import { AppIcon } from "../launcher/app-icon"
+import type { AppColor } from "../launcher/tint"
 import { LiveRunCard, type LiveRunStep } from "./live-run-card"
 import { LiveRunStack } from "./live-run-stack"
 
@@ -9,24 +11,41 @@ const steps: LiveRunStep[] = [
   { id: "2", label: "Reading 3 active parcels", detail: "read list=parcels" },
 ]
 
-const runs = [
-  { skill: "Greenleaf: activate promos", agent: "Claude via MCP", device: "Pixel-ish 6.1″" },
-  { skill: "Parcelo: track parcels", agent: "Built-in agent", device: "Daily" },
-  { skill: "Bankly: monthly statement", agent: "Built-in agent", device: "Tablet 11″" },
-  { skill: "RailGo: check tomorrow's train", agent: "Claude via MCP", device: "Daily" },
+const runs: { skill: string; agent: string; device: string; app: string; color: AppColor }[] = [
+  {
+    skill: "Greenleaf: activate promos",
+    agent: "Claude via MCP",
+    device: "Pixel-ish 6.1″",
+    app: "Greenleaf Market",
+    color: "green",
+  },
+  { skill: "Parcelo: track parcels", agent: "Built-in agent", device: "Daily", app: "Parcelo", color: "amber" },
+  { skill: "Bankly: monthly statement", agent: "Built-in agent", device: "Tablet 11″", app: "Bankly", color: "teal" },
+  {
+    skill: "RailGo: check tomorrow's train",
+    agent: "Claude via MCP",
+    device: "Daily",
+    app: "RailGo",
+    color: "emerald",
+  },
 ]
 
-const cards = runs.map((run) => (
-  <LiveRunCard key={run.skill} {...run} steps={steps} totalSteps={5} onWatch={fn()} onStop={fn()} />
+const icons = runs.map((run) => <AppIcon key={run.app} name={run.app} color={run.color} size="sm" />)
+
+const cards = runs.map((run, index) => (
+  <LiveRunCard
+    key={run.skill}
+    skill={run.skill}
+    agent={run.agent}
+    device={run.device}
+    app={{ name: run.app, icon: icons[index] }}
+    steps={steps}
+    totalSteps={5}
+    onWatch={fn()}
+  />
 ))
 
-const preview = (
-  <span className="flex -space-x-1.5 rtl:space-x-reverse">
-    {many(3, (index) => (
-      <span key={index} className="size-4 rounded-xs bg-agent shadow-indicator" />
-    ))}
-  </span>
-)
+const preview = <>{icons.slice(1)}</>
 
 const meta = {
   title: "Components/Activity/LiveRunStack",
@@ -38,13 +57,17 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Collapsed: Story = {}
+export const Collapsed: Story = { args: { preview } }
 
-export const WithPreview: Story = { args: { preview } }
+export const NoPreview: Story = {}
 
 export const Expanded: Story = { args: { defaultExpanded: true } }
 
 export const CappedWhenExpanded: Story = { args: { defaultExpanded: true, maxItems: 2 } }
+
+export const Two: Story = { args: { children: cards.slice(0, 2) } }
+
+export const StackFromTwo: Story = { args: { children: cards.slice(0, 2), minStacked: 2 } }
 
 export const Single: Story = { args: { children: cards[0] } }
 
@@ -53,7 +76,7 @@ export const Zero: Story = { args: { children: [] } }
 export const RightToLeft: Story = {
   render: (args) => (
     <div dir="rtl">
-      <LiveRunStack {...args} moreLabel={(count) => `${count} أخرى`} />
+      <LiveRunStack {...args} preview={preview} moreLabel={(count) => `${count} أخرى`} />
     </div>
   ),
 }

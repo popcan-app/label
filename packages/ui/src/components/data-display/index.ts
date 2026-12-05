@@ -4,6 +4,7 @@ export { CopyField, type CopyFieldProps } from "./copy-field"
 export {
   DataTable,
   type DataTableColumn,
+  type DataTableDensity,
   type DataTableLayout,
   type DataTablePaging,
   type DataTableProps,

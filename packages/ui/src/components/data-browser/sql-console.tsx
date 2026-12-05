@@ -80,7 +80,7 @@ function SqlConsole({
 
   return (
     <div data-slot="sql-console" className={cn("grid min-w-0 content-start gap-3", className)} {...props}>
-      <div className="min-w-0 overflow-hidden rounded-xl bg-surface shadow-raise">
+      <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
         <Textarea
           aria-label={label}
           value={current}
@@ -92,9 +92,9 @@ function SqlConsole({
           dir="ltr"
           onChange={(event) => setCurrent(event.target.value)}
           onKeyDown={onKeyDown}
-          className="min-h-28 rounded-none font-mono text-xs inset-ring-0 focus-visible:ring-0 focus-visible:inset-ring-2"
+          className="min-h-30 rounded-none bg-muted px-3 py-2.5 font-mono text-xs leading-[1.55] inset-ring-0 focus-visible:ring-0 focus-visible:inset-ring-2"
         />
-        <div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border p-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 p-2">
           <Button variant="primary" size="sm" loading={running} disabled={!canRun} onClick={run}>
             {!running && <Play aria-hidden />}
             {runLabel}

@@ -123,6 +123,37 @@ describe("DataTable", () => {
     expect(markup).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Next page"/)
   })
 
+  test("compact density puts dividers between rows only", () => {
+    const markup = html(<DataTable label="Files" columns={columns} rows={rows} getRowId={getId} density="compact" />)
+    expect(markup).toContain('data-density="compact"')
+    expect(markup).toContain("text-body")
+    const cells = [...markup.matchAll(/<td class="([^"]*)"/g)].map((match) => match[1] ?? "")
+    expect(cells.slice(0, 3).every((cls) => !/\bborder-[tb]\b/.test(cls))).toBe(true)
+    expect(cells.slice(3).every((cls) => /\bborder-t\b/.test(cls) && !/\bborder-b\b/.test(cls))).toBe(true)
+  })
+
+  test("regular density uses the 30px header and 32px rows", () => {
+    const markup = html(<DataTable label="Files" columns={columns} rows={rows} getRowId={getId} />)
+    expect(markup).toContain('data-density="regular"')
+    const header = markup.match(/<th scope="col"[^>]*class="([^"]*)"/)?.[1]?.split(" ") ?? []
+    expect(header).toEqual(expect.arrayContaining(["h-7.5", "text-label", "font-semibold", "border-b"]))
+    const cell = markup.match(/<td[^>]*class="([^"]*)"/)?.[1]?.split(" ") ?? []
+    expect(cell).toEqual(expect.arrayContaining(["h-8", "border-b"]))
+  })
+
+  test("a hidden header stays readable to screen readers and never sorts", () => {
+    const actions: DataTableColumn<Row>[] = [
+      ...columns,
+      { id: "actions", header: "Actions", headerHidden: true, sortable: true, cell: () => "…" },
+    ]
+    const markup = html(
+      <DataTable label="Files" columns={actions} rows={rows} getRowId={getId} layout="cards" onSortChange={noop} />,
+    )
+    expect(markup).toContain('<span class="sr-only">Actions</span>')
+    expect(markup.match(/data-slot="data-table-sort"/g)?.length).toBe(2)
+    expect(markup).not.toContain('data-label="Actions"')
+  })
+
   test("empty and loading states", () => {
     const empty = html(<DataTable label="Files" columns={columns} rows={[]} getRowId={getId} />)
     expect(empty).toContain('data-slot="data-table-empty"')

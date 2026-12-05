@@ -101,7 +101,7 @@ function SupportAmounts({
             const amount = presets.find((preset) => presetValue(preset) === next)
             if (amount !== undefined) setSelection({ kind: "preset", amount })
           }}
-          className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(6rem,100%),1fr))] gap-1.5"
+          className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(4.5rem,100%),1fr))] gap-1.5"
         >
           {presets.map((amount) => (
             <RadioGroupPrimitive.Item
@@ -109,13 +109,16 @@ function SupportAmounts({
               value={presetValue(amount)}
               data-slot="support-amounts-option"
               className={cn(
-                "grid min-h-14 min-w-0 content-center justify-items-center gap-0.5 rounded-lg bg-surface px-2 py-2.5 inset-ring inset-ring-border",
-                "not-disabled:hover:bg-hover disabled:opacity-45",
-                "data-[state=checked]:bg-primary-soft data-[state=checked]:inset-ring-2 data-[state=checked]:inset-ring-primary",
+                "squircle grid min-h-14 min-w-0 content-center justify-items-center gap-px rounded-lg bg-surface px-1 py-2.5 shadow-raise",
+                "not-disabled:hover:bg-[color-mix(in_oklab,var(--color-brand)_4%,var(--color-surface))] disabled:opacity-45",
+                "data-[state=checked]:bg-[color-mix(in_oklab,var(--color-brand)_8%,var(--color-surface))] data-[state=checked]:ring-2 data-[state=checked]:ring-brand",
                 "focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
               )}
             >
-              <span title={format(amount)} className="max-w-full truncate text-base font-semibold tabular-nums">
+              <span
+                title={format(amount)}
+                className="max-w-full truncate text-lg leading-tight font-semibold tabular-nums"
+              >
                 {format(amount)}
               </span>
               {periodText && (
@@ -138,7 +141,7 @@ function SupportAmounts({
           onChange={(event) =>
             setSelection({ kind: "custom", text: event.currentTarget.value.slice(0, amountInputMaxLength) })
           }
-          className={cn(selection.kind === "custom" && customText !== "" && !error && "inset-ring-primary")}
+          className={cn(selection.kind === "custom" && customText !== "" && !error && "inset-ring-brand")}
         />
       </Field>
     </div>

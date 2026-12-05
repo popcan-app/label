@@ -1,4 +1,11 @@
-export { BackupLegend, BackupStrip, type BackupLegendProps, type BackupStripProps } from "./backup-strip"
+export { BackupDeviceRow, type BackupDeviceRowProps } from "./backup-device-row"
+export {
+  BackupLegend,
+  BackupStrip,
+  type BackupLegendKey,
+  type BackupLegendProps,
+  type BackupStripProps,
+} from "./backup-strip"
 export {
   BackupTable,
   type BackupEntry,

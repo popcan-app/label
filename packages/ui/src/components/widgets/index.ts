@@ -4,6 +4,8 @@ export * from "./wallet-face"
 export * from "./widget-card"
 export * from "./widget-chart"
 export * from "./widget-code"
+export * from "./widget-summary"
+export * from "./widget-tiles"
 export type { WidgetAccent, WidgetTone } from "./accent"
 export {
   actionOutput,

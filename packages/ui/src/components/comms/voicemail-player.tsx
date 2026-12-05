@@ -71,7 +71,7 @@ function VoicemailPlayer({
       aria-label={label}
       aria-describedby={text ? transcriptId : undefined}
       className={cn(
-        "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 rounded-xl bg-muted px-3 py-2.5",
+        "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 rounded-xl bg-foreground/4 px-3 py-2.5",
         className,
       )}
       {...props}
@@ -82,7 +82,7 @@ function VoicemailPlayer({
         loading={loading}
         disabled={disabled}
         onClick={() => onPlayingChange?.(!playing)}
-        className="rounded-full"
+        className="squircle size-8 rounded-full"
       >
         {!loading && (playing ? <Pause aria-hidden /> : <Play aria-hidden className="ms-px" />)}
       </IconButton>
@@ -94,9 +94,9 @@ function VoicemailPlayer({
         className="h-7 w-full min-w-0 rtl:-scale-x-100"
       >
         <path d={waveformPath(heights.slice(0, playedBars), 0)} className="fill-primary" />
-        <path d={waveformPath(heights.slice(playedBars), playedBars)} className="fill-primary/35" />
+        <path d={waveformPath(heights.slice(playedBars), playedBars)} className="fill-primary/45" />
       </svg>
-      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+      <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
         <span aria-hidden>{started ? `${position} / ${duration}` : duration}</span>
         <span className="sr-only">{positionText(position, duration)}</span>
       </span>
@@ -105,7 +105,7 @@ function VoicemailPlayer({
           id={transcriptId}
           data-slot="voicemail-transcript"
           dir="auto"
-          className="col-span-full min-w-0 text-xs whitespace-pre-wrap [overflow-wrap:anywhere]"
+          className="col-span-full min-w-0 text-xs leading-normal whitespace-pre-wrap [overflow-wrap:anywhere]"
         >
           <span className="text-muted-foreground">{`${transcriptLabel} · `}</span>
           {text}

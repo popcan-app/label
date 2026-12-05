@@ -21,7 +21,7 @@ function SegmentedControl({ className, ...props }: SegmentedControlProps) {
         {...props}
         {...field}
         className={cn(
-          "inline-flex max-w-full min-w-0 items-stretch gap-0.5 rounded-md bg-muted p-0.5 aria-invalid:inset-ring aria-invalid:inset-ring-danger",
+          "inline-flex max-w-full min-w-0 shrink-0 items-stretch rounded-md-plus bg-hover p-0.5 aria-invalid:inset-ring aria-invalid:inset-ring-danger",
           className,
         )}
       />
@@ -38,7 +38,7 @@ function SegmentedControlItem({ className, children, ...props }: SegmentedContro
       data-slot="segmented-control-item"
       {...props}
       className={cn(
-        "relative isolate inline-flex min-h-6 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground",
+        "relative isolate inline-flex min-h-6 min-w-0 items-center justify-center gap-1.5 rounded-sm-plus px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground",
         "data-[state=checked]:text-foreground not-disabled:hover:text-foreground disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
@@ -48,7 +48,7 @@ function SegmentedControlItem({ className, children, ...props }: SegmentedContro
           layoutId={`${groupId}-indicator`}
           transition={spring.indicator}
           aria-hidden
-          className="absolute inset-0 -z-10 rounded-sm bg-surface shadow-indicator"
+          className="absolute inset-0 -z-10 rounded-sm-plus bg-surface shadow-indicator"
         />
       </RadioGroupPrimitive.Indicator>
       {typeof children === "string" ? <span className="truncate">{children}</span> : children}

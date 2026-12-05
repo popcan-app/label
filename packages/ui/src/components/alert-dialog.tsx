@@ -1,6 +1,6 @@
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
-import { dialogBox, dialogSizes, scrim } from "../lib/overlay"
+import { dialogActions, dialogBox, dialogPanel, dialogSizes, dialogTitle, scrim } from "../lib/overlay"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
 
@@ -34,17 +34,17 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" className={scrim} />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog"
-        className={cn(dialogBox, dialogSizes.sm, "gap-2 px-5 pt-5 pb-4", className)}
+        className={cn(dialogBox, dialogSizes.md, dialogPanel, "gap-2 p-5", className)}
         {...props}
       >
-        <AlertDialogPrimitive.Title className="text-base font-semibold [overflow-wrap:anywhere]">
+        <AlertDialogPrimitive.Title dir="auto" className={dialogTitle}>
           {title}
         </AlertDialogPrimitive.Title>
-        <AlertDialogPrimitive.Description className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <AlertDialogPrimitive.Description dir="auto" className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
           {description}
         </AlertDialogPrimitive.Description>
         {children}
-        <div data-slot="alert-dialog-footer" className="mt-3 flex flex-wrap items-center justify-end gap-2">
+        <div data-slot="alert-dialog-footer" className={cn(dialogActions, "mt-2.5")}>
           <AlertDialogPrimitive.Cancel asChild>
             <Button disabled={confirming}>{cancelLabel}</Button>
           </AlertDialogPrimitive.Cancel>

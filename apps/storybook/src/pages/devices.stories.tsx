@@ -2,15 +2,14 @@ import {
   Button,
   DeviceInspector,
   DeviceStage,
-  DeviceStatePill,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IconButton,
+  InspectorBox,
   InspectorGroup,
-  KeyValueList,
   KeyValueRow,
   LauncherGrid,
   Meter,
@@ -19,7 +18,9 @@ import {
   StageBadge,
   StageControls,
   StageOverlay,
+  StatusDot,
   SwitchRow,
+  type AppColor,
   type DeviceControl,
   type DeviceKind,
   type DeviceMode,
@@ -27,7 +28,7 @@ import {
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Camera, Ellipsis, Keyboard, Power, RotateCw } from "lucide-react"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 
@@ -45,6 +46,17 @@ interface Device {
   apps: readonly string[]
 }
 
+const catalog: Record<string, { name: string; color: AppColor }> = {
+  G: { name: "Greenleaf Market", color: "green" },
+  P: { name: "Parcelo", color: "amber" },
+  C: { name: "Chatterly", color: "blue" },
+  N: { name: "Notewise", color: "yellow" },
+  T: { name: "Test Shop", color: "violet" },
+  B: { name: "Bankly", color: "teal" },
+  K: { name: "Calendar", color: "orange" },
+  F: { name: "FitTrail", color: "pink" },
+}
+
 const devices: readonly Device[] = [
   {
     id: "pixel",
@@ -54,7 +66,7 @@ const devices: readonly Device[] = [
     server: "lab.example.net",
     agent: "Claude via MCP",
     storage: { used: 18.4, total: 32 },
-    apps: ["Greenleaf Market", "Parcelo", "Chatterly", "Notewise", "Bankly", "Calendar", "FitTrail"],
+    apps: ["G", "P", "C", "N", "B", "K", "F"],
   },
   {
     id: "tablet",
@@ -64,7 +76,7 @@ const devices: readonly Device[] = [
     server: "lab.example.net",
     agent: "Built-in agent",
     storage: { used: 9.1, total: 64 },
-    apps: ["Notewise", "Calendar"],
+    apps: ["N", "T", "K"],
   },
   {
     id: "daily",
@@ -74,7 +86,7 @@ const devices: readonly Device[] = [
     server: "home-box.test",
     agent: "Built-in agent",
     storage: { used: 18.4, total: 32 },
-    apps: ["Chatterly", "Greenleaf Market", "Notewise", "Parcelo", "Bankly", "Calendar"],
+    apps: ["C", "G", "N", "P", "B", "K"],
   },
 ]
 
@@ -85,19 +97,29 @@ function deviceOf(id: string): Device {
 }
 
 function launcherOf(device: Device): LauncherSection[] {
-  return [{ id: "home", apps: device.apps.map((name) => ({ id: name, name })) }]
+  return [
+    {
+      id: "home",
+      apps: device.apps.map((key) => {
+        const app = catalog[key] ?? { name: key, color: "slate" as const }
+        return { id: key, name: app.name, color: app.color }
+      }),
+    },
+  ]
 }
 
 function Screen({ device }: { device: Device }) {
   return (
-    <div className="flex size-full min-h-0 min-w-0 flex-col">
-      <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 px-4 pt-2 text-2xs tabular-nums">
+    <div className="flex size-full min-h-0 min-w-0 flex-col bg-linear-160 from-wallpaper-from via-wallpaper-via via-60% to-wallpaper-to text-stage-foreground">
+      <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 px-4.5 pt-2.5 pb-1 text-2xs tabular-nums opacity-85">
         <span>14:20</span>
         <span>5G · 82%</span>
       </div>
-      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4.5">
         <LauncherGrid
           label={`Apps on ${device.name}`}
+          variant="screen"
+          columns={device.kind === "tablet" ? 6 : 4}
           sections={launcherOf(device)}
           onOpen={fn()}
           onStop={fn()}
@@ -108,73 +130,87 @@ function Screen({ device }: { device: Device }) {
   )
 }
 
+const statusValue: Record<DeviceStatus, ReactNode> = {
+  online: (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <StatusDot status="ok" label={null} />
+      Online
+    </span>
+  ),
+  asleep: (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <StatusDot status="off" label={null} />
+      Asleep
+    </span>
+  ),
+}
+
 function DeviceDetails({ device, status }: { device: Device; status: DeviceStatus }) {
-  const [mode, setMode] = useState<DeviceMode>("on-demand")
-  const [idle, setIdle] = useState(900)
-  const [screenOff, setScreenOff] = useState(false)
-  const [economy, setEconomy] = useState(true)
+  const [mode, setMode] = useState<DeviceMode>("eco")
   const [control, setControl] = useState<DeviceControl>("agent")
   const [inputs, setInputs] = useState({ notifications: true, camera: false, location: false })
-  const statePill = useMemo(() => <DeviceStatePill state={status} />, [status])
+  const details = useMemo(
+    () => (
+      <>
+        <KeyValueRow label="Status" value={statusValue[status]} />
+        <KeyValueRow label="Image" value="Device image 16.2" />
+        <KeyValueRow label="Server" value={device.server} mono />
+      </>
+    ),
+    [status, device.server],
+  )
   const percent = Math.round((device.storage.used / device.storage.total) * 100)
   return (
-    <div className="grid min-w-0">
-      <InspectorGroup title="Status">
-        <KeyValueList>
-          <KeyValueRow label="State" value={statePill} />
-          <KeyValueRow label="Image" value="Device image 16.2" />
-          <KeyValueRow label="Server" value={device.server} mono />
-        </KeyValueList>
-      </InspectorGroup>
-      <DeviceInspector
-        mode={mode}
-        onModeChange={setMode}
-        idleTimeout={idle}
-        onIdleTimeoutChange={setIdle}
-        screenOff={screenOff}
-        onScreenOffChange={setScreenOff}
-        economy={economy}
-        onEconomyChange={setEconomy}
-        control={control}
-        onControlChange={setControl}
-      />
+    <DeviceInspector
+      mode={mode}
+      onModeChange={setMode}
+      details={details}
+      control={control}
+      onControlChange={setControl}
+    >
       <InspectorGroup title="Phone inputs">
-        <SwitchRow
-          label="Forward notifications"
-          checked={inputs.notifications}
-          onCheckedChange={(notifications) => setInputs({ ...inputs, notifications })}
-        />
-        <SwitchRow
-          label="Camera"
-          checked={inputs.camera}
-          onCheckedChange={(camera) => setInputs({ ...inputs, camera })}
-        />
-        <SwitchRow
-          label="Location"
-          checked={inputs.location}
-          onCheckedChange={(location) => setInputs({ ...inputs, location })}
-        />
+        <InspectorBox>
+          <SwitchRow
+            label="Forward notifications"
+            checked={inputs.notifications}
+            onCheckedChange={(notifications) => setInputs({ ...inputs, notifications })}
+          />
+          <SwitchRow
+            label="Camera"
+            checked={inputs.camera}
+            onCheckedChange={(camera) => setInputs({ ...inputs, camera })}
+          />
+          <SwitchRow
+            label="Location"
+            checked={inputs.location}
+            onCheckedChange={(location) => setInputs({ ...inputs, location })}
+          />
+        </InspectorBox>
       </InspectorGroup>
       <InspectorGroup title="Storage">
-        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 text-sm">
-          <span className="min-w-0 tabular-nums">
-            {device.storage.used} of {device.storage.total} GB
-          </span>
-          <span className="min-w-0 text-muted-foreground">8 databases</span>
-        </div>
-        <Meter
-          value={percent}
-          label={`Storage on ${device.name}`}
-          valueText={`${device.storage.used} of ${device.storage.total} GB`}
-          thresholds={{ warn: 0.8, danger: 0.95 }}
-        />
+        <InspectorBox>
+          <div className="grid gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+              <span className="min-w-0 tabular-nums">
+                {device.storage.used} of {device.storage.total} GB
+              </span>
+              <span className="min-w-0 text-muted-foreground">8 databases</span>
+            </div>
+            <Meter
+              value={percent}
+              label={`Storage on ${device.name}`}
+              valueText={`${device.storage.used} of ${device.storage.total} GB`}
+              thresholds={{ warn: 0.8, danger: 0.95 }}
+            />
+          </div>
+        </InspectorBox>
       </InspectorGroup>
-    </div>
+    </DeviceInspector>
   )
 }
 
 const takeOver = (
-  <Button size="sm" variant="ghost" onClick={fn()}>
+  <Button size="sm" variant="flat" onClick={fn()}>
     Take over
   </Button>
 )
@@ -282,7 +318,6 @@ function DevicesPage({ initial }: { initial: DeviceId }) {
         key={device.id}
         label={`${device.name} screen`}
         kind={device.kind}
-        outline={current === "online" ? "agent" : "none"}
         badge={badge}
         overlay={overlay}
         controls={controls}

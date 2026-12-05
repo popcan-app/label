@@ -106,7 +106,10 @@ function DnsRuleList({
       {rules.length === 0 ? (
         <Empty title={labels.emptyTitle} description={labels.emptyDescription} className="py-4" />
       ) : (
-        <ul aria-label={labels.list} className="grid min-w-0 rounded-lg bg-surface inset-ring inset-ring-border">
+        <ul
+          aria-label={labels.list}
+          className="grid min-w-0 overflow-hidden rounded-lg border border-border bg-surface"
+        >
           {shown.map((rule) => {
             const name = sanitizeFlowText(rule.pattern)
             const answer = sanitizeFlowText(rule.address)

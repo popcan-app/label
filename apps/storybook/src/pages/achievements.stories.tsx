@@ -4,6 +4,7 @@ import {
   Meter,
   SegmentedControl,
   SegmentedControlItem,
+  Tag,
   type AchievementTier,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -164,12 +165,12 @@ const achievements: Achievement[] = [
     name: "???",
     description: "Keep using Popcan to find out.",
     icon: <Star />,
-    tier: "gold",
+    tier: "platinum",
     points: 100,
   },
 ]
 
-function Card({ achievement: a, highlight }: { achievement: Achievement; highlight?: string }) {
+function Card({ achievement: a }: { achievement: Achievement }) {
   const unlocked = a.when !== undefined
   return (
     <AchievementCard
@@ -181,7 +182,6 @@ function Card({ achievement: a, highlight }: { achievement: Achievement; highlig
       points={a.points}
       unlockedText={a.when}
       progress={a.have !== undefined && a.goal ? { value: a.have, max: a.goal } : undefined}
-      highlight={highlight}
     />
   )
 }
@@ -208,10 +208,10 @@ function AchievementsPage({ initialCategory = "All" }: { initialCategory?: Categ
   const fresh = achievements.filter((a) => a.fresh)
   return (
     <PageShell section="achievements" title="Achievements" subtitle={`${points} of ${max} points`} tabs={tabs}>
-      <div className="mx-auto grid max-w-5xl min-w-0 gap-5 p-5">
+      <div className="grid min-w-0 gap-4 px-4.5 py-4">
         <section
           aria-labelledby="ach-level"
-          className="flex min-w-0 flex-wrap items-center gap-5 rounded-2xl bg-surface p-5 shadow-card inset-ring inset-ring-border/70"
+          className="squircle flex min-w-0 flex-wrap items-center gap-4.5 rounded-xl bg-surface p-4.5 shadow-raised inset-ring inset-ring-border/70"
         >
           <LevelRing
             level={earned.length}
@@ -221,13 +221,12 @@ function AchievementsPage({ initialCategory = "All" }: { initialCategory?: Categ
             label="Achievements earned"
             valueText={`${earned.length} of ${achievements.length} earned`}
             size="lg"
-            tone="brand"
           />
-          <div className="grid min-w-0 flex-1 basis-64 gap-1.5">
-            <h2 id="ach-level" className="text-xl font-semibold tracking-tight">
+          <div className="grid min-w-0 flex-1 basis-64">
+            <h2 id="ach-level" className="text-xl leading-tight font-semibold tracking-tight">
               Level 4 · Tinkerer
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-0.5 max-w-[64ch] text-sm leading-normal text-muted-foreground">
               {max - points} points to the next level. Points come from what you do with your devices; nothing here is
               for sale.
             </p>
@@ -236,16 +235,19 @@ function AchievementsPage({ initialCategory = "All" }: { initialCategory?: Categ
               max={max}
               label="Points to the next level"
               valueText={`${points} of ${max} points`}
-              className="mt-2 max-w-md"
+              className="mt-2.5 max-w-105"
             />
           </div>
           {fresh.map((a) => (
-            <div key={a.id} className="min-w-0 flex-1 basis-72">
-              <Card achievement={a} highlight="Just unlocked" />
+            <div key={a.id} className="grid w-80 max-w-full min-w-0 justify-items-start gap-1.5">
+              <div className="w-full min-w-0">
+                <Card achievement={a} />
+              </div>
+              <Tag tone="agent">Just unlocked</Tag>
             </div>
           ))}
         </section>
-        <ul className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(18rem,100%),1fr))] gap-3">
+        <ul className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(17.5rem,100%),1fr))] gap-2.5">
           {shown.map((a) => (
             <li key={a.id} className="min-w-0">
               <Card achievement={a} />

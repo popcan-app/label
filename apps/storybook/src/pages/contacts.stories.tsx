@@ -1,7 +1,7 @@
 import {
   Button,
   CallList,
-  ContactAvatar,
+  AppIcon,
   ContactCard,
   ContactList,
   IconButton,
@@ -20,9 +20,10 @@ import {
   type CallEntry,
   type ContactDevice,
   type ContactSummary,
+  type SelectTriggerProps,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Bot, Code, Plug, Search, TriangleExclamationPoint, UserPlus } from "lucide-react"
+import { Bot, Code, Plug, Plus, Search, TriangleExclamationPoint } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { Pick } from "./comms-bits"
@@ -171,26 +172,14 @@ function deviceName(id: DeviceId): string {
   return DEVICES.find((d) => d.id === id)?.name ?? id
 }
 
-const deviceTags = new Map<DeviceId, ReactNode>(
-  DEVICES.map((d) => [
-    d.id,
-    <Tag key={d.id} size="sm" tone="outline">
-      {d.name}
-    </Tag>,
-  ]),
-)
-
 const dupNotices = new Map<string, ReactNode>(
   PEOPLE.filter((p) => p.dup).map((p) => {
     const other = personOf(p.dup)
     return [
       p.id,
-      <div
-        key={p.id}
-        className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn"
-      >
+      <div key={p.id} className="flex min-w-0 items-center gap-2 rounded-lg bg-warn-soft px-2.5 py-2 text-xs text-warn">
         <TriangleExclamationPoint aria-hidden className="size-3.5 shrink-0" />
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <span className="min-w-0 flex-1 truncate">
           Looks like <b>{other?.name}</b> on {other ? deviceName(other.devs[0] ?? "pixel") : ""}
         </span>
         <Button size="sm" onClick={fn()}>
@@ -205,12 +194,13 @@ function toEntry(c: Call, index: number): CallEntry {
   const p = personOf(c.p)
   return {
     id: `call-${index}`,
-    name: p?.name ?? c.num ?? "",
-    number: p?.phones[0]?.value ?? c.num,
+    name: p?.name ?? "",
+    number: p ? undefined : c.num,
+    seed: p?.id,
     direction: c.dir,
     time: c.at,
     durationSeconds: c.dur,
-    line: deviceTags.get(c.dev),
+    device: deviceName(c.dev),
     note: c.agent,
   }
 }
@@ -243,8 +233,9 @@ function PeopleTab({ initialPerson }: { initialPerson: string }) {
   return (
     <div className="grid h-full min-h-0 grid-cols-[19rem_minmax(0,1fr)]">
       <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] border-e border-border bg-background">
-        <div className="flex min-w-0 items-center gap-2 border-b border-border p-2">
+        <div className="flex min-h-9.5 min-w-0 items-center gap-2 border-b border-border px-3 py-1.5">
           <Input
+            variant="search"
             aria-label="Search contacts"
             placeholder={`Search ${PEOPLE.length} contacts`}
             start={searchIcon}
@@ -252,11 +243,11 @@ function PeopleTab({ initialPerson }: { initialPerson: string }) {
             onChange={(e) => setQuery(e.target.value)}
             className="flex-1"
           />
-          <IconButton size="sm" label="New contact" onClick={fn()}>
-            <UserPlus aria-hidden />
+          <IconButton label="New contact" onClick={fn()}>
+            <Plus aria-hidden />
           </IconButton>
         </div>
-        <div className="min-h-0 overflow-y-auto p-1">
+        <div className="min-h-0 overflow-y-auto">
           <ContactList
             label="Contacts"
             contacts={contacts}
@@ -270,8 +261,9 @@ function PeopleTab({ initialPerson }: { initialPerson: string }) {
       </div>
       <div className="min-h-0 overflow-y-auto">
         {person && (
-          <div className="mx-auto grid max-w-xl min-w-0 gap-4 p-5">
+          <div className="mx-auto grid w-full max-w-140 min-w-0 content-start pb-8">
             <ContactCard
+              className="pb-0"
               name={person.name}
               seed={person.id}
               organization={person.org}
@@ -290,11 +282,15 @@ function PeopleTab({ initialPerson }: { initialPerson: string }) {
               onCopyValue={fn()}
               onAddToDevice={fn()}
             />
-            <section className="grid min-w-0 gap-1.5">
-              <h2 className="px-1 text-xs font-semibold text-muted-foreground">Recent calls</h2>
-              <div className="rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70">
-                <CallList label={`Recent calls with ${person.name}`} calls={calls} emptyTitle="No calls yet" />
-              </div>
+            <section className="mt-4.5 grid min-w-0 gap-1.5 px-5.5">
+              <h2 className="px-1 text-label font-semibold text-muted-foreground">Recent calls</h2>
+              {calls.length ? (
+                <div className="overflow-hidden rounded-lg border border-border bg-surface">
+                  <CallList label={`Recent calls with ${person.name}`} calls={calls} />
+                </div>
+              ) : (
+                <p className="px-1 text-xs text-muted-foreground">No calls yet.</p>
+              )}
             </section>
           </div>
         )}
@@ -313,8 +309,8 @@ function CallsTab() {
     return c.dir === filter
   })
   return (
-    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
+    <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
+      <div className="-mb-2.5 flex min-w-0 flex-wrap items-center gap-2.5">
         <SegmentedControl aria-label="Filter calls" value={filter} onValueChange={(v) => setFilter(v as CallFilter)}>
           <SegmentedControlItem value="all">All</SegmentedControlItem>
           <SegmentedControlItem value="missed">Missed</SegmentedControlItem>
@@ -322,14 +318,14 @@ function CallsTab() {
           <SegmentedControlItem value="blocked">Blocked</SegmentedControlItem>
         </SegmentedControl>
         <span className="ms-auto text-xs text-muted-foreground tabular-nums">
-          {CALLS.filter((c) => c.dir === "missed").length} missed
+          {CALLS.filter((c) => c.dir === "missed").length} missed today
         </span>
       </div>
-      <div className="rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         <CallList
           label="Calls"
           calls={shown}
-          onCallBack={fn()}
+          onSelect={fn()}
           emptyTitle="No calls"
           emptyDescription="Nothing matches this filter."
         />
@@ -365,19 +361,43 @@ const LEVELS: Record<Level, string> = {
   yes: "Allowed",
 }
 
+const levelTone: Record<Level, NonNullable<SelectTriggerProps["tone"]>> = {
+  none: "neutral",
+  read: "primary",
+  write: "agent",
+  ask: "warn",
+  yes: "ok",
+}
+
+const iconChip = (tone: string, icon: ReactNode) => (
+  <span aria-hidden className={`squircle grid size-7.5 place-items-center rounded-lg [&_svg]:size-3.5 ${tone}`}>
+    {icon}
+  </span>
+)
+
 const CLIENTS: { name: string; sub: string; icon: ReactNode; levels: [Level, Level, Level] }[] = [
   {
     name: "Built-in agent",
     sub: "Names and numbers only, no notes",
-    icon: <Bot />,
+    icon: iconChip("bg-agent-soft text-agent", <Bot />),
     levels: ["read", "read", "ask"],
   },
-  { name: "Claude via MCP", sub: "Token: Claude Desktop", icon: <Plug />, levels: ["read", "none", "ask"] },
-  { name: "Code editor", sub: "Token: Code editor", icon: <Plug />, levels: ["none", "none", "none"] },
+  {
+    name: "Claude via MCP",
+    sub: "Token: Claude Desktop",
+    icon: iconChip("bg-primary-soft text-primary", <Plug />),
+    levels: ["read", "none", "ask"],
+  },
+  {
+    name: "Code editor",
+    sub: "Token: Code editor",
+    icon: iconChip("bg-primary-soft text-primary", <Plug />),
+    levels: ["none", "none", "none"],
+  },
   {
     name: "Skills and tasks",
     sub: "Only skills bound to an app",
-    icon: <Code />,
+    icon: iconChip("bg-muted text-muted-foreground", <Code />),
     levels: ["read", "none", "none"],
   },
 ]
@@ -396,13 +416,25 @@ const APP_ROWS: { app: string; dev: DeviceId; levels: [Level, Level, Level] }[] 
 ]
 
 const appIcons = new Map<string, ReactNode>(
-  [...new Set(APP_ROWS.map((r) => r.app))].map((app) => [app, <ContactAvatar key={app} name={app} seed={app} />]),
+  [...new Set(APP_ROWS.map((r) => r.app))].map((app) => [app, <AppIcon key={app} name={app} />]),
 )
 
 function LevelPick({ label, value, options }: { label: string; value: Level; options: readonly Level[] }) {
+  const [level, setLevel] = useState(value)
   return (
-    <Select defaultValue={value} onValueChange={fn()}>
-      <SelectTrigger aria-label={label} className="min-w-0" />
+    <Select
+      value={level}
+      onValueChange={(v) => {
+        setLevel(v as Level)
+        changeLevel(v)
+      }}
+    >
+      <SelectTrigger
+        variant="pill"
+        tone={levelTone[level]}
+        aria-label={`${label}: ${LEVELS[level]}`}
+        className="w-full max-w-35"
+      />
       <SelectContent>
         {options.map((o) => (
           <SelectItem key={o} value={o}>
@@ -413,6 +445,8 @@ function LevelPick({ label, value, options }: { label: string; value: Level; opt
     </Select>
   )
 }
+
+const changeLevel = fn()
 
 const dataLevels: readonly Level[] = ["none", "read", "write"]
 const clientCallLevels: readonly Level[] = ["none", "ask", "yes"]
@@ -431,11 +465,11 @@ function AccessMatrix({
     <div
       role="table"
       aria-label={label}
-      className="grid min-w-0 divide-y divide-border rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70"
+      className="grid min-w-0 divide-y divide-border overflow-x-auto rounded-lg border border-border bg-surface"
     >
       <div
         role="row"
-        className="grid min-w-0 grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground"
+        className="grid min-h-8 min-w-0 grid-cols-[minmax(11rem,1fr)_repeat(3,minmax(7.25rem,8.75rem))] items-center gap-2 px-3 py-1.5 text-2xs font-semibold text-muted-foreground"
       >
         <span role="columnheader" className="min-w-0 truncate">
           Who
@@ -450,20 +484,17 @@ function AccessMatrix({
         <div
           key={r.key}
           role="row"
-          className="grid min-w-0 grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] items-center gap-2 px-3 py-2"
+          className="grid min-h-12.5 min-w-0 grid-cols-[minmax(11rem,1fr)_repeat(3,minmax(7.25rem,8.75rem))] items-center gap-2 px-3 py-1.5"
         >
           <div role="rowheader" className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden
-              className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground [&_svg]:size-4"
-            >
+            <span aria-hidden className="shrink-0">
               {r.icon}
             </span>
-            <span className="grid min-w-0">
+            <span className="grid min-w-0 leading-snug">
               <span className="min-w-0 truncate text-sm font-medium" title={r.name}>
                 {r.name}
               </span>
-              <span className="min-w-0 truncate text-xs text-muted-foreground" title={r.sub}>
+              <span className="min-w-0 truncate text-2xs text-muted-foreground" title={r.sub}>
                 {r.sub}
               </span>
             </span>
@@ -495,17 +526,17 @@ function AccessTab() {
     levels: r.levels,
   }))
   return (
-    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
+    <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
       <p className="text-sm text-muted-foreground">
         Contacts and calls live on your devices. Here you choose who may read them, change them or call from them.
       </p>
       <section className="grid min-w-0 gap-1.5">
-        <h2 className="px-1 text-xs font-semibold text-muted-foreground">Agents and clients</h2>
+        <h2 className="px-1 text-label font-semibold text-muted-foreground">Agents and clients</h2>
         <AccessMatrix label="Agents and clients" rows={clientRows} callLevels={clientCallLevels} />
       </section>
       <section className="grid min-w-0 gap-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 ps-1">
-          <h2 className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">Apps on devices</h2>
+          <h2 className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground">Apps on devices</h2>
           <SegmentedControl aria-label="Device" value={device} onValueChange={(v) => setDevice(v as "all" | DeviceId)}>
             <SegmentedControlItem value="all">All devices</SegmentedControlItem>
             {DEVICES.map((d) => (

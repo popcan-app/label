@@ -1,30 +1,36 @@
-import { AppIcon, Button, InspectorGroup, type CellValue } from "@popcan/ui"
+import { AppIcon, Button, InspectorGroup, type AppColor, type CellValue } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Download, RefreshCw } from "lucide-react"
 import { fn } from "storybook/test"
 import { blob, col, DataPage, type DataPageConfig, type DataStack, type DataTable } from "./data-page"
 
-const APPS: Record<string, { name: string; pkg: string }> = {
-  G: { name: "Greenleaf Market", pkg: "com.example.greenleaf" },
-  P: { name: "Parcelo", pkg: "net.example.parcelo" },
-  C: { name: "Chatterly", pkg: "com.example.chatterly" },
-  N: { name: "Notewise", pkg: "org.example.notewise" },
-  T: { name: "Test Shop", pkg: "com.example.testshop" },
-  B: { name: "Bankly", pkg: "com.example.bankly" },
-  K: { name: "Calendar", pkg: "android.calendar" },
-  F: { name: "FitTrail", pkg: "com.example.fittrail" },
+const APPS: Record<string, { name: string; pkg: string; color: AppColor }> = {
+  G: { name: "Greenleaf Market", pkg: "com.example.greenleaf", color: "green" },
+  P: { name: "Parcelo", pkg: "net.example.parcelo", color: "amber" },
+  C: { name: "Chatterly", pkg: "com.example.chatterly", color: "blue" },
+  N: { name: "Notewise", pkg: "org.example.notewise", color: "yellow" },
+  T: { name: "Test Shop", pkg: "com.example.testshop", color: "violet" },
+  B: { name: "Bankly", pkg: "com.example.bankly", color: "teal" },
+  K: { name: "Calendar", pkg: "android.calendar", color: "orange" },
+  F: { name: "FitTrail", pkg: "com.example.fittrail", color: "pink" },
 }
 
-function app(id: string, key: string, files: [string, string][]): DataStack {
-  const info = APPS[key] ?? { name: key, pkg: key }
+interface AppStack extends DataStack {
+  pkg: string
+}
+
+function app(id: string, key: string, files: [string, string][]): AppStack {
+  const info = APPS[key] ?? { name: key, pkg: key, color: "slate" }
   return {
     id,
     name: info.name,
-    description: info.pkg,
-    icon: <AppIcon name={info.name} size="sm" />,
+    pkg: info.pkg,
+    icon: <AppIcon name={info.name} color={info.color} size="sm" />,
     files: files.map(([name, size]) => ({ name, size })),
   }
 }
+
+const packageOf = (stack: DataStack) => ("pkg" in stack && typeof stack.pkg === "string" ? stack.pkg : stack.id)
 
 const longId = `promo_${"x7Qk2".repeat(14)}`
 const j = (value: unknown) => JSON.stringify(value)
@@ -187,7 +193,7 @@ const config: DataPageConfig = {
     },
   ],
   tables: () => TABLES,
-  path: (stack, file) => `/data/data/${stack.description ?? stack.id}/databases/${file}`,
+  path: (stack, file) => `/data/data/${packageOf(stack)}/databases/${file}`,
   sql: () => "SELECT id, title, points\nFROM offers\nWHERE active = 1\nORDER BY expires_at\nLIMIT 50;",
   sqlNote: "Read-only. Runs against a copy taken at 14:18.",
   fileRows: () => [
@@ -196,7 +202,7 @@ const config: DataPageConfig = {
   ],
   extra: () => (
     <InspectorGroup>
-      <div className="flex min-w-0 flex-wrap gap-2">
+      <div className="flex min-w-0 flex-wrap gap-1.5">
         <Button onClick={fn()}>
           <RefreshCw aria-hidden />
           Refresh copy

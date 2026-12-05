@@ -1,4 +1,4 @@
-import { CircleAlert, RotateCw } from "lucide-react"
+import { RotateCw, TriangleAlert } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
@@ -25,21 +25,34 @@ function LoadError({
       data-slot="load-error"
       role="alert"
       className={cn(
-        "mx-auto grid max-w-sm min-w-0 justify-items-center gap-1.5 px-4 py-8 text-center [overflow-wrap:anywhere]",
+        "flex min-w-0 flex-wrap items-start gap-3 rounded-2xl bg-[color-mix(in_oklab,var(--color-warn)_8%,var(--color-surface))] px-3.5 py-3 text-body inset-ring inset-ring-warn/22",
         className,
       )}
       {...props}
     >
       <span
+        data-slot="load-error-icon"
         aria-hidden
-        className="mb-1 grid size-10 place-items-center rounded-xl bg-danger-soft text-danger [&_svg]:size-5"
+        className="grid size-7.5 shrink-0 place-items-center rounded-lg-plus bg-warn/16 text-warn [&_svg]:size-4"
       >
-        <CircleAlert />
+        <TriangleAlert />
       </span>
-      <p className="min-w-0 text-base font-medium">{title}</p>
-      {description && <p className="min-w-0 text-sm text-muted-foreground">{description}</p>}
+      <div data-slot="load-error-text" className="min-w-0 flex-1 basis-40 pt-px [overflow-wrap:anywhere]">
+        <p data-slot="load-error-title" dir="auto" className="mb-0.5 font-semibold">
+          {title}
+        </p>
+        {description && (
+          <p
+            data-slot="load-error-description"
+            dir="auto"
+            className="leading-[1.45] text-[color-mix(in_oklab,var(--color-foreground)_80%,var(--color-warn))]"
+          >
+            {description}
+          </p>
+        )}
+      </div>
       {onRetry && (
-        <Button className="mt-2" onClick={onRetry} loading={retrying}>
+        <Button size="sm" className="ms-auto self-center" onClick={onRetry} loading={retrying}>
           {!retrying && <RotateCw aria-hidden />}
           {retryLabel}
         </Button>

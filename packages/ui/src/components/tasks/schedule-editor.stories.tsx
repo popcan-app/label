@@ -25,6 +25,10 @@ export const Interval: Story = {}
 
 export const Daily: Story = { args: { defaultValue: { kind: "daily", at: 8 * 60 } } }
 
+export const WithSummary: Story = {
+  args: { defaultValue: { kind: "interval", every: 2, unit: "hours" }, summary: "Every 2 hours, 08:00–20:00" },
+}
+
 export const Weekly: Story = { args: { defaultValue: { kind: "weekly", days: [1, 3, 5], at: 9 * 60 } } }
 
 export const WeeklyNoDays: Story = { args: { defaultValue: { kind: "weekly", days: [], at: 9 * 60 } } }

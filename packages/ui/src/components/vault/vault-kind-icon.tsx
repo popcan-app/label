@@ -25,7 +25,7 @@ const tones: Record<VaultKind, string> = {
 
 const sizes = {
   sm: "size-6 rounded-sm [&_svg]:size-3.5",
-  md: "size-8 rounded-lg [&_svg]:size-4",
+  md: "size-7.5 rounded-lg [&_svg]:size-4",
   lg: "size-11 rounded-xl [&_svg]:size-5",
 } as const
 

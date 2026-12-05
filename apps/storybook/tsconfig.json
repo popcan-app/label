@@ -4,6 +4,13 @@
     "outDir": "../../node_modules/.tsc/storybook",
     "types": ["bun", "vite/client"]
   },
-  "references": [{ "path": "../../packages/ui" }, { "path": "../../packages/storybook-kit" }],
-  "include": [".storybook"]
+  "references": [
+    {
+      "path": "../../packages/ui"
+    },
+    {
+      "path": "../../packages/storybook-kit"
+    }
+  ],
+  "include": [".storybook", "src"]
 }

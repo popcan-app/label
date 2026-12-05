@@ -140,3 +140,24 @@
   literal, blank lines are skipped, and the length cap counts UTF-16 units.
 - **Radix direction.** Radix Tabs, ToggleGroup and RadioGroup render `dir="ltr"` without a `dir` prop or a
   `DirectionProvider`; kit components pass `dir` through and the app wraps itself in a `DirectionProvider`.
+
+## 2026-12-05: the can studio is a Storybook page
+
+- **Where.** The 3D can (the app icon as a real can, with label flavours, lid and tab) lives in
+  `apps/storybook/src/brand/can/` as the `Brand/Can` page, not in `@popcan/ui`. It is a brand tool, not a kit
+  component: keeping it in the Storybook app keeps three.js and its fonts out of the kit Popcan vendors.
+- **Artwork colours are data.** The flavour palettes, lid metals and the patterns' paint are artwork, so they are
+  literal colours in the page's modules rather than tokens (UI-1 covers the chrome; `UI-TOKENS` checks `packages/`
+  only). The page's controls use kit components and tokens.
+- **three.js 0.147.0.** The page is a port of the reviewed prototype, which ran on r147. Newer releases change colour
+  management (`outputColorSpace`, `ColorManagement` on by default) and light units, which would change how the can
+  looks; the port keeps r147 so it renders what was reviewed. An upgrade comes with a visual pass by the maintainer.
+- **Fonts.** Unbounded (the printed name) and Inter (small print on the can and the flat icon) come from
+  `@fontsource/unbounded` and `@fontsource/inter` (SIL OFL 1.1), as in the prototype.
+- **Tests without WebGL.** Painters and patterns are checked in `bun test` against a recording fake 2D context
+  (`fake-canvas.ts`): they run, cover the canvas, are deterministic and never call `Math.random`. The port was
+  compared call by call with the prototype's canvas output and geometry at port time.
+- **Wear by serial.** Each can has a serial number; it seeds a wear float and tier named after Counter-Strike's
+  (Factory New, Minimal Wear, Field-Tested) and the scratches, chips, rubs and dents drawn from it. The maintainer
+  asked for small differences between cans, not damage, so the float stops at 0.38: no Well-Worn or Battle-Scarred.
+  "Another can" steps to the next serial with a hash, so it needs no `Math.random`.

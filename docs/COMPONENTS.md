@@ -190,6 +190,9 @@ Popcan mark and wordmark (`@popcan/brand`), mascot poses, AchievementCard and th
 (amounts, custom amount, status) and the support reminder. AchievementCard, LevelRing, SupportAmounts,
 SpendBreakdown and GoalMeter are built (section 3a); the mark, wordmark and mascot stay ⬜ until the brand is drawn.
 
+The can studio (`Brand/Can` in Storybook, `apps/storybook/src/brand/can/`) is built ✅: the app icon as a 3D can with
+twelve label flavours, soft-touch or gloss label, lid, tab and printed texts, plus the flat app icon it is drawn from.
+
 ## Build order
 
 1. Foundations and Button (done).

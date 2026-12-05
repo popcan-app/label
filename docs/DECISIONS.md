@@ -108,8 +108,8 @@
   `MoneyFormat` for its minor-unit formatter); `data-browser`'s `previewText` became `previewCellText` (comms keeps
   `previewText`). `comms` dropped its own `formatBytes` and uses `data-display`'s (MOD-10), so attachment sizes read
   "2 KB", not "2.0 KB". Groups also renamed before joining: calendar (`calendarMonths`, `calendarWeekdays`,
-  `formatTimeOf`, `defaultEventStatusLabels`), tasks (`taskWeekdayNames`, `formatRunClock`, `defaultTaskStatusLabels`
-  and others), agent (`toolJson`, `defaultTaskStepLabels`), network (`formatFlowDuration`, `formatFlowTime`, ...).
+  `formatTimeOf`, `eventStatusLabels`), tasks (`formatRunClock`
+  and others), agent (`toolJson`, `taskTimelineLabels`), network (`formatFlowDuration`, `formatFlowTime`, ...).
   Skills and inbox keep their `formatRunDuration` and `formatCountdown` internal.
 - **Known duplicates to merge** (MOD-10, a follow-up): tasks `RunTimeline` and agent `TaskTimeline`; tasks and skills
   `formatRunDuration`; inbox `formatCountdown` and agent's countdown label; `displayText` (inbox), `previewText`
@@ -340,3 +340,24 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
 - **Survivors of the known duplicates.** Until they are merged, new code uses `RunTimeline` (tasks) over agent's
   `TaskTimeline` and `WidgetChart`'s spark over backups' `Sparkline`; COMPONENTS.md marks the other two as
   to-be-merged.
+
+## 2026-12-05: labels are exported for translations
+
+- **Pages stories stay sample-only; label never depends on popcan-app/translations.** The translations repository
+  extracts from label read-only: the Pages stories and the exported `<component>Labels` consts, as keys
+  `ui.<component>.<labelProp>`. Label holds English only and has no dependency, script or check that reaches it.
+- **One const per component.** Every component with built-in English text (accessible names included) exports
+  `<component>Labels` typed `<Component>Labels`, keyed by the prop names it accepts (keys of `labels`, `text` or
+  individual `*Label` props), and reads its defaults from it with no duplicated literals. Each const is re-exported
+  from `packages/ui/src/index.ts`; `src/labels.test.ts` fails when one is not, or when a value is not a non-empty
+  string, a non-empty string list, a function or a nested object of those. The old `default*Labels`, `default*Text`
+  and per-status names (`toolStatusLabels`, `backendStatusLabels`, `taskStepLabels`, `fileKindLabels`) are gone with
+  no aliases; their strings live under the owning component's const (`statusLabels`, `kindLabels`).
+- **Shared value maps keep their names.** `deviceStateLabels`, `actorLabels`, `vaultKindLabels`,
+  `eventStatusLabels` and `keyboardModeLabels` are read by several components and keyed by values, not props.
+- **Function labels take plain values.** Plurals and interpolations are functions with named plain parameters
+  (`(count) => ...`, `(name) => ...`), never objects, so translations can name their arguments. Formatting helpers
+  that produced English (`formatRunTime`, `formatAgo`, `summarizeActivity` and others) take the labels as an argument.
+- **Left out on purpose.** Unit abbreviations, `Intl` date output, month and weekday names inside formatters, technical
+  tokens and sample defaults (`defaultCameras`) are not labels.
+- **The settings forms keep `text`.** Popcan passes `text={{...}}`; only the const names changed.

@@ -76,7 +76,7 @@ Caps, exported from `parse.ts`:
 | `maxBlocks`                         | 64     | blocks in a widget, rows included            |
 | `maxRowDepth`                       | 3      | rows nested inside rows                      |
 | `maxListItems`                      | 50     | list items                                   |
-| `maxChartPoints` / `maxChartLabels` | 512/24 | chart values and bar labels                  |
+| `maxChartPoints` / `maxChartLabelCount` | 512/24 | chart values and bar labels                  |
 | `maxQrSize`                         | 177    | QR rows and row length                       |
 | `maxBarcodeBars`                    | 1024   | barcode bar widths (each 0 to 8)             |
 | `maxShortcuts` / `maxGalleryItems`  | 8/24   | shortcuts and gallery items                  |

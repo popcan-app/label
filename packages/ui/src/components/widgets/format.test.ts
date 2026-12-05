@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { maskNumber, updatedText } from "./format"
+import { widgetUpdatedLabels } from "./widget-card"
 
 describe("maskNumber", () => {
   test.each([
@@ -33,10 +34,10 @@ describe("updatedText", () => {
     [-Number.MAX_VALUE, "Updated long ago"],
     [Number.NaN, ""],
   ])("%p", (at, expected) => {
-    expect(updatedText(at, now)).toBe(expected)
+    expect(updatedText(at, now, widgetUpdatedLabels)).toBe(expected)
   })
 
   test("a broken clock gives nothing", () => {
-    expect(updatedText(now, Infinity)).toBe("")
+    expect(updatedText(now, Infinity, widgetUpdatedLabels)).toBe("")
   })
 })

@@ -5,10 +5,10 @@
 ```
 @popcan/tokens  ◄──  @popcan/ui  ◄──  apps/storybook  ──►  @popcan/storybook-kit
    (CSS)            (TSX source)     (Storybook 11)         (story helpers)
-                                          │
-                                          ▼
-                                     @popcan/can
-                                  (three.js, TSX source)
+                                    │           │
+                                    ▼           ▼
+                              @popcan/can    @popcan/brand
+                         (three.js, TSX)    (mark, wordmark, logo)
 ```
 
 - `@popcan/tokens` is CSS only. `index.css` imports `fonts.css`, `tokens.css` (custom properties per theme),
@@ -20,6 +20,9 @@
   measured print and tab constants) and the engine of the can studio. It depends on `three` and `@types/three` only;
   React is a peer dependency. It is the only package with three.js, and it does not depend on `@popcan/ui`: an app
   composes `<Can>` into `AchievementCan`'s `can` slot.
+- `@popcan/brand` exports TypeScript source: `<PopcanMark>`, `<PopcanWordmark>` and `<PopcanLogo>`. It depends on
+  `cn` only (no `@popcan/ui`, so the kit stays product-neutral); colours come from token utilities and
+  `currentColor`. React is a peer dependency.
 - `@popcan/storybook-kit` holds what stories share. Stories in `packages/*/src` may import it; product code never
   does.
 - `apps/storybook` is the only app. Its `preview.css` imports `tailwindcss`, `@popcan/tokens/index.css` and
@@ -35,9 +38,9 @@ There is no build step for any package: consumers (Storybook here, Vite in Popca
 - Bun workspaces (`packages/*`, `apps/*`), hoisted linker, exact versions, one `bun.lock`.
 - TypeScript 7 (native `tsc`), strict, project references from the root `tsconfig.json`; each package is a composite
   project emitting declarations into `node_modules/.tsc/<name>` only to satisfy `tsc -b`.
-- oxlint type-aware (`--deny-warnings`) and oxfmt with Molo's settings (print width 120, no semicolons, double
+- oxlint type-aware (`--deny-warnings`) and oxfmt with the Popcan panel's settings (print width 120, no semicolons, double
   quotes); shadcn's generated `src/components/ui/**` is excluded from both.
-- `bun test` runs the tokens and storybook-kit exports tests, the can engine and scanner tests, the Storybook config test and the story-coverage test.
+- `bun test` runs the tokens and storybook-kit exports tests, the can engine and scanner tests, the brand tests, the Storybook config test and the story-coverage test.
 
 ## The gate
 

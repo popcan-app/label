@@ -1,3 +1,4 @@
+import { sampleDevices } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
   Button,
@@ -11,12 +12,14 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
+  ExitTag,
   Field,
-  IconButton,
   Input,
   Meter,
+  MoreMenu,
   RadioGroup,
   RadioGroupItem,
+  RuleChip,
   SegmentedControl,
   SegmentedControlItem,
   Select,
@@ -27,9 +30,11 @@ import {
   SettingsGroup,
   SettingsIcon,
   SettingsRow,
+  SettingsSelect,
   StatusDot,
   Switch,
   Tag,
+  type ExitTagTone,
   type TagProps,
 } from "@popcan/ui"
 import {
@@ -56,7 +61,6 @@ import {
   Trash2,
   User,
   X,
-  type LucideIcon,
 } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
@@ -105,11 +109,7 @@ const RESOLVERS: readonly Resolver[] = [
   { id: "custom", name: "Custom", addr: "Your own servers", tags: [] },
 ]
 
-const DEVICES = [
-  { id: "phone", name: "Phone 6.1″", server: "lab.example.net" },
-  { id: "tablet", name: "Tablet 11″", server: "lab.example.net" },
-  { id: "daily", name: "Daily", server: "home-box" },
-] as const
+const DEVICES = sampleDevices
 
 interface Vpn {
   id: string
@@ -172,27 +172,31 @@ const VPNS: readonly Vpn[] = [
 
 interface Exit {
   label: string
-  tone: NonNullable<TagProps["tone"]>
-  icon: LucideIcon
+  tone: ExitTagTone
+  icon: ReactNode
 }
 
+const lockIcon = <Lock />
+const globeIcon = <Globe />
+const moreIcon = <MoreHorizontal aria-hidden />
+
 const EXITS: Record<string, Exit> = {
-  direct: { label: "Direct", tone: "ok", icon: Globe },
-  block: { label: "Block", tone: "danger", icon: X },
-  ...Object.fromEntries(VPNS.map((v) => [v.id, { label: v.name, tone: "primary", icon: Lock } satisfies Exit])),
+  direct: { label: "Direct", tone: "ok", icon: <Globe /> },
+  block: { label: "Block", tone: "danger", icon: <X /> },
+  ...Object.fromEntries(VPNS.map((v) => [v.id, { label: v.name, tone: "primary", icon: lockIcon } satisfies Exit])),
 }
 
 const EXIT_ORDER = ["direct", ...VPNS.map((v) => v.id), "block"]
 
 type WhenKind = "app" | "dev" | "geo" | "domain" | "net" | "time"
 
-const WHEN: Record<WhenKind, { icon: LucideIcon; label: string }> = {
-  app: { icon: AppIcon, label: "App" },
-  dev: { icon: Smartphone, label: "Device" },
-  geo: { icon: Globe, label: "Destination country" },
-  domain: { icon: Link, label: "Domain" },
-  net: { icon: Network, label: "IP range" },
-  time: { icon: Clock, label: "Time" },
+const WHEN: Record<WhenKind, { icon: ReactNode; label: string }> = {
+  app: { icon: <AppIcon />, label: "App" },
+  dev: { icon: <Smartphone />, label: "Device" },
+  geo: { icon: <Globe />, label: "Destination country" },
+  domain: { icon: <Link />, label: "Domain" },
+  net: { icon: <Network />, label: "IP range" },
+  time: { icon: <Clock />, label: "Time" },
 }
 
 interface Rule {
@@ -259,33 +263,12 @@ const box = "min-w-0 rounded-lg border border-border bg-surface"
 const heading = "px-1 text-2xs font-semibold text-muted-foreground"
 
 function exitOf(id: string): Exit {
-  return EXITS[id] ?? { label: id, tone: "neutral", icon: Globe }
+  return EXITS[id] ?? { label: id, tone: "neutral", icon: globeIcon }
 }
 
-function ExitTag({ id }: { id: string }) {
+function RouteExit({ id }: { id: string }) {
   const exit = exitOf(id)
-  const Icon = exit.icon
-  return (
-    <Tag tone={exit.tone} shape="pill" title={exit.label} className="min-h-6 max-w-50 gap-1.25 px-2.25 text-xs">
-      <Icon aria-hidden />
-      <span className="min-w-0 truncate">{exit.label}</span>
-    </Tag>
-  )
-}
-
-function Choice({ label, value, options }: { label: string; value: string; options: readonly string[] }) {
-  return (
-    <Select defaultValue={value} onValueChange={fn()}>
-      <SelectTrigger aria-label={label} className="w-auto max-w-55" />
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option} value={option}>
-            {option}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
+  return <ExitTag label={exit.label} tone={exit.tone} icon={exit.icon} />
 }
 
 function DnsStats() {
@@ -426,10 +409,11 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
       <SettingsGroup title="Per device">
         {DEVICES.map((d) => (
           <SettingsRow key={d.id} label={d.name} description={d.server}>
-            <Choice
+            <SettingsSelect
               label={`${d.name} DNS`}
-              value={d.id === "tablet" ? "Swift DNS" : "Same as above"}
+              defaultValue={d.id === "tablet" ? "Swift DNS" : "Same as above"}
               options={["Same as above", ...RESOLVERS.slice(1).map((r) => r.name)]}
+              onValueChange={fn()}
             />
           </SettingsRow>
         ))}
@@ -494,32 +478,25 @@ function VpnCard({ vpn, rules }: { vpn: Vpn; rules: number }) {
         <StatusDot status={on ? "ok" : "off"} label={null} />
         <span className="min-w-0 flex-1 truncate">{on ? `Connected · ${vpn.loc}` : "Off"}</span>
         <span className="shrink-0 tabular-nums">{rules} rules</span>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton label={`${vpn.name} menu`} size="sm">
-              <MoreHorizontal aria-hidden />
-            </IconButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={fn()}>
-              <Globe aria-hidden />
-              Change server
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={fn()}>
-              <Gauge aria-hidden />
-              Speed test
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={fn()}>
-              <Code aria-hidden />
-              Show config
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem tone="danger" onSelect={fn()}>
-              <Trash2 aria-hidden />
-              Remove
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <MoreMenu label={`${vpn.name} menu`} icon={moreIcon} variant="quiet">
+          <DropdownMenuItem onSelect={fn()}>
+            <Globe aria-hidden />
+            Change server
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={fn()}>
+            <Gauge aria-hidden />
+            Speed test
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={fn()}>
+            <Code aria-hidden />
+            Show config
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem tone="danger" onSelect={fn()}>
+            <Trash2 aria-hidden />
+            Remove
+          </DropdownMenuItem>
+        </MoreMenu>
       </div>
     </article>
   )
@@ -574,7 +551,12 @@ function VpnView({ rules }: { rules: readonly Rule[] }) {
           <Switch aria-label="Use the VPN's DNS" defaultChecked onCheckedChange={fn()} />
         </SettingsRow>
         <SettingsRow label="Reconnect after">
-          <Choice label="Reconnect after" value="10 s" options={["5 s", "10 s", "30 s", "Never"]} />
+          <SettingsSelect
+            label="Reconnect after"
+            defaultValue="10 s"
+            options={["5 s", "10 s", "30 s", "Never"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
       </SettingsGroup>
     </>
@@ -617,17 +599,10 @@ function RuleRow({ rule, index, last, onChange, onMove, onDelete }: RuleRowProps
       </span>
       <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-1.5 gap-y-1 group-data-[state=off]/rule:opacity-50">
         {rule.when.map(([kind, value], k) => {
-          const Icon = WHEN[kind].icon
           return (
             <span key={`${kind}-${value}`} className="contents">
               {k > 0 ? <span className="text-2xs text-muted-foreground">and</span> : null}
-              <span className="inline-flex min-h-6 max-w-full min-w-0 items-center gap-1.25 rounded-full bg-surface-2 px-2 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
-                <Icon aria-hidden />
-                <span className="shrink-0">{WHEN[kind].label}</span>
-                <b className="min-w-0 truncate font-medium text-foreground" dir="auto" title={value}>
-                  {value}
-                </b>
-              </span>
+              <RuleChip icon={WHEN[kind].icon} label={WHEN[kind].label} value={value} />
             </span>
           )
         })}
@@ -635,44 +610,37 @@ function RuleRow({ rule, index, last, onChange, onMove, onDelete }: RuleRowProps
       </div>
       <span className="flex shrink-0 items-center gap-2.5 group-data-[state=off]/rule:opacity-50">
         <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
-        <ExitTag id={rule.to} />
+        <RouteExit id={rule.to} />
       </span>
       <span className="shrink-0 text-2xs whitespace-nowrap text-muted-foreground tabular-nums">{rule.hits}</span>
       <Switch aria-label={`Rule ${n}`} checked={rule.on} onCheckedChange={(on) => onChange({ ...rule, on })} />
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <IconButton label={`Rule ${n} menu`} size="sm">
-            <MoreHorizontal aria-hidden />
-          </IconButton>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={fn()}>
-            <Pencil aria-hidden />
-            Edit
-          </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <ArrowRightLeft aria-hidden />
-              Send to
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <ExitItems value={rule.to} onValueChange={(to) => onChange({ ...rule, to })} />
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled={index === 0} onSelect={() => onMove(-1)}>
-            Move up
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled={last} onSelect={() => onMove(1)}>
-            Move down
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem tone="danger" onSelect={onDelete}>
-            <Trash2 aria-hidden />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MoreMenu label={`Rule ${n} menu`} icon={moreIcon} variant="quiet">
+        <DropdownMenuItem onSelect={fn()}>
+          <Pencil aria-hidden />
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <ArrowRightLeft aria-hidden />
+            Send to
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <ExitItems value={rule.to} onValueChange={(to) => onChange({ ...rule, to })} />
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={index === 0} onSelect={() => onMove(-1)}>
+          Move up
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={last} onSelect={() => onMove(1)}>
+          Move down
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem tone="danger" onSelect={onDelete}>
+          <Trash2 aria-hidden />
+          Delete
+        </DropdownMenuItem>
+      </MoreMenu>
     </li>
   )
 }
@@ -738,7 +706,7 @@ function RouteTest({ rules, defaultExit }: { rules: readonly Rule[]; defaultExit
               <span className="text-muted-foreground">Matches</span>
               <span className="font-semibold">{matched ? `rule ${result + 1}` : "Everything else"}</span>
               <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
-              <ExitTag id={matched ? matched.to : defaultExit} />
+              <RouteExit id={matched ? matched.to : defaultExit} />
             </>
           )}
         </div>
@@ -817,7 +785,7 @@ function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="ghost" aria-label={`Everything else goes to ${exitOf(defaultExit).label}`}>
-                  <ExitTag id={defaultExit} />
+                  <RouteExit id={defaultExit} />
                   <ChevronDown aria-hidden />
                 </Button>
               </DropdownMenuTrigger>

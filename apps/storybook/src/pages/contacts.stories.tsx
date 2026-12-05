@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SettingsGroup,
   SettingsRow,
+  SettingsSelect,
   Switch,
   Tag,
   type CallDirection,
@@ -26,7 +27,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Bot, Code, Plug, Plus, Search, TriangleExclamationPoint } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
-import { Pick } from "./comms-bits"
 import { PageShell } from "./page-shell"
 
 type Tab = "people" | "calls" | "access"
@@ -341,10 +341,11 @@ function CallsTab() {
           <Switch aria-label="Block likely spam" defaultChecked onCheckedChange={fn()} />
         </SettingsRow>
         <SettingsRow label="Agents may place calls" description="Each call asks you first">
-          <Pick
+          <SettingsSelect
             label="Agents may place calls"
-            value="Ask every time"
+            defaultValue="Ask every time"
             options={["Never", "Ask every time", "Saved contacts only"]}
+            onValueChange={fn()}
           />
         </SettingsRow>
       </SettingsGroup>
@@ -563,7 +564,12 @@ function AccessTab() {
           </SettingsRow>
         ))}
         <SettingsRow label="When the same person differs">
-          <Pick label="Conflict rule" value="Ask me" options={["Ask me", "Newest edit wins", "Phone 6.1″ wins"]} />
+          <SettingsSelect
+            label="Conflict rule"
+            defaultValue="Ask me"
+            options={["Ask me", "Newest edit wins", "Phone 6.1″ wins"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup title="Log">

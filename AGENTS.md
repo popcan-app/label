@@ -6,7 +6,7 @@ records what was decided and why; [docs/QUESTIONS.md](docs/QUESTIONS.md) lists w
 decide. Read `AGENTS.local.md` when it exists.
 
 The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@popcan/can` (the three.js can),
-`@popcan/storybook-kit` and the Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
+`@popcan/brand` (mark, wordmark, logo), `@popcan/storybook-kit` and the Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
 published to a registry.
 
 Status: redesign in progress. Built: foundations (looks, theme, corners, fonts, press motion) and the motion
@@ -16,9 +16,11 @@ Activity zone; the device stage, launcher and device forms; data display (DataTa
 areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
 engagement, widgets and wallet, settings, auth, mail/calls/contacts, network); `AchievementCan`; `@popcan/can`
 (`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
-can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`). Not built: the brand (mark, wordmark,
-mascot) and the smaller pieces left open in [docs/COMPONENTS.md](docs/COMPONENTS.md).
-[docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. Molo's components are rebuilt here, not copied.
+can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, wordmark and logo lockup
+(`@popcan/brand`, `Brand/Logo`). Not built: the mascot and the smaller pieces left open in
+[docs/COMPONENTS.md](docs/COMPONENTS.md).
+[docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. The earlier panel's components are rebuilt here,
+not copied.
 
 ## Commands
 

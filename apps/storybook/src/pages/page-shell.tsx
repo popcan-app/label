@@ -1,3 +1,4 @@
+import { PopcanMark } from "@popcan/brand"
 import {
   ActivityPanel,
   ActivitySection,
@@ -23,7 +24,7 @@ import {
   UpdateCard,
   type LiveRunStep,
 } from "@popcan/ui"
-import { Cylinder, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { SECTION_GROUPS, sectionOf, type SectionId, type Section } from "./sections"
@@ -192,7 +193,7 @@ function Navigation({ current }: { current: SectionId }) {
 
 const sidebarHeader = (
   <>
-    <SidebarBrand logo={<Cylinder />} name="popcan" tagline="Your phones, your server" />
+    <SidebarBrand logo={<PopcanMark decorative />} name="popcan" tagline="Your phones, your server" />
     <IconButton label="Search and commands" onClick={fn()}>
       <Search aria-hidden />
     </IconButton>

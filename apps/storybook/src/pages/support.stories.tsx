@@ -46,7 +46,7 @@ const story = [
   { id: "s1", when: "Nov 2025", text: "A weekend hack to read loyalty cards from an emulator." },
   { id: "s2", when: "Mar 2026", text: "First real device image; agents get eyes and hands through MCP." },
   { id: "s3", when: "Sep 2026", text: "Skills in TypeScript, backups and the built-in agent." },
-  { id: "s4", when: "Dec 2026", text: "Molo becomes Popcan, with a redesigned app." },
+  { id: "s4", when: "Dec 2026", text: "The project becomes Popcan, with a redesigned app." },
 ]
 
 const euros = (value: number) => formatMinor(value * 100)
@@ -192,7 +192,7 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
         </div>
 
         <section aria-labelledby="sup-story" className="grid min-w-0 gap-2.5">
-          <h2 id="sup-story" className="text-[0.9375rem] font-semibold tracking-tight">
+          <h2 id="sup-story" className="text-title font-semibold tracking-tight">
             The story so far
           </h2>
           <ol className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(12.5rem,100%),1fr))] gap-2.5">

@@ -1,7 +1,7 @@
 # Components
 
-What the redesigned kit has to show, taken from an inventory of Molo's web panel (`molo/web/src`, December 2026), and
-the order it is built in. Molo's pages become one desktop-program window: a tinted sidebar (brand, device list,
+What the redesigned kit has to show, taken from an inventory of the earlier Popcan web panel (December 2026), and
+the order it is built in. Its pages become one desktop-program window: a tinted sidebar (brand, device list,
 Activity zone), a toolbar with tabs, a dark device stage, an inspector and a status bar, with a command palette and
 context menus. Everything here is a dumb component: data and actions arrive as props.
 
@@ -20,7 +20,7 @@ Status: ✅ built, 🟡 next, ⬜ later.
 
 ## 2. Primitives
 
-| Piece                                                    | Status | Used for in Molo                               |
+| Piece                                                    | Status | Used for                                       |
 | -------------------------------------------------------- | ------ | ---------------------------------------------- |
 | Button (flat and danger-ghost row actions), IconButton   | ✅     | every action; icon-only needs `label`          |
 | Field (label, description, error), Input, Textarea       | ✅     | every form                                     |
@@ -54,8 +54,8 @@ Status: ✅ built, 🟡 next, ⬜ later.
 Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
 canvas: Devices, Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
 variables, Backups, Inbox, Skills (a small TypeScript IDE with git), Tasks (scripts and AI agents on a schedule),
-Agent (the built-in agent: chats, connections, settings), Achievements, Support. Where Molo's remaining sections go
-is still open (`docs/QUESTIONS.md`).
+Agent (the built-in agent: chats, connections, settings), Achievements, Support. Where the earlier panel's remaining
+sections go is still open (`docs/QUESTIONS.md`).
 
 ## 3a. Section components (from the canvas)
 
@@ -79,6 +79,8 @@ is still open (`docs/QUESTIONS.md`).
 | OutputLog, ProblemList, RunList with RunResultPill, GitStatusMark, SkillList, SkillDetail                 | ✅     |
 | BackupLegend, Sparkline                                                                                   | ✅     |
 | OwnerPromptCard, inbox helpers (`countdown`, `formatClock`, `displayText`)                                | ✅     |
+| ScheduleEditor interval window (between two times on chosen days) and "on event" kind                     | ✅     |
+| Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`  | ✅     |
 | Persona fields, card view, entry-type picker, risk-acceptance dialog (vault)                              | ⬜     |
 | Calendar source toggles, event detail dialog (composed by the app from SwitchRow, Checkbox, Dialog)       | ⬜     |
 | Drag-and-drop upload, column resizing, cell copy, JSON tree in ValueViewer                                | ⬜     |
@@ -111,6 +113,7 @@ is still open (`docs/QUESTIONS.md`).
 | NetworkModeCard (direct, VPN, offline)                                                        | ✅     |
 | TrafficList (filters, paging), FlowDetail (headers, bounded body preview, binary placeholder) | ✅     |
 | DnsRuleList, BlockRuleList, CaptureWindow; rule and traffic helpers                           | ✅     |
+| ExitTag (24px exit pill), RuleChip (rule condition)                                           | ✅     |
 | VPN connection cards, routing-rule editor, DNS stats (the resolver picker is RadioGroup card) | ⬜     |
 
 ## 4. Activity zone (sidebar bottom)
@@ -190,7 +193,8 @@ built-in agent settings page are composed from these and the agent components; n
 
 Popcan mark and wordmark (`@popcan/brand`), mascot poses, AchievementCard and the achievements page, the support page
 (amounts, custom amount, status) and the support reminder. AchievementCard, LevelRing, SupportAmounts,
-SpendBreakdown and GoalMeter are built (section 3a); the mark, wordmark and mascot stay ⬜ until the brand is drawn.
+SpendBreakdown and GoalMeter are built (section 3a). The mark and wordmark are built ✅ (`@popcan/brand`: `PopcanMark`,
+`PopcanWordmark` and the `PopcanLogo` lockup, `Brand/Logo` in Storybook); the mascot stays ⬜ until it is drawn.
 
 The can studio (`Brand/Can` in Storybook, `apps/storybook/src/brand/can/`) is built ✅: the app icon as a 3D can with
 twelve label flavours, soft-touch or gloss label, lid, tab and printed texts, plus the flat app icon it is drawn from.
@@ -198,18 +202,10 @@ Its engine is `@popcan/can`, which also exports `<Can>` for live achievement can
 
 ## 11. Open pieces found by the pages
 
-The `Pages/*` stories (`apps/storybook/src/pages/`) compose these from primitives until the kit owns them:
-
-- Shared page helpers: a settings-row picker, a "more" menu and a section heading with a trailing action.
-- `ScheduleEditor`: an interval window and an "on event" kind.
-- Wallet stat tiles still use local helpers instead of `KpiTile`.
-- A notice banner or message card: vault's risk banner, the stopped-run note in tasks and the code, parcel and phishing
-  cards in sip and mail (`Callout` in `comms-bits.tsx`) are local warn boxes.
-- An `end` slot on `RadioGroupItem` row for a badge in place of the ring (vault's "Preferred").
-- A 24px exit tag (`.xtag`) and a rule condition chip for network and apps, and a tinted "needs you" card for home
-  and wallet.
-- A 15px title size (prototype `.h2`): the inbox detail and support headings still use `text-[0.9375rem]`.
-- Page sample data lives in the page files, not in `@popcan/storybook-kit`.
+The `Pages/*` stories (`apps/storybook/src/pages/`) now take their shared pieces from the kit (`Callout`,
+`NeedsYouCard`, `NeedsYouItem`, `MoreMenu`, `SectionHeading`, `SettingsSelect`, `ExitTag`, `RuleChip`, `KpiTile`,
+`RadioGroupItem` `end`, the `ScheduleEditor` window and event kind, the `text-title` 15px step) and their shared
+sample devices from `@popcan/storybook-kit`. Nothing from this list is open.
 
 ## Build order
 

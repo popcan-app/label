@@ -6,11 +6,13 @@ describe("cn", () => {
     expect(cn("text-label text-muted-foreground")).toBe("text-label text-muted-foreground")
     expect(cn("text-body text-foreground")).toBe("text-body text-foreground")
     expect(cn("text-md text-primary")).toBe("text-md text-primary")
+    expect(cn("text-title text-foreground")).toBe("text-title text-foreground")
   })
 
   test("lets a later type step replace an earlier one", () => {
     expect(cn("text-sm", "text-label")).toBe("text-label")
     expect(cn("text-body", "text-xs")).toBe("text-xs")
+    expect(cn("text-xs", "text-title")).toBe("text-title")
   })
 
   test("merges the in-between radius steps with the scale", () => {

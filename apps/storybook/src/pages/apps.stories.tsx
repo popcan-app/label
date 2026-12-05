@@ -1,4 +1,6 @@
+import { sampleDevices, type SampleDevice, type SampleDeviceId } from "@popcan/storybook-kit"
 import {
+  ExitTag,
   ActionTile,
   AppIcon,
   AppList,
@@ -54,7 +56,7 @@ import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 
-type DeviceId = "phone" | "tablet" | "daily"
+type DeviceId = SampleDeviceId
 type Kind = "user" | "sys" | "run" | "all"
 type Level = "allow" | "use" | "ask" | "deny"
 type PermId =
@@ -69,18 +71,9 @@ type PermId =
   | "notifications"
   | "nearby"
 
-interface Device {
-  id: DeviceId
-  name: string
-  short: string
-  tablet: boolean
-}
+type Device = SampleDevice
 
-const devices: readonly Device[] = [
-  { id: "phone", name: "Phone 6.1″", short: "Phone", tablet: false },
-  { id: "tablet", name: "Tablet 11″", short: "Tablet", tablet: true },
-  { id: "daily", name: "Daily", short: "Daily", tablet: false },
-]
+const devices = sampleDevices
 
 const catalog: Record<string, { name: string; pkg: string; color: AppColor }> = {
   G: { name: "Greenleaf Market", pkg: "com.example.greenleaf", color: "green" },
@@ -539,10 +532,7 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
           </Button>
         </SettingsRow>
         <SettingsRow label="Traffic goes">
-          <Tag tone={route.tone} shape="pill" className="min-h-6 max-w-50 gap-1.25 px-2.25 text-xs [&_svg]:size-3.5">
-            {route.icon}
-            <span className="min-w-0 truncate">{route.label}</span>
-          </Tag>
+          <ExitTag tone={route.tone} icon={route.icon} label={route.label} />
           <Button size="sm" variant="flat" onClick={fn()}>
             Routing
           </Button>

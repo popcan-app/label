@@ -1,0 +1,21 @@
+{
+  "name": "@popcan/brand",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "cn": "0.5.2"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "11.0.2",
+    "storybook": "11.0.2"
+  },
+  "peerDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -161,6 +161,16 @@ export {
   type ToastTone,
 } from "./components/toast"
 export { InlineConfirm, type InlineConfirmProps } from "./components/inline-confirm"
+export { Callout, type CalloutProps, type CalloutTitleStyle, type CalloutTone } from "./components/callout"
+export {
+  NeedsYouCard,
+  NeedsYouItem,
+  type NeedsYouCardProps,
+  type NeedsYouItemProps,
+  type NeedsYouTone,
+} from "./components/needs-you"
+export { MoreMenu, type MoreMenuItem, type MoreMenuProps } from "./components/more-menu"
+export { SectionHeading, type SectionHeadingProps, type SectionHeadingVariant } from "./components/section-heading"
 export {
   Sheet,
   SheetClose,

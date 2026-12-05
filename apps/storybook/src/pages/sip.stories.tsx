@@ -1,16 +1,20 @@
 import {
   Button,
+  Callout,
   CallList,
+  CopyButton,
   DropdownMenuItem,
   DropdownMenuSeparator,
   IconButton,
   MessageList,
   MessageThread,
+  MoreMenu,
   ReplyComposer,
   SegmentedControl,
   SegmentedControlItem,
   SettingsGroup,
   SettingsRow,
+  SettingsSelect,
   StatusDot,
   Switch,
   Tag,
@@ -25,7 +29,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Bot, Cloud, KeyRound, MessageSquare, Phone, Plug, Plus, TriangleExclamationPoint } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
-import { Callout, LineTag, MoreMenu, Pick } from "./comms-bits"
+import { LineTag } from "./comms-bits"
 import { PageShell } from "./page-shell"
 
 type Tab = "sms" | "calls" | "lines"
@@ -186,6 +190,12 @@ const keyIcon = <KeyRound />
 const warnIcon = <TriangleExclamationPoint />
 const callIcon = <Phone />
 const smsIcon = <MessageSquare />
+const copyCode = <CopyButton copyLabel="Copy code" onClick={fn()} />
+const blockNumber = (
+  <Button size="sm" variant="danger" onClick={fn()}>
+    Block number
+  </Button>
+)
 const cloudIcon = <Cloud />
 const plugIcon = <Plug />
 
@@ -290,7 +300,9 @@ function threadMessages(t: Thread): ThreadMessage[] {
     text: m.text,
     time: m.at,
     attachment: m.code ? (
-      <Callout tone="ok" icon={keyIcon} title={m.code} code detail="One-time code" copyLabel="Copy code" />
+      <Callout tone="success" icon={keyIcon} title={m.code} titleStyle="code" actions={copyCode}>
+        One-time code
+      </Callout>
     ) : undefined,
     note: m.agent ? (
       <>
@@ -334,13 +346,9 @@ function ThreadView({ t }: { t: Thread }) {
       <div className="min-h-0 overflow-y-auto">
         <div className="grid min-h-full min-w-0 content-end gap-1.5 px-4.5 py-4">
           {t.spam && (
-            <Callout
-              tone="danger"
-              icon={warnIcon}
-              title="Looks like phishing"
-              detail="The link points to a site that is not your bank. Popcan blocked previews."
-              actions={[{ label: "Block number", danger: true }]}
-            />
+            <Callout tone="danger" icon={warnIcon} title="Looks like phishing" actions={blockNumber}>
+              The link points to a site that is not your bank. Popcan blocked previews.
+            </Callout>
           )}
           <MessageThread label={`Messages with ${t.who}`} inLabel="They" messages={threadMessages(t)} />
         </div>
@@ -601,22 +609,43 @@ function LinesTab() {
       </SettingsGroup>
       <SettingsGroup title="What agents may do">
         <SettingsRow label="Read SMS">
-          <Pick label="Agents may read SMS" value="Codes only" options={["Nothing", "Codes only", "Everything"]} />
+          <SettingsSelect
+            label="Agents may read SMS"
+            defaultValue="Codes only"
+            options={["Nothing", "Codes only", "Everything"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Send SMS">
-          <Pick label="Agents may send SMS" value="Ask first" options={["Never", "Ask first", "Replies to rules"]} />
+          <SettingsSelect
+            label="Agents may send SMS"
+            defaultValue="Ask first"
+            options={["Never", "Ask first", "Replies to rules"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Answer calls">
-          <Pick label="Agents may answer" value="Unknown numbers" options={["Never", "Unknown numbers", "All calls"]} />
+          <SettingsSelect
+            label="Agents may answer"
+            defaultValue="Unknown numbers"
+            options={["Never", "Unknown numbers", "All calls"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Place calls">
-          <Pick label="Agents may call" value="Ask first" options={["Never", "Ask first"]} />
+          <SettingsSelect
+            label="Agents may call"
+            defaultValue="Ask first"
+            options={["Never", "Ask first"]}
+            onValueChange={fn()}
+          />
         </SettingsRow>
         <SettingsRow label="Number for sign-ups" description="Agents use it when a site asks for a phone">
-          <Pick
+          <SettingsSelect
             label="Sign-up number"
-            value="+1 555 0177 · Sign-ups"
+            defaultValue="+1 555 0177 · Sign-ups"
             options={LINES.map((l) => `${l.num} · ${l.label}`)}
+            onValueChange={fn()}
           />
         </SettingsRow>
       </SettingsGroup>

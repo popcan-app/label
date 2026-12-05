@@ -11,6 +11,9 @@
       "path": "packages/can"
     },
     {
+      "path": "packages/brand"
+    },
+    {
       "path": "packages/ui"
     },
     {

@@ -16,6 +16,7 @@ The name: the label is the printed skin of a can, the part of Popcan people actu
 | `packages/tokens`        | `@popcan/tokens`        | CSS custom properties for light and dark, the Tailwind v4 theme, base styles, fonts  |
 | `packages/ui`            | `@popcan/ui`            | Dumb React components: shadcn primitives (`radix-nova`) and generic kit components   |
 | `packages/can`           | `@popcan/can`           | The three.js can: `<Can>`, `createCanRenderer`, `validateTabIcon`, the studio engine |
+| `packages/brand`         | `@popcan/brand`         | The brand: `<PopcanMark>`, `<PopcanWordmark>`, `<PopcanLogo>`                        |
 | `packages/storybook-kit` | `@popcan/storybook-kit` | Decorators, toolbar globals and sample data shared by stories                        |
 | `apps/storybook`         | `@popcan/storybook`     | Storybook 11 (port 6006): Introduction, foundations and every story of the packages  |
 
@@ -35,7 +36,7 @@ Tools come from `mise.toml` (`mise install` once, then `mise exec -- <cmd>` when
 ## Docs
 
 - [AGENTS.md](AGENTS.md) and [docs/RULES.md](docs/RULES.md): rules for contributors and agents, the component rules
-- [docs/PLAN.md](docs/PLAN.md): stages, what moves from Molo first and how Popcan consumes the kit
+- [docs/PLAN.md](docs/PLAN.md): stages, what the kit is built in and how Popcan consumes the kit
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): packages, how styles and stories are wired, the gate
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions taken and why
 - [docs/QUESTIONS.md](docs/QUESTIONS.md): open questions for the maintainer, each with a recommended answer

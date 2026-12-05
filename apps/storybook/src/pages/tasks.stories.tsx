@@ -1,6 +1,7 @@
 import {
   AppIcon,
   Button,
+  Callout,
   DataTable,
   Dialog,
   DialogContent,
@@ -14,6 +15,7 @@ import {
   RunStrip,
   RunTimeline,
   ScheduleEditor,
+  SectionHeading,
   SegmentedControl,
   SegmentedControlItem,
   Switch,
@@ -26,6 +28,7 @@ import {
   type RunStep,
   type RunStripRun,
   type Schedule,
+  type ScheduleEvent,
   type TaskKind,
   type TaskStatus,
 } from "@popcan/ui"
@@ -43,7 +46,7 @@ interface Task {
   kind: TaskKind
   on: boolean
   scheduleText: string
-  schedule: Schedule | null
+  schedule: Schedule
   next: string
   last: TaskStatus
   device: string
@@ -84,7 +87,12 @@ const tasks: Task[] = [
     kind: "agent",
     on: true,
     scheduleText: "Every 2 hours, 08:00–20:00",
-    schedule: { kind: "interval", every: 2, unit: "hours" },
+    schedule: {
+      kind: "interval",
+      every: 2,
+      unit: "hours",
+      window: { from: 8 * 60, to: 20 * 60, days: [0, 1, 2, 3, 4, 5, 6] },
+    },
     next: "Today 16:00",
     last: "running",
     prompt:
@@ -128,7 +136,7 @@ const tasks: Task[] = [
     kind: "script",
     on: false,
     scheduleText: "When a new APK is installed",
-    schedule: null,
+    schedule: { kind: "event", event: "apk-installed" },
     next: "Paused",
     last: "failed",
     skill: "testshop/smoke.ts",
@@ -196,11 +204,17 @@ function DeviceTag({ device }: { device: string }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid min-w-0 content-start gap-1.5 pt-0.5">
-      <h3 className="mx-1 min-w-0 truncate text-2xs font-semibold text-muted-foreground">{title}</h3>
+      <SectionHeading title={title} />
       {children}
     </section>
   )
 }
+
+const taskEvents: readonly ScheduleEvent[] = [
+  { id: "apk-installed", label: "A new APK is installed" },
+  { id: "device-boot", label: "A device boots" },
+  { id: "inbox-approval", label: "An approval arrives in Inbox" },
+]
 
 const mayUse = (
   <span className="flex min-w-0 items-center justify-end gap-1">
@@ -250,22 +264,17 @@ function TaskBody({ task }: { task: Task }) {
         )}
       </Section>
       <Section title="When">
-        {task.schedule ? (
-          <ScheduleEditor
-            key={task.id}
-            defaultValue={task.schedule}
-            now={now}
-            offsetMinutes={60}
-            timeZoneLabel="UTC+1"
-            previewCount={4}
-            summary={task.scheduleText}
-            onValueChange={fn()}
-          />
-        ) : (
-          <KeyValueList>
-            <KeyValueRow label="Trigger" value={task.scheduleText} />
-          </KeyValueList>
-        )}
+        <ScheduleEditor
+          key={task.id}
+          defaultValue={task.schedule}
+          events={taskEvents}
+          now={now}
+          offsetMinutes={60}
+          timeZoneLabel="UTC+1"
+          previewCount={4}
+          summary={task.scheduleText}
+          onValueChange={fn()}
+        />
       </Section>
     </div>
   )
@@ -319,6 +328,8 @@ function RunsTable({ task, runId, onOpen }: { task: Task; runId: string; onOpen:
   )
 }
 
+const stoppedIcon = <TriangleAlert />
+
 function RunInspector({ run, kind }: { run: RunRow; kind: TaskKind }) {
   const pill = useMemo(() => <TaskStatusPill status={run.status} />, [run.status])
   return (
@@ -332,18 +343,9 @@ function RunInspector({ run, kind }: { run: RunRow; kind: TaskKind }) {
       <InspectorGroup>
         <RunTimeline steps={stepsFor(run)} />
         {run.status === "failed" && (
-          <div
-            role="note"
-            className="mt-1 flex min-w-0 items-start gap-3 rounded-2xl bg-warn/8 px-3.5 py-3 inset-ring inset-ring-warn/20"
-          >
-            <span aria-hidden className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-warn/16 text-warn">
-              <TriangleAlert className="size-4" />
-            </span>
-            <div className="grid min-w-0 gap-0.5 pt-px text-xs">
-              <b className="font-semibold">Stopped at step 3</b>
-              <p className="text-foreground/80">Parcelo showed a sign-in screen. The agent asked for help in Inbox.</p>
-            </div>
-          </div>
+          <Callout tone="warn" icon={stoppedIcon} title="Stopped at step 3" className="mt-1">
+            Parcelo showed a sign-in screen. The agent asked for help in Inbox.
+          </Callout>
         )}
       </InspectorGroup>
       {kind === "agent" && (

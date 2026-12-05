@@ -2,7 +2,7 @@
   "name": "@popcan/storybook",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "storybook dev -p 6006 --no-open --no-version-updates",

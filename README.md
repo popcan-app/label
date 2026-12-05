@@ -41,3 +41,7 @@ Tools come from `mise.toml` (`mise install` once, then `mise exec -- <cmd>` when
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions taken and why
 - [docs/QUESTIONS.md](docs/QUESTIONS.md): open questions for the maintainer, each with a recommended answer
 - `packages/*/README.md`, `apps/storybook/README.md`: each package
+
+## License
+
+[Apache License 2.0](LICENSE). Third-party notices are in [NOTICE](NOTICE).

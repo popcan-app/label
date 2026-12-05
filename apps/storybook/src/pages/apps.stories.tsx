@@ -1,6 +1,6 @@
 import { sampleDevices, type SampleDevice, type SampleDeviceId } from "@popcan/storybook-kit"
 import {
-  ExitTag,
+  ExitPicker,
   ActionTile,
   AppIcon,
   AppList,
@@ -24,6 +24,7 @@ import {
   tagVariants,
   type AppColor,
   type SelectTriggerProps,
+  type RouteExit,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
@@ -50,6 +51,7 @@ import {
   Tablet,
   Trash2,
   Wifi,
+  X,
   type LucideIcon,
 } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
@@ -230,6 +232,13 @@ function deviceOf(id: DeviceId): Device {
   return devices.find((d) => d.id === id) ?? devices[0]!
 }
 
+const ROUTE_EXITS: readonly RouteExit[] = [
+  { id: "direct", label: "Direct", tone: "ok", icon: <Globe aria-hidden /> },
+  { id: "wg-home", label: "Home router", tone: "primary", icon: <Lock aria-hidden /> },
+  { id: "mullvad-nl", label: "Mullvad · Amsterdam", tone: "primary", icon: <Lock aria-hidden /> },
+  { id: "block", label: "Block", tone: "danger", icon: <X aria-hidden /> },
+]
+
 function DeviceIcon({ device }: { device: Device }) {
   return device.tablet ? <Tablet aria-hidden /> : <Smartphone aria-hidden />
 }
@@ -374,12 +383,7 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
     .filter((d) => d.id !== app.device)
     .toSorted((a, b) => Number(installed[b.id].includes(app.key)) - Number(installed[a.id].includes(app.key)))
   const stash = app.key === "P" ? 3 : app.key === "G" || app.key === "B" ? 2 : 0
-  const route =
-    app.key === "B"
-      ? { label: "Direct (rule 1)", icon: <Globe aria-hidden />, tone: "ok" as const }
-      : app.device === "tablet"
-        ? { label: "Mullvad · Amsterdam", icon: <Lock aria-hidden />, tone: "primary" as const }
-        : { label: "Direct", icon: <Globe aria-hidden />, tone: "ok" as const }
+  const [route, setRoute] = useState(app.device === "tablet" && app.key !== "B" ? "mullvad-nl" : "direct")
   return (
     <div className="grid max-w-170 min-w-0 gap-4.5 px-5.5 pt-4.5 pb-8">
       <header className="flex min-w-0 items-center gap-4">
@@ -532,7 +536,7 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
           </Button>
         </SettingsRow>
         <SettingsRow label="Traffic goes">
-          <ExitTag tone={route.tone} icon={route.icon} label={route.label} />
+          <ExitPicker label={`${app.name} traffic goes`} exits={ROUTE_EXITS} value={route} onValueChange={setRoute} />
           <Button size="sm" variant="flat" onClick={fn()}>
             Routing
           </Button>

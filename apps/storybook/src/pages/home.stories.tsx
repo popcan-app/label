@@ -1,7 +1,10 @@
-import { sampleBars, sampleMatrix } from "@popcan/storybook-kit"
+import { sampleBars, sampleCleanupItems, sampleMatrix } from "@popcan/storybook-kit"
 import {
   Button,
+  CleanupNotice,
   CountBadge,
+  Dialog,
+  DialogContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -15,6 +18,7 @@ import {
   NeedsYouItem,
   SectionHeading,
   StatusDot,
+  StorageCleanup,
   Tag,
   WalletFace,
   WidgetCaption,
@@ -34,6 +38,7 @@ import {
   WidgetSummary,
   WidgetText,
   type CalendarEvent,
+  type CleanupStatus,
   type WidgetAccent,
   type WidgetListItem,
   type WidgetShortcut,
@@ -64,7 +69,6 @@ import {
   Star,
   Tablet,
   Trash2,
-  TriangleAlert,
   X,
   Zap,
 } from "lucide-react"
@@ -597,6 +601,8 @@ function NeedsYou() {
 const onlineDot = <StatusDot status="ok" label="Online" />
 
 function ServerCard({ server }: { server: Server }) {
+  const [cleaning, setCleaning] = useState(false)
+  const [cleanup, setCleanup] = useState<CleanupStatus>("idle")
   const role = useMemo(() => <Tag>{server.role}</Tag>, [server.role])
   const up = useMemo(
     () => <span className="pe-1.5 pt-1.5 text-2xs text-muted-foreground tabular-nums">up {server.up}</span>,
@@ -644,17 +650,19 @@ function ServerCard({ server }: { server: Server }) {
           {server.net}
         </span>
       </p>
+      {server.warn && <CleanupNotice className="mt-1" message={server.warn} onClick={() => setCleaning(true)} />}
       {server.warn && (
-        <button
-          type="button"
-          onClick={fn()}
-          className="squircle mt-1 flex min-w-0 items-center gap-1.5 rounded-xl bg-warn-soft px-2.5 py-2 text-start text-xs text-warn shadow-raise [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&>svg:last-child]:-scale-x-100"
-        >
-          <TriangleAlert aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{server.warn}</span>
-          <b className="font-semibold">Clean up</b>
-          <ChevronRight aria-hidden />
-        </button>
+        <Dialog open={cleaning} onOpenChange={setCleaning}>
+          <DialogContent title={`Clean up ${server.name}`} showClose>
+            <StorageCleanup
+              items={sampleCleanupItems}
+              framed={false}
+              status={cleanup}
+              freedBytes={cleanup === "done" ? 38 * 1024 ** 3 : undefined}
+              onCleanUp={() => setCleanup("done")}
+            />
+          </DialogContent>
+        </Dialog>
       )}
     </WidgetCard>
   )

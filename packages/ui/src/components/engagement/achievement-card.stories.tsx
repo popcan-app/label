@@ -50,12 +50,41 @@ export const Locked: Story = {
 
 export const LockedHidden: Story = {
   args: {
-    name: "???",
-    description: "Keep using Popcan to find out.",
+    name: "Night owl",
+    description: "Keep a device online for 30 days.",
     tier: "gold",
     unlocked: false,
+    points: 50,
+  },
+}
+
+export const Secret: Story = {
+  args: {
+    name: "The real name stays hidden",
+    description: "The real description stays hidden too.",
+    tier: "platinum",
+    unlocked: false,
+    secret: true,
+    icon: icons.clock,
     points: 100,
-    labels: { locked: "Hidden" },
+    progress: { value: 3, max: 5 },
+  },
+}
+
+export const SecretWithHint: Story = {
+  args: { ...Secret.args, hint: "Something happens after midnight." },
+}
+
+export const SecretEarned: Story = {
+  args: {
+    name: "Night shift",
+    description: "Run a task between 3 and 4 am.",
+    tier: "platinum",
+    unlocked: true,
+    secret: true,
+    icon: icons.clock,
+    points: 100,
+    unlockedText: "Dec 2",
   },
 }
 
@@ -77,6 +106,7 @@ export const LongText: Story = {
           description={text.long}
           progress={{ value: 123_456, max: 999_999 }}
         />
+        <AchievementCard {...args} unlocked={false} secret hint={`${text.long} ${text.unbroken}`} />
       </div>
     </Narrow>
   ),
@@ -92,6 +122,7 @@ export const ManyAndZero: Story = {
           name={`Achievement ${index + 1}`}
           tier={(["bronze", "silver", "gold"] as const)[index % 3] ?? "bronze"}
           unlocked={index % 2 === 0}
+          secret={index % 4 === 3}
           progress={{ value: index, max: 12 }}
         />
       ))}
@@ -125,6 +156,12 @@ export const RightToLeft: Story = {
           locked: "مقفل",
         }}
       />
+      <AchievementCard
+        {...args}
+        unlocked={false}
+        secret
+        labels={{ secretName: "إنجاز سري", secret: "سري", secretDescription: "استمر لتكتشف." }}
+      />
     </div>
   ),
 }
@@ -135,6 +172,7 @@ export const AllLooks: Story = {
       <div className="grid gap-2">
         <AchievementCard {...args} tier="gold" />
         <AchievementCard {...args} tier="silver" unlocked={false} progress={{ value: 19, max: 25 }} />
+        <AchievementCard {...args} tier="platinum" unlocked={false} secret />
       </div>
     </LookGrid>
   ),

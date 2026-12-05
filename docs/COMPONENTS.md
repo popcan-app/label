@@ -81,10 +81,11 @@ sections go is still open (`docs/QUESTIONS.md`).
 | OwnerPromptCard, inbox helpers (`countdown`, `formatClock`, `displayText`)                                | ✅     |
 | ScheduleEditor interval window (between two times on chosen days) and "on event" kind                     | ✅     |
 | Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`  | ✅     |
-| Persona fields, card view, entry-type picker, risk-acceptance dialog (vault)                              | ⬜     |
-| Calendar source toggles, event detail dialog (composed by the app from SwitchRow, Checkbox, Dialog)       | ⬜     |
-| Drag-and-drop upload, column resizing, cell copy, JSON tree in ValueViewer                                | ⬜     |
-| Achievement secret (hidden) tier; metal colours and the platinum tier are built                           | ⬜     |
+| PersonaView, CardView, EntryTypePicker, RiskAcceptDialog (vault); the `note` vault kind                   | ✅     |
+| CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)         | ✅     |
+| DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)       | ✅     |
+| Achievement secret tier: AchievementCard `secret` and `hint`, AchievementCan `hint`                       | ✅     |
+| StorageCleanup (reclaimable items, InlineConfirm, running, done, error), CleanupNotice                    | ✅     |
 
 ## 3b. Files
 
@@ -94,27 +95,36 @@ sections go is still open (`docs/QUESTIONS.md`).
 | FileBrowser (FileList, FileGrid): filter, sort, select, paging, cap note, asleep notice              | ✅     |
 | Breadcrumbs, BulkBar, FilePreview (image, text with edit, PDF, APK, audio, folder)                   | ✅     |
 | FileIcon, FileThumb, FileActorIcon, FileActorName; helpers (`formatSize`, `fileKindOf`, `sortFiles`) | ✅     |
-| Copy, move, upload and new-folder dialogs (composed from Dialog and DropZone); 2-D grid arrow keys   | ⬜     |
+| CopyMoveDialog, UploadDialog, NewFolderDialog; FileGrid 2-D arrow keys; BulkBar Move to              | ✅     |
 
 ## 3c. Mail, calls and contacts
 
-| Piece                                                                                | Status |
-| ------------------------------------------------------------------------------------ | ------ |
-| MailFolderList, MessageList, MessageView (plain text only, never HTML), MailComposer | ✅     |
-| CallList, CallView with Dialpad, VoicemailPlayer                                     | ✅     |
-| ContactList, ContactCard, ContactAvatar, LoadMore                                    | ✅     |
-| ActionTile, MessageThread (people bubbles), ReplyComposer inline for SMS threads     | ✅     |
-| SMS thread list, HTML mail, alias/code/parcel cards, line and account settings       | ⬜     |
+| Piece                                                                                      | Status |
+| ------------------------------------------------------------------------------------------ | ------ |
+| MailFolderList, MessageList, MessageView (plain text only, never HTML), MailComposer       | ✅     |
+| CallList, CallView with Dialpad, VoicemailPlayer                                           | ✅     |
+| ContactList, ContactCard, ContactAvatar, LoadMore                                          | ✅     |
+| ActionTile, MessageThread (people bubbles), ReplyComposer inline for SMS threads           | ✅     |
+| SmsThreadList, LineTag, AliasCard, CodeCard, ParcelCard, LineSettings, MailAccountSettings | ✅     |
+
+HTML mail stays out by design: MessageView renders plain text only, and no component renders mail HTML.
 
 ## 3d. Network
 
-| Piece                                                                                         | Status |
-| --------------------------------------------------------------------------------------------- | ------ |
-| NetworkModeCard (direct, VPN, offline)                                                        | ✅     |
-| TrafficList (filters, paging), FlowDetail (headers, bounded body preview, binary placeholder) | ✅     |
-| DnsRuleList, BlockRuleList, CaptureWindow; rule and traffic helpers                           | ✅     |
-| ExitTag (24px exit pill), RuleChip (rule condition)                                           | ✅     |
-| VPN connection cards, routing-rule editor, DNS stats (the resolver picker is RadioGroup card) | ⬜     |
+| Piece                                                                                                                 | Status |
+| --------------------------------------------------------------------------------------------------------------------- | ------ |
+| NetworkModeCard (direct, VPN, offline)                                                                                | ✅     |
+| TrafficList (filters, paging), FlowDetail (headers, bounded body preview, binary placeholder)                         | ✅     |
+| DnsRuleList, BlockRuleList, CaptureWindow; rule and traffic helpers                                                   | ✅     |
+| ExitTag (24px exit pill), RuleChip (rule condition)                                                                   | ✅     |
+| VpnConnectionCard, VpnImportOptions, RoutingRuleEditor, ExitPicker, DnsStats (the resolver picker is RadioGroup card) | ✅     |
+
+## 3e. popcan.app (news and hosting)
+
+| Piece                                                                     | Status |
+| ------------------------------------------------------------------------- | ------ |
+| NewsList, NewsCard, NewsArticle (structured blocks, never HTML)           | ✅     |
+| ProviderCard, PlanTable, IntegrationOffNotice; `referralHref`, `safeHref` | ✅     |
 
 ## 4. Activity zone (sidebar bottom)
 
@@ -136,7 +146,7 @@ sections go is still open (`docs/QUESTIONS.md`).
 | StageControls (glass dock): Back, Home, Recents, Sound, More (volume, power, rotate, keyboard mode, clipboard, screenshot, fullscreen) | ✅     |
 | DeviceThumb (phone, tablet), DeviceStatePill (Asleep, Waking up, Online, Going to sleep, Failed)                                       | ✅     |
 | AppIcon, AppList, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                               | ✅     |
-| Device inspector: mode, idle timeout, screen off, economy, control You/Agent, retry note                                               | ✅     |
+| Device inspector: mode, idle timeout, screen off, economy, control You/Agent, keyboard mode (`KeyboardMode`), retry note               | ✅     |
 | NewDeviceForm (name, mode, system version, economy)                                                                                    | ✅     |
 
 Device tabs: Apps (install by drop with progress; launch, stop, uninstall), Snapshots (take with label, upload,

@@ -61,6 +61,10 @@ export const Secret: Story = {
   args: { state: "secret", name: "The real name stays hidden" },
 }
 
+export const SecretWithHint: Story = {
+  args: { state: "secret", name: "The real name stays hidden", hint: "Something happens after midnight." },
+}
+
 export const EmptySlot: Story = {
   args: { can: undefined, description: undefined, points: undefined, earnedText: undefined },
 }

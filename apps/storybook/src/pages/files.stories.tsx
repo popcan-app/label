@@ -2,6 +2,7 @@ import {
   Breadcrumbs,
   BulkBar,
   Button,
+  CopyMoveDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -12,13 +13,18 @@ import {
   FilePreview,
   IconButton,
   Input,
+  NewFolderDialog,
   SegmentedControl,
   SegmentedControlItem,
   StorageTree,
+  UploadDialog,
+  type ConflictPolicy,
+  type DropZoneItem,
   type FileBrowserView,
   type FileEntry,
   type StorageRoot,
   type StorageSelection,
+  type TransferMode,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
@@ -225,7 +231,9 @@ const searchIcon = <SearchX />
 const powerIcon = <Power />
 const previewIcon = <FileQuestion />
 
-function MoreMenu({ entry }: { entry: FileEntry }) {
+type Transfer = (mode: TransferMode, ids: string[]) => void
+
+function MoreMenu({ entry, onTransfer }: { entry: FileEntry; onTransfer?: Transfer }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -242,11 +250,11 @@ function MoreMenu({ entry }: { entry: FileEntry }) {
           <Pencil aria-hidden />
           Rename
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>
+        <DropdownMenuItem onSelect={() => onTransfer?.("copy", [entry.id])}>
           <Copy aria-hidden />
           Copy to…
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>
+        <DropdownMenuItem onSelect={() => onTransfer?.("move", [entry.id])}>
           <FolderInput aria-hidden />
           Move to…
         </DropdownMenuItem>
@@ -260,8 +268,6 @@ function MoreMenu({ entry }: { entry: FileEntry }) {
   )
 }
 
-const moreFor = (entry: FileEntry) => <MoreMenu entry={entry} />
-
 const previewEmpty = <Empty icon={previewIcon} title="Nothing selected" description="Pick a file to preview it." />
 const folderEmpty = (
   <Empty icon={folderIcon} title="This folder is empty" description="Drop files here to upload them." />
@@ -269,6 +275,7 @@ const folderEmpty = (
 const noMatches = <Empty icon={searchIcon} title="No files match" description="Try another name." />
 const searchStart = <Search aria-hidden />
 const noChecked: string[] = []
+const noItems: Item[] = []
 
 const asleepNotices: Partial<Record<RootId, ReactNode>> = Object.fromEntries(
   rootIds
@@ -284,17 +291,174 @@ const asleepNotices: Partial<Record<RootId, ReactNode>> = Object.fromEntries(
     ]),
 )
 
-const toolbarActions = (
-  <>
-    <Button variant="primary" onClick={fn()}>
-      <Upload aria-hidden />
-      Upload
-    </Button>
-    <IconButton label="New folder" onClick={fn()}>
-      <FolderPlus aria-hidden />
-    </IconButton>
-  </>
+const mb = 1024 * kb
+
+const uploadTrigger = (
+  <Button variant="primary">
+    <Upload aria-hidden />
+    Upload
+  </Button>
 )
+
+const newFolderTrigger = (
+  <IconButton label="New folder">
+    <FolderPlus aria-hidden />
+  </IconButton>
+)
+
+const transferLabels = {
+  title: (mode: TransferMode, count: number) =>
+    mode === "copy"
+      ? count === 1
+        ? "Copy 1 item"
+        : `Copy ${count} items`
+      : count === 1
+        ? "Move 1 item"
+        : `Move ${count} items`,
+  destination: "Destination",
+  noDestination: "Choose a folder.",
+  sameFolder: "The items are already in this folder.",
+  to: (where: string) => `To ${where}`,
+  conflicts: (count: number) =>
+    count === 1
+      ? "1 item has the same name as one already there."
+      : `${count} items have the same name as ones already there.`,
+  keepBoth: "Keep both",
+  keepBothDescription: "Add a number to the new name",
+  replace: "Replace",
+  replaceDescription: "Overwrite what is there",
+  skip: "Skip",
+  skipDescription: "Leave those items out",
+  confirm: (mode: TransferMode) => (mode === "copy" ? "Copy" : "Move"),
+  retry: "Try again",
+  cancel: "Cancel",
+  progress: (mode: TransferMode) => (mode === "copy" ? "Copying" : "Moving"),
+  errorTitle: "Couldn't finish",
+}
+
+const newFolderLabels = {
+  title: "New folder",
+  name: "Name",
+  placeholder: "Untitled folder",
+  create: "Create",
+  cancel: "Cancel",
+  empty: "Enter a name.",
+  invalid: "Names can't contain / \\ : * ? \" < > | or end with a dot.",
+  tooLong: "Names can be up to 255 characters.",
+  exists: "A folder or file with this name already exists here.",
+}
+
+const uploadLabels = {
+  title: "Upload files",
+  dropTitle: "Drop files here",
+  dropActiveTitle: "Release to upload",
+  choose: "Choose files",
+  limits: () => "Up to 20 files, 100 MB each",
+  summary: (done: number, total: number) => `${done} of ${total} uploaded`,
+  cancel: "Cancel",
+  done: "Done",
+}
+
+type ToolbarDialog = "upload" | "folder"
+
+interface FilesToolbarProps {
+  where: string
+  entries: readonly Item[]
+  disabled: boolean
+  initialDialog?: ToolbarDialog
+}
+
+const sampleUploads: DropZoneItem[] = [
+  { id: "u1", name: "receipt-earbuds.jpg", size: 640 * kb, status: "done" },
+  { id: "u2", name: "lease-2027.pdf", size: 2400 * kb, status: "uploading", progress: 0.62 },
+  { id: "u3", name: "warranty.pdf", size: 210 * kb, status: "queued" },
+]
+
+function FilesToolbar({ where, entries, disabled, initialDialog }: FilesToolbarProps) {
+  const [uploads, setUploads] = useState<DropZoneItem[]>(initialDialog === "upload" ? sampleUploads : [])
+  const [folderOpen, setFolderOpen] = useState(initialDialog === "folder")
+  return (
+    <>
+      <UploadDialog
+        defaultOpen={initialDialog === "upload"}
+        trigger={uploadTrigger}
+        destination={`To ${where}`}
+        maxSize={100 * mb}
+        maxFiles={20}
+        disabled={disabled}
+        items={uploads}
+        labels={uploadLabels}
+        onUpload={(accepted) =>
+          setUploads((all) => [
+            ...all,
+            ...accepted.map((file, index) => ({
+              id: `${all.length + index}-${file.name}`,
+              name: file.name,
+              size: file.size,
+              status: "done" as const,
+            })),
+          ])
+        }
+        onRemove={(id) => setUploads((all) => all.filter((upload) => upload.id !== id))}
+        onCancel={() => setUploads([])}
+        onDone={() => setUploads([])}
+      />
+      <NewFolderDialog
+        open={folderOpen}
+        onOpenChange={setFolderOpen}
+        trigger={newFolderTrigger}
+        location={`In ${where}`}
+        existingNames={entries.map((f) => f.name)}
+        labels={newFolderLabels}
+        onCreate={() => setFolderOpen(false)}
+      />
+    </>
+  )
+}
+
+interface TransferState {
+  mode: TransferMode
+  ids: string[]
+  destination?: StorageSelection
+}
+
+interface FilesTransferProps {
+  transfer: TransferState
+  entries: readonly Item[]
+  rootId: RootId
+  path: string
+  onClose: () => void
+  onDone: () => void
+}
+
+function FilesTransfer({ transfer, entries, rootId, path, onClose, onDone }: FilesTransferProps) {
+  const [destination, setDestination] = useState<StorageSelection | null>(transfer.destination ?? null)
+  const [policy, setPolicy] = useState<ConflictPolicy>("keep-both")
+  const names = transfer.ids.map((id) => entries.find((f) => f.id === id)?.name ?? id)
+  const target = destination && isRoot(destination.rootId) ? volumes[destination.rootId] : null
+  const there = destination && target ? (target.folders[destination.folderId ?? ""] ?? []).map((f) => f.name) : []
+  const conflicts = names.filter((name) => there.includes(name)).length
+  return (
+    <CopyMoveDialog
+      defaultOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose()
+      }}
+      mode={transfer.mode}
+      itemCount={names.length}
+      itemName={names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", ")}
+      roots={roots}
+      source={{ rootId, folderId: path || undefined }}
+      destination={destination}
+      onDestinationChange={setDestination}
+      conflicts={conflicts}
+      conflictPolicy={policy}
+      onConflictPolicyChange={setPolicy}
+      labels={transferLabels}
+      onConfirm={onDone}
+    />
+  )
+}
 
 interface FilesInspectorProps {
   entry: Item | null
@@ -305,6 +469,7 @@ interface FilesInspectorProps {
   folderItems: number
   onSaveText: (text: string) => void
   onOpenFolder: (name: string) => void
+  onTransfer: Transfer
 }
 
 function FilesInspector({
@@ -316,11 +481,15 @@ function FilesInspector({
   folderItems,
   onSaveText,
   onOpenFolder,
+  onTransfer,
 }: FilesInspectorProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(text)
   const pages = entry?.kind === "pdf" ? Math.max(1, Math.round((entry.size ?? 0) / kb / 90)) : 1
-  const more = useMemo(() => (entry ? <MoreMenu entry={entry} /> : undefined), [entry])
+  const more = useMemo(
+    () => (entry ? <MoreMenu entry={entry} onTransfer={onTransfer} /> : undefined),
+    [entry, onTransfer],
+  )
   return (
     <FilePreview
       entry={entry}
@@ -361,7 +530,7 @@ function FilesInspector({
       folderItemsText={entry?.kind === "folder" ? `${folderItems} items` : undefined}
       onOpen={entry?.kind === "folder" ? () => onOpenFolder(entry.name) : undefined}
       onDownload={entry?.kind === "folder" ? undefined : fn()}
-      onCopyTo={fn()}
+      onCopyTo={entry ? () => onTransfer("copy", [entry.id]) : undefined}
       actions={more}
     />
   )
@@ -373,6 +542,8 @@ interface FilesPageProps {
   initialSelected?: string | null
   initialView?: FileBrowserView
   initialChecked?: string[]
+  initialTransfer?: TransferState
+  initialDialog?: ToolbarDialog
   loading?: boolean
 }
 
@@ -386,6 +557,8 @@ function FilesPage({
   initialSelected = "shopping-list.md",
   initialView = "list",
   initialChecked = noChecked,
+  initialTransfer,
+  initialDialog,
   loading = false,
 }: FilesPageProps) {
   const [rootId, setRootId] = useState<RootId>(initialRoot)
@@ -395,9 +568,10 @@ function FilesPage({
   const [query, setQuery] = useState("")
   const [checked, setChecked] = useState<string[]>(initialChecked)
   const [texts, setTexts] = useState<Record<string, string>>({})
+  const [transfer, setTransfer] = useState<TransferState | null>(initialTransfer ?? null)
 
   const volume = volumes[rootId]
-  const entries = volume.folders[path] ?? []
+  const entries = volume.folders[path] ?? noItems
   const visible = entries.filter((f) => !f.system && f.name.toLowerCase().includes(query.trim().toLowerCase()))
   const current = entries.find((f) => f.id === selected) ?? null
   const textKey = current ? `${rootId}/${path}/${current.id}` : ""
@@ -419,6 +593,11 @@ function FilesPage({
     if (entry.kind === "folder") go(rootId, entry.name)
   }
 
+  const startTransfer = useCallback<Transfer>((mode, ids) => setTransfer({ mode, ids }), [])
+  const moreFor = useCallback(
+    (entry: FileEntry) => <MoreMenu entry={entry} onTransfer={startTransfer} />,
+    [startTransfer],
+  )
   const saveText = useCallback((value: string) => setTexts((all) => ({ ...all, [textKey]: value })), [textKey])
   const openFolder = useCallback((name: string) => go(rootId, name), [go, rootId])
 
@@ -443,9 +622,10 @@ function FilesPage({
         folderItems={folderItems}
         onSaveText={saveText}
         onOpenFolder={openFolder}
+        onTransfer={startTransfer}
       />
     ),
-    [textKey, current, loading, location, agentAccess, currentText, folderItems, saveText, openFolder],
+    [textKey, current, loading, location, agentAccess, currentText, folderItems, saveText, openFolder, startTransfer],
   )
 
   const tabs = useMemo(
@@ -462,12 +642,19 @@ function FilesPage({
     [view],
   )
 
+  const where = path ? `${volume.label} / ${path}` : volume.label
+  const asleep = Boolean(volume.asleep)
+  const toolbar = useMemo(
+    () => <FilesToolbar where={where} entries={entries} disabled={asleep} initialDialog={initialDialog} />,
+    [where, entries, asleep, initialDialog],
+  )
+
   return (
     <PageShell
       section="files"
       subtitle={volume.label}
       tabs={tabs}
-      actions={toolbarActions}
+      actions={toolbar}
       inspector={inspector}
       inspectorLabel="Preview"
       status={`${visible.length} items · ${volume.used} of ${volume.total} GB used`}
@@ -519,7 +706,8 @@ function FilesPage({
               <BulkBar
                 count={checked.length}
                 onDownload={fn()}
-                onCopy={fn()}
+                onCopy={() => startTransfer("copy", checked)}
+                onMove={() => startTransfer("move", checked)}
                 onDelete={fn()}
                 onClear={() => setChecked([])}
               />
@@ -527,6 +715,19 @@ function FilesPage({
           ) : null}
         </div>
       </div>
+      {transfer ? (
+        <FilesTransfer
+          transfer={transfer}
+          entries={entries}
+          rootId={rootId}
+          path={path}
+          onClose={() => setTransfer(null)}
+          onDone={() => {
+            setTransfer(null)
+            setChecked([])
+          }}
+        />
+      ) : null}
     </PageShell>
   )
 }
@@ -566,3 +767,26 @@ export const EmptyFolder: Story = {
 }
 
 export const Loading: Story = { render: () => <FilesPage loading /> }
+
+export const MoveDialog: Story = {
+  render: () => (
+    <FilesPage
+      initialChecked={["trip-plan.txt", "statement-2026-11.pdf"]}
+      initialTransfer={{ mode: "move", ids: ["trip-plan.txt", "statement-2026-11.pdf"] }}
+    />
+  ),
+}
+
+export const CopyWithConflicts: Story = {
+  render: () => (
+    <FilesPage
+      initialRoot="phone"
+      initialSelected="Documents"
+      initialTransfer={{ mode: "copy", ids: ["Documents"], destination: { rootId: "shared" } }}
+    />
+  ),
+}
+
+export const UploadFiles: Story = { render: () => <FilesPage initialDialog="upload" /> }
+
+export const NewFolder: Story = { render: () => <FilesPage initialDialog="folder" /> }

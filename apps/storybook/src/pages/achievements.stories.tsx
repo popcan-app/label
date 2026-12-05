@@ -14,8 +14,8 @@ import {
   Code,
   Database,
   GitBranch,
-  HardDriveDownload,
   Medal,
+  Moon,
   Power,
   ShieldCheck,
   Smartphone,
@@ -40,6 +40,8 @@ interface Achievement {
   have?: number
   goal?: number
   fresh?: boolean
+  secret?: boolean
+  hint?: string
 }
 
 const achievements: Achievement[] = [
@@ -151,22 +153,27 @@ const achievements: Achievement[] = [
   },
   {
     id: "a11",
-    category: "Data",
-    name: "Belt and braces",
-    description: "Restore a device from a backup.",
-    icon: <HardDriveDownload />,
-    tier: "bronze",
-    points: 10,
+    category: "Secret",
+    name: "Night shift",
+    description: "Let a task finish between 3 and 4 am.",
+    icon: <Moon />,
+    tier: "gold",
+    points: 50,
     when: "Dec 1",
+    secret: true,
   },
   {
     id: "a12",
     category: "Secret",
-    name: "???",
-    description: "Keep using Popcan to find out.",
+    name: "Full house",
+    description: "Fill every launcher page on a device.",
     icon: <Star />,
     tier: "platinum",
     points: 100,
+    have: 2,
+    goal: 5,
+    secret: true,
+    hint: "Keep using Popcan to find out.",
   },
 ]
 
@@ -178,6 +185,8 @@ function Card({ achievement: a }: { achievement: Achievement }) {
       description={a.description}
       tier={a.tier}
       unlocked={unlocked}
+      secret={a.secret}
+      hint={a.hint}
       icon={a.icon}
       points={a.points}
       unlockedText={a.when}
@@ -271,3 +280,5 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = { render: () => <AchievementsPage /> }
 
 export const Skills: Story = { render: () => <AchievementsPage initialCategory="Skills" /> }
+
+export const Secret: Story = { render: () => <AchievementsPage initialCategory="Secret" /> }

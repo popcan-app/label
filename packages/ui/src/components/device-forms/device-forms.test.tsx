@@ -44,6 +44,26 @@ describe("DeviceInspector", () => {
     expect(markup).toMatch(/role="switch"[^>]*aria-labelledby="[^"]+-label"/)
   })
 
+  test("keyboard mode is a row only with a handler, says why it is off and translates", () => {
+    expect(inspector()).not.toContain(">Keyboard<")
+    const markup = inspector({ keyboardMode: "passthrough", onKeyboardModeChange: noop })
+    expect(radioGroups(markup).length).toBe(4)
+    expect(markup).toContain(">Keyboard<")
+    expect(markup).toContain(">On-screen<")
+    expect(markup).toMatch(/role="radio" aria-checked="true"[^>]*value="passthrough"/)
+    expect(radioGroups(markup)[3]).not.toContain("data-disabled")
+    const off = inspector({ onKeyboardModeChange: noop, keyboardDisabledReason: "The device is asleep" })
+    expect(off).toContain("The device is asleep")
+    expect(radioGroups(off)[3]).toContain("data-disabled")
+    expect(radioGroups(off)[3]).toMatch(/aria-describedby="[^"]+-description"/)
+    const translated = inspector({
+      onKeyboardModeChange: noop,
+      text: { keyboard: "Tastatur", keyboardModes: { device: "Bildschirm", passthrough: "Deine" } },
+    })
+    expect(translated).toContain(">Tastatur<")
+    expect(translated).toContain(">Bildschirm<")
+  })
+
   test("idle is disabled for always-on devices and says why", () => {
     const markup = inspector({ mode: "always-on" })
     expect(markup).toContain("Always-on devices never sleep.")

@@ -53,6 +53,78 @@ describe("AchievementCard", () => {
   })
 })
 
+const leak = <i>leaked-icon</i>
+
+describe("AchievementCard secret", () => {
+  test("a locked secret hides name, description, icon and progress", () => {
+    const markup = html(
+      <AchievementCard
+        name="Real name"
+        description="Real description"
+        tier="platinum"
+        unlocked={false}
+        secret
+        icon={leak}
+        points={100}
+        progress={{ value: 3, max: 5 }}
+      />,
+    )
+    expect(markup).toContain('data-state="secret"')
+    expect(markup).toContain('data-secret="true"')
+    expect(markup).toContain('aria-label="Secret achievement, Secret"')
+    expect(markup).toContain(">???<")
+    expect(markup).toContain("Keep going to find out.")
+    expect(markup).toContain("100 points")
+    expect(markup).not.toContain("Real name")
+    expect(markup).not.toContain("Real description")
+    expect(markup).not.toContain("leaked-icon")
+    expect(markup).not.toContain('role="meter"')
+    expect(markup).not.toContain("3 / 5")
+  })
+
+  test("a hint replaces the default teaser and labels translate", () => {
+    const markup = html(
+      <AchievementCard
+        name="Real name"
+        tier="gold"
+        unlocked={false}
+        secret
+        hint="Try it after midnight."
+        labels={{ secretName: "Geheim", secret: "Versteckt", secretMask: "…" }}
+      />,
+    )
+    expect(markup).toContain("Try it after midnight.")
+    expect(markup).toContain('aria-label="Geheim, Versteckt"')
+    expect(markup).not.toContain("Keep going to find out.")
+  })
+
+  test("an earned secret reveals itself and keeps a secret mark", () => {
+    const markup = html(
+      <AchievementCard
+        name="Night shift"
+        description="Run a task at 3 am."
+        tier="gold"
+        unlocked
+        secret
+        hint="Unused hint"
+        icon={leak}
+      />,
+    )
+    expect(markup).toContain('data-state="unlocked"')
+    expect(markup).toContain('aria-label="Night shift, Unlocked"')
+    expect(markup).toContain("Run a task at 3 am.")
+    expect(markup).toContain("leaked-icon")
+    expect(markup).toContain(">Secret<")
+    expect(markup).not.toContain("Unused hint")
+  })
+
+  test("hostile hints render as text", () => {
+    const markup = html(<AchievementCard name="x" tier="gold" unlocked={false} secret hint={hostile} />)
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("<script")
+  })
+})
+
 const badgeIcon = <i>ic</i>
 
 describe("AchievementCard look", () => {

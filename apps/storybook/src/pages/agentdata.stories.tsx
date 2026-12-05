@@ -322,6 +322,13 @@ const config: DataPageConfig = {
     ]
   },
   extra: (stack) => <Extra stack={stack} />,
+  import: {
+    buttonLabel: "Add database",
+    dialogTitle: "Add a database",
+    destination: "Agents and skills you allow can read it.",
+    dropTitle: "Drop a SQLite file to add it",
+    dropDescription: "Agents and skills you allow can read it.",
+  },
 }
 
 const meta = {
@@ -343,4 +350,8 @@ export const AgentMemory: Story = {
 
 export const Sql: Story = {
   render: () => <DataPage config={config} start={["a-parcels", "parcels.db", "parcels"]} view="sql" />,
+}
+
+export const AddDatabase: Story = {
+  render: () => <DataPage config={config} start={["a-parcels", "parcels.db", "parcels"]} importing />,
 }

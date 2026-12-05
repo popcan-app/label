@@ -5,20 +5,27 @@ import {
   BindingChips,
   Button,
   Callout,
+  CardView,
   ChangeHistory,
   Chip,
   CodeBlock,
   CopyButton,
+  Dialog,
+  DialogClose,
+  DialogContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   Empty,
+  EntryTypePicker,
   Input,
   KeyValueList,
   KeyValueRow,
   MoreMenu,
   OtpCode,
+  PersonaView,
   RadioGroup,
   RadioGroupItem,
+  RiskAcceptDialog,
   SecretValue,
   SectionHeading,
   Switch,
@@ -26,12 +33,15 @@ import {
   Textarea,
   VaultKindIcon,
   VaultRow,
-  WalletFace,
   vaultKindLabels,
   type ActorKind,
   type BindingItem,
+  type CardField,
+  type EntryTypeOption,
+  type Persona as PersonaData,
   type ChangeHistoryItem,
   type ChangeKind,
+  type PersonaList,
   type VaultKind,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -62,7 +72,6 @@ interface Locker {
 
 interface CardInfo {
   brand: string
-  last: string
   holder: string
   exp: string
   cvc: string
@@ -84,7 +93,7 @@ interface Entry {
   by: [ActorKind, string]
   at: string
   hist: Change[]
-  fields?: [string, string, boolean?][]
+  persona?: PersonaData
   lockers?: Locker[]
   card?: CardInfo
 }
@@ -216,17 +225,27 @@ const ENTRIES: Entry[] = [
     note: "Default for deliveries.",
     by: ["you", ""],
     at: "Dec 1, 18:22",
-    fields: [
-      ["Recipient", "Alex Example"],
-      ["Phone", "+1 555 0134"],
-      ["Email", "alex@example.com"],
-      ["Address", "221B Example Street, apt 4"],
-      ["Postal code", "10115"],
-      ["City", "Testville"],
-      ["Country", "Exampleland"],
-      ["Door code", "4410", true],
-      ["Courier note", "Ring twice, leave with the neighbour at 3"],
-    ],
+    persona: {
+      name: "Alex Example",
+      emails: [{ id: "e1", label: "Home", value: "alex@example.com" }],
+      phones: [{ id: "p1", label: "Mobile", value: "+1 555 0134" }],
+      addresses: [
+        {
+          id: "a1",
+          label: "Home",
+          street: "221B Example Street, apt 4",
+          postalCode: "10115",
+          city: "Testville",
+          country: "Exampleland",
+        },
+      ],
+      birthday: "1990-04-12",
+      birthdaySensitive: true,
+      extra: [
+        { id: "x1", label: "Door code", value: "4410", sensitive: true },
+        { id: "x2", label: "Courier note", value: "Ring twice, leave with the neighbour at 3" },
+      ],
+    },
     lockers: [
       { app: "P", name: "Parcelo locker 14", detail: "180 m · open 24/7" },
       { app: "S", name: "Example Post, Market Square", detail: "450 m · until 20:00" },
@@ -250,14 +269,21 @@ const ENTRIES: Entry[] = [
     note: "",
     by: ["you", ""],
     at: "Nov 29, 10:05",
-    fields: [
-      ["Recipient", "Alex Example, c/o Example Studio"],
-      ["Phone", "+1 555 0135"],
-      ["Address", "12 Sample Road, floor 3"],
-      ["Postal code", "10117"],
-      ["City", "Testville"],
-      ["Country", "Exampleland"],
-    ],
+    persona: {
+      name: "Alex Example, c/o Example Studio",
+      emails: [],
+      phones: [{ id: "p1", label: "Office", value: "+1 555 0135" }],
+      addresses: [
+        {
+          id: "a1",
+          label: "Work",
+          street: "12 Sample Road, floor 3",
+          postalCode: "10117",
+          city: "Testville",
+          country: "Exampleland",
+        },
+      ],
+    },
     lockers: [{ app: "P", name: "Parcelo locker 3", detail: "90 m · open 24/7" }],
     hist: [["you", "", "Nov 29, 10:05", "Created", "create"]],
   },
@@ -266,14 +292,14 @@ const ENTRIES: Entry[] = [
     kind: "card",
     name: "Everyday debit",
     slug: "card-everyday",
-    value: "4242424242424242",
+    value: "0000111122224242",
     sites: ["shop.example.com"],
     apps: ["G"],
     devices: ["phone"],
-    note: "Test card number.",
+    note: "Invented sample number.",
     by: ["you", ""],
     at: "Dec 2, 21:40",
-    card: { brand: "Debit", last: "4242", holder: "ALEX EXAMPLE", exp: "08/29", cvc: "123", bill: "v8", max: "€50" },
+    card: { brand: "Debit", holder: "ALEX EXAMPLE", exp: "08/29", cvc: "123", bill: "v8", max: "€50" },
     hist: [
       ["agent", "Built-in agent", "Dec 3, 11:34", "Asked to pay €18.40 at Greenleaf · you approved", "read"],
       ["you", "", "Dec 2, 21:40", "Created", "create"],
@@ -361,12 +387,98 @@ const bindButton = (
   </Button>
 )
 
-const newButton = (
-  <Button variant="primary" onClick={fn()}>
-    <Plus aria-hidden />
-    New
-  </Button>
+const riskTag = (
+  <Tag tone="warn" size="sm">
+    At your risk
+  </Tag>
 )
+
+const ENTRY_TYPES: EntryTypeOption[] = [
+  { kind: "password", label: "Login", description: "Username and password for a site or app" },
+  { kind: "otp", label: "One-time code", description: "Codes from a 2FA secret or QR" },
+  { kind: "persona", label: "Persona", description: "Name, emails, phones and addresses", end: riskTag },
+  { kind: "card", label: "Bank card", description: "Number, expiry and holder", end: riskTag },
+  { kind: "note", label: "Note", description: "Plain text for agents and scripts" },
+  { kind: "key", label: "API key", description: "A token a script sends to a service" },
+]
+
+const RISKS: Partial<Record<VaultKind, { title: string; risks: string[]; acknowledgement: string; accept: string }>> = {
+  card: {
+    title: "Keep a bank card in the vault?",
+    risks: [
+      "Agents and scripts read the card number, expiry and CVC as plain text.",
+      "A skill bound to a shop can pay without asking if you turn off approvals.",
+      "Values are not encrypted on the server and are part of backups.",
+    ],
+    acknowledgement: "I understand that this card is kept unencrypted and agents can use it.",
+    accept: "Keep the card",
+  },
+  persona: {
+    title: "Keep personal data in the vault?",
+    risks: [
+      "Agents fill your name, address and phone into forms on bound sites.",
+      "Anything a site asks for may be sent there by an agent that has access.",
+      "Values are not encrypted on the server and are part of backups.",
+    ],
+    acknowledgement: "I understand that agents can share these details with sites.",
+    accept: "Keep the persona",
+  },
+}
+
+type NewStep = "closed" | "type" | "risk"
+
+function NewEntry({
+  initialStep = "closed",
+  initialKind = "password",
+}: {
+  initialStep?: NewStep
+  initialKind?: VaultKind
+}) {
+  const [step, setStep] = useState<NewStep>(initialStep)
+  const [kind, setKind] = useState<VaultKind>(initialKind)
+  const risk = RISKS[kind]
+  return (
+    <>
+      <Button variant="primary" onClick={() => setStep("type")}>
+        <Plus aria-hidden />
+        New
+      </Button>
+      <Dialog open={step === "type"} onOpenChange={(open) => setStep(open ? "type" : "closed")}>
+        <DialogContent
+          size="lg"
+          title="New entry"
+          description="What do you want to keep?"
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button>Cancel</Button>
+              </DialogClose>
+              <Button variant="primary" onClick={() => setStep(risk ? "risk" : "closed")}>
+                Continue
+              </Button>
+            </>
+          }
+        >
+          <EntryTypePicker label="Entry type" options={ENTRY_TYPES} value={kind} onValueChange={setKind} />
+        </DialogContent>
+      </Dialog>
+      {risk ? (
+        <RiskAcceptDialog
+          open={step === "risk"}
+          onOpenChange={(open) => setStep(open ? "risk" : "closed")}
+          title={risk.title}
+          risksTitle="What agents and scripts could do with it"
+          risks={risk.risks}
+          acknowledgement={risk.acknowledgement}
+          acceptLabel={risk.accept}
+          cancelLabel="Cancel"
+          disabledReason="Tick the box to continue."
+          onAccept={() => setStep("closed")}
+        />
+      ) : null}
+    </>
+  )
+}
 
 const searchIcon = <Search aria-hidden />
 const emptyIcon = <Search />
@@ -460,7 +572,7 @@ function ValueGroup({ entry }: { entry: Entry }) {
                 {entry.value}
               </span>
             </span>
-          ) : entry.kind === "variable" ? (
+          ) : entry.kind === "variable" || entry.kind === "note" ? (
             <PlainValue label="value" value={entry.value} />
           ) : (
             <SecretValue
@@ -486,29 +598,73 @@ const preferredTag = (
 const riskIcon = <TriangleAlert />
 const moreIcon = <MoreHorizontal aria-hidden />
 
-function PersonaGroups({ entry }: { entry: Entry }) {
+const personaLabels = {
+  name: "Name",
+  emails: "Emails",
+  email: "Email",
+  phones: "Phones",
+  phone: "Phone",
+  addresses: "Addresses",
+  address: "Address",
+  birthday: "Birthday",
+  extra: "More",
+  itemLabel: "Label",
+  value: "Value",
+  street: "Street and number",
+  postalCode: "Postal code",
+  city: "City",
+  region: "Region",
+  country: "Country",
+  sensitive: "Sensitive",
+  add: (list: PersonaList) =>
+    list === "emails"
+      ? "Add email"
+      : list === "phones"
+        ? "Add phone"
+        : list === "addresses"
+          ? "Add address"
+          : "Add field",
+  remove: (field: string) => `Remove ${field}`,
+  copy: (field: string) => `Copy ${field}`,
+  copied: "Copied",
+  reveal: "Reveal",
+  hide: "Hide",
+  hidden: "Hidden",
+  empty: "No details yet.",
+}
+
+const formatBirthday = (iso: string) => {
+  const [year, month, day] = iso.split("-").map(Number)
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  return year && month && day ? `${months[month - 1] ?? ""} ${day}, ${year}` : iso
+}
+
+let nextId = 0
+
+function PersonaGroups({ entry, persona, editing }: { entry: Entry; persona: PersonaData; editing: boolean }) {
   const [preferred, setPreferred] = useState("0")
+  const [draft, setDraft] = useState<PersonaData>(persona)
+  const [copied, setCopied] = useState<string | null>(null)
+  const add = (list: PersonaList) => {
+    nextId += 1
+    const id = `new-${nextId}`
+    if (list === "addresses") setDraft({ ...draft, addresses: [...draft.addresses, { id, street: "" }] })
+    else if (list === "extra") setDraft({ ...draft, extra: [...(draft.extra ?? []), { id, value: "" }] })
+    else setDraft({ ...draft, [list]: [...draft[list], { id, value: "" }] })
+  }
   return (
     <>
       <Group title="Recipient">
-        <KeyValueList>
-          {(entry.fields ?? []).map(([label, value, secret]) => (
-            <Row key={label} label={label}>
-              {secret ? (
-                <SecretValue
-                  label={label}
-                  value={value}
-                  maskLength={4}
-                  onCopy={fn()}
-                  copyLabel={`Copy ${label}`}
-                  align="end"
-                />
-              ) : (
-                <PlainValue label={label} value={value} mono={false} />
-              )}
-            </Row>
-          ))}
-        </KeyValueList>
+        <PersonaView
+          persona={draft}
+          editing={editing}
+          onChange={setDraft}
+          onAdd={add}
+          onCopy={(_, key) => setCopied(key)}
+          copiedKey={copied}
+          formatBirthday={formatBirthday}
+          labels={personaLabels}
+        />
       </Group>
       <Group title="Pickup points nearby" action={findMoreButton}>
         <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
@@ -530,8 +686,24 @@ function PersonaGroups({ entry }: { entry: Entry }) {
   )
 }
 
+const cardLabels = {
+  card: (brand: string, last: string) => `${brand} card ending in ${last}`,
+  number: "Number",
+  expires: "Expires",
+  holder: "Holder",
+  cvc: "CVC",
+  billing: "Billing",
+  expired: "Expired",
+  copy: (field: string) => `Copy ${field}`,
+  copied: "Copied",
+  reveal: "Reveal",
+  hide: "Hide",
+  hidden: "Hidden",
+  numberEnding: (last: string) => `Number ending in ${last}`,
+}
+
 function CardGroups({ entry, card }: { entry: Entry; card: CardInfo }) {
-  const [revealed, setRevealed] = useState(false)
+  const [copied, setCopied] = useState<CardField | null>(null)
   const bill = ENTRIES.find((e) => e.id === card.bill)
   const billing = useMemo(
     () =>
@@ -540,45 +712,25 @@ function CardGroups({ entry, card }: { entry: Entry; card: CardInfo }) {
           <UserRound aria-hidden />
           {bill.name}
         </Tag>
-      ) : (
-        "—"
-      ),
+      ) : undefined,
     [bill],
   )
-  const grouped = entry.value.replace(/(.{4})/g, "$1 ").trim()
   return (
     <>
       <Group title="Card">
-        <WalletFace
+        <CardView
           name={entry.name}
-          subtitle={card.brand}
-          tone="primary"
-          number={grouped}
-          revealNumber={revealed}
-          className="max-w-80"
-          aria-label={`${card.brand} card ending ${card.last}`}
-        >
-          <span className="flex min-w-0 justify-between gap-3 font-mono">
-            <span className="min-w-0 truncate">{card.holder}</span>
-            <span className="tabular-nums">{card.exp}</span>
-          </span>
-        </WalletFace>
-        <KeyValueList className="mt-1.5">
-          <Row label="Number">
-            <SecretValue
-              label="Number"
-              value={grouped}
-              revealed={revealed}
-              onRevealedChange={setRevealed}
-              onCopy={fn()}
-              copyLabel="Copy number"
-              align="end"
-            />
-          </Row>
-          <KeyValueRow label="Expires" value={card.exp} mono />
-          <KeyValueRow label="CVC" value={revealed ? card.cvc : "•••"} mono />
-          <KeyValueRow label="Billing" value={billing} />
-        </KeyValueList>
+          brand={card.brand}
+          number={entry.value}
+          holder={card.holder}
+          expiry={card.exp}
+          cvc={card.cvc}
+          billing={billing}
+          now={NOW}
+          copiedField={copied}
+          onCopy={(_, field) => setCopied(field)}
+          labels={cardLabels}
+        />
       </Group>
       <Group title="When an agent wants to pay">
         <KeyValueList>
@@ -595,7 +747,8 @@ function CardGroups({ entry, card }: { entry: Entry; card: CardInfo }) {
   )
 }
 
-function Detail({ entry }: { entry: Entry }) {
+function Detail({ entry, initialEditing = false }: { entry: Entry; initialEditing?: boolean }) {
+  const [editing, setEditing] = useState(initialEditing)
   return (
     <div className="grid min-w-0 gap-3.5 px-4.5 py-4">
       <div className="flex min-w-0 items-center gap-3">
@@ -611,8 +764,13 @@ function Detail({ entry }: { entry: Entry }) {
             <ActorTag actor={entry.by[0]} detail={entry.by[1] || undefined} />
           </div>
         </div>
+        {editing ? (
+          <Button variant="primary" onClick={() => setEditing(false)}>
+            Done
+          </Button>
+        ) : null}
         <MoreMenu label="More" icon={moreIcon} variant="quiet" size="md">
-          <DropdownMenuItem onSelect={fn()}>
+          <DropdownMenuItem onSelect={() => setEditing(true)}>
             <Settings2 aria-hidden />
             Edit
           </DropdownMenuItem>
@@ -631,8 +789,8 @@ function Detail({ entry }: { entry: Entry }) {
           </DropdownMenuItem>
         </MoreMenu>
       </div>
-      {entry.kind === "persona" ? (
-        <PersonaGroups entry={entry} />
+      {entry.persona ? (
+        <PersonaGroups entry={entry} persona={entry.persona} editing={editing} />
       ) : entry.card ? (
         <CardGroups entry={entry} card={entry.card} />
       ) : (
@@ -698,9 +856,19 @@ interface VaultPageProps {
   initialId?: string
   initialFilter?: Filter
   initialQuery?: string
+  initialEditing?: boolean
+  newStep?: NewStep
+  newKind?: VaultKind
 }
 
-function VaultPage({ initialId = "v1", initialFilter = "all", initialQuery = "" }: VaultPageProps) {
+function VaultPage({
+  initialId = "v1",
+  initialFilter = "all",
+  initialQuery = "",
+  initialEditing = false,
+  newStep = "closed",
+  newKind = "password",
+}: VaultPageProps) {
   const [selected, setSelected] = useState(initialId)
   const [filter, setFilter] = useState<Filter>(initialFilter)
   const [query, setQuery] = useState(initialQuery)
@@ -711,11 +879,12 @@ function VaultPage({ initialId = "v1", initialFilter = "all", initialQuery = "" 
   const entry = ENTRIES.find((e) => e.id === selected) ?? ENTRIES[0]
   const passwords = ENTRIES.filter((e) => e.kind === "password").length
   const inspector = useMemo(() => (entry ? <HistoryPane key={entry.id} entry={entry} /> : undefined), [entry])
+  const actions = useMemo(() => <NewEntry initialStep={newStep} initialKind={newKind} />, [newStep, newKind])
   return (
     <PageShell
       section="vault"
       subtitle="Passwords, cards, personas and variables · not encrypted"
-      actions={newButton}
+      actions={actions}
       status={`${ENTRIES.length} entries · ${passwords} passwords`}
       inspector={inspector}
       inspectorLabel="History"
@@ -747,7 +916,7 @@ function VaultPage({ initialId = "v1", initialFilter = "all", initialQuery = "" 
         </div>
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           <RiskBanner />
-          {entry ? <Detail key={entry.id} entry={entry} /> : null}
+          {entry ? <Detail key={entry.id} entry={entry} initialEditing={initialEditing} /> : null}
         </div>
       </div>
     </PageShell>
@@ -772,3 +941,11 @@ export const Card: Story = { render: () => <VaultPage initialId="v10" /> }
 export const OneTimeCode: Story = { render: () => <VaultPage initialId="v2" /> }
 
 export const NothingFound: Story = { render: () => <VaultPage initialQuery="wifi" /> }
+
+export const PersonaEditing: Story = {
+  render: () => <VaultPage initialId="v8" initialFilter="persona" initialEditing />,
+}
+
+export const NewEntryType: Story = { render: () => <VaultPage newStep="type" newKind="persona" /> }
+
+export const CardRiskAcceptance: Story = { render: () => <VaultPage initialId="v10" newStep="risk" newKind="card" /> }

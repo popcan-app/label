@@ -47,6 +47,7 @@ const samples: Record<VaultKind, { name: string; detail: string }> = {
   variable: { name: "Home address", detail: "home-address" },
   card: { name: "Everyday debit", detail: "•••• 4242" },
   persona: { name: "Alex at home", detail: "persona-home" },
+  note: { name: "Wi-Fi at the cabin", detail: "cabin-wifi-note" },
 }
 
 export const AllKinds: Story = {

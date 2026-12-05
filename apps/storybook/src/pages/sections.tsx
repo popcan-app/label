@@ -15,7 +15,9 @@ import {
   ListChecks,
   Mail,
   MessageSquare,
+  Newspaper,
   Phone,
+  Server,
   Settings,
   Smartphone,
   Trophy,
@@ -45,6 +47,8 @@ export type SectionId =
   | "usage"
   | "settings"
   | "achievements"
+  | "news"
+  | "hosting"
   | "support"
 
 export interface Section {
@@ -126,6 +130,8 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
         countText: "6/12",
         countLabel: "6 of 12 earned",
       },
+      { id: "news", label: "News", icon: Newspaper, count: 2, countLabel: "2 new" },
+      { id: "hosting", label: "Hosting", icon: Server },
       { id: "support", label: "Support Popcan", icon: Heart },
     ],
   },

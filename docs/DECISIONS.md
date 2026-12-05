@@ -264,3 +264,19 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
   token was added; the wordmark follows `font-heading` if the kit's typeface changes.
 - **Dependencies.** `cn` only. The package does not import `@popcan/ui`, and `@popcan/ui` does not import it: kit
   stories that need a logo placeholder keep a generic icon.
+
+## 2026-12-05: file dialogs, data-browser extras and vault views
+
+- **Dialogs own only their form state.** `CopyMoveDialog`, `UploadDialog`, `NewFolderDialog` and `RiskAcceptDialog`
+  keep a draft name or an unticked checkbox while open; destinations, conflict policies, upload items, progress and
+  errors are props. The checkbox of `RiskAcceptDialog` resets on every open, so consent is never carried over.
+- **Copying is the app's job.** `DataGrid` `onCopyCell` and the vault views pass text to a callback, like
+  `CopyButton`; the kit never calls `navigator.clipboard`. NULL copies as empty text and BLOBs are not copyable.
+- **JSON cells open as a tree.** `ValueViewer` shows a bounded `JsonViewer` by default and keeps the coloured text as
+  the other view. `JsonViewer` became a WAI-ARIA treeview (one tab stop, arrow keys) instead of disclosure buttons, so
+  every consumer gets the keyboard tree.
+- **FileGrid measures columns only on a key press.** A `columns` prop fixes the count; otherwise the grid reads cell
+  offsets in the key handler. No ResizeObserver and no layout state in render.
+- **A `note` vault kind.** The entry-type picker offers notes, so `VaultKind` gained `note` with its icon and label.
+- **Invented card numbers.** Card samples start with `0000`, outside issued ranges; the vault page's earlier test
+  number was replaced.

@@ -64,6 +64,14 @@ describe("AchievementCan", () => {
     expect(markup).not.toContain('role="meter"')
   })
 
+  test("secret shows the hint instead of the description", () => {
+    const markup = html(
+      <AchievementCan name="Real name" description="Real description" hint="Look up." tier="gold" state="secret" />,
+    )
+    expect(markup).toContain("Look up.")
+    expect(markup).not.toContain("Real description")
+  })
+
   test("hostile text renders as text", () => {
     const markup = html(
       <AchievementCan name={hostile} description={hostile} earnedText={hostile} tier="gold" state="earned" />,

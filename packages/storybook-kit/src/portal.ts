@@ -1,0 +1,160 @@
+export const sampleNews = [
+  {
+    id: "n1",
+    title: "Popcan 1.4: shared clipboard and quieter backups",
+    date: "Dec 4",
+    dateTime: "2026-12-04",
+    tag: { label: "Release notes", tone: "primary" },
+    summary:
+      "Copy on your computer, paste on any device. Backups now skip app caches, so a nightly run is about a third smaller.",
+    href: "https://popcan.app/news/popcan-1-4",
+    isNew: true,
+    unread: true,
+  },
+  {
+    id: "n2",
+    title: "Device image 16.3 is ready",
+    date: "Dec 2",
+    dateTime: "2026-12-02",
+    tag: { label: "Image update", tone: "ok" },
+    summary: "Security patches from November, a faster WebView and the new default launcher. Devices update when idle.",
+    href: "https://popcan.app/news/image-16-3",
+    isNew: true,
+    unread: true,
+  },
+  {
+    id: "n3",
+    title: "Tip: let an agent clear app promotions every morning",
+    date: "Nov 27",
+    dateTime: "2026-11-27",
+    tag: { label: "Tip", tone: "agent" },
+    summary: "A five-line task opens your shop apps, activates offers and leaves a summary in Inbox.",
+    href: "https://popcan.app/news/tip-morning-offers",
+    unread: false,
+  },
+  {
+    id: "n4",
+    title: "Why Popcan keeps your mail as plain text",
+    date: "Nov 20",
+    dateTime: "2026-11-20",
+    tag: { label: "Product", tone: "neutral" },
+    summary:
+      "Remote images, trackers and scripts never reach the panel. Here is what you see instead and how links work.",
+    href: "https://popcan.app/news/plain-text-mail",
+    unread: false,
+  },
+] as const
+
+export const sampleNewsArticle = {
+  title: "Popcan 1.4: shared clipboard and quieter backups",
+  date: "Dec 4, 2026",
+  dateTime: "2026-12-04",
+  tag: { label: "Release notes", tone: "primary" },
+  blocks: [
+    {
+      type: "paragraph",
+      text: "Popcan 1.4 is out. Update from Settings, or wait for the nightly check to pick it up.",
+    },
+    { type: "heading", text: "Shared clipboard" },
+    {
+      type: "paragraph",
+      text: "Copy on your computer and paste on any device, or the other way round. Text only, and only while the device window is open.",
+    },
+    { type: "heading", text: "Smaller backups" },
+    {
+      type: "list",
+      items: [
+        "App caches are skipped by default",
+        "Unchanged files are stored once across devices",
+        "A nightly run on a typical phone is about a third smaller",
+      ],
+    },
+    { type: "code", text: "docker compose pull\ndocker compose up -d" },
+    {
+      type: "note",
+      tone: "warn",
+      title: "Before you update",
+      text: "Take a backup of each device first if you run 1.2 or older.",
+    },
+    { type: "link", label: "Full changelog on popcan.app", href: "https://popcan.app/changelog/1-4" },
+  ],
+} as const
+
+export const sampleProviders = [
+  {
+    id: "larchbox",
+    name: "Larchbox",
+    description: "Dedicated cores and NVMe disks. Hourly billing, cancel any time.",
+    regions: ["Frankfurt", "Helsinki", "Ashburn"],
+    badge: "Popular",
+    site: "https://larchbox.example.com",
+    promo: { title: "First month free", text: "For new accounts that sign up via popcan.app", code: "POPCAN-1M" },
+    plans: [
+      { id: "lb-4", name: "LB 4", cpu: "4 vCPU", memory: "8 GB", disk: "160 GB", region: "Frankfurt", price: "€9.90" },
+      {
+        id: "lb-8",
+        name: "LB 8",
+        cpu: "8 vCPU",
+        memory: "16 GB",
+        disk: "320 GB",
+        region: "Frankfurt",
+        price: "€18.90",
+        featured: true,
+      },
+      {
+        id: "lb-16",
+        name: "LB 16",
+        cpu: "16 vCPU",
+        memory: "32 GB",
+        disk: "640 GB",
+        region: "Helsinki",
+        price: "€36.90",
+      },
+    ],
+  },
+  {
+    id: "pebble",
+    name: "Pebble Compute",
+    description: "ARM servers with plenty of memory, good for three or more devices.",
+    regions: ["Amsterdam", "Singapore"],
+    site: "https://pebble.example.net",
+    plans: [
+      {
+        id: "arm-6",
+        name: "ARM 6",
+        cpu: "6 Arm cores",
+        memory: "12 GB",
+        disk: "200 GB",
+        region: "Amsterdam",
+        price: "$11",
+      },
+      {
+        id: "arm-12",
+        name: "ARM 12",
+        cpu: "12 Arm cores",
+        memory: "24 GB",
+        disk: "400 GB",
+        region: "Singapore",
+        price: "$22",
+      },
+    ],
+  },
+  {
+    id: "kettle",
+    name: "Kettle Hosting",
+    description: "Bare-metal boxes with a public IPv4 address and unmetered traffic.",
+    regions: ["Paris", "Montreal", "Sydney", "Warsaw"],
+    site: "https://kettle.example.org",
+    plans: [
+      {
+        id: "metal-s",
+        name: "Metal S",
+        cpu: "6 cores",
+        memory: "32 GB",
+        disk: "2 × 512 GB",
+        region: "Paris",
+        price: "€29",
+      },
+    ],
+  },
+] as const

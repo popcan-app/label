@@ -16,7 +16,7 @@ const meta = {
     onVolumeDown: fn(),
     onPower: fn(),
     onRotate: fn(),
-    onKeyboardChange: fn(),
+    onKeyboardModeChange: fn(),
     onClipboardPaste: fn(),
     onClipboardCopy: fn(),
     onScreenshot: fn(),
@@ -33,7 +33,7 @@ export const Default: Story = {}
 
 export const Muted: Story = { args: { sound: false } }
 
-export const KeyboardAndFullscreenOn: Story = { args: { keyboard: true, fullscreen: true } }
+export const KeyboardAndFullscreenOn: Story = { args: { keyboardMode: "passthrough", fullscreen: true } }
 
 export const AllDisabled: Story = { args: { disabledReason: "The device is asleep" } }
 
@@ -53,7 +53,7 @@ export const WithoutHandlers: Story = {
     onVolumeDown: undefined,
     onPower: undefined,
     onRotate: undefined,
-    onKeyboardChange: undefined,
+    onKeyboardModeChange: undefined,
     onClipboardPaste: undefined,
     onClipboardCopy: undefined,
     onScreenshot: undefined,

@@ -2,34 +2,37 @@ import {
   Button,
   Callout,
   CallList,
-  CopyButton,
+  CodeCard,
   DropdownMenuItem,
   DropdownMenuSeparator,
   IconButton,
-  MessageList,
+  LineSettings,
+  LineTag,
   MessageThread,
   MoreMenu,
+  ParcelCard,
   ReplyComposer,
   SegmentedControl,
   SegmentedControlItem,
   SettingsGroup,
   SettingsRow,
   SettingsSelect,
+  SmsThreadList,
   StatusDot,
   Switch,
   Tag,
   VoicemailPlayer,
   cn,
   type CallEntry,
+  type LineSettingsValue,
   type MailAccent,
-  type MailMessageSummary,
+  type SmsThreadSummary,
   type ThreadMessage,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Bot, Cloud, KeyRound, MessageSquare, Phone, Plug, Plus, TriangleExclamationPoint } from "lucide-react"
 import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
-import { LineTag } from "./comms-bits"
 import { PageShell } from "./page-shell"
 
 type Tab = "sms" | "calls" | "lines"
@@ -54,6 +57,8 @@ interface Sms {
   text: string
   at: string
   code?: string
+  expires?: number
+  parcel?: boolean
   agent?: string
 }
 
@@ -62,7 +67,7 @@ interface Thread {
   who: string
   num: string
   line: LineId
-  unread?: boolean
+  unread?: number
   spam?: boolean
   msgs: Sms[]
 }
@@ -128,13 +133,14 @@ const THREADS: Thread[] = [
     who: "Greenleaf",
     num: "+1 555 0150",
     line: "us",
-    unread: true,
+    unread: 1,
     msgs: [
       {
         dir: "in",
         text: "Your Greenleaf code is 739 204. Don't share it.",
         at: "14:20",
         code: "739 204",
+        expires: 252,
         agent: "Built-in agent used it · 14:20",
       },
     ],
@@ -144,7 +150,7 @@ const THREADS: Thread[] = [
     who: "Mira Okafor",
     num: "+1 555 0142",
     line: "us",
-    unread: true,
+    unread: 1,
     msgs: [
       { dir: "in", text: "Are we still on for dinner tonight?", at: "14:05" },
       { dir: "out", text: "Yes! 19:00 at Café Example.", at: "14:07" },
@@ -172,7 +178,12 @@ const THREADS: Thread[] = [
     num: "+1 555 0177",
     line: "us",
     msgs: [
-      { dir: "in", text: "EX-2041 arrives today 16:00–18:00. Reply 1 to leave it at the door.", at: "13:00" },
+      {
+        dir: "in",
+        text: "EX-2041 arrives today 16:00–18:00. Reply 1 to leave it at the door.",
+        at: "13:00",
+        parcel: true,
+      },
       { dir: "out", text: "1", at: "13:02", agent: "Built-in agent replied, as your Parcelo rule says" },
     ],
   },
@@ -186,11 +197,15 @@ const THREADS: Thread[] = [
   },
 ]
 
-const keyIcon = <KeyRound />
 const warnIcon = <TriangleExclamationPoint />
 const callIcon = <Phone />
 const smsIcon = <MessageSquare />
-const copyCode = <CopyButton copyLabel="Copy code" onClick={fn()} />
+const PARCEL_STEPS = [
+  { id: "label", label: "Label made", time: "Dec 2" },
+  { id: "transit", label: "In transit", time: "Dec 3" },
+  { id: "out", label: "Out for delivery", time: "Today 08:10" },
+  { id: "done", label: "Delivered" },
+]
 const blockNumber = (
   <Button size="sm" variant="danger" onClick={fn()}>
     Block number
@@ -204,12 +219,7 @@ function lineOf(id: LineId): Line {
 }
 
 const lineTags = new Map<LineId, ReactNode>(
-  LINES.map((l) => [
-    l.id,
-    <LineTag key={l.id} accent={l.accent}>
-      {l.label}
-    </LineTag>,
-  ]),
+  LINES.map((l) => [l.id, <LineTag key={l.id} accent={l.accent} label={l.label} />]),
 )
 
 const peaks = Array.from({ length: 96 }, (_, i) => Math.abs(Math.sin(i / 4)) * 0.6 + ((i * 29) % 13) / 40)
@@ -275,9 +285,9 @@ const CALLS: CallEntry[] = [
 ]
 
 function threadBadge(t: Thread): ReactNode {
+  if (!t.spam && !t.msgs.some((m) => m.code)) return undefined
   return (
     <>
-      {lineTags.get(t.line)}
       {t.spam && (
         <Tag size="sm" tone="danger">
           Spam likely
@@ -300,9 +310,21 @@ function threadMessages(t: Thread): ThreadMessage[] {
     text: m.text,
     time: m.at,
     attachment: m.code ? (
-      <Callout tone="success" icon={keyIcon} title={m.code} titleStyle="code" actions={copyCode}>
-        One-time code
-      </Callout>
+      <CodeCard
+        code={m.code}
+        source={`SMS from ${t.who}`}
+        remainingSeconds={m.expires ?? 0}
+        totalSeconds={m.expires ? 600 : undefined}
+        onCopy={fn()}
+      />
+    ) : m.parcel ? (
+      <ParcelCard
+        carrier={t.who}
+        trackingId="EX-2041"
+        steps={PARCEL_STEPS}
+        currentStep={2}
+        eta="Arrives today 16:00–18:00"
+      />
     ) : undefined,
     note: m.agent ? (
       <>
@@ -375,16 +397,16 @@ function MessagesTab({ initialThread }: { initialThread: string }) {
   const [selected, setSelected] = useState(initialThread)
   const [read, setRead] = useState<readonly string[]>([])
   const visible = THREADS.filter((t) => filter === "all" || t.line === filter)
-  const summaries: MailMessageSummary[] = visible.map((t) => {
+  const summaries: SmsThreadSummary[] = visible.map((t) => {
     const last = t.msgs.at(-1)
     return {
       id: t.id,
-      from: t.who,
-      fromAddress: t.num,
-      subject: "",
+      contact: t.who,
+      number: t.num,
       preview: last ? `${last.dir === "out" ? "You: " : ""}${last.text}` : "",
       time: last?.at ?? "",
-      unread: Boolean(t.unread) && !read.includes(t.id),
+      unread: read.includes(t.id) ? 0 : (t.unread ?? 0),
+      line: lineTags.get(t.line),
       badge: threadBadge(t),
     }
   })
@@ -408,11 +430,9 @@ function MessagesTab({ initialThread }: { initialThread: string }) {
           </SegmentedControl>
         </div>
         <div className="min-h-0 overflow-y-auto">
-          <MessageList
+          <SmsThreadList
             label="Conversations"
-            leading="avatar"
-            showSubject={false}
-            messages={summaries}
+            threads={summaries}
             selectedId={selected}
             onSelect={(id) => {
               setSelected(id)
@@ -544,6 +564,32 @@ const services = [
   { name: "SIP account", detail: "Any provider or your own Asterisk", sip: true },
 ] as const
 
+const FORWARD_OPTIONS = [
+  { value: "phone", label: "Phone 6.1″" },
+  { value: "agent", label: "Built-in agent" },
+  { value: "sip", label: "alex@sip.example" },
+]
+
+function UsLineSettings() {
+  const [value, setValue] = useState<LineSettingsValue>({
+    label: "US number",
+    forwarding: true,
+    forwardTo: "phone",
+    voicemail: true,
+    sms: true,
+  })
+  return (
+    <LineSettings
+      title="US number settings"
+      number="+1 555 0101"
+      value={value}
+      onChange={setValue}
+      forwardOptions={FORWARD_OPTIONS}
+      labelError={value.label.trim() === "" ? "Give the line a name" : undefined}
+    />
+  )
+}
+
 function LinesTab() {
   return (
     <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
@@ -561,6 +607,7 @@ function LinesTab() {
           ))}
         </div>
       </section>
+      <UsLineSettings />
       <section className="grid min-w-0 gap-1.5">
         <h2 className="min-w-0 truncate ps-1 text-label font-semibold text-muted-foreground">Connect a service</h2>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))] gap-2.5">

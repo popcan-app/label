@@ -6,7 +6,7 @@ import { BulkBar } from "./bulk-bar"
 const meta = {
   title: "Components/Files/BulkBar",
   component: BulkBar,
-  args: { count: 3, onDownload: fn(), onCopy: fn(), onDelete: fn(), onClear: fn() },
+  args: { count: 3, onDownload: fn(), onCopy: fn(), onMove: fn(), onDelete: fn(), onClear: fn() },
   decorators: [(Story) => <div className="max-w-xl">{Story()}</div>],
 } satisfies Meta<typeof BulkBar>
 
@@ -21,7 +21,7 @@ export const Many: Story = { args: { count: 12_480 } }
 
 export const Busy: Story = { args: { busy: true } }
 
-export const DeleteOnly: Story = { args: { onDownload: undefined, onCopy: undefined } }
+export const DeleteOnly: Story = { args: { onDownload: undefined, onCopy: undefined, onMove: undefined } }
 
 export const NoneSelected: Story = { args: { count: 0 } }
 

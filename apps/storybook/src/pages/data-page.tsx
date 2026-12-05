@@ -1,10 +1,13 @@
 import {
+  Button,
+  CopyButton,
+  DataDropTarget,
+  databaseAccept,
   DatabaseStack,
   DatabaseStackGrid,
   DataGrid,
   DataTable,
   FileTabs,
-  IconButton,
   Input,
   InspectorBox,
   InspectorGroup,
@@ -17,19 +20,22 @@ import {
   StatusDot,
   TableChips,
   Tag,
+  UploadDialog,
   ValueViewer,
+  cellCopyText,
   makeTimeFormatter,
   viewCell,
   type CellValue,
   type DatabaseFile,
   type DataColumn,
   type DataTableColumn,
+  type DropZoneItem,
   type GridCell,
   type SchemaIndex,
   type Status,
 } from "@popcan/ui"
-import { Copy, KeyRound, Search } from "lucide-react"
-import { useMemo, useState, type ReactNode } from "react"
+import { DatabaseZap, KeyRound, Search } from "lucide-react"
+import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 import type { SectionId } from "./sections"
@@ -72,6 +78,15 @@ export interface DataPageConfig {
   sqlNote: string
   fileRows: (stack: DataStack, file: string) => [string, ReactNode][]
   extra?: (stack: DataStack, file: string) => ReactNode
+  import?: DataImport
+}
+
+export interface DataImport {
+  buttonLabel: string
+  dialogTitle: string
+  destination: string
+  dropTitle: string
+  dropDescription: string
 }
 
 export interface DataPageProps {
@@ -79,6 +94,8 @@ export interface DataPageProps {
   start: [string, string, string]
   view?: DataView
   loading?: boolean
+  importing?: boolean
+  startCell?: GridCell
 }
 
 export function col(
@@ -96,6 +113,7 @@ export function blob(size: number, mime: string, seed: number): CellValue {
 }
 
 const searchIcon = <Search aria-hidden />
+const firstCell: GridCell = { row: 0, col: 1 }
 
 const isImageBlob = (value: CellValue | undefined) =>
   typeof value === "object" && value !== null && value.type === "blob" && (value.mime ?? "").startsWith("image/")
@@ -130,11 +148,59 @@ function resultColumns(columns: DataColumn[]): DataTableColumn<ResultRow>[] {
   }))
 }
 
-const copyAction = (
-  <IconButton size="sm" label="Copy value" onClick={fn()}>
-    <Copy aria-hidden />
-  </IconButton>
-)
+const importIcon = <DatabaseZap aria-hidden />
+const mb = 1024 * 1024
+
+const importLabels = {
+  dropTitle: "Drop a SQLite file here",
+  dropActiveTitle: "Release to add it",
+  choose: "Choose a file",
+  limits: () => "One SQLite file, up to 200 MB",
+  summary: (done: number, total: number) => `${done} of ${total} added`,
+  cancel: "Cancel",
+  done: "Done",
+}
+
+const sampleImport: DropZoneItem[] = [
+  { id: "i1", name: "recipes-export.sqlite", size: 18 * mb, status: "uploading", progress: 0.4 },
+]
+
+interface ImportButtonProps {
+  info: DataImport
+  items: DropZoneItem[]
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onFiles: (files: File[]) => void
+  onClear: () => void
+}
+
+function ImportButton({ info, items, open, onOpenChange, onFiles, onClear }: ImportButtonProps) {
+  const trigger = useMemo(
+    () => (
+      <Button>
+        {importIcon}
+        {info.buttonLabel}
+      </Button>
+    ),
+    [info.buttonLabel],
+  )
+  return (
+    <UploadDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      trigger={trigger}
+      destination={info.destination}
+      accept={databaseAccept}
+      maxFiles={1}
+      maxSize={200 * mb}
+      items={items}
+      labels={{ ...importLabels, title: info.dialogTitle }}
+      onUpload={onFiles}
+      onCancel={onClear}
+      onDone={onClear}
+    />
+  )
+}
 
 function ColumnRow({ column }: { column: DataColumn }) {
   const label = useMemo(
@@ -169,11 +235,28 @@ interface DataInspectorProps {
   table: DataTable
   cell: GridCell
   view: DataView
+  copied: boolean
+  onCopy: (text: string) => void
 }
 
-function DataInspector({ config, stack, file, tableName, table, cell, view }: DataInspectorProps) {
+function DataInspector({ config, stack, file, tableName, table, cell, view, copied, onCopy }: DataInspectorProps) {
   const column = table.columns[cell.col]
   const value = table.data[cell.row]?.[cell.col]
+  const text = column ? cellCopyText(value ?? null, column, utc, "stored") : null
+  const copyAction = useMemo(
+    () => (
+      <CopyButton
+        copied={copied}
+        copyLabel="Copy value"
+        copiedLabel="Copied"
+        disabled={text === null}
+        onClick={() => {
+          if (text !== null) onCopy(text)
+        }}
+      />
+    ),
+    [copied, text, onCopy],
+  )
   return (
     <div className="min-w-0">
       <InspectorGroup title={column ? `Cell · ${column.name}, row ${cell.row + 1}` : "Cell"}>
@@ -225,14 +308,48 @@ function DataInspector({ config, stack, file, tableName, table, cell, view }: Da
   )
 }
 
-function DataPage({ config, start, view: initialView = "data", loading = false }: DataPageProps) {
+function MainColumn({
+  info,
+  onFiles,
+  children,
+}: {
+  info: DataImport | undefined
+  onFiles: (files: File[]) => void
+  children: ReactNode
+}) {
+  if (!info) return <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+  return (
+    <DataDropTarget
+      className="flex-1"
+      title={info.dropTitle}
+      description={info.dropDescription}
+      maxSize={200 * mb}
+      onFiles={(accepted) => onFiles(accepted)}
+    >
+      {children}
+    </DataDropTarget>
+  )
+}
+
+function DataPage({
+  config,
+  start,
+  view: initialView = "data",
+  loading = false,
+  importing = false,
+  startCell = firstCell,
+}: DataPageProps) {
   const stacks = config.groups.flatMap((g) => g.stacks)
   const [stackId, setStackId] = useState(start[0])
   const [file, setFile] = useState(start[1])
   const [table, setTable] = useState(start[2])
   const [view, setView] = useState<DataView>(initialView)
-  const [cell, setCell] = useState<GridCell>({ row: 0, col: 1 })
+  const [cell, setCell] = useState<GridCell>(startCell)
   const [query, setQuery] = useState("")
+  const [widths, setWidths] = useState<Record<string, readonly number[]>>({})
+  const [copied, setCopied] = useState<string | null>(null)
+  const [imports, setImports] = useState<DropZoneItem[]>(importing ? sampleImport : [])
+  const [importOpen, setImportOpen] = useState(importing)
   const stack = stacks.find((s) => s.id === stackId) ?? stacks[0]
   const tables = stack ? config.tables(stack) : {}
   const names = Object.keys(tables)
@@ -240,6 +357,15 @@ function DataPage({ config, start, view: initialView = "data", loading = false }
   const tableName = tables[table] ? table : (names[0] ?? "")
   const fileCount = stacks.reduce((n, s) => n + s.files.length, 0)
   const q = query.trim().toLowerCase()
+
+  const cellKey = `${stackId}/${file}/${table}/${cell.row}/${cell.col}`
+  const copyCell = useCallback((_text: string) => setCopied(cellKey), [cellKey])
+  const addFiles = (files: File[]) => {
+    const first = files[0]
+    if (!first) return
+    setImports([{ id: first.name, name: first.name, size: first.size, status: "done" }])
+    setImportOpen(true)
+  }
 
   const pick = (next: DataStack) => {
     setStackId(next.id)
@@ -256,9 +382,19 @@ function DataPage({ config, start, view: initialView = "data", loading = false }
     const shown = all[name]
     if (!shown) return undefined
     return (
-      <DataInspector config={config} stack={found} file={file} tableName={name} table={shown} cell={cell} view={view} />
+      <DataInspector
+        config={config}
+        stack={found}
+        file={file}
+        tableName={name}
+        table={shown}
+        cell={cell}
+        view={view}
+        copied={copied === cellKey}
+        onCopy={copyCell}
+      />
     )
-  }, [config, stackId, file, table, cell, view])
+  }, [config, stackId, file, table, cell, view, copied, cellKey, copyCell])
   if (!stack) return null
 
   return (
@@ -319,7 +455,7 @@ function DataPage({ config, start, view: initialView = "data", loading = false }
             })}
           </div>
         </div>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <MainColumn info={config.import} onFiles={addFiles}>
           <div className="flex min-h-9.5 min-w-0 flex-wrap items-center gap-2.5 border-b border-border px-3 py-1.5">
             <span aria-hidden className="grid min-w-5 shrink-0 place-items-center [&>svg]:size-4">
               {stack.icon}
@@ -332,6 +468,16 @@ function DataPage({ config, start, view: initialView = "data", loading = false }
                 {config.path(stack, file)}
               </span>
             </div>
+            {config.import ? (
+              <ImportButton
+                info={config.import}
+                items={imports}
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                onFiles={addFiles}
+                onClear={() => setImports([])}
+              />
+            ) : null}
             <SegmentedControl
               aria-label="Database view"
               value={view}
@@ -366,6 +512,14 @@ function DataPage({ config, start, view: initialView = "data", loading = false }
               activeCell={cell}
               onActiveCellChange={setCell}
               onRangeChange={fn()}
+              resizable
+              columnWidths={widths[`${stack.id}/${file}/${tableName}`]}
+              onColumnWidthsChange={(next) => setWidths({ ...widths, [`${stack.id}/${file}/${tableName}`]: next })}
+              resizeLabel={(column) => `Resize ${column.name}`}
+              onCopyCell={copyCell}
+              copied={copied === cellKey}
+              copyLabel="Copy cell"
+              copiedLabel="Copied"
               timeZone="UTC"
               values="stored"
               loading={loading}
@@ -402,7 +556,7 @@ function DataPage({ config, start, view: initialView = "data", loading = false }
               </div>
             </div>
           ) : null}
-        </div>
+        </MainColumn>
       </div>
     </PageShell>
   )

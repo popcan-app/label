@@ -25,7 +25,7 @@ const preview: Preview = {
     docs: { toc: true },
     backgrounds: { disable: true },
     options: {
-      storySort: { order: ["Introduction", "Foundations", "Primitives", "Components", "Brand", "*"] },
+      storySort: { order: ["Introduction", "Foundations", "Primitives", "Components", "Pages", "Brand", "*"] },
     },
   },
 }

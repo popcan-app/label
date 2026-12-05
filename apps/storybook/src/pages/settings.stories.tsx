@@ -1,0 +1,1098 @@
+import {
+  AppearancePanel,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  IconButton,
+  Input,
+  InlineConfirm,
+  PasskeyList,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SegmentedControl,
+  SegmentedControlItem,
+  SettingsGroup,
+  SettingsLayout,
+  SettingsRow,
+  Slider,
+  SourceList,
+  SourceListGroup,
+  SourceListItem,
+  Switch,
+  Tag,
+  TokenList,
+  type AppearancePanelProps,
+  type CapabilityDef,
+  type PasskeyItem,
+  type SettingsSectionItem,
+  type TokenItem,
+} from "@popcan/ui"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import {
+  ArrowRightLeft,
+  Bell,
+  BellRing,
+  Bot,
+  Box,
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  Ellipsis,
+  Eye,
+  Globe,
+  HardDrive,
+  HardDriveDownload,
+  History,
+  KeyRound,
+  Link,
+  Mail,
+  MessageCircle,
+  Monitor,
+  Plug,
+  Plus,
+  RefreshCw,
+  RotateCw,
+  Search,
+  Settings,
+  Shield,
+  Smartphone,
+  Trash2,
+  TriangleAlert,
+  Wand,
+  Webhook,
+} from "lucide-react"
+import { useMemo, useState, type ReactNode } from "react"
+import { fn } from "storybook/test"
+import { PageShell } from "./page-shell"
+
+const now = Date.UTC(2026, 11, 4, 14, 30)
+const hour = 3_600_000
+const day = 24 * hour
+
+type CategoryId =
+  | "general"
+  | "appearance"
+  | "security"
+  | "access"
+  | "nodes"
+  | "network"
+  | "notify"
+  | "storage"
+  | "privacy"
+  | "integrations"
+  | "updates"
+  | "danger"
+  | "about"
+
+interface Category extends SettingsSectionItem {
+  id: CategoryId
+  keywords: string
+  intro?: string
+}
+
+const categories: Category[] = [
+  { id: "general", label: "General", icon: <Settings />, keywords: "name language time zone date week" },
+  {
+    id: "appearance",
+    label: "Appearance",
+    icon: <Wand />,
+    keywords: "look theme dark light color glass blur corners motion tilt spring sidebar",
+    intro: "Saved in this browser. Other browsers keep their own.",
+  },
+  {
+    id: "security",
+    label: "Sign-in and security",
+    icon: <Shield />,
+    keywords: "passkey password session recovery 2fa",
+  },
+  {
+    id: "access",
+    label: "API and MCP access",
+    icon: <Plug />,
+    keywords: "token mcp oauth client api capability",
+    intro:
+      "Clients reach your devices only with the capabilities you grant. Tokens expire and can be revoked at any time.",
+  },
+  { id: "nodes", label: "Servers and nodes", icon: <HardDrive />, keywords: "server node pair cluster" },
+  { id: "network", label: "Network and domain", icon: <Globe />, keywords: "domain tls certificate tunnel url egress" },
+  { id: "notify", label: "Notifications", icon: <Bell />, keywords: "push email quiet hours digest" },
+  {
+    id: "storage",
+    label: "Storage and retention",
+    icon: <Box />,
+    keywords: "disk retention recordings logs traffic cleanup",
+  },
+  { id: "privacy", label: "Privacy and logs", icon: <Eye />, keywords: "audit log telemetry crash privacy" },
+  { id: "integrations", label: "Integrations", icon: <Link />, keywords: "git github webhook calendar ics export" },
+  { id: "updates", label: "Updates", icon: <RefreshCw />, keywords: "version update channel image" },
+  { id: "danger", label: "Export and reset", icon: <TriangleAlert />, keywords: "export delete reset danger" },
+  { id: "about", label: "About", icon: <Box />, keywords: "version licence about" },
+]
+
+const elsewhere = [
+  { id: "agent", label: "Agent and models", icon: <Bot /> },
+  { id: "backups", label: "Backups", icon: <HardDriveDownload /> },
+  { id: "vault", label: "Stash", icon: <KeyRound /> },
+]
+
+const passkeys: PasskeyItem[] = [
+  { id: "p1", name: "MacBook Touch ID", createdAt: Date.UTC(2026, 10, 2), lastUsedAt: now - hour / 4, current: true },
+  { id: "p2", name: "Phone passkey", createdAt: Date.UTC(2026, 10, 2), lastUsedAt: now - 26 * hour },
+]
+
+const capabilities: CapabilityDef[] = [
+  { id: "devices.use", label: "Use devices", group: "devices", risky: true },
+  { id: "vault.bound", label: "Read vault entries bound to it", group: "vault", risky: true },
+  { id: "skills.run", label: "Run skills", group: "studio" },
+  { id: "widgets.read", label: "Read widgets", group: "studio" },
+  { id: "backups.read", label: "Read backups", group: "studio" },
+]
+
+const mcpClients: TokenItem[] = [
+  {
+    id: "m1",
+    name: "Claude Desktop",
+    kind: "MCP client",
+    capabilities: ["devices.use", "vault.bound"],
+    lastUsedAt: now - 2 * hour,
+    expiresAt: now + 21 * day,
+  },
+  {
+    id: "m2",
+    name: "Code editor",
+    kind: "MCP client",
+    capabilities: ["skills.run"],
+    lastUsedAt: now - day,
+    expiresAt: now + 3 * day,
+  },
+]
+
+const tokens: TokenItem[] = [
+  {
+    id: "t1",
+    name: "home-automation",
+    hint: "pk_…7f3a",
+    capabilities: ["widgets.read"],
+    lastUsedAt: now - 28 * 60_000,
+    expiresAt: now + 21 * day,
+  },
+  {
+    id: "t2",
+    name: "backup-check",
+    hint: "pk_…c19e",
+    capabilities: ["backups.read"],
+    lastUsedAt: null,
+    expiresAt: null,
+  },
+]
+
+const storageCap = 512
+const store = [
+  { label: "Recordings", gb: 96, tone: "bg-primary" },
+  { label: "Device images", gb: 142, tone: "bg-agent" },
+  { label: "Backups", gb: 118, tone: "bg-ok" },
+  { label: "Traffic and logs", gb: 31, tone: "bg-warn" },
+  { label: "Skill artifacts", gb: 12, tone: "bg-danger" },
+] as const
+const storageTotal = store.reduce((sum, part) => sum + part.gb, 0)
+
+function Pick({ label, value, options }: { label: string; value: string; options: readonly string[] }) {
+  return (
+    <Select defaultValue={value} onValueChange={fn()}>
+      <SelectTrigger aria-label={label} className="w-44 max-w-full" />
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option} value={option}>
+            {option}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function Seg({ label, value, options }: { label: string; value: string; options: readonly [string, string][] }) {
+  return (
+    <SegmentedControl aria-label={label} defaultValue={value} onValueChange={fn()}>
+      {options.map(([id, text]) => (
+        <SegmentedControlItem key={id} value={id}>
+          {text}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
+  )
+}
+
+function Toggle({ label, on }: { label: string; on: boolean }) {
+  return <Switch aria-label={label} defaultChecked={on} onCheckedChange={fn()} />
+}
+
+function Revoke({ name }: { name: string }) {
+  return (
+    <InlineConfirm
+      label="Revoke"
+      question={`Revoke ${name}? It stops working at once.`}
+      confirmLabel="Revoke"
+      onConfirm={fn()}
+    />
+  )
+}
+
+function Mono({ children }: { children: ReactNode }) {
+  return <code className="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">{children}</code>
+}
+
+function Muted({ children }: { children: ReactNode }) {
+  return <span className="min-w-0 text-sm text-muted-foreground">{children}</span>
+}
+
+function Intro({ children }: { children: ReactNode }) {
+  return <p className="min-w-0 text-sm text-muted-foreground">{children}</p>
+}
+
+const addIcon = <Plus aria-hidden />
+const searchIcon = <Search aria-hidden />
+const chevron = <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+const icons = {
+  globe: <Globe />,
+  smartphone: <Smartphone />,
+  monitor: <Monitor />,
+  hardDrive: <HardDrive />,
+  bellRing: <BellRing />,
+  mail: <Mail />,
+  messageCircle: <MessageCircle />,
+  history: <History />,
+  webhook: <Webhook />,
+  check: <Check />,
+  bot: <Bot />,
+}
+
+const ownerEmail = <Mono>owner@example.com</Mono>
+const auditDescription = <span className="tabular-nums">41,208 entries · kept 1 year</span>
+const webhookLabel = <span className="font-mono text-xs">https://hooks.example.net/popcan</span>
+const updateDescription = <span className="tabular-nums">2026.12.1 · checked 06:00</span>
+const pageStatus = <span className="tabular-nums">{categories.length} sections · saved automatically</span>
+const signOutAction = (
+  <Button size="sm" variant="ghost" onClick={fn()}>
+    Sign out everywhere else
+  </Button>
+)
+
+const thisBrowserDescription = (
+  <span className="inline-flex min-w-0 flex-wrap items-center gap-1">
+    <Tag size="sm" tone="ok">
+      Current
+    </Tag>
+    Berlin area · now
+  </span>
+)
+
+const primaryNodeDescription = (
+  <span className="inline-flex min-w-0 flex-wrap items-center gap-1 tabular-nums">
+    <Tag size="sm">Primary</Tag>2 devices · agent · up 21 d
+  </span>
+)
+
+const homeBoxDescription = (
+  <span className="inline-flex min-w-0 flex-wrap items-center gap-1 tabular-nums">
+    <Tag size="sm">Node</Tag>1 device · up 4 d ·
+    <Tag size="sm" tone="warn">
+      Disk 79%
+    </Tag>
+  </span>
+)
+
+function General() {
+  return (
+    <>
+      <SettingsGroup title="This server">
+        <SettingsRow label="Name" description="Shown in the sidebar and in notifications">
+          <Input aria-label="Server name" defaultValue="Home lab" className="w-44 max-w-full" />
+        </SettingsRow>
+        <SettingsRow label="Owner" description="How agents address you">
+          <Input aria-label="Owner name" defaultValue="Alex" className="w-44 max-w-full" />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Region">
+        <SettingsRow label="Language">
+          <Pick label="Language" value="English" options={["English", "Deutsch", "Español", "Français", "Русский"]} />
+        </SettingsRow>
+        <SettingsRow label="Time zone" description="Tasks and calendars use it">
+          <Pick
+            label="Time zone"
+            value="Europe/Berlin"
+            options={["Europe/Berlin", "Europe/London", "America/New_York", "Asia/Tokyo"]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Week starts on">
+          <Seg
+            label="Week starts on"
+            value="mon"
+            options={[
+              ["mon", "Monday"],
+              ["sun", "Sunday"],
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Time format">
+          <Seg
+            label="Time format"
+            value="24"
+            options={[
+              ["24", "24-hour"],
+              ["12", "12-hour"],
+            ]}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Behaviour">
+        <SettingsRow label="Open on start">
+          <Pick label="Open on start" value="Overview" options={["Overview", "Devices", "Inbox", "Last page"]} />
+        </SettingsRow>
+        <SettingsRow label="Keyboard shortcuts" description="Press ? anywhere to see them">
+          <Toggle label="Keyboard shortcuts" on />
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+interface Tune {
+  id: string
+  label: string
+  min: number
+  max: number
+  step: number
+  value: number
+  unit: string
+}
+
+const tunes: Record<"glass" | "shape" | "motion", Tune[]> = {
+  glass: [
+    { id: "blur", label: "Glass blur", min: 0, max: 40, step: 1, value: 28, unit: "px" },
+    { id: "frost", label: "Glass opacity", min: 30, max: 100, step: 1, value: 90, unit: "%" },
+  ],
+  shape: [
+    { id: "kk", label: "Control corners", min: 1, max: 4, step: 0.1, value: 2, unit: "" },
+    { id: "kc", label: "Group corners", min: 1, max: 4, step: 0.1, value: 1, unit: "" },
+  ],
+  motion: [
+    { id: "tilt", label: "Tilt", min: 0, max: 10, step: 0.5, value: 3, unit: "°" },
+    { id: "depth", label: "Press scale", min: 0.9, max: 1, step: 0.01, value: 0.96, unit: "" },
+    { id: "lift", label: "Lift", min: 0, max: 4, step: 0.5, value: 1, unit: "px" },
+    { id: "stiff", label: "Spring stiffness", min: 120, max: 1000, step: 10, value: 560, unit: "" },
+    { id: "damp", label: "Damping", min: 8, max: 60, step: 1, value: 32, unit: "" },
+  ],
+}
+
+function tuneText(tune: Tune, value: number) {
+  const digits = tune.step < 0.1 ? 2 : tune.step < 1 ? 1 : 0
+  return `${value.toFixed(digits)}${tune.unit}`
+}
+
+function TuneRow({ tune }: { tune: Tune }) {
+  return (
+    <SettingsRow label={tune.label}>
+      <Slider
+        aria-label={tune.label}
+        className="w-48 max-w-full tabular-nums"
+        min={tune.min}
+        max={tune.max}
+        step={tune.step}
+        defaultValue={[tune.value]}
+        onValueChange={fn()}
+        valueText={(value) => tuneText(tune, value)}
+        valueLabel={([value]) => tuneText(tune, value ?? tune.value)}
+      />
+    </SettingsRow>
+  )
+}
+
+function Appearance() {
+  const [look, setLook] = useState<AppearancePanelProps["look"]>("milk")
+  const [glass, setGlass] = useState(true)
+  const [followSystem, setFollowSystem] = useState(true)
+  return (
+    <>
+      <SettingsGroup title="Look">
+        <AppearancePanel
+          className="p-3"
+          look={look}
+          onLookChange={(next) => {
+            setLook(next)
+            setFollowSystem(false)
+          }}
+          glass={glass}
+          onGlassChange={setGlass}
+          followSystem={followSystem}
+          onFollowSystemChange={setFollowSystem}
+          followSystemLabel="Match the system"
+          followSystemDescription="Milk in light mode, Ink in dark mode"
+          glassDescription="Sidebar and toolbars blur what is behind them"
+        />
+      </SettingsGroup>
+      <SettingsGroup title="Glass">
+        {tunes.glass.map((tune) => (
+          <TuneRow key={tune.id} tune={tune} />
+        ))}
+      </SettingsGroup>
+      <SettingsGroup title="Shape">
+        {tunes.shape.map((tune) => (
+          <TuneRow key={tune.id} tune={tune} />
+        ))}
+      </SettingsGroup>
+      <SettingsGroup title="Press motion">
+        {tunes.motion.map((tune) => (
+          <TuneRow key={tune.id} tune={tune} />
+        ))}
+        <SettingsRow label="Reduced motion" description="Follows the system setting">
+          <Muted>Off</Muted>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Layout">
+        <SettingsRow label="Sidebar width" description="Drag the sidebar edge, or double-click it to reset">
+          <span className="text-sm tabular-nums">276 px</span>
+        </SettingsRow>
+      </SettingsGroup>
+      <div className="flex min-w-0 flex-wrap gap-2">
+        <Button size="sm" onClick={fn()}>
+          Reset appearance
+        </Button>
+      </div>
+    </>
+  )
+}
+
+function Security() {
+  return (
+    <>
+      <SettingsGroup title="Passkeys">
+        <PasskeyList passkeys={passkeys} now={now} onRemove={fn()} onAdd={fn()} className="shadow-none inset-ring-0" />
+      </SettingsGroup>
+      <SettingsGroup title="Recovery">
+        <SettingsRow label="Recovery codes" description="8 of 10 left. Keep them offline.">
+          <Button size="sm" onClick={fn()}>
+            Show new codes
+          </Button>
+        </SettingsRow>
+        <SettingsRow label="Recovery contact" description="Gets a link if you lose every passkey">
+          <Muted>Not set</Muted>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Signed in" action={signOutAction}>
+        <SettingsRow icon={icons.globe} label="This browser" description={thisBrowserDescription} />
+        <SettingsRow icon={icons.smartphone} label="Popcan on a phone" description="Last seen 2 h ago">
+          <Revoke name="Popcan on a phone" />
+        </SettingsRow>
+        <SettingsRow icon={icons.monitor} label="Browser on a laptop" description="Last seen 6 days ago">
+          <Revoke name="Browser on a laptop" />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Sessions">
+        <SettingsRow label="Stay signed in for">
+          <Pick label="Stay signed in for" value="30 days" options={["1 day", "7 days", "30 days", "90 days"]} />
+        </SettingsRow>
+        <SettingsRow
+          label="Ask for a passkey before risky steps"
+          description="Payments, revealing passwords, deleting data"
+        >
+          <Toggle label="Ask for a passkey before risky steps" on />
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Access() {
+  return (
+    <>
+      <SettingsGroup title="MCP clients">
+        <TokenList
+          label="MCP clients"
+          tokens={mcpClients}
+          capabilities={capabilities}
+          now={now}
+          onRevoke={fn()}
+          className="rounded-none shadow-none inset-ring-0"
+        />
+        <SettingsRow label="Connect a client" description="Shows a one-time code to paste into the client">
+          <Button size="sm" onClick={fn()}>
+            {addIcon}
+            Connect a client
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Tokens">
+        <TokenList
+          tokens={tokens}
+          capabilities={capabilities}
+          now={now}
+          onRevoke={fn()}
+          className="rounded-none shadow-none inset-ring-0"
+        />
+        <div className="flex min-w-0 flex-wrap px-3 py-2">
+          <Button size="sm" onClick={fn()}>
+            {addIcon}
+            New token
+          </Button>
+        </div>
+      </SettingsGroup>
+      <SettingsGroup title="Limits">
+        <SettingsRow label="Token lifetime" description="Longest a new token may live">
+          <Pick label="Token lifetime" value="30 days" options={["7 days", "30 days", "90 days"]} />
+        </SettingsRow>
+        <SettingsRow label="Requests per minute" description="Per client">
+          <Input
+            aria-label="Requests per minute"
+            defaultValue="120"
+            inputMode="numeric"
+            className="w-24 tabular-nums"
+          />
+        </SettingsRow>
+        <SettingsRow label="Allowed origins" description="Browsers that may call the API">
+          <Mono>https://popcan.example.com</Mono>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function ManageNode({ name }: { name: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton label={`Manage ${name}`} size="sm">
+          <Ellipsis aria-hidden />
+        </IconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={fn()}>
+          <RotateCw aria-hidden />
+          Restart
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={fn()}>
+          <ArrowRightLeft aria-hidden />
+          Drain devices
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem tone="danger" onSelect={fn()}>
+          <Trash2 aria-hidden />
+          Remove
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function Nodes() {
+  return (
+    <>
+      <SettingsGroup title="Connected">
+        <SettingsRow icon={icons.hardDrive} label="lab.example.net" description={primaryNodeDescription}>
+          <ManageNode name="lab.example.net" />
+        </SettingsRow>
+        <SettingsRow icon={icons.hardDrive} label="home-box" description={homeBoxDescription}>
+          <ManageNode name="home-box" />
+        </SettingsRow>
+        <SettingsRow label="Pair a node" description="Run one command on the new machine">
+          <Button size="sm" onClick={fn()}>
+            {addIcon}
+            Pair a node
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Placement">
+        <SettingsRow label="New devices go to">
+          <Pick label="New devices go to" value="Least busy" options={["Least busy", "Primary", "Ask every time"]} />
+        </SettingsRow>
+        <SettingsRow label="Move devices when a node is full">
+          <Toggle label="Move devices when a node is full" on={false} />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Node trust">
+        <SettingsRow label="Request signing" description="Nodes sign every request to each other">
+          <Tag tone="ok">
+            <Check aria-hidden />
+            On
+          </Tag>
+        </SettingsRow>
+        <SettingsRow label="Rotate node keys" description="Last rotated 12 days ago">
+          <Button size="sm" onClick={fn()}>
+            Rotate now
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Network() {
+  return (
+    <>
+      <SettingsGroup title="Address">
+        <SettingsRow label="Public address" description="Where you open Popcan">
+          <Mono>https://popcan.example.com</Mono>
+        </SettingsRow>
+        <SettingsRow label="Certificate" description="Renews automatically">
+          <Tag tone="ok" className="tabular-nums">
+            Valid · 61 days
+          </Tag>
+        </SettingsRow>
+        <SettingsRow label="Reach it through">
+          <Seg
+            label="Reach it through"
+            value="tunnel"
+            options={[
+              ["direct", "Direct"],
+              ["tunnel", "Tunnel"],
+              ["lan", "Local only"],
+            ]}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Device traffic">
+        <SettingsRow label="DNS, VPN and routing" description="Quiet DNS · 3 VPN connected · 6 rules">
+          <Button size="sm" onClick={fn()}>
+            Open Internet
+            <ChevronRight aria-hidden className="rtl:-scale-x-100" />
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Agent egress">
+        <SettingsRow label="Agents reach" description="Everything else is blocked">
+          <Muted>3 model providers</Muted>
+        </SettingsRow>
+        <SettingsRow label="Allow other hosts">
+          <Button size="sm" onClick={fn()}>
+            Edit list
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Notify() {
+  return (
+    <>
+      <SettingsGroup title="Deliver to">
+        <SettingsRow icon={icons.bellRing} label="Browser push" description="This browser">
+          <Toggle label="Browser push" on />
+        </SettingsRow>
+        <SettingsRow icon={icons.smartphone} label="Phone push" description="Popcan on a phone">
+          <Toggle label="Phone push" on />
+        </SettingsRow>
+        <SettingsRow icon={icons.mail} label="Email" description={ownerEmail}>
+          <Toggle label="Email" on={false} />
+        </SettingsRow>
+        <SettingsRow icon={icons.messageCircle} label="Messenger bot" description="Not connected">
+          <Button size="sm" onClick={fn()}>
+            Connect
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="What reaches you">
+        <SettingsRow label="Agent needs approval">
+          <Pick label="Agent needs approval" value="Push and Inbox" options={["Push and Inbox", "Inbox only"]} />
+        </SettingsRow>
+        <SettingsRow label="App notifications from devices">
+          <Pick label="App notifications" value="Inbox only" options={["Push and Inbox", "Inbox only", "Off"]} />
+        </SettingsRow>
+        <SettingsRow label="Failed tasks and backups">
+          <Pick
+            label="Failed tasks and backups"
+            value="Push and Inbox"
+            options={["Push and Inbox", "Inbox only", "Daily digest"]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Achievements">
+          <Toggle label="Achievements" on />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Quiet hours">
+        <SettingsRow label="Hold pushes" description="Approvals still wait in Inbox">
+          <Toggle label="Hold pushes" on />
+        </SettingsRow>
+        <SettingsRow label="From">
+          <span className="text-sm tabular-nums">23:00 – 07:30</span>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function StorageBar() {
+  return (
+    <div className="grid min-w-0 gap-3 rounded-xl bg-surface p-3 shadow-card inset-ring inset-ring-border/70">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <b className="text-lg font-semibold tabular-nums">{storageTotal} GB</b>
+        <span className="min-w-0 text-sm text-muted-foreground tabular-nums">
+          of {storageCap} GB on lab.example.net
+        </span>
+      </div>
+      <div
+        role="img"
+        aria-label={store.map((part) => `${part.label} ${part.gb} GB`).join(", ")}
+        className="flex h-2 min-w-0 overflow-hidden rounded-full bg-muted"
+      >
+        {store.map((part) => (
+          <span
+            key={part.label}
+            className={part.tone}
+            style={{ width: `${((part.gb / storageCap) * 100).toFixed(1)}%` }}
+          />
+        ))}
+      </div>
+      <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
+        {store.map((part) => (
+          <li key={part.label} className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span aria-hidden className={`size-2 shrink-0 rounded-full ${part.tone}`} />
+            <span className="min-w-0 truncate">{part.label}</span>
+            <b className="font-medium text-foreground tabular-nums">{part.gb} GB</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Storage() {
+  return (
+    <>
+      <StorageBar />
+      <SettingsGroup title="Keep">
+        <SettingsRow label="Session recordings">
+          <Pick label="Session recordings" value="14 days" options={["3 days", "14 days", "30 days", "Forever"]} />
+        </SettingsRow>
+        <SettingsRow label="Captured traffic" description="Request and response bodies">
+          <Pick label="Captured traffic" value="3 days" options={["1 day", "3 days", "7 days"]} />
+        </SettingsRow>
+        <SettingsRow label="Logcat">
+          <Pick label="Logcat" value="7 days" options={["1 day", "7 days", "30 days"]} />
+        </SettingsRow>
+        <SettingsRow label="Skill artifacts" description="Agents read them to fix failing skills">
+          <Pick
+            label="Skill artifacts"
+            value="Last 20 runs"
+            options={["Last 5 runs", "Last 20 runs", "Last 100 runs"]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Task run history">
+          <Pick label="Task run history" value="90 days" options={["30 days", "90 days", "1 year"]} />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Clean up">
+        <SettingsRow label="When a disk passes" description="Oldest recordings go first">
+          <Pick label="Cleanup threshold" value="85%" options={["75%", "85%", "95%"]} />
+        </SettingsRow>
+        <SettingsRow label="Free space now" description="About 38 GB can go">
+          <Button size="sm" onClick={fn()}>
+            Clean up
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Privacy() {
+  return (
+    <>
+      <div className="flex min-w-0 items-start gap-2 rounded-xl bg-ok-soft p-3 text-sm text-ok">
+        <Shield aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span className="min-w-0">
+          Popcan keeps nothing outside your servers. Logs hold ids, counts and timings, never screen text, messages or
+          passwords.
+        </span>
+      </div>
+      <SettingsGroup title="Audit log">
+        <SettingsRow
+          icon={icons.history}
+          label="Every action by you, agents, MCP clients and tasks"
+          description={auditDescription}
+        >
+          <Button size="sm" onClick={fn()}>
+            Open log
+          </Button>
+        </SettingsRow>
+        <SettingsRow label="Export" description="Signed JSON, one line per entry">
+          <Button size="sm" onClick={fn()}>
+            <Download aria-hidden />
+            Export
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Sharing">
+        <SettingsRow label="Anonymous usage counts" description="Which pages are opened, nothing else">
+          <Toggle label="Anonymous usage counts" on={false} />
+        </SettingsRow>
+        <SettingsRow label="Crash reports" description="Stack traces without content">
+          <Toggle label="Crash reports" on={false} />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Agents and content">
+        <SettingsRow label="Agents may read screen text of">
+          <Pick
+            label="Agents may read screen text"
+            value="Bound apps only"
+            options={["Bound apps only", "All apps", "No apps"]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Blur sensitive fields in recordings">
+          <Toggle label="Blur sensitive fields" on />
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Integrations() {
+  return (
+    <>
+      <SettingsGroup title="Skills repository">
+        <SettingsRow label="Git remote" description="Skills are pushed here">
+          <Mono>git@example.com:alex/skills.git</Mono>
+        </SettingsRow>
+        <SettingsRow label="Push after every agent commit">
+          <Toggle label="Push after every agent commit" on />
+        </SettingsRow>
+        <SettingsRow label="Deploy key" description="Read and write, this server only">
+          <Button size="sm" onClick={fn()}>
+            Show public key
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Webhooks">
+        <SettingsRow
+          icon={icons.webhook}
+          label={webhookLabel}
+          description="Task failed · backup finished · 2 failures this week"
+        >
+          <Button size="sm" variant="ghost" onClick={fn()}>
+            Edit
+          </Button>
+        </SettingsRow>
+        <div className="flex min-w-0 flex-wrap px-3 py-2">
+          <Button size="sm" onClick={fn()}>
+            {addIcon}
+            Add a webhook
+          </Button>
+        </div>
+      </SettingsGroup>
+      <SettingsGroup title="Calendar">
+        <SettingsRow label="Subscribe from another app" description="Read-only feed of all device calendars">
+          <Button size="sm" onClick={fn()}>
+            <Copy aria-hidden />
+            Copy feed address
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Updates() {
+  return (
+    <>
+      <SettingsGroup>
+        <SettingsRow icon={icons.check} label="Popcan is up to date" description={updateDescription}>
+          <Button size="sm" onClick={fn()}>
+            Check now
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Channel">
+        <SettingsRow label="Updates from">
+          <Seg
+            label="Update channel"
+            value="stable"
+            options={[
+              ["stable", "Stable"],
+              ["beta", "Beta"],
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Install automatically" description="Between 03:00 and 05:00, after the backup">
+          <Toggle label="Install automatically" on />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Images">
+        <SettingsRow
+          icon={icons.smartphone}
+          label="device:16"
+          description={
+            <>
+              <Mono>sha256:4f2a…91c0</Mono> · 3 devices
+            </>
+          }
+        >
+          <Tag tone="ok">Current</Tag>
+        </SettingsRow>
+        <SettingsRow
+          icon={icons.bot}
+          label="agent"
+          description={
+            <>
+              <Mono>2026.12</Mono> · built-in agent
+            </>
+          }
+        >
+          <Tag tone="agent">Update ready</Tag>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Danger() {
+  return (
+    <>
+      <SettingsGroup title="Export">
+        <SettingsRow
+          label="Everything as an archive"
+          description="Settings, vault, skills, tasks, calendars. Not device images."
+        >
+          <Button size="sm" onClick={fn()}>
+            <Download aria-hidden />
+            Export
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Danger zone" tone="danger">
+        <SettingsRow label="Forget all agent memory" description="Chats, artifacts and notes agents kept">
+          <InlineConfirm label="Forget" question="Forget all agent memory?" confirmLabel="Forget" onConfirm={fn()} />
+        </SettingsRow>
+        <SettingsRow label="Reset Popcan" description="Removes every device, setting and secret on all servers">
+          <Button size="sm" variant="danger" onClick={fn()}>
+            Reset…
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function About() {
+  return (
+    <>
+      <div className="grid min-w-0 justify-items-center gap-1 rounded-xl bg-surface p-6 text-center shadow-card inset-ring inset-ring-border/70">
+        <span
+          aria-hidden
+          className="grid size-12 place-items-center rounded-xl bg-brand text-brand-foreground [&_svg]:size-6"
+        >
+          <Box />
+        </span>
+        <b className="text-lg font-semibold">popcan</b>
+        <span className="text-sm text-muted-foreground tabular-nums">2026.12.1</span>
+        <span className="text-sm text-muted-foreground">Your phones, your server.</span>
+      </div>
+      <SettingsGroup title="Details">
+        <SettingsRow label="Licences" description="Open-source parts and their licences">
+          <Button size="sm" onClick={fn()}>
+            Show
+          </Button>
+        </SettingsRow>
+        <SettingsRow label="Support Popcan">
+          <Button size="sm" onClick={fn()}>
+            Open
+          </Button>
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+const bodies: Record<CategoryId, () => ReactNode> = {
+  general: () => <General />,
+  appearance: () => <Appearance />,
+  security: () => <Security />,
+  access: () => <Access />,
+  nodes: () => <Nodes />,
+  network: () => <Network />,
+  notify: () => <Notify />,
+  storage: () => <Storage />,
+  privacy: () => <Privacy />,
+  integrations: () => <Integrations />,
+  updates: () => <Updates />,
+  danger: () => <Danger />,
+  about: () => <About />,
+}
+
+function matches(category: Category, query: string) {
+  const needle = query.trim().toLowerCase()
+  return !needle || `${category.label} ${category.keywords}`.toLowerCase().includes(needle)
+}
+
+const elsewhereNav = (
+  <SourceList label="Elsewhere">
+    <SourceListGroup label="Elsewhere">
+      {elsewhere.map((item) => (
+        <SourceListItem key={item.id} icon={item.icon} label={item.label} badge={chevron} onClick={fn()} />
+      ))}
+    </SourceListGroup>
+  </SourceList>
+)
+
+function SettingsPage({ initial = "general", initialQuery = "" }: { initial?: CategoryId; initialQuery?: string }) {
+  const [selected, setSelected] = useState<CategoryId>(initial)
+  const [query, setQuery] = useState(initialQuery)
+  const visible = categories.filter((category) => matches(category, query))
+  const current = visible.find((category) => category.id === selected) ?? visible[0]
+  const search = useMemo(
+    () => (
+      <Input
+        aria-label="Find a setting"
+        placeholder="Find a setting"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        start={searchIcon}
+      />
+    ),
+    [query],
+  )
+  return (
+    <PageShell section="settings" subtitle="This Popcan and its servers" status={pageStatus}>
+      <SettingsLayout
+        className="h-full"
+        sections={visible}
+        value={current?.id ?? ""}
+        onValueChange={(id) => {
+          const next = categories.find((category) => category.id === id)
+          if (next) setSelected(next.id)
+        }}
+        search={search}
+        emptyNav="No settings match"
+        description={current?.intro}
+        footer={elsewhereNav}
+      >
+        {current ? bodies[current.id]() : <Intro>Nothing matches “{query}”. Try another word.</Intro>}
+      </SettingsLayout>
+    </PageShell>
+  )
+}
+
+const meta = {
+  title: "Pages/Settings",
+  parameters: { layout: "fullscreen" },
+  tags: ["!autodocs"],
+} satisfies Meta
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = { render: () => <SettingsPage /> }
+
+export const SignInAndSecurity: Story = { render: () => <SettingsPage initial="security" /> }
+
+export const ApiAndMcpAccess: Story = { render: () => <SettingsPage initial="access" /> }
+
+export const StorageAndRetention: Story = { render: () => <SettingsPage initial="storage" /> }
+
+export const NothingMatches: Story = { render: () => <SettingsPage initialQuery="bluetooth" /> }

@@ -161,3 +161,13 @@
   (Factory New, Minimal Wear, Field-Tested) and the scratches, chips, rubs and dents drawn from it. The maintainer
   asked for small differences between cans, not damage, so the float stops at 0.38: no Well-Worn or Battle-Scarred.
   "Another can" steps to the next serial with a hash, so it needs no `Math.random`.
+
+## 2026-12-05: the app screens are Storybook pages
+
+- **What.** Each section of the Popcan window (22 of them, from the reviewed screens prototype) is a `Pages/<Section>`
+  story in `apps/storybook/src/pages/`, composed only from `@popcan/ui` inside one `PageShell`. The prototype's
+  "Components" screen is not a page: Storybook is that screen.
+- **Why in Storybook, not the kit.** A page knows Popcan's sections and sample data; the kit stays dumb and
+  product-neutral (MOD-11). Popcan's web panel composes the same components with real data.
+- **Missing pieces.** Where a screen needs something the kit lacks, the story composes it from primitives and the
+  piece is listed in `docs/COMPONENTS.md` as open, so it moves into the kit instead of growing in the pages.

@@ -1,0 +1,428 @@
+import {
+  ArtifactList,
+  BottomPanel,
+  Button,
+  CodeView,
+  CommitList,
+  EditorTabs,
+  Empty,
+  FileTree,
+  GitPanel,
+  IconButton,
+  InspectorGroup,
+  KeyValueList,
+  KeyValueRow,
+  OutputLog,
+  ProblemList,
+  RunList,
+  RunResultPill,
+  SegmentedControl,
+  SegmentedControlItem,
+  Tag,
+  Textarea,
+  type BottomPanelTab,
+  type EditorTab,
+  type FileTreeNode,
+  type GitChange,
+  type OutputLine,
+  type RunSummary,
+  type SkillArtifact,
+  type SkillCommit,
+} from "@popcan/ui"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { CircleCheck, FolderPlus, Play, Plus, Smartphone, Store } from "lucide-react"
+import { useMemo, useState } from "react"
+import { fn } from "storybook/test"
+import { PageShell } from "./page-shell"
+
+type Side = "info" | "art" | "git"
+
+const nodes: FileTreeNode[] = [
+  {
+    id: "greenleaf",
+    name: "greenleaf",
+    kind: "folder",
+    children: [
+      { id: "greenleaf/activate-promos.ts", name: "activate-promos.ts", kind: "file", status: "modified" },
+      { id: "greenleaf/login.ts", name: "login.ts", kind: "file" },
+      { id: "greenleaf/read-barcode.ts", name: "read-barcode.ts", kind: "file" },
+      { id: "greenleaf/budget.ts", name: "budget.ts", kind: "file", status: "added" },
+    ],
+  },
+  {
+    id: "parcelo",
+    name: "parcelo",
+    kind: "folder",
+    children: [{ id: "parcelo/track-parcels.ts", name: "track-parcels.ts", kind: "file" }],
+  },
+  {
+    id: "system",
+    name: "system",
+    kind: "folder",
+    children: [
+      { id: "system/clear-notifications.ts", name: "clear-notifications.ts", kind: "file" },
+      { id: "system/daily-backup.ts", name: "daily-backup.ts", kind: "file" },
+      { id: "system/battery-report.ts", name: "battery-report.ts", kind: "file" },
+    ],
+  },
+  {
+    id: "lib",
+    name: "lib",
+    kind: "folder",
+    children: [
+      { id: "lib/ui.ts", name: "ui.ts", kind: "file" },
+      { id: "lib/retry.ts", name: "retry.ts", kind: "file" },
+    ],
+  },
+]
+
+const skillCount = nodes.reduce((n, d) => n + (d.children?.length ?? 0), 0)
+
+const promoSource = `import { skill, ui, vault, artifacts } from "@popcan/skill"
+
+export default skill({
+  name: "Greenleaf: activate promos",
+  apps: ["com.example.greenleaf"],
+  params: { maxPromos: 20 },
+}, async ({ device, params, log }) => {
+  await device.launch("com.example.greenleaf")
+  const known = await artifacts.json("selectors", { offers: "text=Offers" })
+  await ui.tap(known.offers)
+
+  const promos = await ui.findAll({ text: "Activate" })
+  log.count("promos.found", promos.length)
+
+  let done = 0
+  for (const p of promos.slice(0, params.maxPromos)) {
+    try {
+      await ui.tap(p)
+      done++
+    } catch (err) {
+      await artifacts.screenshot("failed-promo")
+    }
+  }
+
+  await artifacts.save("last-run", { done, total: promos.length })
+  return { done }
+})`
+
+function sourceOf(path: string) {
+  if (path === "greenleaf/activate-promos.ts") return promoSource
+  const name = (path.split("/")[1] ?? path).replace(".ts", "")
+  return `import { skill } from "@popcan/skill"\n\nexport default skill({\n  name: "${name}",\n  apps: [],\n}, async ({ device }) => {\n  await device.home()\n})`
+}
+
+const runs: RunSummary[] = [
+  { id: "41", label: "#41", device: "Pixel-ish 6.1″", startedText: "Today 14:02", durationMs: 72_000, result: "ok" },
+  {
+    id: "40",
+    label: "#40",
+    device: "Pixel-ish 6.1″",
+    startedText: "Today 08:00",
+    durationMs: 58_000,
+    result: "failed",
+  },
+  { id: "39", label: "#39", device: "Daily", startedText: "Yesterday 08:00", durationMs: 63_000, result: "ok" },
+  { id: "38", label: "#38", device: "Daily", startedText: "Dec 2, 08:00", durationMs: 80_000, result: "ok" },
+]
+
+const output: OutputLine[] = [
+  { id: "1", time: "14:02:01", text: "launch com.example.greenleaf" },
+  { id: "2", time: "14:02:04", text: "tap text=Offers" },
+  { id: "3", time: "14:02:06", text: "promos.found = 7" },
+  { id: "4", time: "14:02:31", text: "tap failed: element not visible (promo 7)", level: "warn" },
+  { id: "5", time: "14:02:31", text: "artifact saved: failed-promo.png" },
+  { id: "6", time: "14:03:13", text: "done = 6" },
+]
+
+const artifacts: SkillArtifact[] = [
+  {
+    id: "selectors",
+    name: "selectors.json",
+    sizeBytes: 1229,
+    savedText: "Dec 3, 22:10",
+    description: "Selectors that worked last time",
+  },
+  {
+    id: "last-run",
+    name: "last-run.json",
+    sizeBytes: 96,
+    savedText: "Today 14:02",
+    description: "{ done: 6, total: 7 }",
+  },
+  {
+    id: "failed-promo",
+    name: "failed-promo.png",
+    sizeBytes: 90_112,
+    savedText: "Today 14:03",
+    description: "Screenshot when a tap failed",
+  },
+  {
+    id: "offers-tree",
+    name: "offers-tree.xml",
+    sizeBytes: 34_816,
+    savedText: "Dec 1, 09:15",
+    description: "UI tree of the Offers tab",
+  },
+]
+
+const commits: SkillCommit[] = [
+  {
+    hash: "a1c9e2f",
+    message: "Skip promos that need a coupon code",
+    author: "Agent",
+    authorKind: "agent",
+    timeText: "Today 14:05",
+    pushed: false,
+  },
+  {
+    hash: "7f3d210",
+    message: "Read selectors from artifacts",
+    author: "You",
+    authorKind: "person",
+    timeText: "Dec 3, 22:12",
+    pushed: true,
+  },
+  {
+    hash: "e02b9aa",
+    message: "Fix tap on the new Offers tab layout",
+    author: "Agent",
+    authorKind: "agent",
+    timeText: "Dec 1, 09:20",
+    pushed: true,
+  },
+  {
+    hash: "4c81d07",
+    message: "First version",
+    author: "You",
+    authorKind: "person",
+    timeText: "Nov 28, 18:45",
+    pushed: true,
+  },
+]
+
+const changes: GitChange[] = [
+  { path: "greenleaf/activate-promos.ts", status: "modified" },
+  { path: "greenleaf/budget.ts", status: "added" },
+]
+
+function tabOf(path: string): EditorTab {
+  return { id: path, label: path.split("/")[1] ?? path, title: path }
+}
+
+const lastRun = <RunResultPill result="ok" />
+
+const runAction = (
+  <Button size="sm" variant="agent" onClick={fn()}>
+    <Play aria-hidden />
+    <span className="truncate">Run on Pixel-ish</span>
+  </Button>
+)
+
+const runsBody = <RunList label="Runs" runs={runs} onOpen={fn()} />
+
+const outputBody = <OutputLog label="Output" lines={output} />
+
+const problemsOk = (
+  <Empty icon={<CircleCheck aria-hidden />} title="No problems" description="Type check passed at 14:05." />
+)
+
+const problemsBody = <ProblemList label="Problems" problems={[]} empty={problemsOk} />
+
+const skillsStatus = <span className="tabular-nums">TypeScript 7 · {skillCount} skills · main</span>
+
+function SkillInfo({ file }: { file: string }) {
+  return (
+    <>
+      <InspectorGroup title="About">
+        <KeyValueList>
+          <KeyValueRow label="Name" value="Greenleaf: activate promos" />
+          <KeyValueRow label="Entry" value={file} mono />
+          <KeyValueRow label="Last run" value={lastRun} />
+        </KeyValueList>
+      </InspectorGroup>
+      <InspectorGroup title="Runs for">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <Tag>
+            <Store aria-hidden />
+            <span className="min-w-0 truncate">Greenleaf Market</span>
+          </Tag>
+          <Tag>
+            <Smartphone aria-hidden />
+            <span className="min-w-0 truncate">Any device</span>
+          </Tag>
+          <Button size="sm" variant="ghost" onClick={fn()}>
+            <Plus aria-hidden />
+            <span className="truncate">Add</span>
+          </Button>
+        </div>
+      </InspectorGroup>
+      <InspectorGroup title="Reads from the vault">
+        <KeyValueList>
+          <KeyValueRow label="greenleaf-login" value="password" />
+        </KeyValueList>
+      </InspectorGroup>
+      <InspectorGroup title="Description">
+        <Textarea
+          aria-label="Description"
+          dir="auto"
+          defaultValue="Opens the Offers tab and activates every promotion that does not need a coupon code."
+        />
+      </InspectorGroup>
+      <InspectorGroup title="Used by">
+        <KeyValueList>
+          <KeyValueRow label="Morning promos" value="task, 08:00 daily" />
+        </KeyValueList>
+      </InspectorGroup>
+    </>
+  )
+}
+
+function SkillInspector({ file, side, onSide }: { file: string; side: Side; onSide: (side: Side) => void }) {
+  const [message, setMessage] = useState("Skip promos that need a coupon code")
+  return (
+    <div className="grid min-w-0 content-start">
+      <div className="min-w-0 border-b border-border px-4 py-2">
+        <SegmentedControl
+          aria-label="Inspector"
+          value={side}
+          onValueChange={(v) => onSide(v as Side)}
+          className="w-full"
+        >
+          <SegmentedControlItem value="info">Skill</SegmentedControlItem>
+          <SegmentedControlItem value="art">Artifacts</SegmentedControlItem>
+          <SegmentedControlItem value="git">Git</SegmentedControlItem>
+        </SegmentedControl>
+      </div>
+      {side === "info" && <SkillInfo file={file} />}
+      {side === "art" && (
+        <InspectorGroup>
+          <p className="text-xs text-muted-foreground">
+            Saved between runs so an agent can see what changed when the skill breaks and fix it.
+          </p>
+          <ArtifactList label="Artifacts" artifacts={artifacts} onOpen={fn()} onDownload={fn()} />
+        </InspectorGroup>
+      )}
+      {side === "git" && (
+        <>
+          <InspectorGroup>
+            <GitPanel
+              branch="main"
+              ahead={1}
+              changes={changes}
+              message={message}
+              onMessageChange={setMessage}
+              onCommit={fn()}
+              onPush={fn()}
+              onOpenChange={fn()}
+            />
+          </InspectorGroup>
+          <InspectorGroup title="History">
+            <CommitList label="History" commits={commits} onSelect={fn()} />
+          </InspectorGroup>
+        </>
+      )}
+    </div>
+  )
+}
+
+function SkillsPage({
+  initialSide = "info",
+  initialBottom = "runs",
+}: {
+  initialSide?: Side
+  initialBottom?: BottomPanelTab
+}) {
+  const [file, setFile] = useState("greenleaf/activate-promos.ts")
+  const [tabs, setTabs] = useState<string[]>(["greenleaf/activate-promos.ts", "greenleaf/budget.ts"])
+  const [expanded, setExpanded] = useState<readonly string[]>(["greenleaf", "parcelo"])
+  const [side, setSide] = useState<Side>(initialSide)
+  const [bottom, setBottom] = useState<BottomPanelTab>(initialBottom)
+  const open = (path: string) => {
+    if (!path.includes("/")) return
+    setFile(path)
+    if (!tabs.includes(path)) setTabs([...tabs, path])
+  }
+  const close = (path: string) => {
+    const rest = tabs.filter((t) => t !== path)
+    const next = rest.length > 0 ? rest : ["greenleaf/activate-promos.ts"]
+    setTabs(next)
+    if (!next.includes(file)) setFile(next[0] ?? "greenleaf/activate-promos.ts")
+  }
+  const inspector = useMemo(() => <SkillInspector file={file} side={side} onSide={setSide} />, [file, side])
+  return (
+    <PageShell
+      section="skills"
+      title="Skills"
+      subtitle="TypeScript, versioned in git"
+      inspector={inspector}
+      inspectorLabel="Skill"
+      status={skillsStatus}
+    >
+      <div className="flex h-full min-h-0 min-w-0">
+        <nav
+          aria-label="Skill files"
+          className="flex w-60 max-w-[40%] min-w-0 shrink-0 flex-col overflow-y-auto border-e border-border bg-sidebar"
+        >
+          <div className="flex min-h-10 min-w-0 items-center gap-1 px-3">
+            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Skills</h2>
+            <IconButton label="New skill" onClick={fn()}>
+              <Plus aria-hidden />
+            </IconButton>
+            <IconButton label="New folder" onClick={fn()}>
+              <FolderPlus aria-hidden />
+            </IconButton>
+          </div>
+          <FileTree
+            label="Skill files"
+            nodes={nodes}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+            selectedId={file}
+            onSelect={open}
+            className="px-2 pb-2"
+          />
+        </nav>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <EditorTabs
+            label="Open files"
+            tabs={tabs.map(tabOf)}
+            value={file}
+            onValueChange={setFile}
+            onClose={close}
+            actions={runAction}
+          />
+          <div className="min-w-0 truncate border-b border-border px-3 py-1 font-mono text-xs text-muted-foreground">
+            {file.split("/").join(" › ")}
+          </div>
+          <CodeView key={file} label={`Source of ${file}`} value={sourceOf(file)} className="flex-1" />
+          <BottomPanel
+            label="Bottom panel"
+            value={bottom}
+            onValueChange={setBottom}
+            className="h-56 shrink-0"
+            runs={runsBody}
+            output={outputBody}
+            problems={problemsBody}
+            problemCount={0}
+          />
+        </div>
+      </div>
+    </PageShell>
+  )
+}
+
+const meta = {
+  title: "Pages/Skills",
+  parameters: { layout: "fullscreen" },
+  tags: ["!autodocs"],
+} satisfies Meta
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = { render: () => <SkillsPage /> }
+
+export const Git: Story = { render: () => <SkillsPage initialSide="git" initialBottom="output" /> }
+
+export const Artifacts: Story = { render: () => <SkillsPage initialSide="art" initialBottom="problems" /> }

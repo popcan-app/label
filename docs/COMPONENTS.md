@@ -193,6 +193,19 @@ SpendBreakdown and GoalMeter are built (section 3a); the mark, wordmark and masc
 The can studio (`Brand/Can` in Storybook, `apps/storybook/src/brand/can/`) is built ✅: the app icon as a 3D can with
 twelve label flavours, soft-touch or gloss label, lid, tab and printed texts, plus the flat app icon it is drawn from.
 
+## 11. Open pieces found by the pages
+
+The `Pages/*` stories (`apps/storybook/src/pages/`) compose these from primitives until the kit owns them:
+
+- A message bubble thread for people (Inbox and Numbers each draw their own; `ChatThread` is agent-only).
+- Shared page helpers: a settings-row picker, a "more" menu and a section heading with a trailing action.
+- `WidgetCard` as a button or link, for the Overview summary tiles.
+- A platinum tier in `AchievementCard`.
+- `ScheduleEditor`: an interval window and an "on event" kind.
+- `DeviceInspector` modes matching the screens (on demand, always on, economy).
+- Wallet stat tiles still use local helpers instead of `KpiTile`.
+- Page sample data lives in the page files, not in `@popcan/storybook-kit`.
+
 ## Build order
 
 1. Foundations and Button (done).

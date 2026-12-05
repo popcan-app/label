@@ -1,10 +1,9 @@
-import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
+import { LookGrid, many, Narrow, sampleMatrix, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Camera, Coins, Ellipsis, Package, Quote, Sparkles, Star } from "lucide-react"
 import type { ReactNode } from "react"
 import { fn } from "storybook/test"
 import { IconButton } from "../button"
-import { sampleMatrix } from "./samples"
 import {
   WidgetButton,
   WidgetCard,

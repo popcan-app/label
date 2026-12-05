@@ -8,3 +8,7 @@ Introduction now, foundations later) and every `packages/*/src/**/*.stories.tsx`
 `src/brand/can/` is the can studio (`Brand/Can`): the app icon as a three.js can. It is the only page with
 dependencies of its own (`three` 0.147.0, `@fontsource/unbounded`, `@fontsource/inter`); see its README and
 `docs/DECISIONS.md`.
+
+`src/pages/` holds the app's screens (`Pages/<Section>`): every section of Popcan's window composed from kit components
+in `PageShell` (the AppWindow with the real sidebar, activity, toolbar and status bar) with invented sample data, so
+a screen can be reviewed whole. `pages.test.tsx` checks that every section has its page and that every story renders.

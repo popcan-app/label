@@ -8,6 +8,7 @@ import { context2d, createSurface } from "./surface"
 export const PRINT_SIZE = { width: 4096, height: 3072 } as const
 export const BOTTOM_SIZE = 1024
 export const LID_SIZE = 2048
+export const LETTERING_BOX = { width: 1760, height: 475, centerX: 2048, centerY: 1600 } as const
 export const GRAIN_SIZE = { width: 2048, height: 1536 } as const
 
 export interface PatternCache {

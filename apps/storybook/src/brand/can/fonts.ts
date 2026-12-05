@@ -1,4 +1,4 @@
-import { CAN_FONTS } from "./catalog"
+import { CAN_FONTS } from "@popcan/can"
 
 export interface FontLoader {
   load: (font: string) => Promise<unknown>

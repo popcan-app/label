@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { DEFAULT_STATE, FLAVOURS, LID_IDS, chooseFlavour, type CanState, type FlavourChoice } from "./catalog"
 import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas"
+import { PRINT_LENGTH } from "./geometry"
 import {
   BOTTOM_SIZE,
   GRAIN_SIZE,
+  LETTERING_BOX,
   LID_SIZE,
   PRINT_SIZE,
   createPatternCache,
@@ -153,5 +155,18 @@ describe("stampPlacement", () => {
     expect(stampRows("X".repeat(24))).toEqual(["X".repeat(14)])
     expect(stampRows("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z")).toHaveLength(3)
     expect(stampRows("日本語 é")).toEqual(["日本語 é"])
+  })
+})
+
+describe("measured print constants", () => {
+  test("LETTERING_BOX is the main text box of paintPrint on the print", () => {
+    const k = PRINT_SIZE.width / (Math.PI * 2)
+    const ky = PRINT_SIZE.height / PRINT_LENGTH / k
+    const mid = (0.5 + PRINT_LENGTH) / 2
+    expect(PRINT_SIZE).toEqual({ width: 4096, height: 3072 })
+    expect<number>(LETTERING_BOX.width).toBe(Math.round(2.7 * k))
+    expect<number>(LETTERING_BOX.height).toBe(Math.round(0.74 * k * ky))
+    expect<number>(LETTERING_BOX.centerX).toBe(PRINT_SIZE.width / 2)
+    expect<number>(LETTERING_BOX.centerY).toBe(Math.round((mid - 0.15) * k * ky))
   })
 })

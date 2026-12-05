@@ -1,18 +1,8 @@
 import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
-import { LIDS, changedParts, clampState, type CanState, type DirtyParts } from "./catalog"
-import {
-  LID_R,
-  LID_Y,
-  PROFILE,
-  applyDents,
-  bottomUv,
-  lathe,
-  rivetGeometry,
-  surfaceBase,
-  tabGeometries,
-} from "./geometry"
+import { ICONS, LIDS, changedParts, clampState, type CanState, type DirtyParts } from "./catalog"
+import { applyDents, surfaceBase } from "./geometry"
+import { createStage, type ViewSpec } from "./stage"
 import { context2d, createSurface } from "./surface"
 import {
   BOTTOM_SIZE,
@@ -26,6 +16,8 @@ import {
 } from "./textures"
 import { paintLidWear, paintPrintWear, paintWearBump, wearPlan, type WearPlan } from "./wear"
 
+export { WebGLUnavailableError, cameraPosition, type Vec3, type ViewSpec } from "./stage"
+
 export type CanView = "lid" | "three" | "side" | "under"
 
 export interface CanScene {
@@ -36,35 +28,11 @@ export interface CanScene {
   dispose(): void
 }
 
-export class WebGLUnavailableError extends Error {
-  constructor() {
-    super("WebGL is unavailable")
-    this.name = "WebGLUnavailableError"
-  }
-}
-
-export type Vec3 = readonly [number, number, number]
-
-export interface ViewSpec {
-  t: Vec3
-  d: number
-  p: number
-  a: number
-}
-
 export const VIEWS: Record<CanView, ViewSpec> = {
   lid: { t: [0, 4.9, 0], d: 2.7, p: 0.16, a: 0 },
   three: { t: [0, 4.1, 0], d: 5.4, p: 0.95, a: 0.55 },
   side: { t: [0, 2.54, 0], d: 10.6, p: 1.45, a: 0.2 },
   under: { t: [0, 0.4, 0], d: 3.4, p: 2.6, a: 0.25 },
-}
-
-export function cameraPosition(v: ViewSpec): Vec3 {
-  return [
-    v.t[0] + v.d * Math.sin(v.p) * Math.sin(v.a),
-    v.t[1] + v.d * Math.cos(v.p),
-    v.t[2] + v.d * Math.sin(v.p) * Math.cos(v.a),
-  ]
 }
 
 export const FLIGHT_MS = 800
@@ -162,14 +130,6 @@ export function createRepaintQueue(
   }
 }
 
-function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
-  try {
-    return new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  } catch {
-    throw new WebGLUnavailableError()
-  }
-}
-
 export function createCanScene(opts: {
   canvas: HTMLCanvasElement
   container: HTMLElement
@@ -179,7 +139,10 @@ export function createCanScene(opts: {
   const { canvas, container } = opts
   let reducedMotion = opts.reducedMotion
   let current = clampState(opts.state)
-  const renderer = createRenderer(canvas)
+  const stage = createStage(canvas, globalThis.devicePixelRatio)
+  const { renderer, camera } = stage
+  const { alu, print: printMat, lid: lidMat } = stage.materials
+  const print = stage.print
   let disposed = false
 
   const printCanvas = createSurface(PRINT_SIZE.width, PRINT_SIZE.height)
@@ -190,51 +153,6 @@ export function createCanScene(opts: {
   const printBumpCanvas = createSurface(1, 1)
   const patternCache = createPatternCache()
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.outputEncoding = THREE.sRGBEncoding
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.78
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
-  const scene = new THREE.Scene()
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  const envTarget = pmrem.fromScene(room, 0.04)
-  room.dispose()
-  scene.environment = envTarget.texture
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 0.12))
-  const key = new THREE.DirectionalLight(0xffffff, 0.9)
-  key.position.set(3, 9.5, 4)
-  key.target.position.set(0, 2.5, 0)
-  key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
-  Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 2, far: 20 })
-  key.shadow.bias = -0.0004
-  key.shadow.normalBias = 0.01
-  scene.add(key, key.target)
-  const groundGeo = new THREE.PlaneGeometry(30, 30)
-  const groundMat = new THREE.ShadowMaterial({ opacity: 0.2 })
-  const ground = new THREE.Mesh(groundGeo, groundMat)
-  ground.rotation.x = -Math.PI / 2
-  ground.receiveShadow = true
-  scene.add(ground)
-
-  const can = new THREE.Group()
-  scene.add(can)
-  const alu = new THREE.MeshStandardMaterial({
-    color: 0xdfe2e6,
-    metalness: 1,
-    roughness: 0.3,
-    envMapIntensity: 0.65,
-    side: THREE.DoubleSide,
-  })
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: 0xdfe2e6,
-    metalness: 1,
-    roughness: 0.26,
-    envMapIntensity: 0.65,
-    side: THREE.DoubleSide,
-  })
   const printTex = new THREE.CanvasTexture(printCanvas)
   printTex.encoding = THREE.sRGBEncoding
   printTex.anisotropy = renderer.capabilities.getMaxAnisotropy()
@@ -244,98 +162,29 @@ export function createCanScene(opts: {
   printBumpCanvas.height = grainCanvas.height
   const grainTex = new THREE.CanvasTexture(printBumpCanvas)
   grainTex.wrapS = THREE.RepeatWrapping
-  const printMat = new THREE.MeshPhysicalMaterial({
-    map: printTex,
-    bumpMap: grainTex,
-    bumpScale: 0.006,
-    metalness: 0.45,
-    roughness: 0.36,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 0.6,
-    side: THREE.DoubleSide,
-  })
+  printMat.map = printTex
+  printMat.bumpMap = grainTex
   const lidTex = new THREE.CanvasTexture(lidCanvas)
   lidTex.encoding = THREE.sRGBEncoding
   lidTex.anisotropy = printTex.anisotropy
   const bumpTex = new THREE.CanvasTexture(bumpCanvas)
-  const lidMat = new THREE.MeshStandardMaterial({
-    color: 0xdfe2e6,
-    map: lidTex,
-    bumpMap: bumpTex,
-    bumpScale: 0.018,
-    metalness: 1,
-    roughness: 0.32,
-    envMapIntensity: 0.65,
-  })
-  const tabMat = new THREE.MeshPhysicalMaterial({
-    metalness: 0.7,
-    roughness: 0.28,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.2,
-    envMapIntensity: 0.6,
-  })
-
-  const bottom = lathe(PROFILE.bottom, 90)
-  const print = lathe(PROFILE.print, 220)
-  const rim = lathe(PROFILE.rim, 140)
-  const meshOf = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
-    const m = new THREE.Mesh(geo, mat)
-    m.castShadow = true
-    m.receiveShadow = true
-    can.add(m)
-    return m
-  }
-  bottomUv(bottom.geo)
+  lidMat.map = lidTex
+  lidMat.bumpMap = bumpTex
   const bottomTex = new THREE.CanvasTexture(bottomCanvas)
   bottomTex.encoding = THREE.sRGBEncoding
   bottomTex.anisotropy = renderer.capabilities.getMaxAnisotropy()
   alu.map = bottomTex
-  meshOf(bottom.geo, alu)
-  meshOf(print.geo, printMat).rotation.y = Math.PI
   const printBase = surfaceBase(print.geo)
-  meshOf(rim.geo, rimMat)
-  const lidGeo = new THREE.CircleGeometry(LID_R, 160)
-  lidGeo.rotateX(-Math.PI / 2)
-  const lid = meshOf(lidGeo, lidMat)
-  lid.position.y = LID_Y
-  lid.castShadow = false
-  const tab = new THREE.Group()
-  tab.position.y = LID_Y + 0.02
-  can.add(tab)
-  const clearTab = () => {
-    for (const m of tab.children.slice()) {
-      if (m instanceof THREE.Mesh) m.geometry.dispose()
-      tab.remove(m)
-    }
-  }
-  const buildTab = (state: CanState) => {
-    clearTab()
-    for (const g of tabGeometries(state.icon)) {
-      const m = new THREE.Mesh(g, tabMat)
-      m.castShadow = true
-      m.receiveShadow = true
-      tab.add(m)
-    }
-  }
+  const buildTab = (state: CanState) => stage.setTab(ICONS[state.icon] ?? ICONS.spark)
   buildTab(current)
-  const rivetGeo = rivetGeometry()
-  const rivet = meshOf(rivetGeo, rimMat)
-  rivet.position.y = LID_Y + 0.0245
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
   controls.enablePan = false
   controls.minDistance = 1.4
   controls.maxDistance = 20
   controls.autoRotateSpeed = 1.1
-  const place = (v: ViewSpec) => {
-    controls.target.set(v.t[0], v.t[1], v.t[2])
-    const [x, y, z] = cameraPosition(v)
-    camera.position.set(x, y, z)
-    camera.lookAt(controls.target)
-  }
+  const place = (v: ViewSpec) => stage.place(v, controls.target)
   let flight: Flight | null = null
   const fly = (name: CanView) => {
     if (disposed || !Object.hasOwn(VIEWS, name)) return
@@ -358,15 +207,8 @@ export function createCanScene(opts: {
   renderer.domElement.addEventListener("dblclick", onDblClick)
   place(VIEWS.three)
 
-  const resize = () => {
-    const w = canvas.clientWidth || container.clientWidth
-    const h = canvas.clientHeight || container.clientHeight
-    if (!w || !h) return
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    camera.fov = w / h < 0.8 ? 40 : 30
-    camera.updateProjectionMatrix()
-  }
+  const resize = () =>
+    stage.resize(canvas.clientWidth || container.clientWidth, canvas.clientHeight || container.clientHeight)
   const ro = new ResizeObserver(resize)
   ro.observe(canvas)
   resize()
@@ -377,26 +219,15 @@ export function createCanScene(opts: {
     current = state
     if (dirty.wear || plan.serial !== state.serial) plan = wearPlan(state.serial)
     const L = Object.hasOwn(LIDS, state.lid) ? LIDS[state.lid] : LIDS.silver
-    lidMat.color.set(L.metal)
-    alu.color.set(L.metal)
+    stage.setMetal(L.metal)
     const soft = state.labelFinish !== "gloss"
     printMat.roughness = soft ? 0.62 : 0.32
     printMat.clearcoat = soft ? 0.12 : 0.6
     printMat.clearcoatRoughness = soft ? 0.5 : 0.18
     printMat.metalness = soft ? 0.3 : 0.45
     printMat.bumpScale = soft ? 0.006 : 0.0015
-    rimMat.color.set(L.metal)
-    if (state.tab === "metal") {
-      tabMat.color.set(L.metal)
-      tabMat.metalness = 1
-      tabMat.roughness = 0.24
-      tabMat.clearcoat = 0
-    } else {
-      tabMat.color.set(state.color)
-      tabMat.metalness = 0.7
-      tabMat.roughness = 0.28
-      tabMat.clearcoat = 0.6
-    }
+    if (state.tab === "metal") stage.setTabFinish(L.metal, true)
+    else stage.setTabFinish(state.color, false)
     if (dirty.print) {
       paintPrint(printCanvas, state, print.length, patternCache)
       paintPrintWear(context2d(printCanvas), printCanvas.width, printCanvas.height, plan, L.metal)
@@ -435,7 +266,7 @@ export function createCanScene(opts: {
       if (step.done) flight = null
     }
     controls.update()
-    renderer.render(scene, camera)
+    stage.render()
     loopHandle = requestAnimationFrame(loop)
   }
 
@@ -464,15 +295,8 @@ export function createCanScene(opts: {
       controls.removeEventListener("start", onStart)
       renderer.domElement.removeEventListener("dblclick", onDblClick)
       controls.dispose()
-      clearTab()
-      for (const geo of [groundGeo, bottom.geo, print.geo, rim.geo, lidGeo, rivetGeo]) geo.dispose()
-      for (const mat of [groundMat, alu, rimMat, printMat, lidMat, tabMat]) mat.dispose()
       for (const tex of [printTex, grainTex, lidTex, bumpTex, bottomTex]) tex.dispose()
-      key.shadow.dispose()
-      envTarget.dispose()
-      pmrem.dispose()
-      renderer.forceContextLoss()
-      renderer.dispose()
+      stage.dispose()
     },
   }
 }

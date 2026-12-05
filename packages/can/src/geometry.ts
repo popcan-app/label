@@ -1,12 +1,13 @@
 import * as THREE from "three"
 
-import { ICONS, type IconId } from "./catalog"
+import { TAB_ICON_VIEWBOX, tabIconOutline, type Pt } from "./tab-icon"
 import { dentAt, type Dent } from "./wear"
 
-export type Pt = readonly [number, number]
+export type { Pt } from "./tab-icon"
 type Tri = [number, number, number]
 
 export const LID_Y = 4.98
+export const PRINT_LENGTH = 4.786
 export const LID_R = 0.8
 
 export const PROFILE: { bottom: readonly Pt[]; print: readonly Pt[]; rim: readonly Pt[] } = {
@@ -110,142 +111,15 @@ const arcPts = (cx: number, cy: number, r: number, a0: number, a1: number, n: nu
     return [cx + r * Math.cos(t), cy + r * Math.sin(t)] as const
   })
 
-const ang = (ux: number, uy: number, vx: number, vy: number) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
-
-export const pathPoints = (d: string, seg = 10): Pt[] => {
-  const tk = d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+)(?:e[-+]?\d+)?/g) ?? []
-  const out: Pt[] = []
-  let i = 0
-  let cmd = ""
-  let last = ""
-  let x = 0
-  let y = 0
-  let cx = 0
-  let cy = 0
-  const num = () => Number.parseFloat(tk[i++] ?? "")
-  const cubic = (x1: number, y1: number, x2: number, y2: number, ex: number, ey: number) => {
-    for (let k = 1; k <= seg; k++) {
-      const t = k / seg
-      const u = 1 - t
-      out.push([
-        u * u * u * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * ex,
-        u * u * u * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * ey,
-      ])
-    }
-    cx = x2
-    cy = y2
-    x = ex
-    y = ey
-  }
-  const arc = (rx0: number, ry0: number, rot: number, fa: number, fs: number, ex: number, ey: number) => {
-    const ph = (rot * Math.PI) / 180
-    const cp = Math.cos(ph)
-    const sp = Math.sin(ph)
-    const dx = (x - ex) / 2
-    const dy = (y - ey) / 2
-    const x1 = cp * dx + sp * dy
-    const y1 = -sp * dx + cp * dy
-    let rx = Math.abs(rx0)
-    let ry = Math.abs(ry0)
-    const lam = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry)
-    if (lam > 1) {
-      rx *= Math.sqrt(lam)
-      ry *= Math.sqrt(lam)
-    }
-    const den = rx * rx * y1 * y1 + ry * ry * x1 * x1
-    let co = Math.sqrt(Math.max(0, (rx * rx * ry * ry - den) / (den || 1)))
-    if (fa === fs) co = -co
-    const cxp = (co * rx * y1) / ry
-    const cyp = (-co * ry * x1) / rx
-    const ccx = cp * cxp - sp * cyp + (x + ex) / 2
-    const ccy = sp * cxp + cp * cyp + (y + ey) / 2
-    const ux = (x1 - cxp) / rx
-    const uy = (y1 - cyp) / ry
-    const t1 = ang(1, 0, ux, uy)
-    let dt = ang(ux, uy, (-x1 - cxp) / rx, (-y1 - cyp) / ry)
-    if (!fs && dt > 0) dt -= Math.PI * 2
-    else if (fs && dt < 0) dt += Math.PI * 2
-    const n = Math.max(4, Math.ceil(Math.abs(dt) / (Math.PI / 12)))
-    for (let k = 1; k <= n; k++) {
-      const t = t1 + (dt * k) / n
-      out.push([
-        ccx + rx * Math.cos(t) * cp - ry * Math.sin(t) * sp,
-        ccy + rx * Math.cos(t) * sp + ry * Math.sin(t) * cp,
-      ])
-    }
-    x = ex
-    y = ey
-  }
-  while (i < tk.length) {
-    const token = tk[i] ?? ""
-    if (/[a-zA-Z]/.test(token)) {
-      cmd = token
-      i++
-    }
-    const C = cmd.toUpperCase()
-    const rel = cmd !== C
-    const ox = rel ? x : 0
-    const oy = rel ? y : 0
-    if (C === "Z") break
-    if (C === "M") {
-      x = ox + num()
-      y = oy + num()
-      out.push([x, y])
-      cmd = rel ? "l" : "L"
-    } else if (C === "L") {
-      x = ox + num()
-      y = oy + num()
-      out.push([x, y])
-    } else if (C === "H") {
-      x = ox + num()
-      out.push([x, y])
-    } else if (C === "V") {
-      y = oy + num()
-      out.push([x, y])
-    } else if (C === "C") {
-      const x1 = ox + num()
-      const y1 = oy + num()
-      const x2 = ox + num()
-      const y2 = oy + num()
-      const ex = ox + num()
-      const ey = oy + num()
-      cubic(x1, y1, x2, y2, ex, ey)
-    } else if (C === "S") {
-      const r1x = last === "C" || last === "S" ? 2 * x - cx : x
-      const r1y = last === "C" || last === "S" ? 2 * y - cy : y
-      const x2 = ox + num()
-      const y2 = oy + num()
-      const ex = ox + num()
-      const ey = oy + num()
-      cubic(r1x, r1y, x2, y2, ex, ey)
-    } else if (C === "A") {
-      const rx = num()
-      const ry = num()
-      const rot = num()
-      const fa = num()
-      const fs = num()
-      const ex = ox + num()
-      const ey = oy + num()
-      arc(rx, ry, rot, fa, fs, ex, ey)
-    } else break
-    if (C !== "C" && C !== "S") {
-      cx = x
-      cy = y
-    }
-    last = C
-  }
-  const f = out[0]
-  const l = out[out.length - 1]
-  if (out.length > 1 && f && l && Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-6) out.pop()
-  return out.filter((p) => p.every(Number.isFinite))
-}
-
-const iconPoints = (name: IconId): Pt[] => {
-  const pts = pathPoints(ICONS[name] ?? ICONS.spark)
-  return pts.length > 2 ? pts : arcPts(12, 12, 8, 0, Math.PI * 2, 48)
-}
-
-const TAB = { top: -0.3, bottom: 0.61, rTop: 0.25, rBottom: 0.27, iconY: 0.36, iconSize: 0.24 }
+export const TAB = {
+  top: -0.3,
+  bottom: 0.61,
+  topRadius: 0.25,
+  bottomRadius: 0.27,
+  height: 0.91,
+  iconY: 0.36,
+  iconSize: 0.24,
+} as const
 const DISH = { cz: 0.37, rx: 0.2, rz: 0.17, depth: 0.016, bowl: 0.005 }
 
 const smooth = (e0: number, e1: number, x: number) => {
@@ -338,6 +212,8 @@ const segDist = (pts: readonly Pt[], x: number, z: number) => {
   return best
 }
 
+const V = (q: Pt) => new THREE.Vector2(q[0], q[1])
+
 const sheet = (outer: readonly Pt[], holes: readonly (readonly Pt[])[], thick: number) => {
   const loops = [outer, ...holes]
   const solid = (x: number, z: number) => inPoly(outer, x, z) && !holes.some((h) => inPoly(h, x, z))
@@ -353,7 +229,6 @@ const sheet = (outer: readonly Pt[], holes: readonly (readonly Pt[])[], thick: n
   }
   const all: Pt[] = [...outer, ...holes.flat(), ...steiner]
   const pt = (i: number) => at(all, i)
-  const V = (q: Pt) => new THREE.Vector2(q[0], q[1])
   const faces = THREE.ShapeUtils.triangulateShape(
     outer.map(V),
     holes.map((h) => h.map(V)),
@@ -527,11 +402,14 @@ const sheet = (outer: readonly Pt[], holes: readonly (readonly Pt[])[], thick: n
   return geo
 }
 
-export const tabGeometries = (icon: IconId): THREE.BufferGeometry[] => {
-  const cTop = TAB.top + TAB.rTop
-  const cBottom = TAB.bottom - TAB.rBottom
+export const tabGeometries = (iconPath: string | null): THREE.BufferGeometry[] => {
+  const cTop = TAB.top + TAB.topRadius
+  const cBottom = TAB.bottom - TAB.bottomRadius
   const outline = densify(
-    [...arcPts(0, cTop, TAB.rTop, Math.PI, Math.PI * 2, 48), ...arcPts(0, cBottom, TAB.rBottom, 0, Math.PI, 48)],
+    [
+      ...arcPts(0, cTop, TAB.topRadius, Math.PI, Math.PI * 2, 48),
+      ...arcPts(0, cBottom, TAB.bottomRadius, 0, Math.PI, 48),
+    ],
     0.012,
   )
   const slotLine: Pt[] = [
@@ -542,9 +420,13 @@ export const tabGeometries = (icon: IconId): THREE.BufferGeometry[] => {
     [0.145, -0.085],
   ]
   const slot = densify(thickPath(slotLine, 0.0225), 0.012)
-  const k = TAB.iconSize / 24
+  const icon = iconPath === null ? [] : tabIconOutline(iconPath).points
+  if (icon.length === 0)
+    return [sheet(outline, [slot], 0.009), bend(rimTube(outline, 0.014, 0, 300)), bend(rimTube(slot, 0.006, 0, 200))]
+  const k = TAB.iconSize / TAB_ICON_VIEWBOX
+  const half = TAB_ICON_VIEWBOX / 2
   const iconPts = densify(
-    iconPoints(icon).map(([x, y]): Pt => [(x - 12) * k, (y - 12) * k + TAB.iconY]),
+    icon.map(([x, y]): Pt => [(x - half) * k, (y - half) * k + TAB.iconY]),
     0.008,
   )
   return [

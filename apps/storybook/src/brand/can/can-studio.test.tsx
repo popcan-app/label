@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
 import { CanStudio } from "./can-studio"
-import { wearPlan } from "./wear"
-import { COLORS, FLAVOURS, ICON_IDS, ICON_NAMES, LIMITS } from "./catalog"
+import { COLORS, FLAVOURS, ICON_IDS, ICON_NAMES, LIMITS, wearPlan } from "@popcan/can"
 
 const markup = renderToStaticMarkup(<CanStudio />)
 

@@ -5,8 +5,8 @@ Read [docs/RULES.md](docs/RULES.md) first: the rules of every popcan repository,
 records what was decided and why; [docs/QUESTIONS.md](docs/QUESTIONS.md) lists what the maintainer still has to
 decide. Read `AGENTS.local.md` when it exists.
 
-The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@popcan/storybook-kit` and the
-Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
+The Popcan UI kit in one private repository: `@popcan/tokens`, `@popcan/ui`, `@popcan/can` (the three.js can),
+`@popcan/storybook-kit` and the Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
 published to a registry.
 
 Status: redesign in progress. Built: foundations (looks, theme, corners, fonts, press motion) and the motion
@@ -14,8 +14,9 @@ primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, I
 window shell (AppWindow, sidebar, toolbar, inspector, status bar, command palette, PhoneLayout, AppearancePanel); the
 Activity zone; the device stage, launcher and device forms; data display (DataTable, viewers, DropZone); the section
 areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
-engagement, widgets and wallet, settings, auth, mail/calls/contacts, network); the can studio (`Brand/Can`, a
-three.js page in `apps/storybook/src/brand/can`). Not built: the brand (mark, wordmark,
+engagement, widgets and wallet, settings, auth, mail/calls/contacts, network); `AchievementCan`; `@popcan/can`
+(`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
+can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`). Not built: the brand (mark, wordmark,
 mascot) and the smaller pieces left open in [docs/COMPONENTS.md](docs/COMPONENTS.md).
 [docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. Molo's components are rebuilt here, not copied.
 

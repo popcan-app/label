@@ -200,3 +200,35 @@
   (`lib/utils.ts`) so tailwind-merge keeps them.
 - **Left on purpose.** Toolbars wrap instead of clipping; toasts stay 5 s with tone icons; free per-item hues in the
   prototype map to the nearest token tone.
+
+## 2026-12-05: the can renderer is the package @popcan/can
+
+- **Why.** Cannery's achievement editor needs a live can preview, and an app cannot import `apps/storybook` (MOD-4).
+  The engine of the can studio (catalog, colours, geometry, scene, textures, patterns, wear, random, surface, flat
+  icon, fake canvas) moved with `git mv` into `packages/can`; the studio page, its stories and its font loader stay
+  in the Storybook app and import `@popcan/can`. This narrows "the can studio is a Storybook page": the page still
+  is one, its engine is not.
+- **three.js only there.** `three` 0.147.0 and `@types/three` 0.147.1 moved from the Storybook app to
+  `@popcan/can`, the only package that declares them. `@popcan/ui` does not depend on `@popcan/can`:
+  `AchievementCan` takes the can as a `can` slot, so a consumer that vendors only the UI kit never gets three.js.
+- **The contract.** `<Can>` and `createCanRenderer(canvas, props)` take the printed side already resolved by the app
+  (an image, bitmap, canvas or a URL loaded with an `<img>`, never `fetch`), `colors`, a tab icon path, `offsetU`
+  and a `variant`, and draw one canvas. Only `colors.base` is required: `tab` defaults to metal, `ink` is kept for
+  the lettering that is not drawn yet, and `accent` tints the metal parts (lid, rim, bottom, a metal tab) mixed 45%
+  into the studio's silver, since the definition carries no separate metal. Without WebGL `<Can>` keeps an empty
+  labelled host and reports `onError("webgl")`.
+- **One shared stage.** The renderer, lights, materials and meshes moved from `scene.ts` into `stage.ts`, used by
+  both the studio scene and `createCanRenderer`, so the two cans cannot drift apart. The renderer's views
+  (`CAN_VIEWS`) frame the whole can, unlike the studio's close three-quarter view.
+- **One path scanner.** The tab icon is untrusted (an uploaded path), so the regular-expression tokenizer of
+  `pathPoints` was replaced by a hand-written scanner (`tracePath`, SEC-11) that also backs `validateTabIcon` and
+  gained `Q` and `T`. `tabGeometries` takes a path `d` and cuts it only when it validates; otherwise it builds a
+  plain tab. The studio's cloud icon was moved 0.7 units left because its last arc reached x = 23.65, outside the
+  1 to 23 box every icon must fit.
+- **Measured constants are exported.** `PRINT_SIZE`, `PRINT_LENGTH` (4.786, tested against the lathe of
+  `PROFILE.print`), `LETTERING_BOX` (tested against the painter's text box) and `TAB` (with `height` 0.91, tested
+  against `bottom - top`), so the editor crops to the numbers the renderer uses.
+- **Colours.** The artwork colours keep their reason from the studio decision; now that they sit under `packages/`,
+  `formula.toml` allows `UI-TOKENS` for `packages/can/src`.
+- **Consumers.** Cannery vendors `tokens` and `ui` only today; adding `AchievementCan` to `ui` and the new
+  `packages/can` reach it when cannery next runs its vendor script, which belongs to cannery's session.

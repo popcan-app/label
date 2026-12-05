@@ -25,7 +25,7 @@ export const defaultAchievementLabels: AchievementLabels = {
   progress: (value, max) => `${value} / ${max}`,
 }
 
-const tierFills: Record<AchievementTier, string> = {
+export const achievementTierFills: Record<AchievementTier, string> = {
   bronze: "from-tier-bronze to-tier-bronze-deep",
   silver: "from-tier-silver to-tier-silver-deep",
   gold: "from-tier-gold to-tier-gold-deep",
@@ -65,7 +65,9 @@ function AchievementBadge({ tier, unlocked, icon }: { tier: AchievementTier; unl
       aria-hidden
       className={cn(
         "squircle grid size-13 shrink-0 place-items-center rounded-2xl [&_svg]:size-5",
-        unlocked ? ["bg-linear-145 text-paper shadow-badge", tierFills[tier]] : "bg-muted text-muted-foreground",
+        unlocked
+          ? ["bg-linear-145 text-paper shadow-badge", achievementTierFills[tier]]
+          : "bg-muted text-muted-foreground",
       )}
     >
       {icon ?? <Lock />}

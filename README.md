@@ -11,12 +11,13 @@ The name: the label is the printed skin of a can, the part of Popcan people actu
 
 ## Packages
 
-| Path                     | Package                 | What                                                                                |
-| ------------------------ | ----------------------- | ----------------------------------------------------------------------------------- |
-| `packages/tokens`        | `@popcan/tokens`        | CSS custom properties for light and dark, the Tailwind v4 theme, base styles, fonts |
-| `packages/ui`            | `@popcan/ui`            | Dumb React components: shadcn primitives (`radix-nova`) and generic kit components  |
-| `packages/storybook-kit` | `@popcan/storybook-kit` | Decorators, toolbar globals and sample data shared by stories                       |
-| `apps/storybook`         | `@popcan/storybook`     | Storybook 11 (port 6006): Introduction, foundations and every story of the packages |
+| Path                     | Package                 | What                                                                                 |
+| ------------------------ | ----------------------- | ------------------------------------------------------------------------------------ |
+| `packages/tokens`        | `@popcan/tokens`        | CSS custom properties for light and dark, the Tailwind v4 theme, base styles, fonts  |
+| `packages/ui`            | `@popcan/ui`            | Dumb React components: shadcn primitives (`radix-nova`) and generic kit components   |
+| `packages/can`           | `@popcan/can`           | The three.js can: `<Can>`, `createCanRenderer`, `validateTabIcon`, the studio engine |
+| `packages/storybook-kit` | `@popcan/storybook-kit` | Decorators, toolbar globals and sample data shared by stories                        |
+| `apps/storybook`         | `@popcan/storybook`     | Storybook 11 (port 6006): Introduction, foundations and every story of the packages  |
 
 ## Commands
 

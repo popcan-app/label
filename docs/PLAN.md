@@ -48,6 +48,9 @@ The same pattern Molo uses for `@holtdroid/device-screen` (`scripts/device-scree
   script, run by a person with access when bumping the pin, fetches this repository; CI never re-fetches it, so it
   needs no access secret for the kit.
 - For local work the script can copy from the sibling `../label` checkout instead of the pinned commit.
+- A consumer that shows a live can (cannery's achievement editor) also vendors `packages/can` the same way and adds
+  `three` 0.147.0 and `@types/three` 0.147.1 at its root; a consumer that only shows `AchievementCan` with a static
+  image in the slot does not need it.
 
 Versions stay equal: this repository pins exactly what Popcan resolves (React 19.3.1, Storybook 11.0.2, Vite 8.4.1,
 Tailwind 4.3.5); bumping one bumps both in the same piece of work.

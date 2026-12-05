@@ -3,3 +3,8 @@ name = "label"
 
 [checks]
 ui = true
+
+[[allow]]
+check = "UI-TOKENS"
+path = "packages/can/src"
+reason = "the can's flavour palettes, metals and painted artwork are data drawn on a 2D canvas, not chrome (docs/DECISIONS.md, 2026-12-05)"

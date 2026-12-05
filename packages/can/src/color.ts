@@ -36,3 +36,13 @@ export function rgba(hex: string, alpha: number): string {
   const [r, g, b] = rgbOf(hex)
   return `rgba(${r},${g},${b},${alpha})`
 }
+
+export function parseHex(hex: string): Rgb | null {
+  if (hex.length !== 4 && hex.length !== 7) return null
+  if (hex.charCodeAt(0) !== 35) return null
+  for (let i = 1; i < hex.length; i++) {
+    const c = hex.charCodeAt(i)
+    if (!((c >= 48 && c <= 57) || (c >= 97 && c <= 102) || (c >= 65 && c <= 70))) return null
+  }
+  return rgbOf(hex)
+}

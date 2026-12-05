@@ -5,6 +5,10 @@
 ```
 @popcan/tokens  ◄──  @popcan/ui  ◄──  apps/storybook  ──►  @popcan/storybook-kit
    (CSS)            (TSX source)     (Storybook 11)         (story helpers)
+                                          │
+                                          ▼
+                                     @popcan/can
+                                  (three.js, TSX source)
 ```
 
 - `@popcan/tokens` is CSS only. `index.css` imports `fonts.css`, `tokens.css` (custom properties per theme),
@@ -12,6 +16,10 @@
 - `@popcan/ui` exports TypeScript source (`"." → src/index.ts`) and `styles.css`, whose `@source "./"` points
   Tailwind at the package's sources wherever it is installed or vendored. It depends on `@popcan/tokens`; React is a
   peer dependency.
+- `@popcan/can` exports TypeScript source: the three.js can (`<Can>`, `createCanRenderer`, `validateTabIcon`, the
+  measured print and tab constants) and the engine of the can studio. It depends on `three` and `@types/three` only;
+  React is a peer dependency. It is the only package with three.js, and it does not depend on `@popcan/ui`: an app
+  composes `<Can>` into `AchievementCan`'s `can` slot.
 - `@popcan/storybook-kit` holds what stories share. Stories in `packages/*/src` may import it; product code never
   does.
 - `apps/storybook` is the only app. Its `preview.css` imports `tailwindcss`, `@popcan/tokens/index.css` and
@@ -29,7 +37,7 @@ There is no build step for any package: consumers (Storybook here, Vite in Popca
   project emitting declarations into `node_modules/.tsc/<name>` only to satisfy `tsc -b`.
 - oxlint type-aware (`--deny-warnings`) and oxfmt with Molo's settings (print width 120, no semicolons, double
   quotes); shadcn's generated `src/components/ui/**` is excluded from both.
-- `bun test` runs the tokens and storybook-kit exports tests, the Storybook config test and the story-coverage test.
+- `bun test` runs the tokens and storybook-kit exports tests, the can engine and scanner tests, the Storybook config test and the story-coverage test.
 
 ## The gate
 

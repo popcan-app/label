@@ -24,10 +24,11 @@ import {
   type DeviceControl,
   type DeviceKind,
   type DeviceMode,
+  type KeyboardMode,
   type LauncherSection,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Camera, Ellipsis, Keyboard, Power, RotateCw } from "lucide-react"
+import { Camera, Ellipsis, Power, RotateCw } from "lucide-react"
 import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -145,7 +146,17 @@ const statusValue: Record<DeviceStatus, ReactNode> = {
   ),
 }
 
-function DeviceDetails({ device, status }: { device: Device; status: DeviceStatus }) {
+function DeviceDetails({
+  device,
+  status,
+  keyboardMode,
+  onKeyboardModeChange,
+}: {
+  device: Device
+  status: DeviceStatus
+  keyboardMode: KeyboardMode
+  onKeyboardModeChange: (mode: KeyboardMode) => void
+}) {
   const [mode, setMode] = useState<DeviceMode>("eco")
   const [control, setControl] = useState<DeviceControl>("agent")
   const [inputs, setInputs] = useState({ notifications: true, camera: false, location: false })
@@ -167,6 +178,9 @@ function DeviceDetails({ device, status }: { device: Device; status: DeviceStatu
       details={details}
       control={control}
       onControlChange={setControl}
+      keyboardMode={keyboardMode}
+      onKeyboardModeChange={onKeyboardModeChange}
+      keyboardDisabledReason={status === "asleep" ? "Wake the device to type on it." : undefined}
     >
       <InspectorGroup title="Phone inputs">
         <InspectorBox>
@@ -219,6 +233,7 @@ function DevicesPage({ initial }: { initial: DeviceId }) {
   const [selected, setSelected] = useState<DeviceId>(initial)
   const [status, setStatus] = useState(initialStatus)
   const [sound, setSound] = useState(true)
+  const [keyboardMode, setKeyboardMode] = useState<KeyboardMode>("device")
   const device = deviceOf(selected)
   const current = status[selected]
   const toggle = useCallback(
@@ -261,10 +276,6 @@ function DevicesPage({ initial }: { initial: DeviceId }) {
               <Camera aria-hidden />
               Screenshot
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={fn()}>
-              <Keyboard aria-hidden />
-              Keyboard mode
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem tone="danger" onSelect={fn()}>
               <Power aria-hidden />
@@ -276,7 +287,18 @@ function DevicesPage({ initial }: { initial: DeviceId }) {
     ),
     [toggle],
   )
-  const inspector = useMemo(() => <DeviceDetails key={device.id} device={device} status={current} />, [device, current])
+  const inspector = useMemo(
+    () => (
+      <DeviceDetails
+        key={device.id}
+        device={device}
+        status={current}
+        keyboardMode={keyboardMode}
+        onKeyboardModeChange={setKeyboardMode}
+      />
+    ),
+    [device, current, keyboardMode],
+  )
   const badge = useMemo(
     () => (current === "online" ? <StageBadge driver="agent" agent={device.agent} action={takeOver} /> : undefined),
     [current, device.agent],
@@ -298,10 +320,12 @@ function DevicesPage({ initial }: { initial: DeviceId }) {
         onSoundChange={setSound}
         onPower={toggle}
         onRotate={fn()}
+        keyboardMode={keyboardMode}
+        onKeyboardModeChange={setKeyboardMode}
         onScreenshot={fn()}
       />
     ),
-    [sound, toggle],
+    [sound, toggle, keyboardMode],
   )
   return (
     <PageShell

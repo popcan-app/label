@@ -238,3 +238,7 @@ export const Sql: Story = {
 export const Loading: Story = {
   render: () => <DataPage config={config} start={["p-G", "greenleaf.db", "offers"]} loading />,
 }
+
+export const JsonCell: Story = {
+  render: () => <DataPage config={config} start={["p-G", "greenleaf.db", "offers"]} startCell={{ row: 0, col: 5 }} />,
+}

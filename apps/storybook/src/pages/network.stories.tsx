@@ -2,24 +2,14 @@ import { sampleDevices } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
   Button,
-  DropdownMenu,
-  DropdownMenuContent,
+  DnsStats,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
   ExitTag,
   Field,
   Input,
-  Meter,
-  MoreMenu,
   RadioGroup,
   RadioGroupItem,
-  RuleChip,
+  RoutingRuleEditor,
   SegmentedControl,
   SegmentedControlItem,
   Select,
@@ -28,20 +18,22 @@ import {
   SelectTrigger,
   SettingsAction,
   SettingsGroup,
-  SettingsIcon,
   SettingsRow,
   SettingsSelect,
-  StatusDot,
   Switch,
   Tag,
-  type ExitTagTone,
+  VpnConnectionCard,
+  VpnImportOptions,
+  findExit,
+  type DnsDomainCount,
+  type RouteExit,
+  type RoutingRule,
   type TagProps,
+  type VpnStatus,
 } from "@popcan/ui"
 import {
   AppWindow as AppIcon,
   ArrowRight,
-  ArrowRightLeft,
-  ChevronDown,
   Clock,
   Code,
   FileText,
@@ -49,16 +41,14 @@ import {
   Globe,
   Link,
   Lock,
-  MoreHorizontal,
   Network,
-  Pencil,
   Plug,
   Plus,
+  QrCode,
   Shield,
   ShieldAlert,
   ShieldOff,
   Smartphone,
-  Trash2,
   User,
   X,
 } from "lucide-react"
@@ -115,12 +105,13 @@ interface Vpn {
   id: string
   name: string
   kind: string
-  loc: string
   flag: string
-  on: boolean
-  ms: number | null
-  ip: string
-  rx: string
+  endpoint: string
+  status: VpnStatus
+  statusText: string
+  handshake?: string
+  rx?: string
+  tx?: string
 }
 
 const VPNS: readonly Vpn[] = [
@@ -128,118 +119,112 @@ const VPNS: readonly Vpn[] = [
     id: "wg-home",
     name: "Home router",
     kind: "WireGuard · manual",
-    loc: "Example City",
     flag: "LAN",
-    on: true,
-    ms: 12,
-    ip: "198.51.100.24",
+    endpoint: "vpn.home.example:51820",
+    status: "online",
+    statusText: "Connected · Example City · 12 ms",
+    handshake: "14 s ago",
     rx: "1.4 GB",
+    tx: "220 MB",
   },
   {
     id: "mullvad-nl",
     name: "Mullvad · Amsterdam",
     kind: "WireGuard · Mullvad account",
-    loc: "Netherlands",
     flag: "NL",
-    on: true,
-    ms: 28,
-    ip: "198.51.100.87",
+    endpoint: "nl-ams-wg-001.example.net:51820",
+    status: "online",
+    statusText: "Connected · Netherlands · 28 ms",
+    handshake: "1 min ago",
     rx: "3.2 GB",
+    tx: "410 MB",
   },
   {
     id: "proton-us",
     name: "Proton VPN · New York",
     kind: "WireGuard · Proton account",
-    loc: "United States",
     flag: "US",
-    on: true,
-    ms: 94,
-    ip: "203.0.113.40",
+    endpoint: "us-ny-12.example.org:51820",
+    status: "error",
+    statusText: "No handshake for 3 min · check the endpoint",
+    handshake: "3 min ago",
     rx: "820 MB",
+    tx: "96 MB",
   },
   {
     id: "ts-exit",
     name: "Tailscale exit node",
     kind: "Tailnet · laptop",
-    loc: "Travel",
     flag: "TS",
-    on: false,
-    ms: null,
-    ip: "—",
-    rx: "0",
+    endpoint: "laptop.tailnet.example:41641",
+    status: "offline",
+    statusText: "Off",
   },
 ]
 
-interface Exit {
-  label: string
-  tone: ExitTagTone
-  icon: ReactNode
-}
-
 const lockIcon = <Lock />
 const globeIcon = <Globe />
-const moreIcon = <MoreHorizontal aria-hidden />
 
-const EXITS: Record<string, Exit> = {
-  direct: { label: "Direct", tone: "ok", icon: <Globe /> },
-  block: { label: "Block", tone: "danger", icon: <X /> },
-  ...Object.fromEntries(VPNS.map((v) => [v.id, { label: v.name, tone: "primary", icon: lockIcon } satisfies Exit])),
-}
+const EXITS: readonly RouteExit[] = [
+  { id: "direct", label: "Direct", tone: "ok", icon: globeIcon },
+  ...VPNS.map((v) => ({ id: v.id, label: v.name, tone: "primary" as const, icon: lockIcon })),
+  { id: "block", label: "Block", tone: "danger", icon: <X /> },
+]
 
-const EXIT_ORDER = ["direct", ...VPNS.map((v) => v.id), "block"]
-
-type WhenKind = "app" | "dev" | "geo" | "domain" | "net" | "time"
-
-const WHEN: Record<WhenKind, { icon: ReactNode; label: string }> = {
+const WHEN = {
   app: { icon: <AppIcon />, label: "App" },
   dev: { icon: <Smartphone />, label: "Device" },
   geo: { icon: <Globe />, label: "Destination country" },
   domain: { icon: <Link />, label: "Domain" },
   net: { icon: <Network />, label: "IP range" },
   time: { icon: <Clock />, label: "Time" },
+} as const
+
+type WhenKind = keyof typeof WHEN
+
+function when(kind: WhenKind, value: string) {
+  return { id: `${kind}:${value}`, label: WHEN[kind].label, value, icon: WHEN[kind].icon }
 }
 
-interface Rule {
-  id: string
-  on: boolean
-  when: readonly [WhenKind, string][]
-  to: string
-  note?: string
-  hits: string
-}
-
-const RULES: readonly Rule[] = [
-  { id: "r1", on: true, when: [["app", "Bankly"]], to: "direct", note: "Banks flag VPN addresses", hits: "212 today" },
-  { id: "r2", on: true, when: [["net", "Local network"]], to: "direct", hits: "5,840 today" },
+const RULES: readonly RoutingRule[] = [
+  {
+    id: "r1",
+    enabled: true,
+    conditions: [when("app", "Bankly")],
+    exitId: "direct",
+    note: "Banks flag VPN addresses",
+    hits: "212 today",
+  },
+  { id: "r2", enabled: true, conditions: [when("net", "Local network")], exitId: "direct", hits: "5,840 today" },
   {
     id: "r3",
-    on: true,
-    when: [
-      ["app", "Test Shop"],
-      ["domain", "*.ads.example"],
-    ],
-    to: "block",
+    enabled: true,
+    conditions: [when("app", "Test Shop"), when("domain", "*.ads.example")],
+    exitId: "block",
     note: "Both must match",
     hits: "96 today",
   },
-  { id: "r4", on: true, when: [["dev", "Tablet 11″"]], to: "mullvad-nl", hits: "3,102 today" },
+  { id: "r4", enabled: true, conditions: [when("dev", "Tablet 11″")], exitId: "mullvad-nl", hits: "3,102 today" },
   {
     id: "r5",
-    on: true,
-    when: [["geo", "United States"]],
-    to: "proton-us",
+    enabled: true,
+    conditions: [when("geo", "United States")],
+    exitId: "proton-us",
     note: "Where the request goes",
     hits: "1,377 today",
   },
-  { id: "r6", on: true, when: [["domain", "*.streambox.example"]], to: "proton-us", hits: "640 today" },
+  {
+    id: "r6",
+    enabled: true,
+    conditions: [when("domain", "*.streambox.example")],
+    exitId: "proton-us",
+    hits: "640 today",
+  },
   {
     id: "r7",
-    on: false,
-    when: [
-      ["dev", "Daily"],
-      ["time", "22:00–07:00"],
-    ],
-    to: "wg-home",
+    enabled: false,
+    conditions: [when("dev", "Daily"), when("time", "22:00–07:00")],
+    exitId: "wg-home",
     hits: "Off",
   },
 ]
@@ -257,45 +242,27 @@ const RECENT_BLOCKED = [
   { domain: "pixel.example.com", app: "Newsly", device: "Daily", time: "14:18" },
 ] as const
 
+const DNS_TREND = [310, 280, 260, 300, 420, 610, 880, 940, 870, 760, 690, 720]
+
+const TOP_DOMAINS: readonly DnsDomainCount[] = [
+  { domain: "api.greenleaf.example", count: 1840 },
+  { domain: "ads.example.net", count: 1210, blocked: true },
+  { domain: "cdn.streambox.example", count: 960 },
+  { domain: "telemetry.example.org", count: 610, blocked: true },
+  { domain: "mail.example.com", count: 320 },
+  { domain: "time.example.net", count: 288 },
+  { domain: "push.example.com", count: 240 },
+  { domain: "pixel.example.com", count: 112, blocked: true },
+]
+
 const TEST_APPS = ["StreamBox", "Bankly", "Test Shop", "Chatterly"] as const
 
 const box = "min-w-0 rounded-lg border border-border bg-surface"
 const heading = "px-1 text-2xs font-semibold text-muted-foreground"
 
-function exitOf(id: string): Exit {
-  return EXITS[id] ?? { label: id, tone: "neutral", icon: globeIcon }
-}
-
-function RouteExit({ id }: { id: string }) {
-  const exit = exitOf(id)
+function RouteExitTag({ id }: { id: string }) {
+  const exit = findExit(EXITS, id)
   return <ExitTag label={exit.label} tone={exit.tone} icon={exit.icon} />
-}
-
-function DnsStats() {
-  const stats = [
-    ["12,408", "queries today"],
-    ["1,932", "blocked · 15.6%"],
-    ["18 ms", "average answer"],
-  ] as const
-  return (
-    <section aria-label="DNS today" className={`${box} grid gap-3 p-3.5`}>
-      <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
-        {stats.map(([value, caption]) => (
-          <div key={caption} className="grid min-w-0 gap-px">
-            <span className="text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
-            <span className="truncate text-xs text-muted-foreground">{caption}</span>
-          </div>
-        ))}
-      </div>
-      <Meter
-        value={15.6}
-        label="Queries blocked"
-        valueText="15.6% of queries blocked"
-        tone="agent"
-        className="h-2 bg-ok-soft"
-      />
-    </section>
-  )
 }
 
 function resolverAddress(r: Resolver): ReactNode {
@@ -334,9 +301,25 @@ const fullLogAction = (
 )
 
 function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: string) => void }) {
+  const [page, setPage] = useState(1)
+  const current = RESOLVERS.find((r) => r.id === resolver)
+  const resolverName = current?.name ?? resolver
+  const resolverAddr = current?.id === "default" || current?.id === "custom" ? undefined : current?.addr
   return (
     <>
-      <DnsStats />
+      <DnsStats
+        title="DNS today"
+        total={12408}
+        blocked={1932}
+        averageMs={18}
+        trend={DNS_TREND}
+        resolverName={resolverName}
+        resolverAddress={resolverAddr}
+        domains={TOP_DOMAINS}
+        page={page}
+        pageSize={5}
+        onPageChange={setPage}
+      />
       <section className="grid min-w-0 gap-1.5">
         <h2 className={heading}>Resolver</h2>
         <RadioGroup variant="card" aria-label="DNS resolver" value={resolver} onValueChange={onResolver}>
@@ -437,109 +420,72 @@ function DnsView({ resolver, onResolver }: { resolver: string; onResolver: (id: 
   )
 }
 
-function VpnCard({ vpn, rules }: { vpn: Vpn; rules: number }) {
-  const [on, setOn] = useState(vpn.on)
-  return (
-    <article
-      aria-label={vpn.name}
-      data-state={on ? "on" : "off"}
-      className={`${box} grid gap-2.5 px-3.5 py-3 data-[state=on]:border-ok/35`}
-    >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span
-          aria-hidden
-          className={`grid size-8.5 shrink-0 place-items-center rounded-lg-plus font-mono text-2xs leading-none font-semibold ${on ? "bg-ok-soft text-ok" : "bg-surface-2 text-muted-foreground"}`}
-        >
-          {vpn.flag}
-        </span>
-        <div className="grid min-w-0 flex-1 leading-snug">
-          <span className="truncate text-sm font-semibold" title={vpn.name} dir="auto">
-            {vpn.name}
-          </span>
-          <span className="truncate text-2xs text-muted-foreground">{vpn.kind}</span>
-        </div>
-        <Switch aria-label={`Connect ${vpn.name}`} checked={on} onCheckedChange={setOn} />
-      </div>
-      <dl className="grid min-w-0 grid-cols-[1.4fr_1fr_1fr] gap-2 text-xs">
-        <div className="grid min-w-0">
-          <dt className="text-2xs text-muted-foreground">Exit</dt>
-          <dd className="truncate font-mono">{vpn.ip}</dd>
-        </div>
-        <div className="grid min-w-0">
-          <dt className="text-2xs text-muted-foreground">Ping</dt>
-          <dd className="truncate tabular-nums">{vpn.ms ? `${vpn.ms} ms` : "—"}</dd>
-        </div>
-        <div className="grid min-w-0">
-          <dt className="text-2xs text-muted-foreground">Today</dt>
-          <dd className="truncate tabular-nums">{vpn.rx}</dd>
-        </div>
-      </dl>
-      <div className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
-        <StatusDot status={on ? "ok" : "off"} label={null} />
-        <span className="min-w-0 flex-1 truncate">{on ? `Connected · ${vpn.loc}` : "Off"}</span>
-        <span className="shrink-0 tabular-nums">{rules} rules</span>
-        <MoreMenu label={`${vpn.name} menu`} icon={moreIcon} variant="quiet">
-          <DropdownMenuItem onSelect={fn()}>
-            <Globe aria-hidden />
-            Change server
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={fn()}>
-            <Gauge aria-hidden />
-            Speed test
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={fn()}>
-            <Code aria-hidden />
-            Show config
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem tone="danger" onSelect={fn()}>
-            <Trash2 aria-hidden />
-            Remove
-          </DropdownMenuItem>
-        </MoreMenu>
-      </div>
-    </article>
-  )
+const gaugeIcon = <Gauge aria-hidden />
+const codeIcon = <Code aria-hidden />
+
+function routesOf(vpn: Vpn, rules: readonly RoutingRule[]): string[] {
+  return rules
+    .filter((r) => r.enabled && r.exitId === vpn.id)
+    .flatMap((r) => r.conditions.filter((c) => c.label === "App" || c.label === "Device").map((c) => c.value))
 }
 
 const ADD_CONNECTION = [
-  { icon: FileText, title: "WireGuard config", text: "Import a .conf file or scan its QR" },
-  { icon: FileText, title: "OpenVPN profile", text: "Import an .ovpn file" },
-  { icon: User, title: "Sign in to a service", text: "Mullvad, Proton VPN and others pick servers for you" },
-  { icon: Plug, title: "Tailscale exit node", text: "Use a machine on your tailnet" },
-] as const
+  { id: "conf", icon: <FileText />, title: "WireGuard config", description: "Import a .conf file" },
+  { id: "qr", icon: <QrCode />, title: "Scan a QR code", description: "From your VPN provider's page" },
+  { id: "ovpn", icon: <FileText />, title: "OpenVPN profile", description: "Import an .ovpn file" },
+  {
+    id: "service",
+    icon: <User />,
+    title: "Sign in to a service",
+    description: "Mullvad, Proton VPN and others pick servers for you",
+  },
+  { id: "tailscale", icon: <Plug />, title: "Tailscale exit node", description: "Use a machine on your tailnet" },
+]
 
-function VpnView({ rules }: { rules: readonly Rule[] }) {
+function VpnView({ rules }: { rules: readonly RoutingRule[] }) {
+  const [statuses, setStatuses] = useState<Record<string, VpnStatus>>(() =>
+    Object.fromEntries(VPNS.map((v) => [v.id, v.status])),
+  )
+  const setStatus = (id: string, status: VpnStatus) => setStatuses((s) => ({ ...s, [id]: status }))
   return (
     <>
-      <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(16.25rem,1fr))] gap-3">
-        {VPNS.map((v) => (
-          <VpnCard key={v.id} vpn={v} rules={rules.filter((r) => r.to === v.id && r.on).length} />
-        ))}
+      <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-3">
+        {VPNS.map((v) => {
+          const status = statuses[v.id] ?? v.status
+          return (
+            <VpnConnectionCard
+              key={v.id}
+              name={v.name}
+              kind={v.kind}
+              badge={v.flag}
+              endpoint={v.endpoint}
+              status={status}
+              statusText={status === v.status ? v.statusText : status === "online" ? "Connected" : "Off"}
+              handshake={status === "offline" ? undefined : v.handshake}
+              received={v.rx}
+              sent={v.tx}
+              routes={routesOf(v, rules)}
+              onConnect={() => setStatus(v.id, "online")}
+              onDisconnect={() => setStatus(v.id, "offline")}
+              onEdit={fn()}
+              onRemove={fn()}
+              menuItems={
+                <>
+                  <DropdownMenuItem onSelect={fn()}>
+                    {gaugeIcon}
+                    Speed test
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={fn()}>
+                    {codeIcon}
+                    Show config
+                  </DropdownMenuItem>
+                </>
+              }
+            />
+          )
+        })}
       </div>
-      <section className="grid min-w-0 gap-1.5">
-        <h2 className={heading}>Add a connection</h2>
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))] gap-2.5">
-          {ADD_CONNECTION.map((a) => {
-            const Icon = a.icon
-            return (
-              <Button
-                key={a.title}
-                onClick={fn()}
-                className="min-h-14 items-center justify-start gap-2.5 rounded-xl px-3 py-2.5 text-start whitespace-normal"
-              >
-                <SettingsIcon tone="primary">
-                  <Icon />
-                </SettingsIcon>
-                <span className="grid min-w-0 flex-1 leading-snug">
-                  <span className="truncate text-sm font-medium">{a.title}</span>
-                  <span className="text-label font-normal text-muted-foreground">{a.text}</span>
-                </span>
-              </Button>
-            )
-          })}
-        </div>
-      </section>
+      <VpnImportOptions title="Add a connection" options={ADD_CONNECTION} onImport={fn()} />
       <SettingsGroup title="Safety">
         <SettingsRow
           label="Kill switch"
@@ -563,102 +509,21 @@ function VpnView({ rules }: { rules: readonly Rule[] }) {
   )
 }
 
-function ExitItems({ value, onValueChange }: { value: string; onValueChange: (id: string) => void }) {
-  return (
-    <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
-      {EXIT_ORDER.map((id) => (
-        <DropdownMenuRadioItem key={id} value={id}>
-          {exitOf(id).label}
-        </DropdownMenuRadioItem>
-      ))}
-    </DropdownMenuRadioGroup>
-  )
-}
-
-interface RuleRowProps {
-  rule: Rule
-  index: number
-  last: boolean
-  onChange: (rule: Rule) => void
-  onMove: (delta: number) => void
-  onDelete: () => void
-}
-
-function RuleRow({ rule, index, last, onChange, onMove, onDelete }: RuleRowProps) {
-  const n = index + 1
-  return (
-    <li
-      data-state={rule.on ? "on" : "off"}
-      className="group/rule flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 py-2 ps-3 pe-2.5"
-    >
-      <span
-        aria-hidden
-        className="grid size-5.5 shrink-0 place-items-center rounded-md bg-surface-2 text-2xs font-semibold text-muted-foreground tabular-nums"
-      >
-        {n}
-      </span>
-      <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-1.5 gap-y-1 group-data-[state=off]/rule:opacity-50">
-        {rule.when.map(([kind, value], k) => {
-          return (
-            <span key={`${kind}-${value}`} className="contents">
-              {k > 0 ? <span className="text-2xs text-muted-foreground">and</span> : null}
-              <RuleChip icon={WHEN[kind].icon} label={WHEN[kind].label} value={value} />
-            </span>
-          )
-        })}
-        {rule.note ? <span className="min-w-0 basis-full text-label text-muted-foreground">{rule.note}</span> : null}
-      </div>
-      <span className="flex shrink-0 items-center gap-2.5 group-data-[state=off]/rule:opacity-50">
-        <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
-        <RouteExit id={rule.to} />
-      </span>
-      <span className="shrink-0 text-2xs whitespace-nowrap text-muted-foreground tabular-nums">{rule.hits}</span>
-      <Switch aria-label={`Rule ${n}`} checked={rule.on} onCheckedChange={(on) => onChange({ ...rule, on })} />
-      <MoreMenu label={`Rule ${n} menu`} icon={moreIcon} variant="quiet">
-        <DropdownMenuItem onSelect={fn()}>
-          <Pencil aria-hidden />
-          Edit
-        </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <ArrowRightLeft aria-hidden />
-            Send to
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <ExitItems value={rule.to} onValueChange={(to) => onChange({ ...rule, to })} />
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={index === 0} onSelect={() => onMove(-1)}>
-          Move up
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={last} onSelect={() => onMove(1)}>
-          Move down
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem tone="danger" onSelect={onDelete}>
-          <Trash2 aria-hidden />
-          Delete
-        </DropdownMenuItem>
-      </MoreMenu>
-    </li>
-  )
-}
-
-function matchRule(rules: readonly Rule[], device: string, app: string, address: string): number {
+function matchRule(rules: readonly RoutingRule[], device: string, app: string, address: string): number {
   const host = address.trim().toLowerCase()
-  const matches = ([kind, value]: readonly [WhenKind, string]) => {
-    if (kind === "app") return value === app
-    if (kind === "dev") return value === device
-    if (kind === "domain") return host.endsWith(value.replace("*", ""))
+  const matches = (c: RoutingRule["conditions"][number]) => {
+    const kind = c.id.slice(0, c.id.indexOf(":"))
+    if (kind === "app") return c.value === app
+    if (kind === "dev") return c.value === device
+    if (kind === "domain") return host.endsWith(c.value.replace("*", ""))
     if (kind === "geo") return host.endsWith(".us")
     if (kind === "net") return host.startsWith("10.") || host.startsWith("192.168.")
     return false
   }
-  return rules.findIndex((r) => r.on && r.when.every(matches))
+  return rules.findIndex((r) => r.enabled && r.conditions.every(matches))
 }
 
-function RouteTest({ rules, defaultExit }: { rules: readonly Rule[]; defaultExit: string }) {
+function RouteTest({ rules, defaultExit }: { rules: readonly RoutingRule[]; defaultExit: string }) {
   const [device, setDevice] = useState<string>("Tablet 11″")
   const [app, setApp] = useState<string>("StreamBox")
   const [address, setAddress] = useState("video.streambox.example")
@@ -706,7 +571,7 @@ function RouteTest({ rules, defaultExit }: { rules: readonly Rule[]; defaultExit
               <span className="text-muted-foreground">Matches</span>
               <span className="font-semibold">{matched ? `rule ${result + 1}` : "Everything else"}</span>
               <ArrowRight aria-hidden className="size-3.5 text-muted-foreground rtl:rotate-180" />
-              <RouteExit id={matched ? matched.to : defaultExit} />
+              <RouteExitTag id={matched ? matched.exitId : defaultExit} />
             </>
           )}
         </div>
@@ -715,15 +580,16 @@ function RouteTest({ rules, defaultExit }: { rules: readonly Rule[]; defaultExit
   )
 }
 
-function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules: readonly Rule[]) => void }) {
+function RouteView({
+  rules,
+  onRules,
+  ruleErrors,
+}: {
+  rules: readonly RoutingRule[]
+  onRules: (rules: readonly RoutingRule[]) => void
+  ruleErrors?: Readonly<Record<string, string>>
+}) {
   const [defaultExit, setDefaultExit] = useState("direct")
-  const move = (index: number, delta: number) => {
-    const next = [...rules]
-    const [item] = next.splice(index, 1)
-    if (!item) return
-    next.splice(index + delta, 0, item)
-    onRules(next)
-  }
   return (
     <>
       <section aria-label="Where traffic went today" className={`${box} grid gap-2.5 p-3.5`}>
@@ -750,52 +616,16 @@ function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules
           ))}
         </ul>
       </section>
-      <section className="grid min-w-0 gap-1.5">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 px-1">
-          <h2 className="text-2xs font-semibold text-muted-foreground">Rules</h2>
-          <span className="min-w-0 flex-1 truncate text-2xs text-muted-foreground">
-            The first rule that matches decides
-          </span>
-          <Button size="sm" onClick={fn()}>
-            <Plus aria-hidden />
-            Add a rule
-          </Button>
-        </div>
-        <ol aria-label="Routing rules" className={`${box} grid divide-y divide-border overflow-hidden`}>
-          {rules.map((rule, index) => (
-            <RuleRow
-              key={rule.id}
-              rule={rule}
-              index={index}
-              last={index === rules.length - 1}
-              onChange={(changed) => onRules(rules.map((r) => (r.id === changed.id ? changed : r)))}
-              onMove={(delta) => move(index, delta)}
-              onDelete={() => onRules(rules.filter((r) => r.id !== rule.id))}
-            />
-          ))}
-          <li className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 bg-background py-2 ps-3 pe-2.5">
-            <span
-              aria-hidden
-              className="grid size-5.5 shrink-0 place-items-center rounded-md bg-surface-2 text-muted-foreground [&_svg]:size-3.5"
-            >
-              <MoreHorizontal />
-            </span>
-            <span className="min-w-0 flex-1 text-sm font-semibold">Everything else</span>
-            <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="ghost" aria-label={`Everything else goes to ${exitOf(defaultExit).label}`}>
-                  <RouteExit id={defaultExit} />
-                  <ChevronDown aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <ExitItems value={defaultExit} onValueChange={setDefaultExit} />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </li>
-        </ol>
-      </section>
+      <RoutingRuleEditor
+        rules={rules}
+        exits={EXITS}
+        defaultExitId={defaultExit}
+        onRulesChange={onRules}
+        onDefaultExitChange={setDefaultExit}
+        onAdd={fn()}
+        onEdit={fn()}
+        errors={ruleErrors}
+      />
       <RouteTest rules={rules} defaultExit={defaultExit} />
     </>
   )
@@ -804,7 +634,8 @@ function RouteView({ rules, onRules }: { rules: readonly Rule[]; onRules: (rules
 interface NetworkPageProps {
   initialTab: NetworkTab
   initialResolver: string
-  initialRules: readonly Rule[]
+  initialRules: readonly RoutingRule[]
+  ruleErrors?: Readonly<Record<string, string>>
 }
 
 function isTab(value: string): value is NetworkTab {
@@ -821,24 +652,24 @@ function viewTabs(tab: NetworkTab, onTab: (tab: NetworkTab) => void): ReactNode 
   )
 }
 
-function NetworkPage({ initialTab, initialResolver, initialRules }: NetworkPageProps) {
+function NetworkPage({ initialTab, initialResolver, initialRules, ruleErrors }: NetworkPageProps) {
   const [tab, setTab] = useState<NetworkTab>(initialTab)
   const [resolver, setResolver] = useState(initialResolver)
-  const [rules, setRules] = useState<readonly Rule[]>(initialRules)
+  const [rules, setRules] = useState<readonly RoutingRule[]>(initialRules)
   const resolverName = RESOLVERS.find((r) => r.id === resolver)?.name ?? resolver
-  const connected = VPNS.filter((v) => v.on).length
+  const connected = VPNS.filter((v) => v.status === "online").length
   return (
     <PageShell
       section="network"
       title="Internet"
       subtitle="DNS, VPN and how device traffic leaves"
       tabs={viewTabs(tab, setTab)}
-      status={`DNS: ${resolverName} · ${connected} VPN connected · ${rules.filter((r) => r.on).length} rules`}
+      status={`DNS: ${resolverName} · ${connected} VPN connected · ${rules.filter((r) => r.enabled).length} rules`}
     >
       <div className="grid max-w-220 min-w-0 gap-4.5 px-5.5 pt-4 pb-8">
         {tab === "dns" ? <DnsView resolver={resolver} onResolver={setResolver} /> : null}
         {tab === "vpn" ? <VpnView rules={rules} /> : null}
-        {tab === "route" ? <RouteView rules={rules} onRules={setRules} /> : null}
+        {tab === "route" ? <RouteView rules={rules} onRules={setRules} ruleErrors={ruleErrors} /> : null}
       </div>
     </PageShell>
   )
@@ -867,4 +698,12 @@ export const Vpn: Story = {
 
 export const Routing: Story = {
   args: { initialTab: "route" },
+}
+
+export const RoutingInvalid: Story = {
+  args: {
+    initialTab: "route",
+    initialRules: RULES.map((r) => (r.id === "r7" ? Object.assign({}, r, { exitId: "removed-vpn" }) : r)),
+    ruleErrors: { r7: "This VPN was removed. Pick another exit." },
+  },
 }

@@ -117,6 +117,50 @@ function WindowedDemo() {
 
 export const Windowed: Story = { render: () => <WindowedDemo /> }
 
+function ResizeCopyDemo() {
+  const [widths, setWidths] = useState<readonly number[]>([])
+  const [copied, setCopied] = useState<string | null>(null)
+  const [cell, setCell] = useState<GridCell>({ row: 0, col: 1 })
+  return (
+    <DataGrid
+      label="offers rows"
+      columns={columns}
+      rows={rows}
+      total={rows.length}
+      timeZone="UTC"
+      className="h-full"
+      resizable
+      columnWidths={widths}
+      onColumnWidthsChange={setWidths}
+      minColumnWidth={56}
+      maxColumnWidth={480}
+      resizeLabel={(column) => `Resize ${column.name}`}
+      activeCell={cell}
+      onActiveCellChange={(next) => {
+        setCell(next)
+        setCopied(null)
+      }}
+      onCopyCell={(value) => setCopied(value)}
+      copied={copied !== null}
+      copyLabel="Copy cell"
+      copiedLabel="Copied"
+    />
+  )
+}
+
+export const ResizeAndCopy: Story = { render: () => <ResizeCopyDemo /> }
+
+export const FixedWidths: Story = {
+  args: {
+    resizable: true,
+    columnWidths: [64, 320, 72, 140, 56, 400, 96],
+    onColumnWidthsChange: fn(),
+    onCopyCell: fn(),
+  },
+}
+
+export const Copied: Story = { args: { onCopyCell: fn(), copied: true } }
+
 export const Loading: Story = { args: { rows: [], total: undefined, loading: true } }
 
 export const Empty: Story = { args: { rows: [], total: 0, empty: "This table has no rows" } }
@@ -144,7 +188,7 @@ export const StoredValues: Story = {
 export const RightToLeft: Story = {
   render: (args) => (
     <div dir="rtl" className="h-full">
-      <DataGrid {...args} className="h-full" />
+      <DataGrid {...args} resizable onCopyCell={fn()} className="h-full" />
     </div>
   ),
 }

@@ -62,3 +62,52 @@ describe("pages", () => {
     }
   }
 })
+
+function renderStory(file: string, name: string): string {
+  const found = modules.find((m) => m.file === file)
+  if (!found) throw new Error(`no page ${file}`)
+  const meta = found.mod.default as MetaLike
+  const story = found.mod[name] as StoryLike
+  const args = { ...meta.args, ...story.args }
+  const render = story.render ?? meta.render
+  function Harness() {
+    if (render) return render(args, { args })
+    if (meta.component) return createElement(meta.component, args)
+    return null
+  }
+  return renderToStaticMarkup(createElement(Harness))
+}
+
+describe("popcan.app pages", () => {
+  test("news shows as many new posts as the sidebar counts", () => {
+    const news = SECTIONS.find((s) => s.id === "news")
+    expect(renderStory("news.stories.tsx", "Default")).toContain(`${news?.count} new`)
+  })
+
+  test("news renders posts as text, never HTML", () => {
+    const markup = renderStory("news.stories.tsx", "Default")
+    expect(markup).toContain('data-slot="news-article"')
+    expect(markup).not.toContain("<script")
+    expect(markup).not.toContain("javascript:")
+  })
+
+  test("news with the link off fetches nothing and explains why", () => {
+    const markup = renderStory("news.stories.tsx", "LinkOff")
+    expect(markup).toContain('data-slot="integration-off-notice"')
+    expect(markup).not.toContain('data-slot="news-card"')
+  })
+
+  test("hosting links go through popcan.app referrals", () => {
+    const markup = renderStory("hosting.stories.tsx", "Default")
+    const links = [...markup.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) expect(link).toMatch(/^https:\/\/popcan\.app\/r\/[\w-]+(\/[\w-]+)?$/)
+  })
+
+  test("hosting with the integration off has no links and greys providers", () => {
+    const markup = renderStory("hosting.stories.tsx", "IntegrationOff")
+    expect(markup).toContain('data-slot="integration-off-notice"')
+    expect(markup).not.toContain("popcan.app/r/")
+    expect(markup).toContain('data-slot="provider-card" data-disabled="true"')
+  })
+})

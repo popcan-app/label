@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { DeviceInspector } from "./device-inspector"
+import type { KeyboardMode } from "../device/stage-controls-state"
 import type { DeviceControl, DeviceMode } from "./device-text"
 
 const meta = {
@@ -19,6 +20,8 @@ const meta = {
     onEconomyChange: fn(),
     control: "agent",
     onControlChange: fn(),
+    keyboardMode: "device",
+    onKeyboardModeChange: fn(),
   },
   decorators: [(Story) => <div className="max-w-sm rounded-xl bg-surface">{Story()}</div>],
 } satisfies Meta<typeof DeviceInspector>
@@ -34,6 +37,7 @@ function InspectorDemo() {
   const [screenOff, setScreenOff] = useState(false)
   const [economy, setEconomy] = useState(false)
   const [control, setControl] = useState<DeviceControl>("you")
+  const [keyboardMode, setKeyboardMode] = useState<KeyboardMode>("device")
   return (
     <DeviceInspector
       mode={mode}
@@ -46,6 +50,8 @@ function InspectorDemo() {
       onEconomyChange={setEconomy}
       control={control}
       onControlChange={setControl}
+      keyboardMode={keyboardMode}
+      onKeyboardModeChange={setKeyboardMode}
     />
   )
 }
@@ -92,6 +98,14 @@ export const ControlLocked: Story = {
   args: { controlDisabledReason: "An agent run holds the device until it finishes." },
 }
 
+export const KeyboardPassthrough: Story = {
+  args: { keyboardMode: "passthrough" },
+}
+
+export const KeyboardUnavailable: Story = {
+  args: { keyboardDisabledReason: "The device is asleep. Wake it to type." },
+}
+
 export const Disabled: Story = {
   args: { disabled: true, retry, onRetryNow: fn() },
 }
@@ -103,6 +117,7 @@ export const LongText: Story = {
         {...args}
         retry={{ attempts: 12, reason: `${text.long} ${text.unbroken}`, nextAttemptAt: 0 }}
         controlDisabledReason={text.long}
+        keyboardDisabledReason={`${text.long} ${text.unbroken}`}
       />
     </Narrow>
   ),
@@ -115,7 +130,10 @@ export const HostileReason: Story = {
 export const RightToLeft: Story = {
   render: (args) => (
     <div dir="rtl">
-      <DeviceInspector {...args} />
+      <DeviceInspector
+        {...args}
+        text={{ keyboard: "لوحة المفاتيح", keyboardModes: { device: "على الشاشة", passthrough: "لوحة مفاتيحك" } }}
+      />
     </div>
   ),
 }

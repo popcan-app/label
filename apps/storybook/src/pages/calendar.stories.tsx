@@ -1,14 +1,10 @@
 import {
   Button,
   CalendarList,
-  Checkbox,
-  Dialog,
-  DialogContent,
+  CalendarSourceToggles,
   Empty,
-  EventCard,
+  EventDetailDialog,
   IconButton,
-  KeyValueList,
-  KeyValueRow,
   MonthGrid,
   PastDeck,
   SegmentedControl,
@@ -22,18 +18,18 @@ import {
   dayOf,
   dayStart,
   daysFromCivil,
-  formatDayTitle,
   formatTimeOf,
-  formatTimeRange,
   formatWeekRange,
   startOfWeek,
   weekdayOf,
   cn,
   type CalendarEvent,
+  type CalendarEventDetail,
+  type CalendarSource,
   type EventTone,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { CalendarDays, ChevronLeft, ChevronRight, Smartphone } from "lucide-react"
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
 import { useMemo, useState } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
@@ -44,6 +40,7 @@ interface Source {
   id: string
   name: string
   device: string
+  deviceId: string
   tone: EventTone
 }
 
@@ -57,12 +54,19 @@ const at = (day: number, hour: number, minute = 0) => dayStart(today + day, zone
 const now = at(0, 14, 20)
 
 const sources: Source[] = [
-  { id: "work", name: "Work", device: "Phone 6.1″", tone: "primary" },
-  { id: "home", name: "Home", device: "Daily", tone: "ok" },
-  { id: "deliveries", name: "Deliveries", device: "Daily", tone: "warn" },
-  { id: "fitness", name: "FitTrail", device: "Daily", tone: "danger" },
-  { id: "study", name: "Study", device: "Tablet 11″", tone: "agent" },
+  { id: "work", name: "Work", device: "Phone 6.1″", deviceId: "phone", tone: "primary" },
+  { id: "home", name: "Home", device: "Daily", deviceId: "daily", tone: "ok" },
+  { id: "deliveries", name: "Deliveries", device: "Daily", deviceId: "daily", tone: "warn" },
+  { id: "fitness", name: "FitTrail", device: "Daily", deviceId: "daily", tone: "danger" },
+  { id: "study", name: "Study", device: "Tablet 11″", deviceId: "tablet", tone: "agent" },
 ]
+
+const asleep = new Set(["tablet"])
+
+const notes: Record<string, string> = {
+  "Design review: device stage": "Bring the stage mockups.\nAsk about the tablet frame.",
+  "Dinner at Café Example": "Table for four, booked under Mira.",
+}
 
 type Row = [number, number, number, number, number, string, string]
 
@@ -92,7 +96,7 @@ const rows: Row[] = [
   [20, 9, 0, 10, 0, "fitness", "Race day"],
 ]
 
-const sampleEvents: CalendarEvent[] = rows.map(([day, sh, sm, eh, em, key, title], index) => {
+const sampleEvents: CalendarEventDetail[] = rows.map(([day, sh, sm, eh, em, key, title], index) => {
   const source = sources.find((s) => s.id === key) ?? sources[0]
   return {
     id: `e${index}`,
@@ -101,7 +105,9 @@ const sampleEvents: CalendarEvent[] = rows.map(([day, sh, sm, eh, em, key, title
     end: at(day, eh, em),
     calendar: source?.name,
     source: source?.device,
+    deviceId: source?.deviceId,
     tone: source?.tone,
+    notes: notes[title],
   }
 })
 
@@ -134,17 +140,25 @@ function shift(mode: Mode, anchor: number, step: number) {
 
 const calendarIcon = <CalendarDays aria-hidden />
 
+const noCalendars = (
+  <Empty icon={calendarIcon} title="No calendars yet" description="Calendars from your devices show here." />
+)
+
+const openOnDevice = fn()
+
 const nothingComing = (
   <Empty icon={calendarIcon} title="Nothing coming up" description="Events from device calendars show here." />
 )
 
 function NowAndNext({
   events,
+  sourceRows,
   hidden,
   onToggle,
   onSelect,
 }: {
   events: readonly CalendarEvent[]
+  sourceRows: readonly CalendarSource[]
   hidden: ReadonlySet<string>
   onToggle: (id: string, on: boolean) => void
   onSelect: (event: CalendarEvent) => void
@@ -174,83 +188,15 @@ function NowAndNext({
           onSelect={onSelect}
           empty={nothingComing}
         />
-        <section aria-labelledby="calendar-sources" className="mt-2 grid min-w-0 gap-2">
-          <div className="flex min-w-0 items-baseline gap-2">
-            <h3
-              id="calendar-sources"
-              className="min-w-0 flex-1 truncate text-label font-semibold text-muted-foreground"
-            >
-              Calendars
-            </h3>
-            <span className="shrink-0 text-label font-medium text-muted-foreground">from 3 devices</span>
-          </div>
-          <ul className="grid min-w-0 rounded-lg border border-border bg-surface">
-            {sources.map((source) => (
-              <li key={source.id} className="min-w-0 border-b border-border last:border-b-0">
-                <label className="flex min-h-8.5 min-w-0 items-center gap-2 px-2.5 py-1 text-sm">
-                  <span aria-hidden className={`size-2.5 shrink-0 rounded-xs ${toneDot[source.tone]}`} />
-                  <span className="min-w-0 flex-1 truncate" dir="auto">
-                    {source.name}
-                  </span>
-                  <span className="min-w-0 truncate text-end text-muted-foreground">{source.device}</span>
-                  <Checkbox
-                    checked={!hidden.has(source.id)}
-                    onCheckedChange={(value) => onToggle(source.id, value === true)}
-                    aria-label={`Show ${source.name}`}
-                  />
-                </label>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <CalendarSourceToggles
+          className="mt-2"
+          sources={sourceRows}
+          hiddenIds={hidden}
+          onToggle={onToggle}
+          empty={noCalendars}
+        />
       </div>
     </div>
-  )
-}
-
-const toneDot: Record<EventTone, string> = {
-  primary: "bg-primary",
-  agent: "bg-agent",
-  ok: "bg-ok",
-  warn: "bg-warn",
-  danger: "bg-danger",
-  brand: "bg-brand",
-  muted: "bg-muted-foreground",
-}
-
-function EventDialog({ event, onClose }: { event: CalendarEvent | null; onClose: () => void }) {
-  return (
-    <Dialog open={event !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      {event && (
-        <DialogContent
-          title={event.title}
-          footer={
-            <>
-              <Button variant="ghost" onClick={onClose}>
-                Close
-              </Button>
-              <Button variant="primary" onClick={fn()}>
-                <Smartphone aria-hidden />
-                <span className="truncate">Open on device</span>
-              </Button>
-            </>
-          }
-        >
-          <div className="grid min-w-0 gap-3">
-            <EventCard event={event} now={now} timeZone={zone} />
-            <KeyValueList>
-              <KeyValueRow
-                label="When"
-                value={`${formatDayTitle(dayOf(event.start, zone))}, ${formatTimeRange(event.start, event.end, zone)}`}
-              />
-              <KeyValueRow label="Calendar" value={event.calendar} />
-              <KeyValueRow label="Device" value={event.source} />
-            </KeyValueList>
-            <p className="text-xs text-muted-foreground">Read from the device calendar. Edit it on the device.</p>
-          </div>
-        </DialogContent>
-      )}
-    </Dialog>
   )
 }
 
@@ -258,13 +204,21 @@ function CalendarPage({
   events = sampleEvents,
   initialMode = "week",
 }: {
-  events?: CalendarEvent[]
+  events?: CalendarEventDetail[]
   initialMode?: Mode
 }) {
   const [mode, setMode] = useState<Mode>(initialMode)
   const [anchor, setAnchor] = useState(today)
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
-  const [selected, setSelected] = useState<CalendarEvent | null>(null)
+  const [selected, setSelected] = useState<CalendarEventDetail | null>(null)
+  const select = (event: CalendarEvent) => setSelected(events.find((e) => e.id === event.id) ?? null)
+  const sourceRows: CalendarSource[] = sources.map((source) => ({
+    id: source.id,
+    name: source.name,
+    device: source.device,
+    tone: source.tone,
+    count: events.filter((e) => e.calendar === source.name).length,
+  }))
   const visible = events.filter((e) => !hidden.has(sources.find((s) => s.name === e.calendar)?.id ?? ""))
   const anchorDate = civilFromDays(anchor)
   const toggle = (id: string, on: boolean) => {
@@ -318,7 +272,7 @@ function CalendarPage({
           aria-label="Now and next"
           className="w-80 max-w-[45%] min-w-0 shrink-0 overflow-y-auto border-e border-border bg-background"
         >
-          <NowAndNext events={visible} hidden={hidden} onToggle={toggle} onSelect={setSelected} />
+          <NowAndNext events={visible} sourceRows={sourceRows} hidden={hidden} onToggle={toggle} onSelect={select} />
         </aside>
         <section aria-labelledby="calendar-title" className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
           <h2
@@ -344,7 +298,7 @@ function CalendarPage({
                 endHour={23}
                 scrollToHour={8}
                 label="Week"
-                onEventSelect={setSelected}
+                onEventSelect={select}
                 onDaySelect={fn()}
               />
             )}
@@ -356,7 +310,7 @@ function CalendarPage({
                 now={now}
                 timeZone={zone}
                 label={monthTitle(anchor)}
-                onEventSelect={setSelected}
+                onEventSelect={select}
                 onDaySelect={fn()}
               />
             )}
@@ -376,7 +330,18 @@ function CalendarPage({
           </div>
         </section>
       </div>
-      <EventDialog event={selected} onClose={() => setSelected(null)} />
+      <EventDetailDialog
+        event={selected}
+        now={now}
+        timeZone={zone}
+        onClose={() => setSelected(null)}
+        onOpenOnDevice={openOnDevice}
+        openDisabledReason={
+          selected?.deviceId && asleep.has(selected.deviceId)
+            ? `${selected.source ?? "The device"} is asleep. Wake it from Devices to open the event.`
+            : undefined
+        }
+      />
     </PageShell>
   )
 }

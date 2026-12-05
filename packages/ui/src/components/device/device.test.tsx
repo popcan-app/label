@@ -6,6 +6,7 @@ import { DeviceStatePill } from "./device-state-pill"
 import { DeviceThumb } from "./device-thumb"
 import { StageBadge } from "./stage-badge"
 import { StageControls } from "./stage-controls"
+import { isKeyboardMode, keyboardModeLabels, keyboardModes, stageControlLabels } from "./stage-controls-state"
 import { StageOverlay, type StageOverlayState } from "./stage-overlay"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -141,6 +142,17 @@ describe("StageBadge", () => {
     expect(markup).toContain("Agent · evil is tapping")
     expect(markup).not.toContain("\u202E")
     expect(markup).not.toContain("\u202C")
+  })
+})
+
+describe("keyboard modes", () => {
+  test("one vocabulary for the dock and the inspector", () => {
+    expect(keyboardModes).toEqual(["device", "passthrough"])
+    expect(keyboardModeLabels.passthrough).toBe(stageControlLabels.keyboard)
+    expect(isKeyboardMode("passthrough")).toBe(true)
+    expect(isKeyboardMode("device")).toBe(true)
+    expect(isKeyboardMode("hardware")).toBe(false)
+    expect(isKeyboardMode("")).toBe(false)
   })
 })
 

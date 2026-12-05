@@ -1,9 +1,10 @@
 import {
+  AliasCard,
   AppIcon,
   Button,
   Callout,
   Chip,
-  CopyButton,
+  CodeCard,
   DropdownMenuItem,
   DropdownMenuSeparator,
   Empty,
@@ -11,11 +12,13 @@ import {
   Input,
   KpiTile,
   MailAccountDot,
+  MailAccountSettings,
   MailComposer,
   MailFolderList,
   MessageList,
   MessageView,
   MoreMenu,
+  ParcelCard,
   SegmentedControl,
   SegmentedControlItem,
   SettingsGroup,
@@ -26,6 +29,7 @@ import {
   Tag,
   cn,
   type MailAccent,
+  type MailAccountSettingsValue,
   type MailFolderGroup,
   type MailFolderTone,
   type MailMessageSummary,
@@ -35,7 +39,6 @@ import {
   Archive,
   Bot,
   Forward,
-  Globe,
   KeyRound,
   Package,
   Plus,
@@ -283,8 +286,6 @@ const ALIASES: Alias[] = [
 ]
 
 const warnIcon = <TriangleExclamationPoint />
-const keyIcon = <KeyRound />
-const packageIcon = <Package />
 const shieldIcon = <Shield />
 const serverIcon = <Server />
 const searchIcon = <Search aria-hidden />
@@ -298,7 +299,12 @@ const leakActions = (
     </Button>
   </>
 )
-const copyCode = <CopyButton copyLabel="Copy code" onClick={fn()} />
+const PARCEL_STEPS = [
+  { id: "label", label: "Label made", time: "Dec 2" },
+  { id: "transit", label: "In transit", time: "Dec 3" },
+  { id: "out", label: "Out for delivery", time: "Today 08:10" },
+  { id: "done", label: "Delivered" },
+]
 const openParcel = (
   <Button size="sm" onClick={fn()}>
     Open
@@ -394,14 +400,23 @@ function ReaderNotice({ m }: { m: Message }) {
         </Callout>
       )}
       {m.code && (
-        <Callout tone="success" icon={keyIcon} title={m.code} titleStyle="code" actions={copyCode}>
-          Sign-in code · expires 14:32
-        </Callout>
+        <CodeCard
+          code={m.code}
+          source={`Sign-in code from ${m.from}`}
+          remainingSeconds={252}
+          totalSeconds={600}
+          onCopy={fn()}
+        />
       )}
       {m.ship && (
-        <Callout tone="warn" icon={packageIcon} title={m.ship[0]} titleStyle="mono" actions={openParcel}>
-          Arrives {m.ship[1]} · tracked in Wallet
-        </Callout>
+        <ParcelCard
+          carrier={m.from}
+          trackingId={m.ship[0]}
+          steps={PARCEL_STEPS}
+          currentStep={2}
+          eta={`Arrives ${m.ship[1]} · tracked in Wallet`}
+          actions={openParcel}
+        />
       )}
       {m.agent && <AgentNote>{m.agent}</AgentNote>}
     </div>
@@ -534,54 +549,35 @@ function MailTab({ initialBox }: { initialBox: string }) {
   )
 }
 
+function aliasIcon(x: Alias): ReactNode {
+  return x.app ? <AppIcon name={x.app} size="sm" /> : undefined
+}
+
+const aliasMenu = (
+  <>
+    <DropdownMenuItem onSelect={fn()}>Show mail</DropdownMenuItem>
+    <DropdownMenuItem onSelect={fn()}>Rename note</DropdownMenuItem>
+    <DropdownMenuItem onSelect={fn()}>Block a sender</DropdownMenuItem>
+  </>
+)
+
 function AliasRow({ x }: { x: Alias }) {
+  const [on, setOn] = useState(x.on)
   return (
-    <div
-      className={cn(
-        "grid min-h-14 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto_auto] items-center gap-2.5 py-2 ps-3 pe-2.5",
-        x.leak && "bg-danger/5",
-      )}
-    >
-      <span aria-hidden className={cn("grid size-5 place-items-center", !x.on && "opacity-50")}>
-        {x.app ? (
-          <AppIcon name={x.app} size="sm" />
-        ) : (
-          <span className="squircle grid size-5 place-items-center rounded-md bg-muted text-muted-foreground [&_svg]:size-3.5">
-            <Globe />
-          </span>
-        )}
-      </span>
-      <span className={cn("grid min-w-0 leading-snug", !x.on && "opacity-50")}>
-        <span className="min-w-0 truncate font-mono text-xs font-medium" title={x.a}>
-          {x.a}
-        </span>
-        <span className="min-w-0 truncate text-2xs text-muted-foreground" dir="auto">
-          For {x.for} · made {x.made} by {x.by}
-        </span>
-        {x.leak && (
-          <Tag size="sm" tone="danger" className="mt-0.75 justify-self-start">
-            <TriangleExclamationPoint aria-hidden />
-            {x.leak} unexpected senders
-          </Tag>
-        )}
-      </span>
-      <span className={cn("grid justify-items-end leading-tight", !x.on && "opacity-50")}>
-        <b className="text-base font-semibold tabular-nums">{x.mails}</b>
-        <span className="text-2xs text-muted-foreground">mails</span>
-      </span>
-      <span className="min-w-14 text-end text-2xs whitespace-nowrap text-muted-foreground tabular-nums">{x.last}</span>
-      <CopyButton copyLabel={`Copy ${x.a}`} onClick={fn()} />
-      <Switch aria-label={`Alias ${x.a}`} defaultChecked={x.on} onCheckedChange={fn()} />
-      <MoreMenu label={`Menu for ${x.a}`}>
-        <DropdownMenuItem onSelect={fn()}>Show mail</DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>Rename note</DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>Block a sender</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem tone="danger" onSelect={fn()}>
-          Delete alias
-        </DropdownMenuItem>
-      </MoreMenu>
-    </div>
+    <AliasCard
+      address={x.a}
+      purpose={`For ${x.for}`}
+      detail={`made ${x.made} by ${x.by}`}
+      icon={aliasIcon(x)}
+      mails={x.mails}
+      last={x.last}
+      enabled={on}
+      onEnabledChange={setOn}
+      onCopy={fn()}
+      warning={x.leak ? `${x.leak} unexpected senders` : undefined}
+      onRemove={fn()}
+      menuItems={aliasMenu}
+    />
   )
 }
 
@@ -720,6 +716,22 @@ const ports = [
   ["LDAP", "1389"],
 ] as const
 
+function PersonalSettings() {
+  const [value, setValue] = useState<MailAccountSettingsValue>({
+    displayName: "Alex Example",
+    signature: "Alex\nSent from my own server",
+    aliases: ["hello@example.com"],
+  })
+  return (
+    <MailAccountSettings
+      title="Personal · alex@example.com"
+      address="alex@example.com"
+      value={value}
+      onChange={setValue}
+    />
+  )
+}
+
 function AccountsTab() {
   return (
     <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
@@ -737,6 +749,7 @@ function AccountsTab() {
           ))}
         </div>
       </section>
+      <PersonalSettings />
       <SettingsGroup title="DavMail gateway · Exchange and Microsoft 365 as plain IMAP, SMTP and CalDAV">
         <SettingsRow
           icon={serverIcon}

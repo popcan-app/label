@@ -121,6 +121,18 @@ function PagedDemo() {
 
 export const ManyPaged: Story = { render: () => <PagedDemo /> }
 
+export const GridFixedColumns: Story = {
+  args: { view: "grid", entries: sampleImages(14), columns: 4, pageRows: 2, selectedId: "img-5" },
+}
+
+export const GridRightToLeft: Story = {
+  render: (args) => (
+    <div dir="rtl">
+      <FileBrowser {...args} view="grid" entries={sampleImages(10)} selectedId="img-0" />
+    </div>
+  ),
+}
+
 export const ManyCapped: Story = { args: { entries: photos, maxItems: 30 } }
 
 const longEntries: FileEntry[] = [

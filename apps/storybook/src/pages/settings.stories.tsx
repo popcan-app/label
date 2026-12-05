@@ -1,3 +1,4 @@
+import { sampleCleanupItems } from "@popcan/storybook-kit"
 import {
   AppearancePanel,
   Button,
@@ -19,6 +20,7 @@ import {
   SettingsRow,
   SettingsSelect,
   Slider,
+  StorageCleanup,
   Switch,
   Tag,
   TokenList,
@@ -867,11 +869,15 @@ function Storage() {
             onValueChange={fn()}
           />
         </SettingsRow>
-        <SettingsRow label="Free space now" description="About 38 GB can go">
-          <Button size="sm" onClick={fn()}>
-            Clean up
-          </Button>
-        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Free space now">
+        <StorageCleanup
+          items={sampleCleanupItems}
+          framed={false}
+          description="About 38 GB can go"
+          className="px-3 py-2.5"
+          onCleanUp={fn()}
+        />
       </SettingsGroup>
     </>
   )

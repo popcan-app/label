@@ -170,6 +170,19 @@ export {
   type NeedsYouTone,
 } from "./components/needs-you"
 export { MoreMenu, type MoreMenuItem, type MoreMenuProps } from "./components/more-menu"
+export {
+  cleanupTotal,
+  CleanupNotice,
+  defaultMaxCleanupItems,
+  defaultStorageCleanupLabels,
+  StorageCleanup,
+  type CleanupItem,
+  type CleanupKind,
+  type CleanupNoticeProps,
+  type CleanupStatus,
+  type StorageCleanupLabels,
+  type StorageCleanupProps,
+} from "./components/storage-cleanup"
 export { SectionHeading, type SectionHeadingProps, type SectionHeadingVariant } from "./components/section-heading"
 export {
   Sheet,
@@ -207,3 +220,4 @@ export * from "./components/settings"
 export * from "./components/auth"
 export * from "./components/comms"
 export * from "./components/network"
+export * from "./components/portal"

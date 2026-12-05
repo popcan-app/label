@@ -147,7 +147,7 @@ describe("ValueViewer", () => {
     const time = columns[2] as DataColumn
     expect(html(<ValueViewer column={text} value={null} />)).toContain('data-kind="null"')
     expect(html(<ValueViewer column={text} value="" />)).toContain("Empty string")
-    const pretty = html(<ValueViewer column={json} value='{"a":[1],"b":true}' />)
+    const pretty = html(<ValueViewer column={json} value='{"a":[1],"b":true}' jsonView="text" />)
     expect(pretty.replace(/<\/?span[^>]*>/g, "")).toContain(
       "{\n  &quot;a&quot;: [\n    1\n  ],\n  &quot;b&quot;: true\n}",
     )

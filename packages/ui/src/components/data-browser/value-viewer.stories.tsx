@@ -48,6 +48,28 @@ export const Json: Story = {
   args: { column: columns.meta, value: '{"tier":"gold","tags":["dairy","weekly"],"limit":1,"nested":{"a":[],"b":{}}}' },
 }
 
+export const JsonAsText: Story = { args: { ...Json.args, defaultJsonView: "text", onJsonViewChange: fn() } }
+
+const wide = JSON.stringify({
+  items: Array.from({ length: 140 }, (_, i) => ({ id: i, name: `Item ${i}` })),
+  deep: { a: { b: { c: { d: { e: { f: { g: { h: { i: { j: "bottom" } } } } } } } } } },
+  [text.unbroken]: text.long,
+})
+
+export const JsonTreeBounded: Story = {
+  args: { column: columns.meta, value: wide, jsonMaxDepth: 4, jsonMaxNodes: 300, jsonPageSize: 25 },
+}
+
+export const JsonTreeNarrow: Story = {
+  render: (args) => (
+    <Narrow width={200}>
+      <ValueViewer {...args} column={columns.meta} value={wide} />
+    </Narrow>
+  ),
+}
+
+export const EmptyJson: Story = { args: { column: columns.meta, value: "{}" } }
+
 export const InvalidJson: Story = { args: { column: columns.meta, value: '{"tier": "gold", ' } }
 
 export const Blob: Story = {
@@ -90,8 +112,9 @@ export const CappedText: Story = { args: { value: text.long.repeat(40), maxChars
 
 export const RightToLeft: Story = {
   render: (args) => (
-    <div dir="rtl">
+    <div dir="rtl" className="grid gap-3">
       <ValueViewer {...args} value="عرض خاص على الفواكه" />
+      <ValueViewer {...args} column={columns.meta} value='{"title":"عرض خاص على الفواكه","points":150}' />
     </div>
   ),
 }

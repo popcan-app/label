@@ -134,8 +134,8 @@ const config: DataPageConfig = {
   filterLabel: "Filter apps and files",
   groups: [
     {
-      key: "pixel",
-      label: "Pixel-ish 6.1″",
+      key: "phone",
+      label: "Phone 6.1″",
       status: "ok",
       statusLabel: "Online",
       stacks: [

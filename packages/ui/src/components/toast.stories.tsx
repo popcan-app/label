@@ -26,14 +26,14 @@ const undo = { label: "Undo", altText: "Undo the reset", onClick: fn() }
 export const Default: Story = {}
 
 export const WithDescription: Story = {
-  args: { title: "Snapshot saved", description: "Pixel 8 can return to this state from Backups." },
+  args: { title: "Snapshot saved", description: "Phone 8 can return to this state from Backups." },
 }
 
 export const WithAction: Story = { args: { title: "Widget removed", action: undo } }
 
 export const Closable: Story = { args: { title: "Snapshot saved", closable: true } }
 
-export const Ok: Story = { args: { tone: "ok", title: "Restored Pixel 8" } }
+export const Ok: Story = { args: { tone: "ok", title: "Restored Phone 8" } }
 
 export const Danger: Story = {
   args: { tone: "danger", title: "Upload failed", description: "The device went offline.", action: undo },
@@ -80,7 +80,7 @@ export const Looks: Story = {
   render: (args) => (
     <LookGrid>
       <ToastProvider>
-        <Toast {...args} tone="ok" description="Pixel 8 can return to this state." action={undo} />
+        <Toast {...args} tone="ok" description="Phone 8 can return to this state." action={undo} />
         <ToastViewport className="static max-w-none p-0" />
       </ToastProvider>
     </LookGrid>
@@ -90,7 +90,7 @@ export const Looks: Story = {
 const maxToasts = 3
 const samples: Pick<ToastProps, "title" | "tone">[] = [
   { title: "Rules saved", tone: "neutral" },
-  { title: "Restored Pixel 8", tone: "ok" },
+  { title: "Restored Phone 8", tone: "ok" },
   { title: "Upload failed", tone: "danger" },
   { title: "The agent finished", tone: "agent" },
 ]

@@ -33,11 +33,11 @@ const nodes: FileTreeNode[] = [
 ]
 
 const runs: RunSummary[] = [
-  { id: "41", label: "#41", device: "Pixel-ish 6.1″", startedText: "Today 14:02", durationMs: 72_000, result: "ok" },
+  { id: "41", label: "#41", device: "Phone 6.1″", startedText: "Today 14:02", durationMs: 72_000, result: "ok" },
   {
     id: "40",
     label: "#40",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     startedText: "Today 08:00",
     durationMs: 58_000,
     result: "failed",

@@ -18,7 +18,7 @@ interface Sample {
   update?: boolean
 }
 
-const pixel: readonly Sample[] = [
+const phoneApps: readonly Sample[] = [
   { id: "g", name: "Greenleaf Market", pkg: "com.example.greenleaf", color: "green", size: "712 MB", update: true },
   { id: "p", name: "Parcelo", pkg: "net.example.parcelo", color: "amber", size: "788 MB", running: true },
   { id: "c", name: "Chatterly", pkg: "com.example.chatterly", color: "blue", size: "904 MB" },
@@ -62,8 +62,8 @@ function Sampler({ onSelect }: { onSelect: (id: string) => void }) {
   return (
     <div className="w-82 bg-sidebar">
       <AppList label="Apps">
-        <AppListGroup label="Pixel-ish 6.1″" icon={phoneIcon} count={pixel.length}>
-          {pixel.map((app) => (
+        <AppListGroup label="Phone 6.1″" icon={phoneIcon} count={phoneApps.length}>
+          {phoneApps.map((app) => (
             <Row key={app.id} app={app} selected={app.id === selected} onSelect={pick} />
           ))}
         </AppListGroup>
@@ -157,7 +157,7 @@ export const AllLooks: Story = {
   render: () => (
     <LookGrid>
       <AppList label="Apps">
-        {pixel.slice(0, 3).map((app) => (
+        {phoneApps.slice(0, 3).map((app) => (
           <AppListItem
             key={app.id}
             name={app.name}

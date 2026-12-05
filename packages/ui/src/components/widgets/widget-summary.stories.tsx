@@ -17,7 +17,7 @@ import { WidgetDeviceDots, WidgetIconStack, WidgetMiniBars, WidgetSummary } from
 import { WidgetRing } from "./widget-tiles"
 
 const devices = [
-  { id: "pixel", label: "Pixel-ish 6.1″, online", icon: <Smartphone />, on: true },
+  { id: "phone", label: "Phone 6.1″, online", icon: <Smartphone />, on: true },
   { id: "daily", label: "Daily, online", icon: <Smartphone />, on: true },
   { id: "tablet", label: "Tablet 11″, stopped", icon: <Tablet />, on: false },
 ]

@@ -10,7 +10,7 @@ const items: BindingItem[] = [
   { id: "k1", kind: "skill", label: "greenleaf/login.ts" },
   { id: "a1", kind: "agent", label: "Built-in agent" },
   { id: "m1", kind: "mcp", label: "Desktop client" },
-  { id: "d1", kind: "device", label: "Pixel-ish 6.1″" },
+  { id: "d1", kind: "device", label: "Phone 6.1″" },
   { id: "p1", kind: "app", label: "Greenleaf", removable: false },
 ]
 

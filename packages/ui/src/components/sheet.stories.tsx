@@ -29,7 +29,7 @@ const footer = (
 
 const body = (
   <Field label="Name">
-    <Input defaultValue="Pixel 8" />
+    <Input defaultValue="Phone 8" />
   </Field>
 )
 

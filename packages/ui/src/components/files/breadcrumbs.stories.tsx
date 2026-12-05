@@ -18,7 +18,7 @@ export const Default: Story = {}
 
 export const Root: Story = { args: { segments: path("Shared folder") } }
 
-export const Deep: Story = { args: { segments: path("Pixel-ish 6.1″", "Pictures", "Screenshots", "2026", "December") } }
+export const Deep: Story = { args: { segments: path("Phone 6.1″", "Pictures", "Screenshots", "2026", "December") } }
 
 export const LongNames: Story = {
   args: { segments: path(text.long, text.unbroken) },

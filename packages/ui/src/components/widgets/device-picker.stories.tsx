@@ -4,7 +4,7 @@ import { fn } from "storybook/test"
 import { DevicePicker, type PickableDevice } from "./device-picker"
 
 const devices: PickableDevice[] = [
-  { id: "pixel", name: "Pixel-ish 6.1″", state: "online", detail: "lab.example.test" },
+  { id: "phone", name: "Phone 6.1″", state: "online", detail: "lab.example.test" },
   { id: "daily", name: "Daily phone", state: "asleep" },
   { id: "tablet", name: "Tablet 11″", state: "waking", kind: "tablet" },
   { id: "old", name: "Old phone", state: "failed", disabled: true, disabledReason: "The image failed to boot" },
@@ -15,7 +15,7 @@ const frame: Decorator = (Story) => <div className="w-80 max-w-full">{Story()}</
 const meta = {
   title: "Components/Widgets/DevicePicker",
   component: DevicePicker,
-  args: { devices, label: "Device", defaultValue: "pixel", onValueChange: fn() },
+  args: { devices, label: "Device", defaultValue: "phone", onValueChange: fn() },
   decorators: [frame],
 } satisfies Meta<typeof DevicePicker>
 

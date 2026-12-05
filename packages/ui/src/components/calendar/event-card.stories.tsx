@@ -9,7 +9,7 @@ const base: CalendarEvent = {
   id: "review",
   title: "Design review: device stage",
   calendar: "Work",
-  source: "Pixel-ish 6.1″",
+  source: "Phone 6.1″",
   location: "Room 4",
   start: storyAt(0, 13, 45),
   end: storyAt(0, 15, 0),

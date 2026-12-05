@@ -48,7 +48,7 @@ const sidebar = (
       <SourceListGroup label="Phones">
         <SourceListItem
           icon={<Smartphone />}
-          label="Pixel-ish 6.1″"
+          label="Phone 6.1″"
           badge={<StatusDot status="busy" label="Running a task" />}
           onClick={fn()}
         />

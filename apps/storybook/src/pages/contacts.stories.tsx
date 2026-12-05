@@ -30,7 +30,7 @@ import { Pick } from "./comms-bits"
 import { PageShell } from "./page-shell"
 
 type Tab = "people" | "calls" | "access"
-type DeviceId = "pixel" | "tablet" | "daily"
+type DeviceId = "phone" | "tablet" | "daily"
 type CallFilter = "all" | "missed" | "agent" | "blocked"
 type Level = "none" | "read" | "write" | "ask" | "yes"
 
@@ -58,7 +58,7 @@ interface Call {
 }
 
 const DEVICES: { id: DeviceId; name: string; short: string; kind: "phone" | "tablet" }[] = [
-  { id: "pixel", name: "Pixel-ish 6.1″", short: "Pixel-ish", kind: "phone" },
+  { id: "phone", name: "Phone 6.1″", short: "Phone", kind: "phone" },
   { id: "tablet", name: "Tablet 11″", short: "Tablet", kind: "tablet" },
   { id: "daily", name: "Daily", short: "Daily", kind: "phone" },
 ]
@@ -70,7 +70,7 @@ const PEOPLE: Person[] = [
     fav: true,
     phones: [{ label: "Mobile", value: "+1 555 0142" }],
     mails: ["mira@example.com"],
-    devs: ["pixel", "daily"],
+    devs: ["phone", "daily"],
     note: "Dinner club",
   },
   {
@@ -83,7 +83,7 @@ const PEOPLE: Person[] = [
       { label: "Work", value: "+44 20 7946 0018" },
     ],
     mails: ["jonas@example.org"],
-    devs: ["pixel", "tablet", "daily"],
+    devs: ["phone", "tablet", "daily"],
   },
   {
     id: "c3",
@@ -99,7 +99,7 @@ const PEOPLE: Person[] = [
     org: "Example Clinic",
     phones: [{ label: "Office", value: "+1 555 0110" }],
     mails: ["frontdesk@clinic.example"],
-    devs: ["pixel"],
+    devs: ["phone"],
   },
   {
     id: "c5",
@@ -115,7 +115,7 @@ const PEOPLE: Person[] = [
     name: "Sam Rivera",
     phones: [{ label: "Mobile", value: "+1 555 0163" }],
     mails: ["sam.rivera@example.net"],
-    devs: ["pixel", "daily"],
+    devs: ["phone", "daily"],
     dup: "c7",
   },
   { id: "c7", name: "Sam R.", phones: [{ label: "Mobile", value: "+1 555 0163" }], mails: [], devs: ["tablet"] },
@@ -126,14 +126,14 @@ const PEOPLE: Person[] = [
     mails: ["yuki@example.jp"],
     devs: ["tablet"],
   },
-  { id: "c9", name: "Ahmed Haddad", phones: [{ label: "Mobile", value: "+1 555 0128" }], mails: [], devs: ["pixel"] },
+  { id: "c9", name: "Ahmed Haddad", phones: [{ label: "Mobile", value: "+1 555 0128" }], mails: [], devs: ["phone"] },
   {
     id: "c10",
     name: "Example Bank Support",
     org: "Bankly",
     phones: [{ label: "Support", value: "+1 555 0100" }],
     mails: [],
-    devs: ["pixel", "daily"],
+    devs: ["phone", "daily"],
   },
 ]
 
@@ -146,8 +146,8 @@ const CALLS: Call[] = [
     dur: 72,
     agent: "Screened by the built-in agent: courier will leave the parcel in locker 14.",
   },
-  { p: "c1", dir: "missed", dev: "pixel", at: "13:58" },
-  { p: "c2", dir: "outgoing", dev: "pixel", at: "11:20", dur: 1084 },
+  { p: "c1", dir: "missed", dev: "phone", at: "13:58" },
+  { p: "c2", dir: "outgoing", dev: "phone", at: "11:20", dur: 1084 },
   { num: "+1 555 0188", dir: "blocked", dev: "daily", at: "10:02", agent: "Spam likely. Blocked by your rule." },
   {
     p: "c3",
@@ -157,9 +157,9 @@ const CALLS: Call[] = [
     dur: 48,
     agent: "Booked by Claude via MCP: table for 2 at 19:00.",
   },
-  { p: "c4", dir: "incoming", dev: "pixel", at: "Yesterday", dur: 210 },
+  { p: "c4", dir: "incoming", dev: "phone", at: "Yesterday", dur: 210 },
   { p: "c8", dir: "missed", dev: "tablet", at: "Mon" },
-  { p: "c9", dir: "incoming", dev: "pixel", at: "Mon", dur: 401 },
+  { p: "c9", dir: "incoming", dev: "phone", at: "Mon", dur: 401 },
 ]
 
 const searchIcon = <Search aria-hidden />
@@ -180,7 +180,7 @@ const dupNotices = new Map<string, ReactNode>(
       <div key={p.id} className="flex min-w-0 items-center gap-2 rounded-lg bg-warn-soft px-2.5 py-2 text-xs text-warn">
         <TriangleExclamationPoint aria-hidden className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">
-          Looks like <b>{other?.name}</b> on {other ? deviceName(other.devs[0] ?? "pixel") : ""}
+          Looks like <b>{other?.name}</b> on {other ? deviceName(other.devs[0] ?? "phone") : ""}
         </span>
         <Button size="sm" onClick={fn()}>
           Merge
@@ -403,15 +403,15 @@ const CLIENTS: { name: string; sub: string; icon: ReactNode; levels: [Level, Lev
 ]
 
 const APP_ROWS: { app: string; dev: DeviceId; levels: [Level, Level, Level] }[] = [
-  { app: "Chatterly", dev: "pixel", levels: ["write", "read", "yes"] },
+  { app: "Chatterly", dev: "phone", levels: ["write", "read", "yes"] },
   { app: "Chatterly", dev: "daily", levels: ["write", "read", "yes"] },
   { app: "Chatterly", dev: "tablet", levels: ["read", "none", "none"] },
-  { app: "Greenleaf Market", dev: "pixel", levels: ["none", "none", "none"] },
+  { app: "Greenleaf Market", dev: "phone", levels: ["none", "none", "none"] },
   { app: "Greenleaf Market", dev: "daily", levels: ["none", "none", "none"] },
   { app: "Parcelo", dev: "daily", levels: ["read", "none", "yes"] },
-  { app: "Bankly", dev: "pixel", levels: ["none", "none", "yes"] },
+  { app: "Bankly", dev: "phone", levels: ["none", "none", "yes"] },
   { app: "Bankly", dev: "daily", levels: ["none", "none", "yes"] },
-  { app: "Test Shop", dev: "pixel", levels: ["read", "read", "none"] },
+  { app: "Test Shop", dev: "phone", levels: ["read", "read", "none"] },
   { app: "RailGo", dev: "daily", levels: ["none", "none", "none"] },
 ]
 
@@ -563,7 +563,7 @@ function AccessTab() {
           </SettingsRow>
         ))}
         <SettingsRow label="When the same person differs">
-          <Pick label="Conflict rule" value="Ask me" options={["Ask me", "Newest edit wins", "Pixel-ish 6.1″ wins"]} />
+          <Pick label="Conflict rule" value="Ask me" options={["Ask me", "Newest edit wins", "Phone 6.1″ wins"]} />
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup title="Log">

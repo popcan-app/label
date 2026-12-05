@@ -10,7 +10,7 @@ import { StageOverlay } from "./stage-overlay"
 const meta = {
   title: "Components/Device/DeviceStage",
   component: DeviceStage,
-  args: { label: "Pixel-ish 6.1″ screen", kind: "phone" },
+  args: { label: "Phone 6.1″ screen", kind: "phone" },
   decorators: [
     (Story, context) =>
       context.parameters.bare ? Story() : <div className="h-[560px] min-w-0 overflow-hidden rounded-xl">{Story()}</div>,

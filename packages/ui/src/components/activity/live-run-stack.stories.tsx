@@ -15,7 +15,7 @@ const runs: { skill: string; agent: string; device: string; app: string; color: 
   {
     skill: "Greenleaf: activate promos",
     agent: "Claude via MCP",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     app: "Greenleaf Market",
     color: "green",
   },

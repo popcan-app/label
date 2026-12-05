@@ -97,7 +97,7 @@ export const Pdf: Story = { args: { entry: byId("statement"), pdfPageText: "Page
 export const Apk: Story = {
   args: {
     entry: byId("apk"),
-    location: "Pixel-ish 6.1″/Download/",
+    location: "Phone 6.1″/Download/",
     agentAccess: "Through skills only",
     apk: { appName: "Test Shop", packageName: "com.example.testshop", color: "violet", onInstall: fn() },
   },

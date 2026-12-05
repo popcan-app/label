@@ -74,7 +74,7 @@ const LINES: Line[] = [
     cost: "$1.15 / mo",
     on: true,
     accent: "primary",
-    calls: "Rings Pixel-ish 6.1″",
+    calls: "Rings Phone 6.1″",
     sms: "Inbox, agents read codes",
   },
   {
@@ -590,7 +590,7 @@ function LinesTab() {
           </Tag>
         </SettingsRow>
         <SettingsRow label="Registered">
-          <span className="text-sm text-muted-foreground">Pixel-ish 6.1″, built-in agent</span>
+          <span className="text-sm text-muted-foreground">Phone 6.1″, built-in agent</span>
         </SettingsRow>
         <SettingsRow label="Codecs">
           <code className="font-mono text-xs">Opus, G.722, PCMU</code>

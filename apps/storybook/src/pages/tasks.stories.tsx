@@ -75,7 +75,7 @@ const tasks: Task[] = [
     next: "Tomorrow 08:00",
     last: "done",
     skill: "greenleaf/activate-promos.ts",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     runs: "oooooooofooooooooooooooooooofoo",
   },
   {
@@ -132,7 +132,7 @@ const tasks: Task[] = [
     next: "Paused",
     last: "failed",
     skill: "testshop/smoke.ts",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     runs: "ooffsoff",
   },
   {

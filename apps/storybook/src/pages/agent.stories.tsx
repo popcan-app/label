@@ -55,7 +55,7 @@ const minute = 60_000
 const day = 86_400_000
 
 const CHATS = [
-  { id: "c1", title: "Find the cheapest milk this week", when: "14:10", device: "Pixel-ish 6.1″", live: true },
+  { id: "c1", title: "Find the cheapest milk this week", when: "14:10", device: "Phone 6.1″", live: true },
   { id: "c2", title: "Why did the parcels task fail?", when: "Yesterday", device: "Daily" },
   { id: "c3", title: "Write a skill to export FitTrail runs", when: "Dec 2", device: "Daily" },
   { id: "c4", title: "Clean up old screenshots on the tablet", when: "Nov 29", device: "Tablet 11″" },
@@ -159,7 +159,7 @@ const clients: TokenItem[] = [
     name: "Laptop scripts",
     kind: "MCP client",
     capabilities: ["see"],
-    scope: "Pixel-ish 6.1″",
+    scope: "Phone 6.1″",
     lastUsedAt: now - day,
     expiresAt: null,
   },
@@ -193,7 +193,7 @@ const composerContext = (
   <>
     <Chip onClick={fn()}>
       <Smartphone aria-hidden />
-      <span className="min-w-0 truncate">Pixel-ish 6.1″</span>
+      <span className="min-w-0 truncate">Phone 6.1″</span>
       <ChevronDown aria-hidden />
     </Chip>
     <Chip onClick={fn()}>
@@ -248,7 +248,7 @@ function ChatInspector() {
     <>
       <InspectorGroup title="This chat">
         <KeyValueList>
-          <KeyValueRow label="Device" value="Pixel-ish 6.1″" />
+          <KeyValueRow label="Device" value="Phone 6.1″" />
           <KeyValueRow label="Agent" value="Claude" />
           <KeyValueRow label="Tool calls" value={toolCallsValue} />
           <KeyValueRow label="Cost" value={costValue} />

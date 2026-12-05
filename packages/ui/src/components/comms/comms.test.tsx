@@ -406,7 +406,7 @@ describe("ContactCard", () => {
         phones={[{ label: "Mobile", value: "+44 7700 900123" }]}
         emails={[]}
         devices={[
-          { id: "p", name: "Pixel", synced: true },
+          { id: "p", name: "Phone", synced: true },
           { id: "t", name: "Tablet", kind: "tablet", synced: false },
         ]}
         onCall={noop}
@@ -478,7 +478,7 @@ describe("Hostile text", () => {
           name="N"
           phones={[{ label: `${rlo}Mobile`, value: `${rlo}+1 555` }]}
           emails={[{ value: `${rlo}a@example.com` }]}
-          devices={[{ id: "d", name: `${rlo}Pixel`, synced: true }]}
+          devices={[{ id: "d", name: `${rlo}Phone`, synced: true }]}
           onCopyValue={noop}
         />
       </>,

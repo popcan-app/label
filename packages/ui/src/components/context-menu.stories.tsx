@@ -44,7 +44,7 @@ const fileItems = (
       </ContextMenuSubTrigger>
       <ContextMenuSubContent>
         <ContextMenuItem onSelect={fn()}>Shared folder</ContextMenuItem>
-        <ContextMenuItem onSelect={fn()}>Pixel-ish 6.1″</ContextMenuItem>
+        <ContextMenuItem onSelect={fn()}>Phone 6.1″</ContextMenuItem>
         <ContextMenuItem disabled>Tablet 11″ (asleep)</ContextMenuItem>
       </ContextMenuSubContent>
     </ContextMenuSub>

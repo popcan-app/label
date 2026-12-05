@@ -32,7 +32,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 
-type DeviceId = "pixel" | "tablet" | "daily"
+type DeviceId = "phone" | "tablet" | "daily"
 type DeviceStatus = "online" | "asleep"
 
 interface Device {
@@ -59,9 +59,9 @@ const catalog: Record<string, { name: string; color: AppColor }> = {
 
 const devices: readonly Device[] = [
   {
-    id: "pixel",
-    name: "Pixel-ish 6.1″",
-    short: "Pixel-ish",
+    id: "phone",
+    name: "Phone 6.1″",
+    short: "Phone",
     kind: "phone",
     server: "lab.example.net",
     agent: "Claude via MCP",
@@ -90,7 +90,7 @@ const devices: readonly Device[] = [
   },
 ]
 
-const initialStatus: Record<DeviceId, DeviceStatus> = { pixel: "online", tablet: "asleep", daily: "online" }
+const initialStatus: Record<DeviceId, DeviceStatus> = { phone: "online", tablet: "asleep", daily: "online" }
 
 function deviceOf(id: string): Device {
   return devices.find((d) => d.id === id) ?? devices[0]!
@@ -331,7 +331,7 @@ function DevicesPage({ initial }: { initial: DeviceId }) {
 const meta = {
   title: "Pages/Devices",
   component: DevicesPage,
-  args: { initial: "pixel" },
+  args: { initial: "phone" },
   parameters: { layout: "fullscreen" },
   tags: ["!autodocs"],
 } satisfies Meta<typeof DevicesPage>

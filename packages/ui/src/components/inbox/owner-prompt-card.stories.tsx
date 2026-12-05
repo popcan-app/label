@@ -19,7 +19,7 @@ const meta = {
     title: "Which coupon code should I use?",
     description: "One promotion needs a code. I found two in your notes.",
     requester: "Claude via MCP",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     options,
     now,
     expiresAt: now + 15 * 60_000,

@@ -48,7 +48,7 @@ const gb = 1024 * 1024 * 1024
 const now = Date.UTC(2026, 11, 4, 15, 0)
 const at = (month: number, day: number, hour = 12, minute = 0) => Date.UTC(2026, month - 1, day, hour, minute)
 
-type RootId = "shared" | "pixel" | "tablet" | "daily"
+type RootId = "shared" | "phone" | "tablet" | "daily"
 
 interface Extra {
   text?: string
@@ -135,8 +135,8 @@ const volumes: Record<RootId, Volume> = {
       Scans: [item("receipt-earbuds.jpg", "image", 640, at(12, 2)), item("warranty.pdf", "pdf", 210, at(12, 2))],
     },
   },
-  pixel: {
-    label: "Pixel-ish 6.1″",
+  phone: {
+    label: "Phone 6.1″",
     subtitle: "Internal storage",
     icon: <Smartphone />,
     used: 18.4,
@@ -554,7 +554,7 @@ export const GridOfPhotos: Story = {
 }
 
 export const DeviceDownloads: Story = {
-  render: () => <FilesPage initialRoot="pixel" initialPath="Download" initialSelected="testshop-0.9.0.apk" />,
+  render: () => <FilesPage initialRoot="phone" initialPath="Download" initialSelected="testshop-0.9.0.apk" />,
 }
 
 export const AsleepDevice: Story = {

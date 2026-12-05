@@ -220,14 +220,14 @@ describe("WalletFace", () => {
 })
 
 const devices: PickableDevice[] = [
-  { id: "pixel", name: "Pixel-ish 6.1″", state: "online" },
+  { id: "phone", name: "Phone 6.1″", state: "online" },
   { id: "tab", name: "Tablet 11″", state: "waking", kind: "tablet" },
   { id: "old", name: "Old phone", state: "failed", disabled: true, disabledReason: "Removed from the server" },
 ]
 
 describe("DevicePicker", () => {
   test("is a labelled radio group with state text, not colour alone", () => {
-    const markup = html(<DevicePicker devices={devices} label="Device" value="pixel" onValueChange={noop} />)
+    const markup = html(<DevicePicker devices={devices} label="Device" value="phone" onValueChange={noop} />)
     expect(markup).toContain('role="radiogroup"')
     expect(markup).toContain('aria-label="Device"')
     expect(markup.match(/role="radio"/g)?.length).toBe(3)

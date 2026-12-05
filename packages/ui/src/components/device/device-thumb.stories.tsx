@@ -8,7 +8,7 @@ const shot =
 const meta = {
   title: "Components/Device/DeviceThumb",
   component: DeviceThumb,
-  args: { kind: "phone", state: "online", size: "md", label: "Pixel-ish 6.1″" },
+  args: { kind: "phone", state: "online", size: "md", label: "Phone 6.1″" },
 } satisfies Meta<typeof DeviceThumb>
 
 export default meta

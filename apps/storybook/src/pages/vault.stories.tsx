@@ -100,7 +100,7 @@ const appIcons: Record<string, ReactNode> = Object.fromEntries(
   Object.entries(APPS).map(([key, name]) => [key, <AppIcon key={key} name={name} size="sm" />]),
 )
 
-const DEVICES: Record<string, string> = { pixel: "Pixel-ish 6.1″", daily: "Daily" }
+const DEVICES: Record<string, string> = { phone: "Phone 6.1″", daily: "Daily" }
 
 const NOW = Date.UTC(2026, 11, 4, 14, 18, 12)
 const ISSUED = NOW - 12_000
@@ -115,7 +115,7 @@ const ENTRIES: Entry[] = [
     value: "correct-horse-battery",
     sites: ["shop.example.com"],
     apps: ["G"],
-    devices: ["pixel", "daily"],
+    devices: ["phone", "daily"],
     note: "Test account for the promo skill.",
     by: ["agent", "Built-in agent"],
     at: "Today 13:02",
@@ -149,7 +149,7 @@ const ENTRIES: Entry[] = [
     value: "credential id 9f3a…c21e",
     sites: ["sso.example.org"],
     apps: [],
-    devices: ["pixel"],
+    devices: ["phone"],
     note: "Synced to the device's credential manager.",
     by: ["mcp", "Claude via MCP"],
     at: "Nov 30, 16:20",
@@ -212,7 +212,7 @@ const ENTRIES: Entry[] = [
     value: "",
     sites: ["shop.example.com", "track.example.net"],
     apps: ["G", "P"],
-    devices: ["pixel", "daily"],
+    devices: ["phone", "daily"],
     note: "Default for deliveries.",
     by: ["you", ""],
     at: "Dec 1, 18:22",
@@ -269,7 +269,7 @@ const ENTRIES: Entry[] = [
     value: "4242424242424242",
     sites: ["shop.example.com"],
     apps: ["G"],
-    devices: ["pixel"],
+    devices: ["phone"],
     note: "Test card number.",
     by: ["you", ""],
     at: "Dec 2, 21:40",

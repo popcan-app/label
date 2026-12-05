@@ -74,8 +74,8 @@ export const sampleRoots: StorageRoot[] = [
     ],
   },
   {
-    id: "pixel",
-    label: "Pixel-ish 6.1″",
+    id: "phone",
+    label: "Phone 6.1″",
     subtitle: "Internal storage",
     used: 18.4 * gb,
     total: 32 * gb,

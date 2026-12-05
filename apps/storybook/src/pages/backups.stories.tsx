@@ -29,7 +29,7 @@ const at = (month: number, day: number, hour: number, minute = 0) => Date.UTC(20
 const today = dayIndexOf(now)
 const quotaGb = 120
 
-type DeviceId = "pixel" | "tablet" | "daily"
+type DeviceId = "phone" | "tablet" | "daily"
 
 interface Device {
   id: DeviceId
@@ -38,7 +38,7 @@ interface Device {
 }
 
 const devices: readonly Device[] = [
-  { id: "pixel", name: "Pixel-ish 6.1″", icon: <Smartphone /> },
+  { id: "phone", name: "Phone 6.1″", icon: <Smartphone /> },
   { id: "tablet", name: "Tablet 11″", icon: <Tablet /> },
   { id: "daily", name: "Daily", icon: <Smartphone /> },
 ]
@@ -53,7 +53,7 @@ const backup = (
 ): BackupEntry => ({ id, device: name, kind, size, takenAt, pinned })
 
 const initialBackups: Record<DeviceId, BackupEntry[]> = {
-  pixel: [
+  phone: [
     backup("p1", "Before update to image 16.2", "manual", 3.1 * gb, at(11, 28, 17, 2), true),
     backup("p2", "Daily", "scheduled", 412 * mb, at(12, 4, 4)),
     backup("p3", "Daily", "scheduled", 388 * mb, at(12, 3, 4)),
@@ -83,7 +83,7 @@ function history(id: DeviceId): BackupAttempt[] {
 }
 
 const histories: Record<DeviceId, BackupAttempt[]> = {
-  pixel: history("pixel"),
+  phone: history("phone"),
   tablet: history("tablet"),
   daily: history("daily"),
 }
@@ -200,7 +200,7 @@ interface BackupsPageProps {
 
 function BackupsPage({
   initial = initialBackups,
-  initialDevice = "pixel",
+  initialDevice = "phone",
   initialRestoring = null,
   loading = false,
 }: BackupsPageProps) {

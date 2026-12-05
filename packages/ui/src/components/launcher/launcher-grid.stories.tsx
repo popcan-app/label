@@ -41,7 +41,7 @@ const meta = {
   title: "Components/Launcher/LauncherGrid",
   component: LauncherGrid,
   args: {
-    label: "Apps on Pixel-ish 6.1″",
+    label: "Apps on Phone 6.1″",
     sections,
     onOpen: fn(),
     onStop: fn(),

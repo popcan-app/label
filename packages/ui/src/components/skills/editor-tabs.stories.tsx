@@ -20,7 +20,7 @@ const tabs: EditorTab[] = [
 const runAction = (
   <Button variant="agent" size="sm" onClick={fn()}>
     <Play aria-hidden />
-    <span className="truncate">Run on Pixel-ish</span>
+    <span className="truncate">Run on Phone</span>
   </Button>
 )
 

@@ -33,7 +33,7 @@ export const Default: Story = {}
 
 export const WithTabs: Story = {
   args: {
-    title: "Pixel-ish 6.1″",
+    title: "Phone 6.1″",
     subtitle: "Running a task",
     tabs: (
       <Tabs defaultValue="screen">

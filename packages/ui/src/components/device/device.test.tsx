@@ -185,8 +185,8 @@ describe("StageControls", () => {
 
 describe("DeviceThumb", () => {
   test("labelled thumbs are images named with their state", () => {
-    const markup = html(<DeviceThumb label="Pixel" state="asleep" src="blob:shot" />)
-    expect(markup).toContain('role="img" aria-label="Pixel, Asleep"')
+    const markup = html(<DeviceThumb label="Phone" state="asleep" src="blob:shot" />)
+    expect(markup).toContain('role="img" aria-label="Phone, Asleep"')
     expect(markup).not.toContain("<img")
   })
 

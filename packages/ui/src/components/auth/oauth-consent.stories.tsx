@@ -4,7 +4,7 @@ import { fn } from "storybook/test"
 import { OAuthConsent } from "./oauth-consent"
 
 const capabilities = [
-  { id: "devices", label: "See and use your devices", description: "Open apps, tap and type on Pixel-ish 6.1″" },
+  { id: "devices", label: "See and use your devices", description: "Open apps, tap and type on Phone 6.1″" },
   { id: "skills", label: "Run skills" },
   { id: "vault", label: "Read Stash entries bound to it", risky: true, description: "Passwords and one-time codes" },
   { id: "pay", label: "Ask to make payments", risky: true },

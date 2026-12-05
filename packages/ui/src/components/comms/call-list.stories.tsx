@@ -81,7 +81,7 @@ export const Contacts: Story = {
         device: "Daily phone",
         note: "Screened by the built-in agent: courier will leave the parcel in locker 14.",
       },
-      { id: "k2", name: "Mira Okafor", direction: "missed", time: "13:58", device: "Pixel-ish 6.1″" },
+      { id: "k2", name: "Mira Okafor", direction: "missed", time: "13:58", device: "Phone 6.1″" },
       { id: "k3", name: "", number: "+1 555 0188", direction: "blocked", time: "10:02", device: "Daily phone" },
     ],
   },

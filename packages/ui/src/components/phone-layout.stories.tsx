@@ -12,7 +12,7 @@ const phoneIcon = <Smartphone />
 const sampleList = (
   <SourceList label="Phones" className="p-2">
     <SourceListGroup label="Phones">
-      <SourceListItem icon={phoneIcon} label="Pixel-ish 6.1″" selected />
+      <SourceListItem icon={phoneIcon} label="Phone 6.1″" selected />
       <SourceListItem icon={phoneIcon} label="Tablet 11″" />
     </SourceListGroup>
   </SourceList>
@@ -20,7 +20,7 @@ const sampleList = (
 
 const sampleDetail = (
   <div className="grid gap-2 p-4">
-    <h3 className="text-base font-semibold">Pixel-ish 6.1″</h3>
+    <h3 className="text-base font-semibold">Phone 6.1″</h3>
     <p className="text-sm text-muted-foreground">Running a task on device.example.test</p>
   </div>
 )
@@ -36,7 +36,7 @@ const meta = {
     placeholder: samplePlaceholder,
     view: "detail",
     onBack: fn(),
-    detailTitle: "Pixel-ish 6.1″",
+    detailTitle: "Phone 6.1″",
     listLabel: "Phones",
     detailLabel: "Phone",
   },

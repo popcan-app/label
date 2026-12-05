@@ -106,7 +106,7 @@ const RESOLVERS: readonly Resolver[] = [
 ]
 
 const DEVICES = [
-  { id: "pixel", name: "Pixel-ish 6.1″", server: "lab.example.net" },
+  { id: "phone", name: "Phone 6.1″", server: "lab.example.net" },
   { id: "tablet", name: "Tablet 11″", server: "lab.example.net" },
   { id: "daily", name: "Daily", server: "home-box" },
 ] as const
@@ -248,7 +248,7 @@ const SHARE = [
 ] as const
 
 const RECENT_BLOCKED = [
-  { domain: "ads.example.net", app: "Greenleaf Market", device: "Pixel-ish 6.1″", time: "14:21" },
+  { domain: "ads.example.net", app: "Greenleaf Market", device: "Phone 6.1″", time: "14:21" },
   { domain: "telemetry.example.org", app: "StreamBox", device: "Tablet 11″", time: "14:20" },
   { domain: "pixel.example.com", app: "Newsly", device: "Daily", time: "14:18" },
 ] as const

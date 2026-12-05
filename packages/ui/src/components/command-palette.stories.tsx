@@ -12,7 +12,7 @@ const groups = [
     label: "Go to",
     items: [
       { id: "shared", label: "Shared folder", icon: <Cloud aria-hidden />, keywords: ["files", "storage"] },
-      { id: "pixel", label: "Pixel-ish 6.1″", description: "Running a task", icon: <Smartphone aria-hidden /> },
+      { id: "phone", label: "Phone 6.1″", description: "Running a task", icon: <Smartphone aria-hidden /> },
       { id: "tablet", label: "Tablet 11″", description: "Asleep", icon: <Smartphone aria-hidden />, disabled: true },
     ],
   },

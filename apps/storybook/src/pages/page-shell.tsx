@@ -85,7 +85,7 @@ const activityPanel = (
       <LiveRunCard
         skill="Greenleaf: activate promos"
         agent="Claude via MCP"
-        device="Pixel-ish 6.1″"
+        device="Phone 6.1″"
         app={{ name: "Greenleaf Market", icon: greenleafIcon }}
         steps={promoSteps}
         totalSteps={7}
@@ -129,7 +129,7 @@ const activityPanel = (
       <QueueRow
         icon={<AppIcon name="Test Shop" color="violet" size="sm" />}
         label="Test Shop: smoke test 0.9.0"
-        description="Pixel-ish 6.1″"
+        description="Phone 6.1″"
         position="2nd"
       />
       <ScheduleRow label="Daily backup" description="All devices" time="18:00" />

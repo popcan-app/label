@@ -35,7 +35,7 @@ const lives = (
     <LiveRunCard
       skill="Greenleaf: activate promos"
       agent="Claude via MCP"
-      device="Pixel-ish 6.1″"
+      device="Phone 6.1″"
       app={{ name: "Greenleaf Market", icon: icons.greenleaf }}
       steps={steps}
       totalSteps={7}
@@ -65,7 +65,7 @@ const lives = (
 const upNext = (
   <ActivitySection label="Up next">
     <QueueRow icon={icons.notes} label="Notewise: weekly digest" description="Tablet 11″" position="next" />
-    <QueueRow icon={icons.shop} label="Test Shop: smoke test 0.9.0" description="Pixel-ish 6.1″" position="2nd" />
+    <QueueRow icon={icons.shop} label="Test Shop: smoke test 0.9.0" description="Phone 6.1″" position="2nd" />
     <ScheduleRow label="Daily backup" description="All devices" time="18:00" />
     <ScheduleRow label="Update to image 16.2" description="Lab server" time="Tomorrow 04:00" />
   </ActivitySection>

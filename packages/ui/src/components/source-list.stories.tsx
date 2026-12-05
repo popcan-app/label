@@ -42,7 +42,7 @@ export const Default: Story = {
       <SourceListGroup label="Phones">
         <SourceListItem
           icon={icons.phone}
-          label="Pixel-ish 6.1″"
+          label="Phone 6.1″"
           description="Running a task"
           badge={badges.busy}
           selected
@@ -106,7 +106,7 @@ export const Sizes: Story = {
           iconTone="agent"
           icon={icons.chat}
           label="Clear the old photos"
-          description="Pixel-ish 6.1″ · 2 min ago"
+          description="Phone 6.1″ · 2 min ago"
           selected
           onClick={fn()}
         />
@@ -200,7 +200,7 @@ export const AllLooks: Story = {
     <LookGrid>
       <SourceList {...args}>
         <SourceListGroup label="Phones">
-          <SourceListItem icon={icons.phone} label="Pixel-ish 6.1″" selected onClick={fn()} />
+          <SourceListItem icon={icons.phone} label="Phone 6.1″" selected onClick={fn()} />
           <SourceListItem icon={icons.tablet} label="Tablet 11″" onClick={fn()} />
         </SourceListGroup>
       </SourceList>

@@ -22,7 +22,7 @@ export const Danger: Story = {
       </AlertDialogTrigger>
       <AlertDialogContent
         title="Delete 3 files?"
-        description="Deleted on Pixel-ish 6.1″. Android has no trash, so this can't be undone."
+        description="Deleted on Phone 6.1″. Android has no trash, so this can't be undone."
         confirmLabel="Delete"
         onConfirm={fn()}
       />

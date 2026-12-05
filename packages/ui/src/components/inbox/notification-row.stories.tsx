@@ -81,7 +81,7 @@ export const AppReply: Story = {
   args: {
     app: "Chatterly",
     sender: "Chatterly",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     title: "Mira",
     body: "Are we still on for dinner tonight? I booked a table for 19:00",
     level: "attention",

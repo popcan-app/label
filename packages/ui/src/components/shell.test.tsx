@@ -77,7 +77,7 @@ describe("SourceList", () => {
     const markup = html(
       <SourceList label="Sections">
         <SourceListGroup label="Phones">
-          <SourceListItem label="Pixel" selected />
+          <SourceListItem label="Phone" selected />
           <SourceListItem label="Shared" href="#shared" />
         </SourceListGroup>
       </SourceList>,
@@ -129,14 +129,14 @@ describe("SourceList rows", () => {
   test("sizes give 28, 36 and 46 pixel rows and a description defaults to the tall one", () => {
     expect(row(<SourceListItem label="Appearance" size="md" />)).toContain("min-h-9")
     expect(row(<SourceListItem label="Chat" size="lg" />)).toContain("min-h-11.5")
-    expect(row(<SourceListItem label="Chat" description="Pixel" />)).toContain('data-size="lg"')
+    expect(row(<SourceListItem label="Chat" description="Phone" />)).toContain('data-size="lg"')
     expect(row(<SourceListItem label="Inbox" />)).toContain('data-size="sm"')
   })
 
   test("a toned icon sits in a tile sized for the row", () => {
     const markup = html(
       <SourceList label="Chats">
-        <SourceListItem size="lg" iconTone="agent" icon={wideIcon} label="Chat" description="Pixel · now" />
+        <SourceListItem size="lg" iconTone="agent" icon={wideIcon} label="Chat" description="Phone · now" />
       </SourceList>,
     )
     const tile = /data-slot="source-list-icon" data-tone="agent" class="([^"]+)"/.exec(markup)?.[1] ?? ""

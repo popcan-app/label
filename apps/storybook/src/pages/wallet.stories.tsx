@@ -146,7 +146,7 @@ const cards: readonly LoyaltyCard[] = [
     trend: [12.1, 12.4, 13, 13.1, 14.2, 15, 15.8, 16.1, 17.2, 17.25, 18.45],
     updated: "14:03",
     by: "Built-in agent",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
   },
   {
     id: "E",

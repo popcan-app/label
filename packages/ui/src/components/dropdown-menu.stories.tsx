@@ -45,7 +45,7 @@ const fileItems = (
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuItem onSelect={fn()}>Shared folder</DropdownMenuItem>
-        <DropdownMenuItem onSelect={fn()}>Pixel-ish 6.1″</DropdownMenuItem>
+        <DropdownMenuItem onSelect={fn()}>Phone 6.1″</DropdownMenuItem>
         <DropdownMenuItem disabled>Tablet 11″ (asleep)</DropdownMenuItem>
       </DropdownMenuSubContent>
     </DropdownMenuSub>

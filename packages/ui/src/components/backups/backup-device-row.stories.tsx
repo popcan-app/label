@@ -23,7 +23,7 @@ const meta = {
   title: "Components/Backups/BackupDeviceRow",
   component: BackupDeviceRow,
   args: {
-    name: "Pixel-ish 6.1″",
+    name: "Phone 6.1″",
     icon: <Smartphone />,
     count: "6 backups",
     attempts: history(5),

@@ -5,12 +5,12 @@ import { fn } from "storybook/test"
 import { RunList, type RunSummary } from "./run-list"
 
 const runs: RunSummary[] = [
-  { id: "42", label: "#42", device: "Pixel-ish 6.1″", startedText: "Today 14:20", durationMs: null, result: "running" },
-  { id: "41", label: "#41", device: "Pixel-ish 6.1″", startedText: "Today 14:02", durationMs: 72_000, result: "ok" },
+  { id: "42", label: "#42", device: "Phone 6.1″", startedText: "Today 14:20", durationMs: null, result: "running" },
+  { id: "41", label: "#41", device: "Phone 6.1″", startedText: "Today 14:02", durationMs: 72_000, result: "ok" },
   {
     id: "40",
     label: "#40",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     startedText: "Today 08:00",
     durationMs: 58_000,
     result: "failed",
@@ -45,7 +45,7 @@ export const Empty: Story = { args: { runs: [] } }
 const all = many(57, (index) => ({
   id: String(index),
   label: `#${57 - index}`,
-  device: index % 2 ? "Daily" : "Pixel-ish 6.1″",
+  device: index % 2 ? "Daily" : "Phone 6.1″",
   startedText: `Dec ${(index % 28) + 1}, 08:00`,
   durationMs: 40_000 + index * 1000,
   result: index % 9 === 3 ? ("failed" as const) : ("ok" as const),

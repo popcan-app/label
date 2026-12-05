@@ -24,7 +24,7 @@ const meta = {
   args: {
     skill: "Greenleaf: activate promos",
     agent: "Claude via MCP",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     app,
     steps: steps.slice(0, 5),
     totalSteps: 7,
@@ -68,7 +68,7 @@ function Advancing() {
       <LiveRunCard
         skill="Greenleaf: activate promos"
         agent="Claude via MCP"
-        device="Pixel-ish 6.1″"
+        device="Phone 6.1″"
         app={app}
         steps={steps.slice(0, reached)}
         totalSteps={steps.length}

@@ -72,7 +72,7 @@ export const LongText: Story = {
 export const Grid: Story = {
   decorators: [(Story) => <div className="w-full max-w-3xl pt-4">{Story()}</div>],
   render: (args) => (
-    <DatabaseStackGrid role="group" aria-label="Pixel databases">
+    <DatabaseStackGrid role="group" aria-label="Phone databases">
       <DatabaseStack {...args} selected />
       <DatabaseStack {...args} name="Parcelo" files={args.files.slice(0, 2)} selected={false} />
       <DatabaseStack {...args} name="Notes" files={args.files.slice(0, 1)} selected={false} />

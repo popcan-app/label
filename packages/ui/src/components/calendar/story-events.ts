@@ -13,7 +13,7 @@ export function storyAt(dayDelta: number, hour: number, minute = 0): number {
 export const storyNow = storyAt(0, 14, 20)
 
 const calendars = {
-  work: { calendar: "Work", source: "Pixel-ish 6.1″", tone: "primary" },
+  work: { calendar: "Work", source: "Phone 6.1″", tone: "primary" },
   home: { calendar: "Home", source: "Daily", tone: "ok" },
   deliveries: { calendar: "Deliveries", source: "Daily", tone: "warn" },
   fitness: { calendar: "FitTrail", source: "Daily", tone: "danger" },

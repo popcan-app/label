@@ -28,7 +28,7 @@ const meta = {
     ],
     emails: [{ value: "jonas@example.org" }],
     devices: [
-      { id: "pixel", name: "Pixel-ish 6.1″", synced: true },
+      { id: "phone", name: "Phone 6.1″", synced: true },
       { id: "tablet", name: "Tablet 11″", kind: "tablet", synced: true },
       { id: "daily", name: "Daily phone", synced: false },
     ],

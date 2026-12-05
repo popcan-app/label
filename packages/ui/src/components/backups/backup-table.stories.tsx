@@ -11,7 +11,7 @@ const hour = 3_600_000
 const sample: BackupEntry[] = [
   {
     id: "b1",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     name: "Before update to image 16.2",
     takenAt: now - 6 * 24 * hour,
     size: 3_328_599_654,
@@ -20,7 +20,7 @@ const sample: BackupEntry[] = [
   },
   {
     id: "b2",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     name: "Daily",
     takenAt: now - 10.5 * hour,
     size: 432_013_312,
@@ -28,7 +28,7 @@ const sample: BackupEntry[] = [
   },
   {
     id: "b3",
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     name: "Daily",
     takenAt: now - 34.5 * hour,
     size: 406_847_488,

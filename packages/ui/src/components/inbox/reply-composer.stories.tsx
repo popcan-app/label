@@ -9,7 +9,7 @@ const meta = {
   args: {
     label: "Reply",
     placeholder: "Reply as you through Chat",
-    note: "Sent with the notification's reply action on Pixel-ish 6.1″.",
+    note: "Sent with the notification's reply action on Phone 6.1″.",
     onSend: fn(),
     onValueChange: fn(),
   },

@@ -1,7 +1,7 @@
 # label
 
 The Popcan UI kit: design tokens, dumb React components and the Storybook that shows them. Popcan
-([popcan.app](https://popcan.app)) is the "Android phone on your server" product; its web panel consumes this kit.
+([popcan.app](https://popcan.app)) runs Android apps on phones that live on your own server; its web panel consumes this kit.
 
 Status: the redesign has started (2026-12-04). The seven looks, the Tailwind theme, corners, fonts, the press motion
 and `Button` are in place; [docs/COMPONENTS.md](docs/COMPONENTS.md) lists everything the kit has to show and the

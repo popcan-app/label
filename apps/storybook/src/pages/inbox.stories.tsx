@@ -80,7 +80,7 @@ const NOTES: readonly Note[] = [
     when: "14:05",
     day: "Today",
     unread: true,
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     color: "blue",
     reply: true,
     thread: [
@@ -100,7 +100,7 @@ const NOTES: readonly Note[] = [
     when: "14:03",
     day: "Today",
     unread: true,
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     options: ["SPRING24", "BREAD20", "Skip this promo"],
   },
   {
@@ -163,7 +163,7 @@ const NOTES: readonly Note[] = [
     when: "21:10",
     day: "Yesterday",
     unread: false,
-    device: "Pixel-ish 6.1″",
+    device: "Phone 6.1″",
     color: "blue",
     reply: true,
     thread: [["Sam", "Chapter 7 is wild, no spoilers please"]],

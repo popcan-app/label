@@ -9,7 +9,7 @@ import { ChatComposer } from "./chat-composer"
 const deviceChip = (
   <Button size="sm" variant="ghost">
     <Smartphone aria-hidden />
-    <span className="truncate">Pixel-ish 6.1″</span>
+    <span className="truncate">Phone 6.1″</span>
     <ChevronDown aria-hidden />
   </Button>
 )

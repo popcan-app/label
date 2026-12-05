@@ -25,7 +25,7 @@ export const Default: Story = {
       <PopoverContent aria-label="Rename device">
         <Stack>
           <Field label="Device name">
-            <Input defaultValue="Pixel-ish 6.1″" />
+            <Input defaultValue="Phone 6.1″" />
           </Field>
           <div className="flex justify-end gap-2">
             <PopoverClose asChild>

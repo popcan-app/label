@@ -28,9 +28,9 @@ function expectInert(markup: string) {
 
 describe("NotificationRow", () => {
   test("app rows show the app icon and sender with device", () => {
-    const markup = html(<NotificationRow title="Mira" sender="Chatterly" device="Pixel" app="Chatterly" />)
+    const markup = html(<NotificationRow title="Mira" sender="Chatterly" device="Phone" app="Chatterly" />)
     expect(markup).toContain('data-slot="notification-row-icon"')
-    expect(markup).toContain(">Chatterly · Pixel<")
+    expect(markup).toContain(">Chatterly · Phone<")
   })
 
   test("renders title, time, sender and level pills with slots", () => {

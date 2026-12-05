@@ -8,7 +8,7 @@ import { StorageTree, type StorageRoot, type StorageSelection } from "./storage-
 
 const icons: Record<string, StorageRoot["icon"]> = {
   shared: <Cloud />,
-  pixel: <Smartphone />,
+  phone: <Smartphone />,
   tablet: <Tablet />,
   daily: <Smartphone />,
 }
@@ -37,13 +37,13 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 function SelectingDemo() {
-  const [selected, setSelected] = useState<StorageSelection>({ rootId: "pixel", folderId: "download" })
+  const [selected, setSelected] = useState<StorageSelection>({ rootId: "phone", folderId: "download" })
   return <StorageTree label="Storage" roots={roots} selected={selected} onSelect={setSelected} />
 }
 
 export const Selecting: Story = { render: () => <SelectingDemo /> }
 
-export const SystemFolders: Story = { args: { selected: { rootId: "pixel" }, showSystem: true } }
+export const SystemFolders: Story = { args: { selected: { rootId: "phone" }, showSystem: true } }
 
 export const NearlyFull: Story = { args: { selected: { rootId: "daily" } } }
 
@@ -54,7 +54,7 @@ const longRoots: StorageRoot[] = [
     id: "long",
     label: text.long,
     subtitle: text.unbroken,
-    icon: icons.pixel,
+    icon: icons.phone,
     used: 1,
     total: 2,
     folders: [

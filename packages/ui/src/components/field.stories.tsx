@@ -12,7 +12,7 @@ const searchIcon = <Search aria-hidden />
 const meta = {
   title: "Components/Field",
   component: Field,
-  args: { label: "Device name", children: <Input placeholder="Pixel-ish 6.1″" /> },
+  args: { label: "Device name", children: <Input placeholder="Phone 6.1″" /> },
   argTypes: { layout: { control: "inline-radio", options: ["stack", "row", "choice"] } },
   decorators: [(Story) => <div className="max-w-sm">{Story()}</div>],
 } satisfies Meta<typeof Field>

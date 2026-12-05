@@ -57,7 +57,7 @@ const at = (day: number, hour: number, minute = 0) => dayStart(today + day, zone
 const now = at(0, 14, 20)
 
 const sources: Source[] = [
-  { id: "work", name: "Work", device: "Pixel-ish 6.1″", tone: "primary" },
+  { id: "work", name: "Work", device: "Phone 6.1″", tone: "primary" },
   { id: "home", name: "Home", device: "Daily", tone: "ok" },
   { id: "deliveries", name: "Deliveries", device: "Daily", tone: "warn" },
   { id: "fitness", name: "FitTrail", device: "Daily", tone: "danger" },

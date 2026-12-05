@@ -24,8 +24,8 @@ const deviceItems = (
   <SelectContent>
     <SelectGroup>
       <SelectLabel>Phones</SelectLabel>
-      <SelectItem value="pixel" icon={phoneIcon} description="1080 × 2400, 420 dpi">
-        Pixel-ish 6.1″
+      <SelectItem value="phone" icon={phoneIcon} description="1080 × 2400, 420 dpi">
+        Phone 6.1″
       </SelectItem>
       <SelectItem value="compact" icon={phoneIcon} description="720 × 1600, 320 dpi">
         Compact 5.4″
@@ -64,7 +64,7 @@ export const Default: Story = {
 export const InField: Story = {
   render: (args) => (
     <Field label="Screen" description="The device restarts with the new screen.">
-      <Select {...args} defaultValue="pixel">
+      <Select {...args} defaultValue="phone">
         <SelectTrigger placeholder="Choose a screen" />
         {deviceItems}
       </Select>
@@ -75,7 +75,7 @@ export const InField: Story = {
 export const Open: Story = {
   render: (args) => (
     <Field label="Screen">
-      <Select {...args} defaultOpen defaultValue="pixel">
+      <Select {...args} defaultOpen defaultValue="phone">
         <SelectTrigger placeholder="Choose a screen" />
         {deviceItems}
       </Select>
@@ -239,7 +239,7 @@ export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>
       <Row>
-        <Select {...args} defaultValue="pixel">
+        <Select {...args} defaultValue="phone">
           <SelectTrigger aria-label="Screen" className="w-48" />
           {deviceItems}
         </Select>

@@ -35,7 +35,7 @@ const meta = {
           }
         >
           <SourceListItem icon={<Cloud />} label="Shared folder" selected onClick={fn()} />
-          <SourceListItem icon={<Smartphone />} label="Pixel-ish 6.1″" onClick={fn()} />
+          <SourceListItem icon={<Smartphone />} label="Phone 6.1″" onClick={fn()} />
         </SourceListGroup>
       </SourceList>
     ),

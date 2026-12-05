@@ -70,7 +70,7 @@ export const Stacked: Story = {
     <>
       <InspectorGroup title="This chat">
         <KeyValueList>
-          <KeyValueRow label="Device" value="Pixel-ish 6.1″" />
+          <KeyValueRow label="Device" value="Phone 6.1″" />
           <KeyValueRow label="Agent" value="Claude via MCP" />
           <KeyValueRow label="Started" value="14:02" />
         </KeyValueList>

@@ -54,7 +54,7 @@ import { useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 
-type DeviceId = "pixel" | "tablet" | "daily"
+type DeviceId = "phone" | "tablet" | "daily"
 type Kind = "user" | "sys" | "run" | "all"
 type Level = "allow" | "use" | "ask" | "deny"
 type PermId =
@@ -77,7 +77,7 @@ interface Device {
 }
 
 const devices: readonly Device[] = [
-  { id: "pixel", name: "Pixel-ish 6.1″", short: "Pixel-ish", tablet: false },
+  { id: "phone", name: "Phone 6.1″", short: "Phone", tablet: false },
   { id: "tablet", name: "Tablet 11″", short: "Tablet", tablet: true },
   { id: "daily", name: "Daily", short: "Daily", tablet: false },
 ]
@@ -102,7 +102,7 @@ const catalog: Record<string, { name: string; pkg: string; color: AppColor }> = 
   E: { name: "Bean & Co", pkg: "com.example.beanco", color: "brown" },
 }
 
-const installed: Record<DeviceId, string> = { pixel: "GPCNBKFTYS", tablet: "NXMOWKS", daily: "CGNPBKRVES" }
+const installed: Record<DeviceId, string> = { phone: "GPCNBKFTYS", tablet: "NXMOWKS", daily: "CGNPBKRVES" }
 const systemApps = new Set(["K", "S"])
 
 const permissions: readonly { id: PermId; label: string; icon: LucideIcon }[] = [
@@ -242,7 +242,7 @@ function DeviceIcon({ device }: { device: Device }) {
 }
 
 const deviceIcons: Record<DeviceId, ReactNode> = {
-  pixel: <Smartphone aria-hidden />,
+  phone: <Smartphone aria-hidden />,
   tablet: <Tablet aria-hidden />,
   daily: <Smartphone aria-hidden />,
 }
@@ -621,7 +621,7 @@ interface AppsPageProps {
   initialKind?: Kind
 }
 
-function AppsPage({ initialQuery = "", initialSelected = "pixel:G", initialKind = "user" }: AppsPageProps) {
+function AppsPage({ initialQuery = "", initialSelected = "phone:G", initialKind = "user" }: AppsPageProps) {
   const [device, setDevice] = useState<DeviceId | "all">("all")
   const [kind, setKind] = useState<Kind>(initialKind)
   const [query, setQuery] = useState(initialQuery)

@@ -8,7 +8,7 @@ describe("AppList", () => {
   test("is a labelled listbox of grouped options", () => {
     const markup = html(
       <AppList label="Apps">
-        <AppListGroup label="Pixel-ish" count={2}>
+        <AppListGroup label="Phone" count={2}>
           <AppListItem name="Parcelo" packageName="net.example.parcelo" selected />
           <AppListItem name="Bankly" packageName="com.example.bankly" />
         </AppListGroup>

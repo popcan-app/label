@@ -52,7 +52,7 @@ A vendored copy at a pinned commit, kept honest by a tree hash:
   script, run by a person with access when bumping the pin, fetches this repository; CI never re-fetches it, so it
   needs no access secret for the kit.
 - For local work the script can copy from the sibling `../label` checkout instead of the pinned commit.
-- A consumer that shows a live can (cannery's achievement editor) also vendors `packages/can` the same way and adds
+- A consumer that shows a live can (portal's achievement editor) also vendors `packages/can` the same way and adds
   `three` 0.147.0 and `@types/three` 0.147.1 at its root; a consumer that only shows `AchievementCan` with a static
   image in the slot does not need it.
 

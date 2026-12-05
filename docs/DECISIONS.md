@@ -203,7 +203,7 @@
 
 ## 2026-12-05: the can renderer is the package @popcan/can
 
-- **Why.** Cannery's achievement editor needs a live can preview, and an app cannot import `apps/storybook` (MOD-4).
+- **Why.** The portal's achievement editor needs a live can preview, and an app cannot import `apps/storybook` (MOD-4).
   The engine of the can studio (catalog, colours, geometry, scene, textures, patterns, wear, random, surface, flat
   icon, fake canvas) moved with `git mv` into `packages/can`; the studio page, its stories and its font loader stay
   in the Storybook app and import `@popcan/can`. This narrows "the can studio is a Storybook page": the page still
@@ -230,8 +230,8 @@
   against `bottom - top`), so the editor crops to the numbers the renderer uses.
 - **Colours.** The artwork colours keep their reason from the studio decision; now that they sit under `packages/`,
   `formula.toml` allows `UI-TOKENS` for `packages/can/src`.
-- **Consumers.** Cannery vendors `tokens` and `ui` only today; adding `AchievementCan` to `ui` and the new
-  `packages/can` reach it when cannery next runs its vendor script, which belongs to cannery's session.
+- **Consumers.** The portal vendors `tokens` and `ui` only today; adding `AchievementCan` to `ui` and the new
+  `packages/can` reach it when portal next runs its vendor script, which belongs to portal's session.
 
 ## 2026-12-05: Popcan is written fresh and vendors the private kit
 
@@ -435,7 +435,7 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
 
 ## 2026-12-05: label is public under Apache-2.0
 
-The maintainer made every popcan-app repository except cannery public (formula DECISIONS.md 28). This supersedes
+The maintainer made every popcan-app repository except portal public (formula DECISIONS.md 28). This supersedes
 "Private, nothing published" in the first entry and the visibility bullet of "Popcan is written fresh and vendors the
 private kit".
 
@@ -443,5 +443,5 @@ private kit".
   `"private": true`, because nothing is published to a registry (RULES.md LIC-3).
 - **Attribution.** `NOTICE` carries the MIT notice of shadcn/ui, whose generated primitives the components in
   `packages/ui` started from. Fonts and npm packages are dependencies, not copies, so they need no entry.
-- **Consumers.** Popcan (public) vendors the manifests as they are. cannery stays private, so its vendored manifests
+- **Consumers.** Popcan (public) vendors the manifests as they are. The portal stays private, so its vendored manifests
   must keep `"license": "UNLICENSED"` (LIC-2); its vendor script sets that when it next copies the kit.

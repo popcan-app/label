@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import {
   isPhraseLength,
   phraseItems,
+  phraseWordCount,
   publicIdGroups,
   stepStates,
   variableNameProblem,
@@ -33,7 +34,7 @@ describe("phraseItems", () => {
     expect(items[11]).toEqual({ number: 12, word: "lumen" })
   })
 
-  test("numbers 24 words and caps longer lists", () => {
+  test("numbers up to 24 words and caps longer lists", () => {
     const words24 = [...words12, ...words12]
     expect(phraseItems(words24).at(-1)?.number).toBe(24)
     expect(phraseItems([...words24, "extra"]).length).toBe(24)
@@ -49,14 +50,28 @@ describe("phraseItems", () => {
 
   test.each([
     [12, true],
-    [24, true],
+    [24, false],
     [0, false],
     [11, false],
-    [18, false],
-    [25, false],
+    [13, false],
     [Number.NaN, false],
   ])("isPhraseLength(%p) is %p", (count, expected) => {
     expect(isPhraseLength(count)).toBe(expected)
+  })
+
+  test.each([
+    [24, 24, true],
+    [12, 24, false],
+    [0, 0, false],
+    [-1, -1, false],
+    [1.5, 1.5, false],
+    [Number.NaN, Number.NaN, false],
+  ])("isPhraseLength(%p, %p) is %p", (count, expected, valid) => {
+    expect(isPhraseLength(count, expected)).toBe(valid)
+  })
+
+  test("the default count is twelve", () => {
+    expect(phraseWordCount).toBe(12)
   })
 })
 

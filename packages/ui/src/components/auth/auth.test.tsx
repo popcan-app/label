@@ -163,6 +163,13 @@ describe("RecoveryPhraseGrid", () => {
     expect(markup).toContain('data-slot="checkbox"')
     expect(markup).not.toContain("recovery-phrase-invalid")
   })
+  test("checks the length against wordCount", () => {
+    const twentyFour = [...words, ...words]
+    expect(html(<RecoveryPhraseGrid words={twentyFour} />)).toContain('data-valid="false"')
+    const markup = html(<RecoveryPhraseGrid words={twentyFour} wordCount={24} />)
+    expect(markup).toContain('data-valid="true"')
+    expect(markup.match(/data-slot="recovery-phrase-word"/g)?.length).toBe(24)
+  })
   test("warns about a wrong length and escapes words", () => {
     const markup = html(<RecoveryPhraseGrid words={[hostile]} />)
     expect(markup).toContain('data-valid="false"')

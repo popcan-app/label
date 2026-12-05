@@ -14,7 +14,8 @@ primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, I
 window shell (AppWindow, sidebar, toolbar, inspector, status bar, command palette, PhoneLayout, AppearancePanel); the
 Activity zone; the device stage, launcher and device forms; data display (DataTable, viewers, DropZone); the section
 areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
-engagement, widgets and wallet, settings, auth, mail/calls/contacts, network). Not built: the brand (mark, wordmark,
+engagement, widgets and wallet, settings, auth, mail/calls/contacts, network); the can studio (`Brand/Can`, a
+three.js page in `apps/storybook/src/brand/can`). Not built: the brand (mark, wordmark,
 mascot) and the smaller pieces left open in [docs/COMPONENTS.md](docs/COMPONENTS.md).
 [docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. Molo's components are rebuilt here, not copied.
 
@@ -88,7 +89,7 @@ Done means `make check` is green.
 
 - Every component file in `packages/ui/src` has a sibling `<name>.stories.tsx` (CSF3, `satisfies Meta<typeof X>`,
   `fn()` from `storybook/test` for callbacks). `packages/ui/src/stories.test.ts` enforces it.
-- Titles: `Foundations/X` (pages in `apps/storybook/src`), `Primitives/X` (shadcn), `Components/X` (kit).
+- Titles: `Foundations/X` (pages in `apps/storybook/src`), `Primitives/X` (shadcn), `Components/X` (kit), `Brand/X` (brand pages in `apps/storybook/src/brand`).
 - Cover the real states: default, variants, disabled and invalid, loading, empty, error, very long text and an
   unbroken id in a narrow frame, many items and zero items, both themes.
 - Invented sample data only, from `@popcan/storybook-kit`; never the network, never product fixtures.

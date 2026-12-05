@@ -1,6 +1,7 @@
-import { daysFromCivil, dayStart, HOUR, MINUTE, type ZoneOffset } from "./calendar-math"
-import type { CalendarEvent } from "./event-card"
-import type { EventTone } from "./calendar-tone"
+import { daysFromCivil, dayStart, type CalendarEvent, type EventTone, type ZoneOffset } from "@popcan/ui"
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
 
 export const storyZone: ZoneOffset = 60
 

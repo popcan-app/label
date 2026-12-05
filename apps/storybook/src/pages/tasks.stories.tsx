@@ -3,6 +3,7 @@ import {
   Button,
   Callout,
   DataTable,
+  type DataTableColumn,
   Dialog,
   DialogContent,
   Empty,
@@ -12,25 +13,25 @@ import {
   KeyValueRow,
   KindPicker,
   Meter,
+  type RunStep,
   RunStrip,
+  type RunStripRun,
   RunTimeline,
+  type Schedule,
   ScheduleEditor,
+  type ScheduleEvent,
   SectionHeading,
   SegmentedControl,
   SegmentedControlItem,
   Switch,
   Tag,
   TaskDetail,
+  type TaskKind,
   TaskRow,
+  type TaskStatus,
   TaskStatusPill,
   Textarea,
-  type DataTableColumn,
-  type RunStep,
-  type RunStripRun,
-  type Schedule,
-  type ScheduleEvent,
-  type TaskKind,
-  type TaskStatus,
+  TextButton,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Eye, LayoutGrid, ListChecks, Play, Plus, RefreshCw, Smartphone, Square, TriangleAlert } from "lucide-react"
@@ -287,15 +288,15 @@ function runColumns(kind: TaskKind, runId: string, onOpen: (id: string) => void)
       header: "Run",
       mono: true,
       cell: (run) => (
-        <button
-          type="button"
+        <TextButton
+          tone="inherit"
+          truncate
           aria-label={`Open run ${run.id}`}
           aria-current={run.id === runId ? "true" : undefined}
           onClick={() => onOpen(run.id)}
-          className="max-w-full truncate rounded-xs underline-offset-2 not-disabled:hover:underline"
         >
           {run.id}
-        </button>
+        </TextButton>
       ),
     },
     { id: "started", header: "Started", cell: (run) => <span className="tabular-nums">{run.started}</span> },

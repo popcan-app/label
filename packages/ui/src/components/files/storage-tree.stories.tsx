@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Cloud, Smartphone, Tablet } from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
-import { sampleRoots } from "./files-sample"
+import { sampleRoots } from "@popcan/storybook-kit"
 import { StorageTree, type StorageRoot, type StorageSelection } from "./storage-tree"
 
 const icons: Record<string, StorageRoot["icon"]> = {

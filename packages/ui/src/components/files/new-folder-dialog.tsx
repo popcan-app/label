@@ -82,7 +82,8 @@ function NewFolderForm({ formId, existingNames, defaultName, onCreate, creating,
           spellCheck={false}
           placeholder={labels.placeholder}
           value={name}
-          disabled={creating}
+          readOnly={creating}
+          aria-busy={creating || undefined}
           onChange={(event) => setName(event.currentTarget.value)}
         />
       </Field>

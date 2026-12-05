@@ -43,7 +43,6 @@ function HostingPage({ linkOn = true }: { linkOn?: boolean }) {
       sort === "price" ? sampleProviders.toSorted((a, b) => cheapest(a.plans) - cheapest(b.plans)) : sampleProviders,
     [sort],
   )
-  const plans = sampleProviders.reduce((n, p) => n + p.plans.length, 0)
   const tabs = useMemo(
     () => (
       <SegmentedControl
@@ -63,11 +62,7 @@ function HostingPage({ linkOn = true }: { linkOn?: boolean }) {
       title="Hosting"
       subtitle="Servers to run Popcan on, with offers from popcan.app"
       tabs={tabs}
-      status={
-        linkOn
-          ? `${sampleProviders.length} providers · ${plans} plans · offers via popcan.app`
-          : "popcan.app link off · offers hidden"
-      }
+      status={linkOn ? "3 providers · 6 plans · offers via popcan.app" : "popcan.app link off · offers hidden"}
     >
       <div className="grid max-w-220 min-w-0 content-start gap-4 px-5.5 pt-4 pb-8">
         {linkOn ? (

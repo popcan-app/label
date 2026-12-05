@@ -2,7 +2,7 @@ import { LookGrid, many, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import type { CalendarEvent } from "./event-card"
-import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 import { WeekGrid } from "./week-grid"
 
 const crowded: CalendarEvent[] = many(12, (index) => ({

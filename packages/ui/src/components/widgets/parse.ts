@@ -91,9 +91,19 @@ export type WidgetParseResult<T> =
 
 type Dict = Readonly<Record<string, unknown>>
 
+export const widgetImagePathPrefix = "/media/"
+
+export interface WidgetParseOptions {
+  imagePathPrefix?: string
+}
+
 class Ctx {
   errors: WidgetParseError[] = []
   blocks = 0
+  imagePathPrefix: string
+  constructor(options: WidgetParseOptions = {}) {
+    this.imagePathPrefix = options.imagePathPrefix ?? widgetImagePathPrefix
+  }
   add(path: string, code: WidgetErrorCode) {
     if (this.errors.length < maxErrors) this.errors.push({ path, code })
   }
@@ -131,11 +141,15 @@ function isUnsafe(code: number): boolean {
 
 function clean(raw: string, cap: number): { text: string; cut: boolean } {
   let text = ""
+  let kept = 0
   let scanned = 0
   for (const char of raw) {
     scanned += 1
-    if (text.length + char.length > cap || scanned > cap * 4) return { text, cut: true }
-    if (!isUnsafe(char.codePointAt(0) ?? 0)) text += char
+    if (scanned > cap * 4) return { text, cut: true }
+    if (isUnsafe(char.codePointAt(0) ?? 0)) continue
+    if (kept + 1 > cap) return { text, cut: true }
+    kept += 1
+    text += char
   }
   return { text, cut: false }
 }
@@ -167,6 +181,15 @@ function str(ctx: Ctx, obj: Dict, key: string, path: string, opts: StrOpts = {})
   return text
 }
 
+export function isWidgetId(raw: string): boolean {
+  if (raw.length === 0 || raw.length > maxIdLength) return false
+  for (let index = 0; index < raw.length; index += 1) {
+    const code = raw.charCodeAt(index)
+    if (code < 0x21 || code > 0x7e) return false
+  }
+  return true
+}
+
 function id(ctx: Ctx, obj: Dict, key: string, path: string): string | undefined {
   const raw = get(obj, key)
   const where = at(path, key)
@@ -182,12 +205,9 @@ function id(ctx: Ctx, obj: Dict, key: string, path: string): string | undefined 
     ctx.add(where, raw.length === 0 ? "required" : "too_long")
     return undefined
   }
-  for (const char of raw) {
-    const code = char.codePointAt(0) ?? 0
-    if (isUnsafe(code) || code === 0x20) {
-      ctx.add(where, "invalid")
-      return undefined
-    }
+  if (!isWidgetId(raw)) {
+    ctx.add(where, "invalid")
+    return undefined
   }
   return raw
 }
@@ -196,10 +216,11 @@ interface NumOpts {
   required?: boolean
   min?: number
   max?: number
+  integer?: boolean
 }
 
 function num(ctx: Ctx, obj: Dict, key: string, path: string, opts: NumOpts = {}): number | undefined {
-  const { required = false, min = -maxNumber, max = maxNumber } = opts
+  const { required = false, min = -maxNumber, max = maxNumber, integer = false } = opts
   const raw = get(obj, key)
   const where = at(path, key)
   if (raw === undefined || raw === null) {
@@ -210,7 +231,7 @@ function num(ctx: Ctx, obj: Dict, key: string, path: string, opts: NumOpts = {})
     ctx.add(where, "type")
     return undefined
   }
-  if (!Number.isFinite(raw) || raw < min || raw > max) {
+  if (!Number.isFinite(raw) || raw < min || raw > max || (integer && !Number.isInteger(raw))) {
     ctx.add(where, "range")
     return undefined
   }
@@ -289,13 +310,23 @@ const dataImagePrefixes = ["png", "jpeg", "webp", "gif"].flatMap((kind) => [
   `data:image/${kind},`,
 ])
 
-export function safeImageUrl(raw: string): string | undefined {
+function safePath(raw: string, prefix: string): string | undefined {
+  if (!prefix.startsWith("/") || prefix.startsWith("//") || !prefix.endsWith("/")) return undefined
+  if (!raw.startsWith(prefix) || raw.length === prefix.length) return undefined
+  const lower = raw.toLowerCase()
+  if (lower.includes("%2e") || lower.includes("%2f") || lower.includes("%5c")) return undefined
+  const path = raw.split(/[?#]/, 1)[0] ?? ""
+  if (path.split("/").some((segment) => segment === "." || segment === "..")) return undefined
+  return raw
+}
+
+export function safeImageUrl(raw: string, pathPrefix: string = widgetImagePathPrefix): string | undefined {
   if (raw.length === 0 || raw.length > maxUrlLength) return undefined
   for (let index = 0; index < raw.length; index += 1) {
     const code = raw.charCodeAt(index)
     if (code <= 0x20 || isUnsafe(code) || code === 0x5c) return undefined
   }
-  if (raw.startsWith("/")) return raw.startsWith("//") ? undefined : raw
+  if (raw.startsWith("/")) return safePath(raw, pathPrefix)
   if (dataImagePrefixes.some((prefix) => startsWithFolded(raw, prefix))) return raw
   if (!startsWithFolded(raw, "https://")) return undefined
   let parsed: URL
@@ -323,7 +354,7 @@ function url(ctx: Ctx, obj: Dict, key: string, path: string, required = false): 
     ctx.add(where, "too_long")
     return undefined
   }
-  const safe = safeImageUrl(raw)
+  const safe = safeImageUrl(raw, ctx.imagePathPrefix)
   if (safe === undefined) ctx.add(where, "url")
   return safe
 }
@@ -365,13 +396,29 @@ function each<T>(
   return out
 }
 
-function numbers(ctx: Ctx, obj: Dict, key: string, path: string, cap: number, min: number, max: number) {
+function numbers(
+  ctx: Ctx,
+  obj: Dict,
+  key: string,
+  path: string,
+  cap: number,
+  min: number,
+  max: number,
+  integer = false,
+) {
   const items = array(ctx, obj, key, path, cap, true)
   if (!items) return undefined
   const out: number[] = []
   let bad = false
   for (const value of items) {
-    if (typeof value === "number" && Number.isFinite(value) && value >= min && value <= max) out.push(value)
+    if (
+      typeof value === "number" &&
+      Number.isFinite(value) &&
+      value >= min &&
+      value <= max &&
+      (!integer || Number.isInteger(value))
+    )
+      out.push(value)
     else bad = true
   }
   if (bad) ctx.add(at(path, key), "range")
@@ -475,7 +522,7 @@ function codeDef(ctx: Ctx, obj: Dict, path: string): WidgetCodeDef | undefined {
   if (kind === undefined || label === undefined) return undefined
   const caption = str(ctx, obj, "caption", path)
   if (kind === "barcode") {
-    const bars = numbers(ctx, obj, "bars", path, maxBarcodeBars, 0, maxBarWidth)
+    const bars = numbers(ctx, obj, "bars", path, maxBarcodeBars, 0, maxBarWidth, true)
     if (!bars) return undefined
     const out: WidgetCodeDef = { kind, bars, label }
     put(out, "caption", caption)
@@ -483,6 +530,10 @@ function codeDef(ctx: Ctx, obj: Dict, path: string): WidgetCodeDef | undefined {
   }
   const rows = array(ctx, obj, "modules", path, maxQrSize, true)
   if (!rows) return undefined
+  if (rows.length === 0) {
+    ctx.add(at(path, "modules"), "required")
+    return undefined
+  }
   const modules: string[] = []
   for (const [index, row] of rows.entries()) {
     const where = at(at(path, "modules"), index)
@@ -492,6 +543,10 @@ function codeDef(ctx: Ctx, obj: Dict, path: string): WidgetCodeDef | undefined {
     }
     if (row.length > maxQrSize) {
       ctx.add(where, "too_long")
+      return undefined
+    }
+    if (row.length === 0 || (modules[0] !== undefined && row.length !== modules[0].length)) {
+      ctx.add(where, "invalid")
       return undefined
     }
     for (let x = 0; x < row.length; x += 1) {
@@ -509,8 +564,8 @@ function codeDef(ctx: Ctx, obj: Dict, path: string): WidgetCodeDef | undefined {
 }
 
 function stamps(ctx: Ctx, obj: Dict, path: string): WidgetStampsDef | undefined {
-  const have = num(ctx, obj, "have", path, { required: true, min: 0, max: maxPassStamps })
-  const of = num(ctx, obj, "of", path, { required: true, min: 0, max: maxPassStamps })
+  const have = num(ctx, obj, "have", path, { required: true, min: 0, max: maxPassStamps, integer: true })
+  const of = num(ctx, obj, "of", path, { required: true, min: 0, max: maxPassStamps, integer: true })
   const label = str(ctx, obj, "label", path, { required: true })
   return have === undefined || of === undefined || label === undefined ? undefined : { have, of, label }
 }
@@ -674,7 +729,7 @@ function blockBody(ctx: Ctx, obj: Dict, path: string, depth: number): WidgetBloc
         (i) => i.id,
       )
       const out: WidgetListBlock = { type: known, items }
-      put(out, "maxItems", num(ctx, obj, "maxItems", path, { min: 0, max: maxListItems }))
+      put(out, "maxItems", num(ctx, obj, "maxItems", path, { min: 0, max: maxListItems, integer: true }))
       put(out, "empty", str(ctx, obj, "empty", path))
       put(out, "mono", bool(ctx, obj, "mono", path))
       return out
@@ -721,7 +776,7 @@ function blockBody(ctx: Ctx, obj: Dict, path: string, depth: number): WidgetBloc
       return { type: known }
     case "updated": {
       const out: WidgetUpdatedBlock = { type: known }
-      put(out, "at", num(ctx, obj, "at", path, { min: 0 }))
+      put(out, "at", num(ctx, obj, "at", path, { min: 0, integer: true }))
       put(out, "by", str(ctx, obj, "by", path))
       return out.at === undefined && out.by === undefined ? undefined : out
     }
@@ -812,8 +867,12 @@ function blocks(ctx: Ctx, items: readonly unknown[], path: string, depth: number
   return out
 }
 
-function guarded<T>(input: unknown, parse: (ctx: Ctx, obj: Dict) => T | undefined): WidgetParseResult<T> {
-  const ctx = new Ctx()
+function guarded<T>(
+  input: unknown,
+  options: WidgetParseOptions | undefined,
+  parse: (ctx: Ctx, obj: Dict) => T | undefined,
+): WidgetParseResult<T> {
+  const ctx = new Ctx(options)
   try {
     if (!isDict(input)) {
       ctx.add("", "not_object")
@@ -832,8 +891,8 @@ function guarded<T>(input: unknown, parse: (ctx: Ctx, obj: Dict) => T | undefine
   }
 }
 
-export function parseWidget(input: unknown): WidgetParseResult<WidgetDefinition> {
-  return guarded(input, (ctx, obj) => {
+export function parseWidget(input: unknown, options?: WidgetParseOptions): WidgetParseResult<WidgetDefinition> {
+  return guarded(input, options, (ctx, obj) => {
     const widgetId = id(ctx, obj, "id", "")
     const title = str(ctx, obj, "title", "", { required: true })
     if (widgetId === undefined || title === undefined) return undefined
@@ -846,15 +905,15 @@ export function parseWidget(input: unknown): WidgetParseResult<WidgetDefinition>
     put(out, "flush", bool(ctx, obj, "flush", ""))
     put(out, "mono", bool(ctx, obj, "mono", ""))
     put(out, "maker", str(ctx, obj, "maker", ""))
-    put(out, "updatedAt", num(ctx, obj, "updatedAt", "", { min: 0 }))
+    put(out, "updatedAt", num(ctx, obj, "updatedAt", "", { min: 0, integer: true }))
     const raw = array(ctx, obj, "blocks", "", maxBlocks)
     if (raw) out.blocks = blocks(ctx, raw, "blocks", 0)
     return out
   })
 }
 
-export function parseWalletPass(input: unknown): WidgetParseResult<WalletPass> {
-  return guarded(input, (ctx, obj) => {
+export function parseWalletPass(input: unknown, options?: WidgetParseOptions): WidgetParseResult<WalletPass> {
+  return guarded(input, options, (ctx, obj) => {
     const body = passBody(ctx, obj, "")
     return body === undefined ? undefined : { version: 1, ...body }
   })

@@ -1,7 +1,7 @@
 import { sampleDevices, type SampleDevice, type SampleDeviceId } from "@popcan/storybook-kit"
 import {
-  ExitPicker,
   ActionTile,
+  type AppColor,
   AppIcon,
   AppList,
   AppListGroup,
@@ -10,21 +10,23 @@ import {
   Chip,
   cn,
   Empty,
+  ExitPicker,
   Input,
+  PermissionsDelta,
+  type RouteExit,
   SegmentedControl,
   SegmentedControlItem,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
+  type SelectTriggerProps,
   SettingsGroup,
   SettingsRow,
   Switch,
   Tag,
   tagVariants,
-  type AppColor,
-  type SelectTriggerProps,
-  type RouteExit,
+  TextButton,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
@@ -174,6 +176,17 @@ interface App {
 
 const boxIcon = <Box />
 const updateTag = <Tag tone="primary">Update</Tag>
+const riskyPerms = new Set<PermId>(["contacts", "phone", "sms", "camera", "mic", "location"])
+
+function updateDelta(used: readonly (typeof permissions)[number][], unused: readonly (typeof permissions)[number][]) {
+  const toItem = (p: (typeof permissions)[number]) => ({ id: p.id, label: p.label, risky: riskyPerms.has(p.id) })
+  return {
+    added: unused.slice(0, 1).map(toItem),
+    removed: used.length > 2 ? used.slice(-1).map(toItem) : [],
+    unchanged: (used.length > 2 ? used.slice(0, -1) : used).map(toItem),
+  }
+}
+
 const askedFor = <span className="text-xs text-muted-foreground">What the app asked for</span>
 const searchIcon = <Search aria-hidden />
 const playIcon = <Play aria-hidden />
@@ -379,6 +392,7 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
   )
   const used = permissions.filter((p) => perms[p.id] !== undefined)
   const unused = permissions.filter((p) => perms[p.id] === undefined)
+  const delta = updateDelta(used, unused)
   const others = devices
     .filter((d) => d.id !== app.device)
     .toSorted((a, b) => Number(installed[b.id].includes(app.key)) - Number(installed[a.id].includes(app.key)))
@@ -486,19 +500,18 @@ function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void
           <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
             <Database aria-hidden />
             <span className="min-w-0">
-              Its databases are in{" "}
-              <button
-                type="button"
-                onClick={openAppsData}
-                className="rounded-xs text-primary underline-offset-2 outline-none not-disabled:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                Apps data
-              </button>
-              . Clearing data signs you out of the app.
+              Its databases are in <TextButton onClick={openAppsData}>Apps data</TextButton>. Clearing data signs you
+              out of the app.
             </span>
           </p>
         </div>
       </SettingsGroup>
+
+      {app.update ? (
+        <SettingsGroup title="The update changes permissions">
+          <PermissionsDelta added={delta.added} removed={delta.removed} unchanged={delta.unchanged} className="p-3.5" />
+        </SettingsGroup>
+      ) : null}
 
       <SettingsGroup title="Android permissions" action={used.length > 0 ? askedFor : undefined}>
         {used.length === 0 ? <SettingsRow label="This app asked for no permissions" /> : null}
@@ -622,7 +635,6 @@ function AppsPage({ initialQuery = "", initialSelected = "phone:G", initialKind 
   const [selected, setSelected] = useState(initialSelected)
   const visible = allApps.filter((a) => matches(a, device, kind, query))
   const current = allApps.find((a) => a.id === selected)
-  const updates = allApps.filter((a) => a.update).length
   const tabs = useMemo(() => {
     const pickDevice = (value: string) => {
       const next = value === "all" ? "all" : (devices.find((d) => d.id === value)?.id ?? "all")
@@ -650,7 +662,7 @@ function AppsPage({ initialQuery = "", initialSelected = "phone:G", initialKind 
       subtitle="Installed on your phones"
       tabs={tabs}
       actions={installAction}
-      status={`${allApps.length} apps on ${devices.length} devices · ${updates} updates`}
+      status="27 apps on 3 devices · 5 updates"
     >
       <div className="grid size-full min-h-0 min-w-0 grid-cols-[minmax(16rem,20.625rem)_minmax(0,1fr)]">
         <div className="min-h-0 min-w-0 overflow-y-auto border-e border-border bg-background [scrollbar-width:thin]">

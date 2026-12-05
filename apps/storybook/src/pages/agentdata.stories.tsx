@@ -328,6 +328,7 @@ const config: DataPageConfig = {
     destination: "Agents and skills you allow can read it.",
     dropTitle: "Drop a SQLite file to add it",
     dropDescription: "Agents and skills you allow can read it.",
+    dropRejected: (name) => `${name} is not a SQLite database. Drop a .db, .sqlite, .sqlite3 or .db3 file.`,
   },
 }
 
@@ -354,4 +355,18 @@ export const Sql: Story = {
 
 export const AddDatabase: Story = {
   render: () => <DataPage config={config} start={["a-parcels", "parcels.db", "parcels"]} importing />,
+}
+
+export const DropOverlay: Story = {
+  render: () => <DataPage config={config} start={["a-parcels", "parcels.db", "parcels"]} dropping />,
+}
+
+export const NotSqlite: Story = {
+  render: () => (
+    <DataPage
+      config={config}
+      start={["a-parcels", "parcels.db", "parcels"]}
+      dropError="notes.txt is not a SQLite database. Drop a .db, .sqlite, .sqlite3 or .db3 file."
+    />
+  ),
 }

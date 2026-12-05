@@ -40,5 +40,5 @@ icon's tile, corner radius 22.5 of 100.
 
 ## Consuming
 
-Tailwind must scan this package's source (`@source` over `packages/brand/src`) so `fill-brand`,
-`text-brand-foreground` and the wordmark's utilities are generated.
+Import `@popcan/brand/styles.css` after the tokens; its `@source "./"` makes Tailwind scan this package's source so
+`fill-brand`, `text-brand-foreground` and the wordmark's utilities are generated.

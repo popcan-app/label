@@ -5,7 +5,7 @@ import { Button } from "../button"
 import { Empty } from "../empty"
 import { CalendarList } from "./calendar-list"
 import type { CalendarEvent } from "./event-card"
-import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 
 const upcoming = storyEvents.filter((event) => event.end > storyNow)
 const lots: CalendarEvent[] = many(120, (index) => ({

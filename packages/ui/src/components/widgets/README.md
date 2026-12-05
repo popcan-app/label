@@ -21,9 +21,21 @@ generate from.
   names from `widgetIcons`.
 - Buttons, calls to action, shortcuts and gallery items carry an `action` id, never code. A button or call to action
   may carry `fields` (the `ActionForm` field shape) for the app to ask for before it runs the action.
-- Images are URL strings: `https:` (no credentials), `data:image/png|jpeg|webp|gif` or a path starting with a single
-  `/`. Anything else is dropped. Image blocks render with `referrerPolicy="no-referrer"`.
-- Times are epoch milliseconds; nothing in the format is a `Date`, a function or markup.
+- Images are URL strings: `https:` (no credentials), `data:image/png|jpeg|webp|gif` or a same-origin path under
+  `widgetImagePathPrefix` (`/media/`; `parseWidget(input, { imagePathPrefix })` changes it). A path outside the
+  prefix, with a `.` or `..` segment, or with an encoded dot, slash or backslash is dropped, so a widget cannot make
+  the panel request its own routes with the owner's cookies. Anything else is dropped too. Image blocks render with
+  `referrerPolicy="no-referrer"`.
+- Times are epoch milliseconds, integers like `updatedAt`, `updated.at`, stamp counts, list `maxItems` and barcode
+  bar widths; nothing in the format is a `Date`, a function or markup.
+- Ids are printable ASCII without spaces (U+0021 to U+007E). Required labels and texts contain a non-space character.
+  QR `modules` has at least one row and every row has the same length.
+- Optional properties are omitted, never `null` (a Go struct uses `omitempty` on every optional field). The parser
+  reads `null` as absent, but `widget.schema.json` rejects it.
+- Lengths count Unicode code points, as JSON Schema `maxLength` does (Go: `utf8.RuneCountInString`, not `len`).
+- Two caps are not expressible in JSON Schema and are written in its `description`s: at most `maxBlocks` blocks in
+  total across nested rows, and rows nested at most `maxRowDepth` deep. The server checks them with the exported
+  constants below; past them the parser drops blocks with an error.
 
 ## Versioning
 
@@ -35,7 +47,7 @@ removed or renamed field, or a changed meaning, is a new version. `widget.schema
 
 ## Parsing
 
-`parseWidget(input: unknown)` and `parseWalletPass(input: unknown)` return
+`parseWidget(input: unknown, options?)` and `parseWalletPass(input: unknown, options?)` return
 `{ ok: true, value, errors } | { ok: false, errors }`. Each error is `{ path, code }`, with a dotted path into the
 input (`blocks.2.items.0.title`) and a code from `WidgetErrorCode`.
 
@@ -49,7 +61,8 @@ Guarantees:
 - Only known keys are read (own properties only) and the output is built from fresh object literals, so
   `__proto__`, `constructor` and other unknown keys never reach it.
 - Strings lose control, bidi embedding and override, isolate, mark and lone surrogate characters, then are cut at
-  their cap. Ids may not contain whitespace or control characters. Numbers must be finite and within range.
+  their cap in code points. Ids are printable ASCII (`isWidgetId`). Numbers must be finite and within range, and
+  whole where the format says integer.
 - Error entries carry paths and codes, never content. No pattern is built from data.
 
 Caps, exported from `parse.ts`:

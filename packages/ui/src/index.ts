@@ -77,6 +77,7 @@ export {
   type DropdownMenuItemProps,
 } from "./components/dropdown-menu"
 export { Kbd, type KbdProps } from "./components/kbd"
+export { TextButton, type TextButtonProps, type TextButtonTone } from "./components/text-button"
 export {
   Popover,
   PopoverAnchor,
@@ -183,6 +184,15 @@ export {
   type StorageCleanupLabels,
   type StorageCleanupProps,
 } from "./components/storage-cleanup"
+export {
+  defaultPermissionsDeltaLabels,
+  PermissionsDelta,
+  type HeadingLevel,
+  type PermissionChange,
+  type PermissionItem,
+  type PermissionsDeltaLabels,
+  type PermissionsDeltaProps,
+} from "./components/permissions-delta"
 export { SectionHeading, type SectionHeadingProps, type SectionHeadingVariant } from "./components/section-heading"
 export {
   Sheet,

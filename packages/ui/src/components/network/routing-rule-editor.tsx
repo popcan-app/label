@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight, ArrowUp, Ellipsis, Pencil, Plus, Trash2, TriangleExclamationPoint } from "lucide-react"
-import { Fragment, useId, type ComponentProps, type ReactNode } from "react"
+import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button, IconButton } from "../button"
 import { DropdownMenuItem } from "../dropdown-menu"
@@ -26,6 +26,9 @@ export interface RoutingRuleEditorLabels {
   remove: string
   emptyTitle: string
   emptyDescription: string
+  moved: (position: number) => string
+  removed: string
+  more: (count: number) => string
 }
 
 export const defaultRoutingRuleEditorLabels: RoutingRuleEditorLabels = {
@@ -44,6 +47,9 @@ export const defaultRoutingRuleEditorLabels: RoutingRuleEditorLabels = {
   remove: "Delete",
   emptyTitle: "No rules yet",
   emptyDescription: "Everything goes the way the last row says",
+  moved: (position) => `Moved to position ${position}`,
+  removed: "Rule deleted",
+  more: (count) => (count === 1 ? "1 more rule not shown" : `${count} more rules not shown`),
 }
 
 export interface RoutingRuleEditorProps extends Omit<ComponentProps<"section">, "children"> {
@@ -87,6 +93,7 @@ function RuleRow({ rule, index, count, exits, labels, error, disabled, onChange,
   return (
     <li
       data-slot="routing-rule"
+      data-rule-id={rule.id}
       data-state={rule.enabled ? "on" : "off"}
       data-invalid={error ? true : undefined}
       className="group/rule flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 py-2 ps-3 pe-2.5 data-invalid:bg-danger/5"
@@ -133,11 +140,18 @@ function RuleRow({ rule, index, count, exits, labels, error, disabled, onChange,
         <span className="shrink-0 text-2xs whitespace-nowrap text-muted-foreground tabular-nums">{rule.hits}</span>
       )}
       <span className="flex shrink-0 items-center gap-0.5">
-        <IconButton size="sm" label={labels.moveUp(n)} disabled={disabled || index === 0} onClick={() => onMove(-1)}>
+        <IconButton
+          size="sm"
+          data-action="up"
+          label={labels.moveUp(n)}
+          disabled={disabled || index === 0}
+          onClick={() => onMove(-1)}
+        >
           <ArrowUp aria-hidden />
         </IconButton>
         <IconButton
           size="sm"
+          data-action="down"
           label={labels.moveDown(n)}
           disabled={disabled || index === count - 1}
           onClick={() => onMove(1)}
@@ -153,7 +167,7 @@ function RuleRow({ rule, index, count, exits, labels, error, disabled, onChange,
         disabled={disabled}
         onCheckedChange={(enabled) => onChange({ ...rule, enabled })}
       />
-      <MoreMenu label={labels.menu(n)} variant="quiet" disabled={disabled}>
+      <MoreMenu label={labels.menu(n)} variant="quiet" disabled={disabled} data-action="menu">
         {onEdit && (
           <DropdownMenuItem onSelect={onEdit}>
             <Pencil aria-hidden />
@@ -190,8 +204,48 @@ function RoutingRuleEditor({
   const cap = Math.max(0, Math.floor(Number.isFinite(limit) ? limit : 0))
   const shown = rules.slice(0, cap)
   const full = rules.length >= cap
+  const hidden = rules.length - shown.length
+  const sectionRef = useRef<HTMLElement>(null)
+  const pendingFocus = useRef<{ ruleId: string | null; action: "up" | "down" | "menu" } | null>(null)
+  const [announcement, setAnnouncement] = useState("")
+
+  useEffect(() => {
+    const pending = pendingFocus.current
+    const section = sectionRef.current
+    if (!pending || !section) return
+    pendingFocus.current = null
+    const row = pending.ruleId ? section.querySelector(`[data-rule-id="${CSS.escape(pending.ruleId)}"]`) : null
+    const opposite = pending.action === "up" ? "down" : "up"
+    const candidates = row
+      ? [`[data-action="${pending.action}"]`, `[data-action="${opposite}"]`, '[data-action="menu"]']
+      : []
+    for (const selector of candidates) {
+      const target = row?.querySelector<HTMLElement>(selector)
+      if (target && !target.matches(":disabled")) {
+        target.focus()
+        return
+      }
+    }
+    section.querySelector<HTMLElement>('[data-slot="routing-rule-editor-add"]:not(:disabled)')?.focus()
+  })
+
+  const move = (rule: RoutingRule, index: number, delta: number) => {
+    const target = Math.max(0, Math.min(rules.length - 1, index + delta))
+    pendingFocus.current = { ruleId: rule.id, action: delta < 0 ? "up" : "down" }
+    setAnnouncement(labels.moved(target + 1))
+    onRulesChange(moveItem(rules, index, delta))
+  }
+
+  const remove = (rule: RoutingRule, index: number) => {
+    const neighbour = shown[index + 1] ?? shown[index - 1]
+    pendingFocus.current = { ruleId: neighbour?.id ?? null, action: "menu" }
+    setAnnouncement(labels.removed)
+    onRulesChange(rules.filter((r) => r.id !== rule.id))
+  }
+
   return (
     <section
+      ref={sectionRef}
       data-slot="routing-rule-editor"
       aria-labelledby={headingId}
       className={cn("grid min-w-0 gap-1.5", className)}
@@ -205,7 +259,7 @@ function RoutingRuleEditor({
           {labels.hint}
         </span>
         {onAdd && (
-          <Button size="sm" disabled={disabled || full} onClick={onAdd}>
+          <Button size="sm" data-slot="routing-rule-editor-add" disabled={disabled || full} onClick={onAdd}>
             <Plus aria-hidden />
             {labels.add}
           </Button>
@@ -241,11 +295,19 @@ function RoutingRuleEditor({
             error={errors?.[rule.id]}
             disabled={disabled}
             onChange={(changed) => onRulesChange(replaceRule(rules, changed))}
-            onMove={(delta) => onRulesChange(moveItem(rules, index, delta))}
-            onRemove={() => onRulesChange(rules.filter((r) => r.id !== rule.id))}
+            onMove={(delta) => move(rule, index, delta)}
+            onRemove={() => remove(rule, index)}
             onEdit={onEdit ? () => onEdit(rule.id) : undefined}
           />
         ))}
+        {hidden > 0 && (
+          <li
+            data-slot="routing-rule-more"
+            className="min-w-0 px-3 py-2 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]"
+          >
+            {labels.more(hidden)}
+          </li>
+        )}
         <li
           data-slot="routing-rule-default"
           className="flex min-h-13 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 bg-background py-2 ps-3 pe-2.5"
@@ -264,6 +326,9 @@ function RoutingRuleEditor({
           />
         </li>
       </ol>
+      <p data-slot="routing-rule-editor-status" aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
     </section>
   )
 }

@@ -28,23 +28,30 @@ export const Default: Story = {}
 
 export const Disabled: Story = { args: { disabled: true } }
 
+export const Over: Story = { args: { over: true } }
+
+export const RejectedFile: Story = {
+  args: {
+    error: "notes.txt is not a SQLite database. Drop a .db, .sqlite, .sqlite3 or .db3 file.",
+    onDismissError: fn(),
+  },
+}
+
 function DropDemo() {
   const [note, setNote] = useState("Nothing dropped yet.")
+  const [error, setError] = useState<string | undefined>()
   return (
     <DataDropTarget
       className="h-full"
       title="Drop a database to add it"
       description="SQLite files up to 200 MB"
       maxSize={200 * 1024 * 1024}
-      onFiles={(accepted, rejected) =>
-        setNote(
-          accepted[0]
-            ? `Added ${accepted[0].name}`
-            : rejected[0]
-              ? `${rejected[0].file.name} is not a SQLite file`
-              : "Nothing dropped yet.",
-        )
-      }
+      error={error}
+      onDismissError={() => setError(undefined)}
+      onFiles={(accepted, rejected) => {
+        setError(rejected[0] && !accepted[0] ? `${rejected[0].file.name} is not a SQLite file` : undefined)
+        if (accepted[0]) setNote(`Added ${accepted[0].name}`)
+      }}
     >
       <p aria-live="polite" className="p-4 text-sm text-muted-foreground">
         {note}
@@ -58,7 +65,7 @@ export const Interactive: Story = { render: () => <DropDemo /> }
 export const LongText: Story = {
   render: (args) => (
     <Narrow width={220}>
-      <DataDropTarget {...args} title={text.long} description={text.unbroken}>
+      <DataDropTarget {...args} title={text.long} description={text.unbroken} error={text.long} over>
         <p className="p-2 text-sm [overflow-wrap:anywhere]">{text.unbroken}</p>
       </DataDropTarget>
     </Narrow>
@@ -76,7 +83,8 @@ export const RightToLeft: Story = {
 export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>
-      <DataDropTarget {...args} />
+      <DataDropTarget {...args} over />
+      <DataDropTarget {...args} error="notes.txt is not a SQLite database." />
     </LookGrid>
   ),
 }

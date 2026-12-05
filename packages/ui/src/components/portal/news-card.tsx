@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { previewText } from "../comms/comms-format"
 import { Tag, type TagProps } from "../tag"
-import { safeHref } from "./portal-format"
+import { linkTarget, safeHref } from "./portal-format"
 
 export interface NewsTag {
   label: string
@@ -118,7 +118,7 @@ function NewsCard({
       {link && (
         <div className="flex min-w-0">
           <Button asChild size="sm" variant="ghost" className="-ms-2">
-            <a href={link} target="_blank" rel="noopener noreferrer" aria-label={`${labels.readMore}: ${shownTitle}`}>
+            <a href={link} {...linkTarget(link)} aria-label={`${labels.readMore}: ${shownTitle}`}>
               {labels.readMore}
               <ArrowUpRight aria-hidden className="rtl:-scale-x-100" />
             </a>

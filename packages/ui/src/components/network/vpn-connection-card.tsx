@@ -187,9 +187,9 @@ function VpnConnectionCard({
         <span
           data-slot="vpn-connection-status"
           role="status"
-          className={cn("min-w-0 flex-1 truncate", status === "error" && "text-danger")}
+          className={cn("min-w-0 flex-1", status === "error" ? "text-danger [overflow-wrap:anywhere]" : "truncate")}
           dir="auto"
-          title={statusText}
+          title={status === "error" ? undefined : statusText}
         >
           {statusText}
         </span>

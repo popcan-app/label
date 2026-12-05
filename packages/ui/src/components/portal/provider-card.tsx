@@ -5,7 +5,7 @@ import { Button } from "../button"
 import { Callout } from "../callout"
 import { previewText } from "../comms/comms-format"
 import { Tag } from "../tag"
-import { safeHref } from "./portal-format"
+import { linkTarget, safeHref } from "./portal-format"
 
 export interface ProviderPromo {
   title: string
@@ -25,6 +25,7 @@ export interface ProviderCardProps extends Omit<ComponentProps<"article">, "titl
   linkHint?: string
   disabled?: boolean
   disabledReason?: string
+  unavailableText?: string
   maxRegions?: number
 }
 
@@ -43,6 +44,7 @@ function ProviderCard({
   linkHint,
   disabled = false,
   disabledReason,
+  unavailableText = "This link cannot be opened",
   maxRegions = 8,
   className,
   children,
@@ -50,6 +52,7 @@ function ProviderCard({
 }: ProviderCardProps) {
   const headingId = useId()
   const reasonId = useId()
+  const unavailableId = useId()
   const shownName = previewText(name, 80)
   const link = disabled ? undefined : safeHref(href)
   const shownRegions = regions.slice(0, Math.max(0, Math.floor(maxRegions)))
@@ -121,7 +124,7 @@ function ProviderCard({
         {link ? (
           <span className="grid shrink-0 justify-items-end gap-0.5">
             <Button asChild size="sm" variant="primary">
-              <a href={link} target="_blank" rel="noopener" aria-label={`${linkLabel}: ${shownName}`}>
+              <a href={link} {...linkTarget(link)} aria-label={`${linkLabel}: ${shownName}`}>
                 {linkLabel}
                 <ArrowUpRight aria-hidden className="rtl:-scale-x-100" />
               </a>
@@ -130,9 +133,21 @@ function ProviderCard({
           </span>
         ) : (
           href !== undefined && (
-            <Button size="sm" variant="primary" disabled aria-describedby={disabledReason ? reasonId : undefined}>
-              {linkLabel}
-            </Button>
+            <span className="grid shrink-0 justify-items-end gap-0.5">
+              <Button
+                size="sm"
+                variant="primary"
+                disabled
+                aria-describedby={disabled ? (disabledReason ? reasonId : undefined) : unavailableId}
+              >
+                {linkLabel}
+              </Button>
+              {!disabled && (
+                <span id={unavailableId} className="text-2xs text-muted-foreground">
+                  {unavailableText}
+                </span>
+              )}
+            </span>
           )
         )}
       </div>

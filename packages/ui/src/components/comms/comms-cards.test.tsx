@@ -38,6 +38,18 @@ describe("SmsThreadList", () => {
     expect(markup).toContain('data-unread="true"')
   })
 
+  test("non-finite caps and counts fall back instead of hiding everything", () => {
+    const markup = html(
+      <SmsThreadList
+        label="Conversations"
+        threads={[thread("a", { unread: Number.NaN }), thread("b")]}
+        maxItems={Number.NaN}
+      />,
+    )
+    expect(markup.match(/data-slot="sms-thread-list-item"/g)?.length).toBe(2)
+    expect(markup).not.toContain("NaN")
+  })
+
   test("previews stay plain text and bounded", () => {
     const markup = html(
       <SmsThreadList
@@ -203,6 +215,19 @@ describe("MailAccountSettings", () => {
     expect(markup).not.toContain("<b>")
     expect(markup).toContain('aria-label="Remove hello@example.com"')
     expect(markup).toMatch(/\d+ of 1000/)
+  })
+
+  test("says how many aliases are past the limit", () => {
+    const markup = html(
+      <MailAccountSettings
+        address="a@example.com"
+        value={{ displayName: "", signature: "", aliases: ["b@example.com", "c@example.com", "d@example.com"] }}
+        onChange={noop}
+        aliasLimit={1}
+      />,
+    )
+    expect(markup.match(/aria-label="Remove /g)?.length).toBe(1)
+    expect(markup).toContain("2 more addresses not shown")
   })
 
   test("without aliases it says so", () => {

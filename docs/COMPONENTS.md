@@ -59,33 +59,39 @@ sections go is still open (`docs/QUESTIONS.md`).
 
 ## 3a. Section components (from the canvas)
 
-| Piece                                                                                                     | Status |
-| --------------------------------------------------------------------------------------------------------- | ------ |
-| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                            | ✅     |
-| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer    | ✅     |
-| SchemaCards, SqlConsole (read-only copy)                                                                  | ✅     |
-| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList | ✅     |
-| VaultRow, SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag, ChangeHistory, BindingChips      | ✅     |
-| FileTree, EditorTabs, CodeView, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList  | ✅     |
-| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                           | ✅     |
-| BackupStrip (30 days), BackupDeviceRow, BackupTable with inline confirm and restore progress, KPI tiles   | ✅     |
-| NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                | ✅     |
-| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                       | ✅     |
-| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                   | ✅     |
-| AchievementCan (earned, locked, secret around a `can` slot); `<Can>` in `@popcan/can`                     | ✅     |
-| DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)  | ✅     |
-| Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                            | ✅     |
-| VaultKindIcon; vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                         | ✅     |
-| OutputLog, ProblemList, RunList with RunResultPill, GitStatusMark, SkillList, SkillDetail                 | ✅     |
-| BackupLegend, Sparkline                                                                                   | ✅     |
-| OwnerPromptCard, inbox helpers (`countdown`, `formatClock`, `displayText`)                                | ✅     |
-| ScheduleEditor interval window (between two times on chosen days) and "on event" kind                     | ✅     |
-| Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`  | ✅     |
-| PersonaView, CardView, EntryTypePicker, RiskAcceptDialog (vault); the `note` vault kind                   | ✅     |
-| CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)         | ✅     |
-| DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)       | ✅     |
-| Achievement secret tier: AchievementCard `secret` and `hint`, AchievementCan `hint`                       | ✅     |
-| StorageCleanup (reclaimable items, InlineConfirm, running, done, error), CleanupNotice                    | ✅     |
+| Piece                                                                                                                            | Status |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                                                   | ✅     |
+| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer                           | ✅     |
+| SchemaCards, SqlConsole (read-only copy)                                                                                         | ✅     |
+| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList                        | ✅     |
+| VaultRow, SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag, ChangeHistory, BindingChips                             | ✅     |
+| FileTree, EditorTabs, CodeView, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList                         | ✅     |
+| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                                                  | ✅     |
+| BackupStrip (30 days), BackupDeviceRow, BackupTable with inline confirm and restore progress, KPI tiles                          | ✅     |
+| NotificationRow, ReplyComposer, OptionPrompt, ApprovalCard, AnsweredBanner                                                       | ✅     |
+| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                                              | ✅     |
+| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown, GoalMeter                                          | ✅     |
+| AchievementCan (earned, locked, secret around a `can` slot); `<Can>` in `@popcan/can`                                            | ✅     |
+| DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)                         | ✅     |
+| Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                                                   | ✅     |
+| VaultKindIcon; vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                                                | ✅     |
+| OutputLog, ProblemList, RunList with RunResultPill, GitStatusMark, SkillList, SkillDetail                                        | ✅     |
+| BackupLegend, Sparkline (to merge into WidgetChart's spark; new code uses WidgetChart)                                           | ✅     |
+| OwnerPromptCard, inbox helpers (`countdown`, `formatClock`, `displayText`)                                                       | ✅     |
+| ScheduleEditor interval window (between two times on chosen days) and "on event" kind                                            | ✅     |
+| Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`                         | ✅     |
+| PersonaView, CardView, EntryTypePicker, RiskAcceptDialog (vault); the `note` vault kind                                          | ✅     |
+| CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)                                | ✅     |
+| DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)                              | ✅     |
+| Achievement secret tier: AchievementCard `secret` and `hint`, AchievementCan `hint`                                              | ✅     |
+| StorageCleanup (reclaimable items, InlineConfirm, running, done, error), CleanupNotice                                           | ✅     |
+| PermissionsDelta (added with risky pills, removed, unchanged collapsed; app updates, skill and token reviews)                    | ✅     |
+| LevelCard (level number and title, ring and points from props)                                                                   | ✅     |
+| DataDropTarget `error` (rejected drop, dismissible) and `over` (overlay without a drag)                                          | ✅     |
+| CodeEditor (CodeMirror 6: diagnostics, read-only cap, save, escape hint), SkillReview (diff, PermissionsDelta, apply or discard) | ✅     |
+| TextButton (inline text action in sentences and cells; `agent-link` token)                                                       | ✅     |
+| DataGrid column menu (Wider, Narrower, Reset width: the single-pointer alternative to dragging)                                  | ✅     |
 
 ## 3b. Files
 
@@ -106,6 +112,7 @@ sections go is still open (`docs/QUESTIONS.md`).
 | ContactList, ContactCard, ContactAvatar, LoadMore                                          | ✅     |
 | ActionTile, MessageThread (people bubbles), ReplyComposer inline for SMS threads           | ✅     |
 | SmsThreadList, LineTag, AliasCard, CodeCard, ParcelCard, LineSettings, MailAccountSettings | ✅     |
+| LineCard (Numbers lines), AccountCard (Mail accounts)                                      | ✅     |
 
 HTML mail stays out by design: MessageView renders plain text only, and no component renders mail HTML.
 
@@ -148,26 +155,27 @@ HTML mail stays out by design: MessageView renders plain text only, and no compo
 | AppIcon, AppList, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                               | ✅     |
 | Device inspector: mode, idle timeout, screen off, economy, control You/Agent, keyboard mode (`KeyboardMode`), retry note               | ✅     |
 | NewDeviceForm (name, mode, system version, economy)                                                                                    | ✅     |
+| CameraInputCard (test card, no picture, file, live browser camera; front/back; active, idle, error, permission denied)                 | ✅     |
 
 Device tabs: Apps (install by drop with progress; launch, stop, uninstall), Snapshots (take with label, upload,
 download, restore, delete, pinned), Traffic (mode, capture window, request list with filters, flow detail with
-headers and bodies), Camera (test card, no picture, file), Location (later), Agent (QueueStrip with pause, resume,
+headers and bodies), Camera (CameraInputCard in the device inspector), Location (later), Agent (QueueStrip with pause, resume,
 take over, release, stop; live feed; app blocks).
 
 ## 6. Agents and work
 
-| Piece                                                                                         | Status |
-| --------------------------------------------------------------------------------------------- | ------ |
-| TaskTimeline with expandable ToolCall (args, result)                                          | ✅     |
-| AgentStatusStrip (on/off, backend sign-in, container, queue, usage), Stop with confirm        | ✅     |
-| TaskRow and status pill; TaskDetail facts grid; HostList (allow)                              | ✅     |
-| AgentChat (messages, composer, device select, busy reasons)                                   | ✅     |
-| ApprovalCard (allow, deny, expiry), OwnerPromptCard (choose, confirm, input)                  | ✅     |
-| Tasks: list with filters, notes (pin, clear, restore), observations with DiffView, runs table | ✅     |
-| Skills: list and detail (source, capabilities, params, output with barcode, runs)             | ✅     |
-| ScheduleCard (fields, approve, pause, resume, delete)                                         | ✅     |
-| ActivityTable (time, agent, device, note, action)                                             | ✅     |
-| NotificationRow (app icon, sender line, level tag, actions, mute)                             | ✅     |
+| Piece                                                                                                        | Status |
+| ------------------------------------------------------------------------------------------------------------ | ------ |
+| TaskTimeline with expandable ToolCall (args, result) (to merge with tasks' RunTimeline, which new code uses) | ✅     |
+| AgentStatusStrip (on/off, backend sign-in, container, queue, usage), Stop with confirm                       | ✅     |
+| TaskRow and status pill; TaskDetail facts grid; HostList (allow)                                             | ✅     |
+| AgentChat (messages, composer, device select, busy reasons)                                                  | ✅     |
+| ApprovalCard (allow, deny, expiry), OwnerPromptCard (choose, confirm, input)                                 | ✅     |
+| Tasks: list with filters, notes (pin, clear, restore), observations with DiffView, runs table                | ✅     |
+| Skills: list and detail (source, capabilities, params, output with barcode, runs)                            | ✅     |
+| ScheduleCard (fields, approve, pause, resume, delete)                                                        | ✅     |
+| ActivityTable (time, agent, device, note, action)                                                            | ✅     |
+| NotificationRow (app icon, sender line, level tag, actions, mute)                                            | ✅     |
 
 ## 7. Widgets and wallet
 
@@ -212,10 +220,31 @@ Its engine is `@popcan/can`, which also exports `<Can>` for live achievement can
 
 ## 11. Open pieces found by the pages
 
-The `Pages/*` stories (`apps/storybook/src/pages/`) now take their shared pieces from the kit (`Callout`,
-`NeedsYouCard`, `NeedsYouItem`, `MoreMenu`, `SectionHeading`, `SettingsSelect`, `ExitTag`, `RuleChip`, `KpiTile`,
-`RadioGroupItem` `end`, the `ScheduleEditor` window and event kind, the `text-title` 15px step) and their shared
-sample devices from `@popcan/storybook-kit`. Nothing from this list is open.
+The `Pages/*` stories (`apps/storybook/src/pages/`) take these shared pieces from the kit: `Callout`, `NeedsYouCard`,
+`NeedsYouItem`, `MoreMenu`, `SectionHeading`, `SettingsSelect`, `ExitTag`, `RuleChip`, `KpiTile`, `RadioGroupItem`
+`end`, the `ScheduleEditor` window and event kind, `TextButton`, the `text-title` 15px step and the shared sample
+devices from `@popcan/storybook-kit`. The pieces below are still composed from primitives inside a page; each moves
+into the kit before Popcan builds that screen.
+
+| Piece (page, current local name)                                                                                                                                                                                                     | Status |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Wallet: `LoyaltyCardStack` as a radio group with `selectedId`/`onSelect` and motion primitives (`CardFace`, `CardStack`)                                                                                                             | ⬜     |
+| Wallet: `OfferCard` and `OfferDialog` with `onActivate(id)`; offer art tones as tokens, not `[--ot:var(--color-*)]` (`OfferArt`)                                                                                                     | ⬜     |
+| Wallet: `TicketView`, `ReceiptView`, `GiftCardView`, `SubscriptionView`, `PassView`, order detail and the codes pane (`TicketDetail`, `ReceiptDetail`, `GiftDetail`, `SubDetail`, `PassDetail`, `OrderDetail`, `CodesMain`, `Notch`) | ⬜     |
+| `StepTrack` (`steps`, `current`, `label`) shared by ParcelCard and the wallet order (`Steps`)                                                                                                                                        | ⬜     |
+| One stacked storage bar with legend: SpendBreakdown `variant="stacked"` with a `legend` (Apps, Settings `StorageBar`, Network)                                                                                                       | ⬜     |
+| Home: `ServerCard` (CPU chart, memory and disk usage, pills, `onCleanUp`), `WidgetLookMenu`, `AddWidgetTile`, a footer slot on `NeedsYouCard` (`ServerCard`, `Usage`, `WidgetMenu`, `HomeWidget`)                                    | ⬜     |
+| `LevelSelect` and `AccessMatrix` with `onLevelChange(rowId, capabilityId, level)` (Apps `PermissionRow`, Contacts `LevelPick`, `AccessMatrix`)                                                                                       | ⬜     |
+| `Panel`, one surface style for page boxes (Usage `Box`, Support `card`, Network `box`, Vault `Box`, Wallet `Pane`, Backups, Tasks, Home), headings through `SectionHeading`                                                          | ⬜     |
+| `IconTile` (`tone`, `size`, `icon`; Agent, Inbox, Numbers, Usage)                                                                                                                                                                    | ⬜     |
+| `Chip` with `onClick` or `DeviceChip` for "On other devices" (Apps)                                                                                                                                                                  | ⬜     |
+| Stacked bar chart: `WidgetChart` `kind="stacked-bar"` with an accessible table (Usage `SpendChart`)                                                                                                                                  | ⬜     |
+| `RouteTestForm` (`devices`, `apps`, `onTest`, `result`) on RoutingCondition `kind` (Network `RouteTest`, `matchRule`)                                                                                                                | ⬜     |
+| Support can art in `@popcan/brand` with the mascot (Support `CanArt`)                                                                                                                                                                | ⬜     |
+| `NotificationDetailHeader` with `onMute` and `onDone` (Inbox detail header)                                                                                                                                                          | ⬜     |
+| Files: `RenameDialog` on the folder-name rules, `FileActionsMenu` with `onAction(action, entryId)`, delete through `AlertDialog`                                                                                                     | ⬜     |
+| FileGrid as one composite widget (grid or listbox) so screen readers switch to focus mode; cells hold several controls today                                                                                                         | ⬜     |
+| Counts that change inside a page (Home widgets, Files items, News posts) built at runtime; Popcan formats them with plurals                                                                                                          | ⬜     |
 
 ## Build order
 

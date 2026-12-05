@@ -12,6 +12,7 @@ import {
 import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
 import { IconButton } from "../button"
+import { MoreMenu } from "../more-menu"
 import { CopyButton } from "../data-display/copy-button"
 import { formatCount } from "../data-display/table"
 import { Empty } from "../empty"
@@ -38,7 +39,15 @@ import {
   type GridCell,
   type RowRange,
 } from "./grid-nav"
-import { clampWidth, resizeByDrag, resizeByKey, resolveWidths, withWidth, type WidthLimits } from "./column-resize"
+import {
+  clampWidth,
+  columnWidthLimits,
+  resizeByDrag,
+  resizeByKey,
+  resolveWidths,
+  withWidth,
+  type WidthLimits,
+} from "./column-resize"
 
 const maxRenderedRows = 500
 const rowNumberWidth = 40
@@ -72,6 +81,10 @@ export interface DataGridProps extends Omit<ComponentProps<"div">, "children"> {
   minColumnWidth?: number
   maxColumnWidth?: number
   resizeLabel?: (column: DataColumn) => string
+  columnMenuLabel?: (column: DataColumn) => string
+  widerLabel?: string
+  narrowerLabel?: string
+  resetWidthLabel?: string
   onCopyCell?: (text: string, cell: GridCell) => void
   copied?: boolean
   copyLabel?: string
@@ -88,6 +101,10 @@ const noWidths: readonly number[] = []
 
 function defaultResizeLabel(column: DataColumn) {
   return `Resize ${column.name}`
+}
+
+function defaultColumnMenuLabel(column: DataColumn) {
+  return `Column ${column.name}`
 }
 
 function isRtl(element: Element) {
@@ -152,6 +169,22 @@ function ColumnResizer({
       className="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-1.5 after:start-1/2 after:w-px after:bg-border hover:after:w-0.5 hover:after:bg-primary focus-visible:after:w-0.5 focus-visible:after:bg-ring"
     />
   )
+}
+
+export function columnWidthItems(
+  width: number,
+  column: DataColumn,
+  limits: Required<WidthLimits>,
+  labels: { wider: string; narrower: string; reset: string },
+): { id: string; label: string; width: number; disabled: boolean }[] {
+  const wider = clampWidth(width + columnWidthLimits.bigStep, limits)
+  const narrower = clampWidth(width - columnWidthLimits.bigStep, limits)
+  const reset = clampWidth(columnWidth(column), limits)
+  return [
+    { id: "wider", label: labels.wider, width: wider, disabled: wider === width },
+    { id: "narrower", label: labels.narrower, width: narrower, disabled: narrower === width },
+    { id: "reset", label: labels.reset, width: reset, disabled: reset === width },
+  ]
 }
 
 function defaultRangeText({ from, to, total }: { from: string; to: string; total: string }) {
@@ -255,6 +288,10 @@ function DataGrid({
   minColumnWidth,
   maxColumnWidth,
   resizeLabel = defaultResizeLabel,
+  columnMenuLabel = defaultColumnMenuLabel,
+  widerLabel = "Wider",
+  narrowerLabel = "Narrower",
+  resetWidthLabel = "Reset width",
   onCopyCell,
   copied = false,
   copyLabel = "Copy cell",
@@ -428,6 +465,23 @@ function DataGrid({
                           {column.declaredType}
                         </span>
                       )}
+                      {resizable && (
+                        <MoreMenu
+                          data-slot="data-grid-column-menu"
+                          label={columnMenuLabel(column)}
+                          className="ms-auto shrink-0"
+                          items={columnWidthItems(widths[index] ?? limits.min, column, limits, {
+                            wider: widerLabel,
+                            narrower: narrowerLabel,
+                            reset: resetWidthLabel,
+                          }).map((item) => ({
+                            id: item.id,
+                            label: item.label,
+                            disabled: item.disabled,
+                            onSelect: () => resize(index, item.width),
+                          }))}
+                        />
+                      )}
                     </span>
                   </th>
                 ))}
@@ -525,12 +579,17 @@ function DataGrid({
               <IconButton
                 size="sm"
                 label={previousLabel}
-                disabled={!previous}
+                aria-disabled={!previous || undefined}
                 onClick={() => previous && onRangeChange(previous)}
               >
                 <ChevronLeft className="rtl:-scale-x-100" />
               </IconButton>
-              <IconButton size="sm" label={nextLabel} disabled={!next} onClick={() => next && onRangeChange(next)}>
+              <IconButton
+                size="sm"
+                label={nextLabel}
+                aria-disabled={!next || undefined}
+                onClick={() => next && onRangeChange(next)}
+              >
                 <ChevronRight className="rtl:-scale-x-100" />
               </IconButton>
             </>

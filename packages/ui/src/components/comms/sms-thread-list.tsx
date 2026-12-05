@@ -51,6 +51,10 @@ function defaultUnreadLabel(count: number): string {
   return count === 1 ? "1 unread message" : `${count} unread messages`
 }
 
+function wholeCount(value: number, fallback: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : fallback
+}
+
 function SmsThreadList({
   label,
   threads,
@@ -72,7 +76,7 @@ function SmsThreadList({
   className,
   ...props
 }: SmsThreadListProps) {
-  const shown = threads.slice(0, Math.max(0, Math.floor(maxItems)))
+  const shown = threads.slice(0, wholeCount(maxItems, 200))
   return (
     <div
       data-slot="sms-thread-list"
@@ -104,7 +108,7 @@ function SmsThreadList({
               const contact = previewText(thread.contact, 200)
               const number = thread.number ? previewText(thread.number, 64) : ""
               const preview = previewText(thread.preview, 300)
-              const unread = Math.max(0, Math.floor(thread.unread ?? 0))
+              const unread = wholeCount(thread.unread ?? 0, 0)
               return (
                 <li key={thread.id} className="min-w-0">
                   <button

@@ -87,6 +87,7 @@ export {
   replaceRule,
   type RouteExit,
   type RoutingCondition,
+  type RoutingConditionKind,
   type RoutingRule,
 } from "./routing"
 export {

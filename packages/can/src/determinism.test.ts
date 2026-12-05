@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { DEFAULT_STATE, FLAVOURS, ICON_IDS, LID_IDS, clampState, type CanState } from "./catalog"
-import { createFakeCanvas, installFakeDom } from "./fake-canvas"
+import { createFakeCanvas, installFakeDom } from "./fake-canvas.test-helper"
 import { drawFlatIcon } from "./flat-icon"
 import { PATTERNS } from "./patterns"
 import { seeded } from "./random"

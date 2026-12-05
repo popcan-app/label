@@ -94,6 +94,15 @@ export const ManyItems: Story = {
   },
 }
 
+export const Paged: Story = {
+  args: {
+    items: many(80, (index) => ({ id: `i${index}`, label: `Snapshot ${index + 1}`, bytes: (index + 1) * 120 * MB })),
+    maxItems: 20,
+    hasMore: true,
+    onLoadMore: fn(),
+  },
+}
+
 export const LongText: Story = {
   render: (args) => (
     <Narrow width={240}>

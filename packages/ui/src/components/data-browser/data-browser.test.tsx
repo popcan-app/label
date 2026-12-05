@@ -91,8 +91,8 @@ describe("DataGrid", () => {
     const without = html(<DataGrid label="t" columns={columns} rows={rows} total={100} />)
     expect(without).not.toContain("Next rows")
     const first = html(<DataGrid label="t" columns={columns} rows={rows} total={100} onRangeChange={noop} />)
-    expect(first).toMatch(/disabled=""[^>]*aria-label="Previous rows"/)
-    expect(first).not.toMatch(/disabled=""[^>]*aria-label="Next rows"/)
+    expect(first).toMatch(/aria-label="Previous rows"[^>]*aria-disabled="true"/)
+    expect(first).not.toMatch(/aria-label="Next rows"[^>]*aria-disabled="true"/)
   })
 
   test("loading, empty and error", () => {

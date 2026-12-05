@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import {
   convertSchedule,
   formatTimeInput,
+  isExactCron,
   MAX_CRON_LENGTH,
   nextRuns,
   parseTimeInput,
@@ -9,6 +10,7 @@ import {
   toCron,
   validateCron,
   validateSchedule,
+  type IntervalUnit,
   type Schedule,
 } from "./schedule"
 
@@ -290,7 +292,7 @@ describe("convertSchedule and toCron", () => {
         unit: "minutes",
         window: { from: 495, to: 1020, days: [0, 1, 2, 3, 4, 5, 6] },
       }),
-    ).toBe("15-59/15 8-17 * * *")
+    ).toBe("*/15 9-16 * * *")
     expect(toCron({ kind: "interval", every: 2, unit: "hours", window: { from: 900, to: 60, days } })).toBe(
       "0 */2 * * *",
     )
@@ -309,5 +311,57 @@ describe("convertSchedule and toCron", () => {
       { kind: "interval", every: 59, unit: "minutes", window: { from: 59, to: 1439, days: [0, 6] } },
     ]
     for (const schedule of schedules) expect(validateCron(toCron(schedule)).ok).toBe(true)
+  })
+
+  test("an interval that cron cannot express exactly never runs outside its plan", () => {
+    const window = { from: 8 * 60 + 30, to: 20 * 60, days: [1, 2, 3, 4, 5] }
+    expect(toCron({ kind: "interval", every: 15, unit: "minutes", window })).toBe("*/15 9-19 * * 1,2,3,4,5")
+    expect(isExactCron({ kind: "interval", every: 15, unit: "minutes", window })).toBe(false)
+    expect(toCron({ kind: "interval", every: 2, unit: "hours", window })).toBe("30 8-18/2 * * 1,2,3,4,5")
+    expect(isExactCron({ kind: "interval", every: 2, unit: "hours", window })).toBe(true)
+    expect(isExactCron({ kind: "interval", every: 25, unit: "minutes" })).toBe(false)
+    expect(isExactCron({ kind: "event", event: "boot" })).toBe(false)
+    expect(isExactCron({ kind: "daily", at: 30 })).toBe(true)
+  })
+
+  test("cron from an interval matches its runs when exact and is a subset otherwise", () => {
+    const horizon = 8 * 24 * 60
+    const runsOf = (schedule: Schedule) => {
+      const runs: number[] = []
+      let from = now
+      while (runs.length < horizon) {
+        const next = nextRuns(schedule, from)
+        if (next.length === 0) break
+        runs.push(...next)
+        from = next.at(-1) ?? from
+        if (from - now > 8 * 24 * 60 * 60_000) break
+      }
+      return runs.filter((at) => at - now <= 8 * 24 * 60 * 60_000)
+    }
+    const windows = [
+      undefined,
+      { from: 0, to: 1439, days: [0, 1, 2, 3, 4, 5, 6] },
+      { from: 510, to: 1200, days: [1, 3] },
+    ]
+    const intervals: [number, IntervalUnit][] = []
+    for (let every = 1; every <= 90; every += 1) intervals.push([every, "minutes"])
+    for (let every = 1; every <= 24; every += 1) intervals.push([every, "hours"])
+    for (const window of windows) {
+      for (const [every, unit] of intervals) {
+        const schedule: Schedule = window
+          ? { kind: "interval", every, unit, window }
+          : { kind: "interval", every, unit }
+        const expression = toCron(schedule)
+        expect(validateCron(expression).ok).toBe(true)
+        const planned = runsOf(schedule)
+        const fromCron = runsOf({ kind: "cron", expression })
+        if (isExactCron(schedule)) expect(fromCron).toEqual(planned)
+        else {
+          const set = new Set(planned)
+          expect(fromCron.every((at) => set.has(at))).toBe(true)
+          expect(fromCron.length).toBeGreaterThan(0)
+        }
+      }
+    }
   })
 })

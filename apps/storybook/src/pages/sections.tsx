@@ -97,14 +97,14 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
         countLabel: "2 missed calls",
         countAgent: true,
       },
-      { id: "calendar", label: "Calendar", icon: CalendarDays, count: 3, countLabel: "3 today" },
+      { id: "calendar", label: "Calendar", icon: CalendarDays, count: 4, countLabel: "4 left today" },
     ],
   },
   {
     label: "Your data",
     sections: [
       { id: "wallet", label: "Wallet", icon: CreditCard, count: 5, countLabel: "5 need action", countAgent: true },
-      { id: "vault", label: "Stash", icon: KeyRound, count: 10, countLabel: "10 entries" },
+      { id: "vault", label: "Stash", icon: KeyRound, count: 11, countLabel: "11 entries" },
       { id: "data", label: "Apps data", icon: Database },
       { id: "agentdata", label: "Agent data", icon: Box },
     ],

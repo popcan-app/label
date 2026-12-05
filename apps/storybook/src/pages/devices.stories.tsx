@@ -1,5 +1,6 @@
 import {
   Button,
+  CameraInputCard,
   DeviceInspector,
   DeviceStage,
   DropdownMenu,
@@ -21,6 +22,8 @@ import {
   StatusDot,
   SwitchRow,
   type AppColor,
+  type CameraInputMode,
+  type CameraInputStatus,
   type DeviceControl,
   type DeviceKind,
   type DeviceMode,
@@ -159,7 +162,11 @@ function DeviceDetails({
 }) {
   const [mode, setMode] = useState<DeviceMode>("eco")
   const [control, setControl] = useState<DeviceControl>("agent")
-  const [inputs, setInputs] = useState({ notifications: true, camera: false, location: false })
+  const [inputs, setInputs] = useState({ notifications: true, location: false })
+  const [cameraMode, setCameraMode] = useState<CameraInputMode>("test-card")
+  const [cameraStatus, setCameraStatus] = useState<CameraInputStatus>("idle")
+  const [camera, setCamera] = useState("back")
+  const [cameraFile, setCameraFile] = useState<string | undefined>()
   const details = useMemo(
     () => (
       <>
@@ -190,16 +197,28 @@ function DeviceDetails({
             onCheckedChange={(notifications) => setInputs({ ...inputs, notifications })}
           />
           <SwitchRow
-            label="Camera"
-            checked={inputs.camera}
-            onCheckedChange={(camera) => setInputs({ ...inputs, camera })}
-          />
-          <SwitchRow
             label="Location"
             checked={inputs.location}
             onCheckedChange={(location) => setInputs({ ...inputs, location })}
           />
         </InspectorBox>
+      </InspectorGroup>
+      <InspectorGroup>
+        <CameraInputCard
+          mode={cameraMode}
+          onModeChange={(next) => {
+            setCameraMode(next)
+            setCameraStatus("idle")
+          }}
+          status={cameraStatus}
+          camera={camera}
+          onCameraChange={setCamera}
+          fileName={cameraFile}
+          onChooseFile={() => setCameraFile("receipt-qr.png")}
+          onStart={() => setCameraStatus("active")}
+          onStop={() => setCameraStatus("idle")}
+          disabledReason={status === "asleep" ? "Wake the device to change its camera." : undefined}
+        />
       </InspectorGroup>
       <InspectorGroup title="Storage">
         <InspectorBox>

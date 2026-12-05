@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from "lucide-react"
-import { useId, useState, type FormEvent, type ReactNode } from "react"
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { Button, IconButton } from "../button"
 import { Input } from "../input"
 import { SettingsGroup, SettingsRow, type SettingsGroupProps } from "../settings/settings-layout"
@@ -26,6 +26,7 @@ export interface MailAccountSettingsLabels {
   addAlias: string
   removeAlias: (alias: string) => string
   noAliases: string
+  moreAliases: (count: number) => string
   errors: Record<AliasDraftError, string>
 }
 
@@ -42,6 +43,7 @@ export const defaultMailAccountSettingsLabels: MailAccountSettingsLabels = {
   addAlias: "Add",
   removeAlias: (alias) => `Remove ${alias}`,
   noAliases: "Only the main address",
+  moreAliases: (count) => (count === 1 ? "1 more address not shown" : `${count} more addresses not shown`),
   errors: {
     empty: "Enter an address",
     invalid: "This is not an email address",
@@ -77,6 +79,18 @@ function MailAccountSettings({
   const [problem, setProblem] = useState<AliasDraftError | null>(null)
   const errorId = useId()
   const countId = useId()
+  const draftRef = useRef<HTMLInputElement>(null)
+  const shownAliases = value.aliases.slice(0, Math.max(0, aliasLimit))
+  const hiddenAliases = value.aliases.length - shownAliases.length
+
+  const removeAlias = (alias: string, button: HTMLButtonElement) => {
+    const item = button.closest("li")
+    const neighbour = item?.nextElementSibling ?? item?.previousElementSibling
+    const next = neighbour?.querySelector<HTMLButtonElement>("button:not(:disabled)")
+    if (next) next.focus()
+    else draftRef.current?.focus()
+    onChange({ ...value, aliases: value.aliases.filter((a) => a !== alias) })
+  }
 
   const addAlias = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -136,7 +150,7 @@ function MailAccountSettings({
           <p className="text-xs text-muted-foreground">{labels.noAliases}</p>
         ) : (
           <ul aria-label={labels.aliases} className="grid min-w-0 gap-0.5">
-            {value.aliases.slice(0, aliasLimit).map((alias) => (
+            {shownAliases.map((alias) => (
               <li key={alias} className="flex min-h-8 min-w-0 items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-mono text-xs" dir="ltr" title={alias}>
                   {alias}
@@ -146,7 +160,7 @@ function MailAccountSettings({
                   variant="danger-ghost"
                   label={labels.removeAlias(alias)}
                   disabled={disabled}
-                  onClick={() => onChange({ ...value, aliases: value.aliases.filter((a) => a !== alias) })}
+                  onClick={(event) => removeAlias(alias, event.currentTarget)}
                 >
                   <Trash2 aria-hidden />
                 </IconButton>
@@ -154,8 +168,14 @@ function MailAccountSettings({
             ))}
           </ul>
         )}
+        {hiddenAliases > 0 && (
+          <p data-slot="mail-account-aliases-more" className="text-xs text-muted-foreground tabular-nums">
+            {labels.moreAliases(hiddenAliases)}
+          </p>
+        )}
         <form noValidate onSubmit={addAlias} className="flex min-w-0 flex-wrap items-start gap-2">
           <Input
+            ref={draftRef}
             aria-label={labels.newAlias}
             aria-invalid={problem ? true : undefined}
             aria-describedby={problem ? errorId : undefined}

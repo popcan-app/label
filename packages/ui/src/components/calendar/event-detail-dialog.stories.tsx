@@ -2,7 +2,7 @@ import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import { EventDetail, EventDetailDialog, type CalendarEventDetail } from "./event-detail-dialog"
-import { storyAt, storyHostile, storyNow, storyZone } from "./story-events"
+import { storyAt, storyHostile, storyNow, storyZone } from "@popcan/storybook-kit"
 
 const review: CalendarEventDetail = {
   id: "review",

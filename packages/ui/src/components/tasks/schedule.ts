@@ -345,22 +345,67 @@ export function convertSchedule(schedule: Schedule, kind: ScheduleKind, event = 
   return schedule
 }
 
-function intervalCron(every: number, unit: IntervalUnit, window?: ScheduleWindow): string {
-  if (!window || validateWindow(window).length > 0) {
-    if (unit === "minutes") {
-      if (every < 60) return `*/${every} * * * *`
-      return every % 60 === 0 ? `0 */${every / 60} * * *` : "0 * * * *"
+function cronList(values: readonly number[], min: number, max: number): string {
+  const first = values[0] ?? min
+  const last = values.at(-1) ?? min
+  if (values.length === max - min + 1) return "*"
+  if (values.length >= 3) {
+    const step = (values[1] ?? first) - first
+    if (step > 0 && values.every((value, index) => value === first + index * step)) {
+      if (last + step > max) return first === min ? `*/${step}` : `${first}/${step}`
+      return step === 1 ? `${first}-${last}` : `${first}-${last}/${step}`
     }
-    return every >= 24 ? "0 0 * * *" : `0 */${every} * * *`
   }
-  const days = cleanWeekdays(window.days)
-  const dow = days.length === 7 ? "*" : days.join(",")
-  const fromHour = Math.floor(window.from / 60)
-  const hours = `${fromHour}-${Math.floor(window.to / 60)}`
-  const hourStep = unit === "hours" ? every : every % 60 === 0 ? every / 60 : 0
-  if (unit === "minutes" && every < 60) return `${window.from % 60}-59/${every} ${hours} * * ${dow}`
-  if (hourStep > 0 && hourStep < 24) return `${window.from % 60} ${hours}/${hourStep} * * ${dow}`
-  return `${window.from % 60} ${fromHour} * * ${dow}`
+  return values.join(",")
+}
+
+interface IntervalCron {
+  expression: string
+  exact: boolean
+}
+
+function intervalCron(every: number, unit: IntervalUnit, window?: ScheduleWindow): IntervalCron {
+  const step = unit === "hours" ? every * 60 : every
+  const valid = window && validateWindow(window).length === 0 ? window : undefined
+  const from = valid ? valid.from : 0
+  const to = valid ? valid.to : 1439
+  const byHour = new Map<number, number[]>()
+  for (let minute = from; minute <= to; minute += step) {
+    const hour = Math.floor(minute / 60)
+    const minutes = byHour.get(hour) ?? []
+    minutes.push(minute % 60)
+    byHour.set(hour, minutes)
+  }
+  const counts = new Map<string, { minutes: number[]; count: number }>()
+  for (const minutes of byHour.values()) {
+    const key = minutes.join(",")
+    const entry = counts.get(key)
+    if (entry) entry.count += 1
+    else counts.set(key, { minutes, count: 1 })
+  }
+  let dominant: { minutes: number[]; count: number } | undefined
+  for (const entry of counts.values()) {
+    if (
+      !dominant ||
+      entry.count > dominant.count ||
+      (entry.count === dominant.count && entry.minutes.length > dominant.minutes.length)
+    )
+      dominant = entry
+  }
+  const minutes = dominant?.minutes ?? [0]
+  const hours = [...byHour].filter(([, list]) => minutes.every((minute) => list.includes(minute))).map(([hour]) => hour)
+  const days = valid ? cleanWeekdays(valid.days) : []
+  const dow = !valid || days.length === 7 ? "*" : days.join(",")
+  return {
+    expression: `${cronList(minutes, 0, 59)} ${cronList(hours, 0, 23)} * * ${dow}`,
+    exact: counts.size === 1,
+  }
+}
+
+export function isExactCron(schedule: Schedule): boolean {
+  if (schedule.kind !== "interval") return schedule.kind !== "event" && validateSchedule(schedule).length === 0
+  if (validateSchedule(schedule).length > 0) return false
+  return intervalCron(schedule.every, schedule.unit, schedule.window).exact
 }
 
 export function toCron(schedule: Schedule): string {
@@ -368,7 +413,7 @@ export function toCron(schedule: Schedule): string {
     case "interval": {
       const max = MAX_SCHEDULE_INTERVAL[schedule.unit] ?? 0
       if (!Number.isInteger(schedule.every) || schedule.every < 1 || schedule.every > max) return "0 * * * *"
-      return intervalCron(schedule.every, schedule.unit, schedule.window)
+      return intervalCron(schedule.every, schedule.unit, schedule.window).expression
     }
     case "daily":
       return isMinuteOfDay(schedule.at) ? `${schedule.at % 60} ${Math.floor(schedule.at / 60)} * * *` : "0 9 * * *"

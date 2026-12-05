@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas"
+import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas.test-helper"
 import {
   clampSerial,
   dentAt,

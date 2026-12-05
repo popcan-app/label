@@ -3,7 +3,7 @@ import {
   ArtifactList,
   BottomPanel,
   Button,
-  CodeView,
+  CodeEditor,
   CommitList,
   EditorTabs,
   Empty,
@@ -13,19 +13,24 @@ import {
   InspectorGroup,
   KeyValueList,
   KeyValueRow,
+  diffLines,
   OutputLog,
+  problemsToDiagnostics,
   ProblemList,
   RunList,
   RunResultPill,
   SegmentedControl,
   SegmentedControlItem,
+  SkillReview,
   Tag,
   Textarea,
   type BottomPanelTab,
+  type CodeProblem,
   type EditorTab,
   type FileTreeNode,
   type GitChange,
   type OutputLine,
+  type PermissionItem,
   type RunSummary,
   type SkillArtifact,
   type SkillCommit,
@@ -106,6 +111,47 @@ export default skill({
   await artifacts.save("last-run", { done, total: promos.length })
   return { done }
 })`
+
+const reviewedSource = promoSource
+  .replace("async ({ device, params, log })", "async ({ device, params, log, notify })")
+  .replace(
+    "  for (const p of promos.slice(0, params.maxPromos)) {",
+    '  const free = promos.filter((p) => !p.text.includes("code"))\n  for (const p of free.slice(0, params.maxPromos)) {',
+  )
+  .replace("  return { done }", "  await notify(`Activated ${done} promos`)\n  return { done }")
+
+const reviewLines = diffLines(promoSource, reviewedSource).lines
+
+const reviewAdded: PermissionItem[] = [
+  { id: "notify", label: "Send notifications", description: "Shows a message on your phone after a run" },
+]
+
+const reviewUnchanged: PermissionItem[] = [
+  { id: "launch", label: "Launch apps" },
+  { id: "tap", label: "Tap and type" },
+  { id: "artifacts", label: "Save artifacts" },
+]
+
+const sampleProblems: CodeProblem[] = [
+  {
+    id: "p1",
+    file: "greenleaf/activate-promos.ts",
+    line: 12,
+    column: 27,
+    severity: "error",
+    message: "Property 'findAll' does not exist on type 'Ui'.",
+  },
+  {
+    id: "p2",
+    file: "greenleaf/activate-promos.ts",
+    line: 20,
+    column: 14,
+    severity: "warning",
+    message: "'err' is declared but never used.",
+  },
+]
+
+const noProblems: CodeProblem[] = []
 
 function sourceOf(path: string) {
   if (path === "greenleaf/activate-promos.ts") return promoSource
@@ -207,8 +253,8 @@ const changes: GitChange[] = [
   { path: "greenleaf/budget.ts", status: "added" },
 ]
 
-function tabOf(path: string): EditorTab {
-  return { id: path, label: path.split("/")[1] ?? path, title: path }
+function tabOf(path: string, dirty: boolean): EditorTab {
+  return { id: path, label: path.split("/")[1] ?? path, title: path, dirty }
 }
 
 const lastRun = <RunResultPill result="ok" />
@@ -227,8 +273,6 @@ const outputBody = <OutputLog label="Output" lines={output} />
 const problemsOk = (
   <Empty icon={<CircleCheck aria-hidden />} title="No problems" description="Type check passed at 14:05." />
 )
-
-const problemsBody = <ProblemList label="Problems" problems={[]} empty={problemsOk} />
 
 const skillsStatus = <span className="tabular-nums">TypeScript 7 · {skillCount} skills · main</span>
 
@@ -329,15 +373,31 @@ function SkillInspector({ file, side, onSide }: { file: string; side: Side; onSi
 function SkillsPage({
   initialSide = "info",
   initialBottom = "runs",
+  initialProblems = noProblems,
+  initialReview = false,
 }: {
   initialSide?: Side
   initialBottom?: BottomPanelTab
+  initialProblems?: CodeProblem[]
+  initialReview?: boolean
 }) {
   const [file, setFile] = useState("greenleaf/activate-promos.ts")
   const [tabs, setTabs] = useState<string[]>(["greenleaf/activate-promos.ts", "greenleaf/budget.ts"])
   const [expanded, setExpanded] = useState<readonly string[]>(["greenleaf", "parcelo"])
   const [side, setSide] = useState<Side>(initialSide)
   const [bottom, setBottom] = useState<BottomPanelTab>(initialBottom)
+  const [edits, setEdits] = useState<Record<string, string>>({})
+  const [saved, setSaved] = useState<Record<string, string>>({})
+  const [review, setReview] = useState(initialReview)
+  const sourceAt = (path: string) => edits[path] ?? saved[path] ?? sourceOf(path)
+  const dirty = (path: string) => edits[path] !== undefined && edits[path] !== (saved[path] ?? sourceOf(path))
+  const source = sourceAt(file)
+  const problems = useMemo(() => initialProblems.filter((p) => p.file === file), [initialProblems, file])
+  const problemsBody = useMemo(
+    () => <ProblemList label="Problems" problems={problems} onSelect={fn()} empty={problemsOk} />,
+    [problems],
+  )
+  const diagnostics = useMemo(() => problemsToDiagnostics(source, problems), [source, problems])
   const open = (path: string) => {
     if (!path.includes("/")) return
     setFile(path)
@@ -385,7 +445,7 @@ function SkillsPage({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <EditorTabs
             label="Open files"
-            tabs={tabs.map(tabOf)}
+            tabs={tabs.map((path) => tabOf(path, dirty(path)))}
             value={file}
             onValueChange={setFile}
             onClose={close}
@@ -394,7 +454,38 @@ function SkillsPage({
           <div className="min-w-0 truncate border-b border-border px-3.5 py-1.5 font-mono text-2xs text-muted-foreground">
             {file.split("/").join(" › ")}
           </div>
-          <CodeView key={file} label={`Source of ${file}`} value={sourceOf(file)} className="flex-1" />
+          {review ? (
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background p-4">
+              <SkillReview
+                className="mx-auto max-w-3xl"
+                title="Skip promos that need a coupon code"
+                file="greenleaf/activate-promos.ts"
+                lines={reviewLines}
+                meta="Agent · Today 14:05"
+                description="Promos with a code failed on every run, so the skill now taps only the free ones and tells you how many it activated."
+                permissions={{ added: reviewAdded, unchanged: reviewUnchanged }}
+                onApprove={() => {
+                  setEdits({ ...edits, "greenleaf/activate-promos.ts": reviewedSource })
+                  setReview(false)
+                }}
+                onReject={() => setReview(false)}
+              />
+            </div>
+          ) : (
+            <CodeEditor
+              key={file}
+              ariaLabel={`Source of ${file}`}
+              value={source}
+              onChange={(next) => setEdits({ ...edits, [file]: next })}
+              onSave={(text) => {
+                setSaved({ ...saved, [file]: text })
+                const { [file]: _saved, ...rest } = edits
+                setEdits(rest)
+              }}
+              diagnostics={diagnostics}
+              className="flex-1"
+            />
+          )}
           <BottomPanel
             label="Bottom panel"
             value={bottom}
@@ -403,7 +494,7 @@ function SkillsPage({
             runs={runsBody}
             output={outputBody}
             problems={problemsBody}
-            problemCount={0}
+            problemCount={problems.length}
           />
         </div>
       </div>
@@ -425,3 +516,9 @@ export const Default: Story = { render: () => <SkillsPage /> }
 export const Git: Story = { render: () => <SkillsPage initialSide="git" initialBottom="output" /> }
 
 export const Artifacts: Story = { render: () => <SkillsPage initialSide="art" initialBottom="problems" /> }
+
+export const Problems: Story = {
+  render: () => <SkillsPage initialBottom="problems" initialProblems={sampleProblems} />,
+}
+
+export const Review: Story = { render: () => <SkillsPage initialSide="git" initialReview /> }

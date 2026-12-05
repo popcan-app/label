@@ -1,4 +1,5 @@
 import {
+  AccountCard,
   AliasCard,
   AppIcon,
   Button,
@@ -6,12 +7,10 @@ import {
   Chip,
   CodeCard,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   Empty,
   IconButton,
   Input,
   KpiTile,
-  MailAccountDot,
   MailAccountSettings,
   MailComposer,
   MailFolderList,
@@ -27,7 +26,6 @@ import {
   StatusDot,
   Switch,
   Tag,
-  cn,
   type MailAccent,
   type MailAccountSettingsValue,
   type MailFolderGroup,
@@ -667,47 +665,12 @@ function AliasesTab() {
   )
 }
 
-function AccountCard({ a }: { a: Account }) {
-  return (
-    <article
-      className={cn(
-        "grid min-w-0 content-start gap-2 rounded-lg border border-border bg-surface p-3",
-        !a.ok && "border-danger/35",
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <MailAccountDot accent={a.accent} />
-        <div className="grid min-w-0 flex-1">
-          <span className="min-w-0 truncate text-sm font-medium" title={a.name}>
-            {a.name}
-          </span>
-          <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground" title={a.addr}>
-            {a.addr}
-          </span>
-        </div>
-        <MoreMenu label={`${a.name} menu`}>
-          <DropdownMenuItem onSelect={fn()}>Edit</DropdownMenuItem>
-          <DropdownMenuItem onSelect={fn()}>Folders to sync</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem tone="danger" onSelect={fn()}>
-            Remove
-          </DropdownMenuItem>
-        </MoreMenu>
-      </div>
-      <div className="flex min-w-0 flex-wrap gap-1">
-        <Tag>{a.kind}</Tag>
-        {a.ok ? <Tag tone="ok">Synced 2 min ago</Tag> : <Tag tone="danger">{a.err ?? ""}</Tag>}
-      </div>
-      {!a.ok && (
-        <div>
-          <Button size="sm" onClick={fn()}>
-            Sign in again
-          </Button>
-        </div>
-      )}
-    </article>
-  )
-}
+const accountMenu = (
+  <>
+    <DropdownMenuItem onSelect={fn()}>Edit</DropdownMenuItem>
+    <DropdownMenuItem onSelect={fn()}>Folders to sync</DropdownMenuItem>
+  </>
+)
 
 const ports = [
   ["IMAP", "1143"],
@@ -745,7 +708,18 @@ function AccountsTab() {
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2.5">
           {ACCOUNTS.map((a) => (
-            <AccountCard key={a.id} a={a} />
+            <AccountCard
+              key={a.id}
+              name={a.name}
+              address={a.addr}
+              kind={a.kind}
+              accent={a.accent}
+              status={a.ok ? "Synced 2 min ago" : undefined}
+              error={a.ok ? undefined : a.err}
+              onReconnect={fn()}
+              onRemove={fn()}
+              menuItems={accountMenu}
+            />
           ))}
         </div>
       </section>

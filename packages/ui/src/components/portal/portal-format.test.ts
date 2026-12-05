@@ -1,12 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { referralHref, safeHref } from "./portal-format"
+import { linkTarget, referralHref, safeHref } from "./portal-format"
 
 describe("safeHref", () => {
   test.each([
     ["https://popcan.app/news/1", "https://popcan.app/news/1"],
-    ["http://example.com", "http://example.com"],
     ["/news/1", "/news/1"],
-    ["#top", "#top"],
     [" https://example.com ", "https://example.com"],
   ])("keeps %s", (input, output) => {
     expect(safeHref(input)).toBe(output)
@@ -14,6 +12,9 @@ describe("safeHref", () => {
 
   test.each([
     "javascript:alert(1)",
+    "http://example.com",
+    "HTTP://example.com",
+    "#top",
     "JavaScript:alert(1)",
     "data:text/html,<script>alert(1)</script>",
     "vbscript:msgbox",
@@ -27,6 +28,13 @@ describe("safeHref", () => {
     undefined,
   ])("drops %j", (input) => {
     expect(safeHref(input)).toBeUndefined()
+  })
+})
+
+describe("linkTarget", () => {
+  test("opens only absolute links in a new tab", () => {
+    expect(linkTarget("https://example.com")).toEqual({ target: "_blank", rel: "noopener noreferrer" })
+    expect(linkTarget("/news/1")).toEqual({})
   })
 })
 

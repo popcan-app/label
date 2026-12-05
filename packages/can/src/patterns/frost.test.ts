@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test"
 import { FLAVOURS, type Palette } from "../catalog"
-import { createFakeCanvas, installFakeDom, resetFakeSerial } from "../fake-canvas"
+import { createFakeCanvas, installFakeDom, resetFakeSerial } from "../fake-canvas.test-helper"
 import { seeded } from "../random"
 import { frost } from "./frost"
 import { jungle } from "./jungle"

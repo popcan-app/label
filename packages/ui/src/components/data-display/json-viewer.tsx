@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils"
 import {
   isBranch,
   pathsToDepth,
+  resolveFocusPath,
   toJsonTree,
   type JsonBranchNode,
   type JsonNode,
@@ -65,6 +66,8 @@ interface TreeState {
   toggle: (path: string) => void
   visible: (path: string) => number
   more: (path: string) => void
+  focus: (path: string) => void
+  step: number
   showMoreLabel: (count: number) => string
   omittedLabel: (count: number) => string
 }
@@ -202,6 +205,10 @@ function Branch({
                 onClick={(event) => {
                   event.stopPropagation()
                   state.more(node.path)
+                  if (pending <= state.step) {
+                    state.focus(node.path)
+                    event.currentTarget.closest<HTMLElement>('[role="treeitem"][aria-expanded]')?.focus()
+                  }
                 }}
                 className="min-w-0 ps-5 outline-none"
               >
@@ -326,12 +333,16 @@ function JsonViewer({
 
   const toggle = (path: string) => setPaths(open.has(path) ? paths.filter((other) => other !== path) : [...paths, path])
 
+  const visible = (path: string) => (pages[path] ?? 1) * step
+
   const state: TreeState = {
     open,
-    focusPath: focused ?? tree.path,
+    focusPath: focused === null ? tree.path : resolveFocusPath(tree, focused, open, visible),
     toggle,
-    visible: (path) => (pages[path] ?? 1) * step,
+    visible,
     more: (path) => setPages({ ...pages, [path]: (pages[path] ?? 1) + 1 }),
+    focus: setFocused,
+    step,
     showMoreLabel,
     omittedLabel,
   }

@@ -27,6 +27,10 @@ function value<T>(result: WidgetParseResult<T>): T {
   return result.value
 }
 
+function widgetWith(src: string) {
+  return { ...base, blocks: [{ type: "image", src, alt: "x" }] }
+}
+
 function codes(result: WidgetParseResult<unknown>): string[] {
   return result.errors.map((error) => `${error.path}:${error.code}`)
 }
@@ -124,8 +128,8 @@ describe("parseWidget blocks", () => {
     ],
     [
       "gallery",
-      { type: "gallery", items: [{ id: "a", label: "A", src: "/a.png" }] },
-      { type: "gallery", items: [{ id: "a", label: "A", src: "/a.png" }] },
+      { type: "gallery", items: [{ id: "a", label: "A", src: "/media/a.png" }] },
+      { type: "gallery", items: [{ id: "a", label: "A", src: "/media/a.png" }] },
     ],
     [
       "wallet",
@@ -176,9 +180,35 @@ describe("parseWidget blocks", () => {
     }
     expect(safeImageUrl("https://user:pw@example.com/a.png")).toBeUndefined()
     expect(safeImageUrl("https://example.com/a b.png")).toBeUndefined()
-    expect(safeImageUrl("/a\\b.png")).toBeUndefined()
+    expect(safeImageUrl("/media/a\\b.png")).toBeUndefined()
     expect(safeImageUrl("vbscript:x")).toBeUndefined()
     expect(safeImageUrl("")).toBeUndefined()
+  })
+
+  test("same-origin paths pass only under the image prefix", () => {
+    expect(safeImageUrl("/media/shots/a.png")).toBe("/media/shots/a.png")
+    expect(safeImageUrl("/media/a%20b.png")).toBe("/media/a%20b.png")
+    for (const attack of [
+      "/api/logout",
+      "/./api/logout",
+      "/%2e%2e/api",
+      "/media/../api/logout",
+      "/media/%2e%2e/api",
+      "/media/%2E%2E/api",
+      "/media/./a.png",
+      "/media/..%2fapi",
+      "/media/a%5c..",
+      "/media",
+      "/media/",
+      "//example.com/a.png",
+    ]) {
+      expect(safeImageUrl(attack)).toBeUndefined()
+    }
+    expect(safeImageUrl("/files/a.png", "/files/")).toBe("/files/a.png")
+    expect(safeImageUrl("/files/a.png", "files/")).toBeUndefined()
+    expect(safeImageUrl("/files/a.png", "/")).toBe("/files/a.png")
+    expect(codes(parseWidget(widgetWith("/api/logout")))).toContain("blocks.0.src:url")
+    expect(value(parseWidget(widgetWith("/files/a.png"), { imagePathPrefix: "/files/" })).blocks).toHaveLength(1)
   })
 
   test("rows nest only to the depth cap", () => {

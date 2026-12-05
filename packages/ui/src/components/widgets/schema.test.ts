@@ -12,6 +12,7 @@ import {
   maxLabelLength,
   maxListItems,
   maxQrSize,
+  maxRowDepth,
   maxShortcuts,
   maxTextLength,
   maxUrlLength,
@@ -65,6 +66,8 @@ function typeOk(type: unknown, value: unknown): boolean {
       return typeof value === "string"
     case "number":
       return typeof value === "number" && Number.isFinite(value)
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value)
     case "boolean":
       return typeof value === "boolean"
     default:
@@ -78,6 +81,8 @@ const supported = new Set([
   "$id",
   "$defs",
   "title",
+  "description",
+  "pattern",
   "type",
   "const",
   "enum",
@@ -114,6 +119,8 @@ function validate(input: Schema, value: unknown, path = "", depth = 0): string[]
     for (const _ of value) length += 1
     if (typeof schema.minLength === "number" && length < schema.minLength) errors.push(`${path}: minLength`)
     if (typeof schema.maxLength === "number" && length > schema.maxLength) errors.push(`${path}: maxLength`)
+    if (typeof schema.pattern === "string" && !new RegExp(schema.pattern, "u").test(value))
+      errors.push(`${path}: pattern`)
   }
   if (typeof value === "number") {
     if (typeof schema.minimum === "number" && value < schema.minimum) errors.push(`${path}: minimum`)
@@ -156,6 +163,13 @@ function blockOf(type: string): Schema {
   const found = blockVariants().find((variant) => (variant.properties as Record<string, Schema>).type?.const === type)
   if (!found) throw new Error(`no block ${type}`)
   return found
+}
+
+function both(input: Record<string, unknown>) {
+  return {
+    schema: validate(widgetSchema, input).length === 0,
+    parser: parseWidget(input).ok && parseWidget(input).errors.length === 0,
+  }
 }
 
 describe("widget.schema.json", () => {
@@ -229,6 +243,31 @@ describe("widget.schema.json", () => {
     const parsed = parseWidget(sampleWidgets.invalid)
     expect(parsed.ok).toBe(true)
     if (parsed.ok) expect(validate(widgetSchema, JSON.parse(JSON.stringify(parsed.value)))).toEqual([])
+  })
+
+  test("the schema and the parser agree on ids, blank text, QR rows, integers and code points", () => {
+    const base = { version: 1, id: "w", title: "T" }
+    for (const bad of ["a b", "é", "\u202ex", "\u0000"])
+      expect(both({ ...base, id: bad })).toEqual({ schema: false, parser: false })
+    expect(both({ ...base, id: "w-1_a.b:c/d" })).toEqual({ schema: true, parser: true })
+    expect(both({ ...base, title: " " })).toEqual({ schema: false, parser: false })
+    const qr = (modules: unknown) => ({ ...base, blocks: [{ type: "code", kind: "qr", modules, label: "Q" }] })
+    expect(both(qr(["10", "01"]))).toEqual({ schema: true, parser: true })
+    expect(both(qr(["10", "011"])).parser).toBe(false)
+    expect(both(qr(["10", "0a"]))).toEqual({ schema: false, parser: false })
+    expect(both(qr([]))).toEqual({ schema: false, parser: false })
+    expect(both({ ...base, updatedAt: 2.5 })).toEqual({ schema: false, parser: false })
+    expect(both({ ...base, updatedAt: 1_800_000_000_000 })).toEqual({ schema: true, parser: true })
+    const emoji = "😀".repeat(maxLabelLength)
+    expect(both({ ...base, title: emoji })).toEqual({ schema: true, parser: true })
+    expect(both({ ...base, title: `${emoji}😀` })).toEqual({ schema: false, parser: false })
+  })
+
+  test("the caps the schema cannot express are written in it", () => {
+    const blocks = (widgetSchema.properties as Record<string, Schema>).blocks?.description
+    expect(blocks).toContain(`${maxBlocks} blocks in total`)
+    expect(blocks).toContain(`${maxRowDepth} deep`)
+    expect(root.description).toContain("never null")
   })
 
   test("the checker rejects what the schema forbids", () => {

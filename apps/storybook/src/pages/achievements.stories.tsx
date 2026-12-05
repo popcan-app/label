@@ -1,7 +1,6 @@
 import {
   AchievementCard,
-  LevelRing,
-  Meter,
+  LevelCard,
   SegmentedControl,
   SegmentedControlItem,
   Tag,
@@ -218,35 +217,13 @@ function AchievementsPage({ initialCategory = "All" }: { initialCategory?: Categ
   return (
     <PageShell section="achievements" title="Achievements" subtitle={`${points} of ${max} points`} tabs={tabs}>
       <div className="grid min-w-0 gap-4 px-4.5 py-4">
-        <section
-          aria-labelledby="ach-level"
-          className="squircle flex min-w-0 flex-wrap items-center gap-4.5 rounded-xl bg-surface p-4.5 shadow-raised inset-ring inset-ring-border/70"
+        <LevelCard
+          level={4}
+          title="Tinkerer"
+          points={points}
+          nextLevelPoints={max}
+          description="6 of 12 earned · 275 points to the next level. Points come from what you do with your devices; nothing here is for sale."
         >
-          <LevelRing
-            level={earned.length}
-            value={earned.length}
-            max={achievements.length}
-            caption={`of ${achievements.length}`}
-            label="Achievements earned"
-            valueText={`${earned.length} of ${achievements.length} earned`}
-            size="lg"
-          />
-          <div className="grid min-w-0 flex-1 basis-64">
-            <h2 id="ach-level" className="text-xl leading-tight font-semibold tracking-tight">
-              Level 4 · Tinkerer
-            </h2>
-            <p className="mt-0.5 max-w-[64ch] text-sm leading-normal text-muted-foreground">
-              {max - points} points to the next level. Points come from what you do with your devices; nothing here is
-              for sale.
-            </p>
-            <Meter
-              value={points}
-              max={max}
-              label="Points to the next level"
-              valueText={`${points} of ${max} points`}
-              className="mt-2.5 max-w-105"
-            />
-          </div>
           {fresh.map((a) => (
             <div key={a.id} className="grid w-80 max-w-full min-w-0 justify-items-start gap-1.5">
               <div className="w-full min-w-0">
@@ -255,7 +232,7 @@ function AchievementsPage({ initialCategory = "All" }: { initialCategory?: Categ
               <Tag tone="agent">Just unlocked</Tag>
             </div>
           ))}
-        </section>
+        </LevelCard>
         <ul className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(17.5rem,100%),1fr))] gap-2.5">
           {shown.map((a) => (
             <li key={a.id} className="min-w-0">

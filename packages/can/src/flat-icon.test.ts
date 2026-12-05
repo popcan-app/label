@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { ICON_IDS, LID_IDS } from "./catalog"
 import type { IconFinish, IconGround, TabFinish } from "./catalog"
-import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas"
+import { createFakeCanvas, installFakeDom, resetFakeSerial } from "./fake-canvas.test-helper"
 import { drawFlatIcon } from "./flat-icon"
 import type { FlatIconOptions } from "./flat-icon"
 

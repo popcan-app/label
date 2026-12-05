@@ -10,7 +10,7 @@ import {
   wrapOffset,
 } from "./renderer"
 
-const BASE = "https://cannery.example/editor/"
+const BASE = "https://portal.example/editor/"
 
 describe("resolveColors", () => {
   test("a metal tab takes the metal, a coloured tab its colour", () => {
@@ -61,7 +61,7 @@ describe("textureUrlAllowed", () => {
   test.each([
     ["relative", "textures/a.webp", true],
     ["https", "https://assets.example/0a1b.webp", true],
-    ["blob", "blob:https://cannery.example/1234", true],
+    ["blob", "blob:https://portal.example/1234", true],
     ["data image", "data:image/webp;base64,AAAA", true],
     ["javascript", "javascript:alert(1)", false],
     ["data html", "data:text/html,<script>alert(1)</script>", false],

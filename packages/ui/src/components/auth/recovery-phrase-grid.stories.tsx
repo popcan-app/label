@@ -46,7 +46,9 @@ type Story = StoryObj<typeof meta>
 
 export const Twelve: Story = {}
 
-export const TwentyFour: Story = { args: { words: words24 } }
+export const TwentyFourWords: Story = { args: { words: words24, wordCount: 24 } }
+
+export const TwentyFourWhereTwelveExpected: Story = { args: { words: words24 } }
 
 export const Copied: Story = { args: { copied: true } }
 

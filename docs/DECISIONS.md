@@ -445,3 +445,10 @@ private kit".
   `packages/ui` started from. Fonts and npm packages are dependencies, not copies, so they need no entry.
 - **Consumers.** Popcan (public) vendors the manifests as they are. The portal stays private, so its vendored manifests
   must keep `"license": "UNLICENSED"` (LIC-2); its vendor script sets that when it next copies the kit.
+
+## 2026-12-05: a recovery phrase has 12 words
+
+The popcan.app ID's recovery phrase is 12 words everywhere (contracts `id.Words`). `RecoveryPhraseGrid` takes a
+`wordCount` prop that defaults to 12 (`phraseWordCount`) and warns when the list has another length;
+`isPhraseLength(count, expected)` replaces the fixed 12-or-24 check and `phraseLengths` is gone. The grid still renders
+at most 24 words (`maxPhraseWords`) so a hostile list stays bounded. The default `invalidLabel` says 12 words.

@@ -1,0 +1,645 @@
+import {
+  Button,
+  CallList,
+  ContactAvatar,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  IconButton,
+  MessageList,
+  ReplyComposer,
+  SegmentedControl,
+  SegmentedControlItem,
+  SettingsGroup,
+  SettingsRow,
+  StatusDot,
+  Switch,
+  Tag,
+  VoicemailPlayer,
+  cn,
+  type CallEntry,
+  type MailMessageSummary,
+} from "@popcan/ui"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { Cloud, KeyRound, MessageSquare, Phone, Plug, Plus, Sparkles, TriangleExclamationPoint } from "lucide-react"
+import { useMemo, useState, type ReactNode } from "react"
+import { fn } from "storybook/test"
+import { AgentNote, Callout, MoreMenu, Pick } from "./comms-bits"
+import { PageShell } from "./page-shell"
+
+type Tab = "sms" | "calls" | "lines"
+type LineId = "us" | "uk" | "sip" | "tmp"
+
+interface Line {
+  id: LineId
+  num: string
+  label: string
+  short: string
+  prov: string
+  caps: ("SMS" | "Voice")[]
+  cost: string
+  on: boolean
+  calls: string
+  sms: string
+}
+
+interface Sms {
+  dir: "in" | "out"
+  text: string
+  at: string
+  code?: string
+  agent?: string
+}
+
+interface Thread {
+  id: string
+  who: string
+  num: string
+  line: LineId
+  unread?: boolean
+  spam?: boolean
+  msgs: Sms[]
+}
+
+const LINES: Line[] = [
+  {
+    id: "us",
+    num: "+1 555 0101",
+    label: "US number",
+    short: "US",
+    prov: "Twilio",
+    caps: ["SMS", "Voice"],
+    cost: "$1.15 / mo",
+    on: true,
+    calls: "Rings Pixel-ish 6.1″",
+    sms: "Inbox, agents read codes",
+  },
+  {
+    id: "uk",
+    num: "+44 7700 900456",
+    label: "UK number",
+    short: "UK",
+    prov: "Telnyx",
+    caps: ["SMS"],
+    cost: "$1.00 / mo",
+    on: true,
+    calls: "—",
+    sms: "Inbox",
+  },
+  {
+    id: "sip",
+    num: "alex@sip.example",
+    label: "Home SIP",
+    short: "Home",
+    prov: "SIP account",
+    caps: ["Voice"],
+    cost: "Own server",
+    on: true,
+    calls: "Agent answers, then voicemail",
+    sms: "—",
+  },
+  {
+    id: "tmp",
+    num: "+1 555 0177",
+    label: "Sign-ups",
+    short: "Sign-ups",
+    prov: "Twilio",
+    caps: ["SMS"],
+    cost: "$1.15 / mo",
+    on: false,
+    calls: "—",
+    sms: "Agents only",
+  },
+]
+
+const THREADS: Thread[] = [
+  {
+    id: "t1",
+    who: "Greenleaf",
+    num: "+1 555 0150",
+    line: "us",
+    unread: true,
+    msgs: [
+      {
+        dir: "in",
+        text: "Your Greenleaf code is 739 204. Don't share it.",
+        at: "14:20",
+        code: "739 204",
+        agent: "Built-in agent used it · 14:20",
+      },
+    ],
+  },
+  {
+    id: "t2",
+    who: "Mira Okafor",
+    num: "+1 555 0142",
+    line: "us",
+    unread: true,
+    msgs: [
+      { dir: "in", text: "Are we still on for dinner tonight?", at: "14:05" },
+      { dir: "out", text: "Yes! 19:00 at Café Example.", at: "14:07" },
+      { dir: "in", text: "Perfect, see you 🙂", at: "14:08" },
+    ],
+  },
+  {
+    id: "t3",
+    who: "Test Shop",
+    num: "+44 7700 900999",
+    line: "uk",
+    msgs: [
+      {
+        dir: "in",
+        text: "Test Shop: confirm your phone with 551 090.",
+        at: "Yesterday",
+        code: "551 090",
+        agent: "Claude via MCP finished the sign-up",
+      },
+    ],
+  },
+  {
+    id: "t4",
+    who: "Parcelo",
+    num: "+1 555 0177",
+    line: "us",
+    msgs: [
+      { dir: "in", text: "EX-2041 arrives today 16:00–18:00. Reply 1 to leave it at the door.", at: "13:00" },
+      { dir: "out", text: "1", at: "13:02", agent: "Built-in agent replied, as your Parcelo rule says" },
+    ],
+  },
+  {
+    id: "t5",
+    who: "+1 555 0188",
+    num: "+1 555 0188",
+    line: "us",
+    spam: true,
+    msgs: [{ dir: "in", text: "Your account is locked! Verify at example.test/now", at: "10:02" }],
+  },
+]
+
+const keyIcon = <KeyRound />
+const warnIcon = <TriangleExclamationPoint />
+const callIcon = <Phone />
+const smsIcon = <MessageSquare />
+const cloudIcon = <Cloud />
+const plugIcon = <Plug />
+
+function lineOf(id: LineId): Line {
+  return LINES.find((l) => l.id === id) ?? (LINES[0] as Line)
+}
+
+const lineTags = new Map<LineId, ReactNode>(
+  LINES.map((l) => [
+    l.id,
+    <Tag key={l.id} size="sm" tone="outline">
+      {l.label}
+    </Tag>,
+  ]),
+)
+
+const peaks = Array.from({ length: 96 }, (_, i) => Math.abs(Math.sin(i / 4)) * 0.6 + ((i * 29) % 13) / 40)
+
+const voicemail = (
+  <VoicemailPlayer
+    label="Voicemail from Unknown caller"
+    durationSeconds={52}
+    peaks={peaks}
+    onPlayingChange={fn()}
+    transcript="Hi, this is the clinic calling to confirm your appointment on Friday at ten. Please call us back."
+  />
+)
+
+const CALLS: CallEntry[] = [
+  {
+    id: "c1",
+    name: "Unknown caller",
+    number: "+1 555 0193",
+    direction: "incoming",
+    time: "14:40",
+    durationSeconds: 52,
+    line: lineTags.get("sip"),
+    voicemail,
+    note: "Agent answered and took a message",
+  },
+  {
+    id: "c2",
+    name: "Mira Okafor",
+    number: "+1 555 0142",
+    direction: "missed",
+    time: "13:58",
+    line: lineTags.get("us"),
+  },
+  {
+    id: "c3",
+    name: "Parcelo Courier",
+    number: "+1 555 0177",
+    direction: "incoming",
+    time: "12:31",
+    durationSeconds: 72,
+    line: lineTags.get("us"),
+    note: "Agent answered: parcel goes to locker 14",
+  },
+  {
+    id: "c4",
+    name: "Café Example",
+    number: "+1 555 0199",
+    direction: "outgoing",
+    time: "Yesterday",
+    durationSeconds: 48,
+    line: lineTags.get("sip"),
+    note: "Claude via MCP booked a table",
+  },
+  {
+    id: "c5",
+    name: "+1 555 0188",
+    number: "+1 555 0188",
+    direction: "blocked",
+    time: "10:02",
+    line: lineTags.get("us"),
+  },
+]
+
+function threadBadge(t: Thread): ReactNode {
+  return (
+    <>
+      {lineTags.get(t.line)}
+      {t.spam && (
+        <Tag size="sm" tone="danger">
+          Spam likely
+        </Tag>
+      )}
+      {t.msgs.some((m) => m.code) && (
+        <Tag size="sm" tone="ok">
+          <KeyRound aria-hidden />
+          Code
+        </Tag>
+      )}
+    </>
+  )
+}
+
+function Bubble({ m }: { m: Sms }) {
+  const out = m.dir === "out"
+  return (
+    <div className={cn("grid max-w-[min(32rem,80%)] min-w-0 gap-0.5", out ? "justify-self-end justify-items-end" : "")}>
+      <span className="sr-only">{out ? "You" : "They"}: </span>
+      <p
+        dir="auto"
+        className={cn(
+          "min-w-0 rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+          out ? "rounded-ee-sm bg-primary text-primary-foreground" : "rounded-es-sm bg-muted",
+        )}
+      >
+        {m.text}
+      </p>
+      <time className="text-2xs text-muted-foreground tabular-nums">{m.at}</time>
+    </div>
+  )
+}
+
+function ThreadView({ t }: { t: Thread }) {
+  const line = lineOf(t.line)
+  const canSms = line.caps.includes("SMS")
+  const [draft, setDraft] = useState("")
+  return (
+    <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5 border-b border-border px-4 py-2.5">
+        <ContactAvatar name={t.who} seed={t.num} />
+        <div className="grid min-w-0 flex-1">
+          <span dir="auto" className="min-w-0 truncate text-sm font-semibold" title={t.who}>
+            {t.who}
+          </span>
+          <span dir="ltr" className="min-w-0 truncate font-mono text-xs text-muted-foreground tabular-nums">
+            {t.num}
+          </span>
+        </div>
+        {lineTags.get(t.line)}
+        <IconButton size="sm" variant="ghost" label={`Call ${t.who}`} onClick={fn()}>
+          <Phone aria-hidden />
+        </IconButton>
+        <MoreMenu label="More">
+          <DropdownMenuItem onSelect={fn()}>Add to contacts</DropdownMenuItem>
+          <DropdownMenuItem onSelect={fn()}>Mark as unread</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem tone="danger" onSelect={fn()}>
+            Block number
+          </DropdownMenuItem>
+        </MoreMenu>
+      </div>
+      <div role="log" aria-label={`Messages with ${t.who}`} className="min-h-0 overflow-y-auto">
+        <div className="grid min-w-0 content-end gap-3 p-4">
+          {t.spam && (
+            <Callout
+              tone="danger"
+              icon={warnIcon}
+              title="Looks like phishing"
+              detail="The link points to a site that is not your bank. Popcan blocked previews."
+              actions={[{ label: "Block number", danger: true }]}
+            />
+          )}
+          {t.msgs.map((m) => (
+            <div key={`${m.at}-${m.text}`} className="grid min-w-0 gap-2">
+              <Bubble m={m} />
+              {m.code && (
+                <Callout tone="ok" icon={keyIcon} title={m.code} mono detail="One-time code" copyLabel="Copy code" />
+              )}
+              {m.agent && <AgentNote className={m.dir === "out" ? "justify-self-end" : undefined}>{m.agent}</AgentNote>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex min-w-0 items-end gap-2 border-t border-border p-3">
+        <ReplyComposer
+          className="min-w-0 flex-1"
+          label="Message"
+          value={draft}
+          onValueChange={setDraft}
+          onSend={() => setDraft("")}
+          placeholder={canSms ? "Text message" : "This line can't send SMS"}
+          disabled={!canSms}
+          disabledReason="This line has no SMS"
+          note={`From ${line.num}`}
+          maxLength={1600}
+        />
+        <IconButton
+          label="Draft with the agent"
+          variant="agent"
+          disabled={!canSms}
+          onClick={() => setDraft("Thanks, got it!")}
+        >
+          <Sparkles aria-hidden />
+        </IconButton>
+      </div>
+    </div>
+  )
+}
+
+function MessagesTab({ initialThread }: { initialThread: string }) {
+  const [filter, setFilter] = useState<"all" | LineId>("all")
+  const [selected, setSelected] = useState(initialThread)
+  const [read, setRead] = useState<readonly string[]>([])
+  const visible = THREADS.filter((t) => filter === "all" || t.line === filter)
+  const summaries: MailMessageSummary[] = visible.map((t) => {
+    const last = t.msgs.at(-1)
+    return {
+      id: t.id,
+      from: t.who,
+      fromAddress: t.num,
+      subject: last ? `${last.dir === "out" ? "You: " : ""}${last.text}` : "",
+      time: last?.at ?? "",
+      unread: Boolean(t.unread) && !read.includes(t.id),
+      badge: threadBadge(t),
+    }
+  })
+  const current = THREADS.find((t) => t.id === selected) ?? THREADS[0]
+  return (
+    <div className="grid h-full min-h-0 grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] border-e border-border bg-background">
+        <div className="flex min-w-0 border-b border-border p-2">
+          <SegmentedControl
+            aria-label="Line"
+            value={filter}
+            onValueChange={(v) => setFilter(v as "all" | LineId)}
+            className="w-full"
+          >
+            <SegmentedControlItem value="all">All lines</SegmentedControlItem>
+            {LINES.filter((l) => l.caps.includes("SMS")).map((l) => (
+              <SegmentedControlItem key={l.id} value={l.id}>
+                {l.short}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
+        </div>
+        <div className="min-h-0 overflow-y-auto">
+          <MessageList
+            label="Conversations"
+            messages={summaries}
+            selectedId={selected}
+            onSelect={(id) => {
+              setSelected(id)
+              setRead((r) => (r.includes(id) ? r : [...r, id]))
+            }}
+            emptyTitle="No messages"
+            emptyDescription="Nothing on this line yet."
+          />
+        </div>
+      </div>
+      <div className="min-h-0">{current && <ThreadView key={current.id} t={current} />}</div>
+    </div>
+  )
+}
+
+function CallsTab() {
+  return (
+    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
+      <div className="rounded-xl bg-surface shadow-card inset-ring inset-ring-border/70">
+        <CallList label="Recent calls" calls={CALLS} onCallBack={fn()} callBackLabel={(name) => `Call back ${name}`} />
+      </div>
+      <SettingsGroup title="Calls">
+        <SettingsRow
+          label="Agent answers unknown numbers"
+          description="It asks who is calling and leaves you a summary"
+        >
+          <Switch aria-label="Agent answers unknown numbers" defaultChecked onCheckedChange={fn()} />
+        </SettingsRow>
+        <SettingsRow label="Voicemail" description="Transcribed on your server">
+          <Switch aria-label="Voicemail" defaultChecked onCheckedChange={fn()} />
+        </SettingsRow>
+        <SettingsRow label="Record calls" description="Only where the law of both sides allows it">
+          <Switch aria-label="Record calls" onCheckedChange={fn()} />
+        </SettingsRow>
+        <SettingsRow label="Block likely spam">
+          <Switch aria-label="Block likely spam" defaultChecked onCheckedChange={fn()} />
+        </SettingsRow>
+      </SettingsGroup>
+    </div>
+  )
+}
+
+function LineCard({ l }: { l: Line }) {
+  return (
+    <article
+      className={cn(
+        "grid min-w-0 content-start gap-3 rounded-xl bg-surface p-3 shadow-card inset-ring inset-ring-border/70",
+        !l.on && "opacity-70",
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary [&_svg]:size-4"
+        >
+          {l.caps.includes("Voice") ? callIcon : smsIcon}
+        </span>
+        <div className="grid min-w-0 flex-1">
+          <span
+            dir="ltr"
+            className="min-w-0 truncate text-start font-mono text-sm font-semibold tabular-nums"
+            title={l.num}
+          >
+            {l.num}
+          </span>
+          <span className="min-w-0 truncate text-xs text-muted-foreground">
+            {l.label} · {l.prov}
+          </span>
+        </div>
+        <Switch aria-label={`Line ${l.label}`} defaultChecked={l.on} onCheckedChange={fn()} />
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {l.caps.map((c) => (
+          <Tag key={c}>{c}</Tag>
+        ))}
+        {!l.on && <Tag tone="warn">Paused</Tag>}
+        <span className="ms-auto text-xs text-muted-foreground tabular-nums">{l.cost}</span>
+      </div>
+      <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+        <dt className="text-muted-foreground">Calls</dt>
+        <dd className="min-w-0 truncate" title={l.calls}>
+          {l.calls}
+        </dd>
+        <dt className="text-muted-foreground">SMS</dt>
+        <dd className="min-w-0 truncate" title={l.sms}>
+          {l.sms}
+        </dd>
+      </dl>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <Button size="sm" variant="ghost" onClick={fn()}>
+          Routing
+        </Button>
+        <MoreMenu label={`${l.label} menu`}>
+          <DropdownMenuItem onSelect={fn()}>Rename</DropdownMenuItem>
+          <DropdownMenuItem onSelect={fn()}>Show usage</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem tone="danger" onSelect={fn()}>
+            Release number
+          </DropdownMenuItem>
+        </MoreMenu>
+      </div>
+    </article>
+  )
+}
+
+const services = [
+  { name: "Twilio", detail: "Numbers in 100+ countries · SMS and voice", sip: false },
+  { name: "Telnyx", detail: "SMS and SIP trunking", sip: false },
+  { name: "Vonage", detail: "SMS and voice", sip: false },
+  { name: "SIP account", detail: "Any provider or your own Asterisk", sip: true },
+] as const
+
+function LinesTab() {
+  return (
+    <div className="mx-auto grid max-w-4xl min-w-0 gap-5 p-5">
+      <section className="grid min-w-0 gap-1.5">
+        <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-2 ps-1">
+          <h2 className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">Your lines</h2>
+          <Button size="sm" variant="primary" onClick={fn()}>
+            <Plus aria-hidden />
+            Add a line
+          </Button>
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2.5">
+          {LINES.map((l) => (
+            <LineCard key={l.id} l={l} />
+          ))}
+        </div>
+      </section>
+      <SettingsGroup title="Connect a service">
+        {services.map((s) => (
+          <SettingsRow key={s.name} icon={s.sip ? plugIcon : cloudIcon} label={s.name} description={s.detail}>
+            <Button size="sm" onClick={fn()}>
+              Connect
+            </Button>
+          </SettingsRow>
+        ))}
+      </SettingsGroup>
+      <SettingsGroup title="SIP server">
+        <SettingsRow label="Built-in SIP endpoint" description="Devices and agents register here">
+          <Tag tone="ok">
+            <StatusDot status="ok" label={null} />
+            Running
+          </Tag>
+        </SettingsRow>
+        <SettingsRow label="Registered">
+          <span className="text-sm text-muted-foreground">Pixel-ish 6.1″, built-in agent</span>
+        </SettingsRow>
+        <SettingsRow label="Codecs">
+          <code className="font-mono text-xs">Opus, G.722, PCMU</code>
+        </SettingsRow>
+        <SettingsRow label="Encryption" description="TLS for signalling, SRTP for audio">
+          <Switch aria-label="SIP encryption" defaultChecked onCheckedChange={fn()} />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="What agents may do">
+        <SettingsRow label="Read SMS">
+          <Pick label="Agents may read SMS" value="Codes only" options={["Nothing", "Codes only", "Everything"]} />
+        </SettingsRow>
+        <SettingsRow label="Send SMS">
+          <Pick label="Agents may send SMS" value="Ask first" options={["Never", "Ask first", "Replies to rules"]} />
+        </SettingsRow>
+        <SettingsRow label="Answer calls">
+          <Pick label="Agents may answer" value="Unknown numbers" options={["Never", "Unknown numbers", "All calls"]} />
+        </SettingsRow>
+        <SettingsRow label="Place calls">
+          <Pick label="Agents may call" value="Ask first" options={["Never", "Ask first"]} />
+        </SettingsRow>
+        <SettingsRow label="Number for sign-ups" description="Agents use it when a site asks for a phone">
+          <Pick
+            label="Sign-up number"
+            value="+1 555 0177 · Sign-ups"
+            options={LINES.map((l) => `${l.num} · ${l.label}`)}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Spending">
+        <SettingsRow label="This month" description="Numbers, SMS and minutes">
+          <b className="text-sm tabular-nums">$7.42</b>
+        </SettingsRow>
+        <SettingsRow label="Stop at" description="Lines pause when reached">
+          <span className="text-sm tabular-nums">$20.00</span>
+        </SettingsRow>
+      </SettingsGroup>
+    </div>
+  )
+}
+
+function NumbersPage({ initialTab = "sms", initialThread = "t1" }: { initialTab?: Tab; initialThread?: string }) {
+  const [tab, setTab] = useState<Tab>(initialTab)
+  const tabs = useMemo(
+    () => (
+      <SegmentedControl aria-label="Numbers view" value={tab} onValueChange={(v) => setTab(v as Tab)}>
+        <SegmentedControlItem value="sms">Messages</SegmentedControlItem>
+        <SegmentedControlItem value="calls">Calls</SegmentedControlItem>
+        <SegmentedControlItem value="lines">Lines</SegmentedControlItem>
+      </SegmentedControl>
+    ),
+    [tab],
+  )
+  return (
+    <PageShell
+      section="sip"
+      title="Numbers"
+      subtitle="SMS and calls on your own phone numbers"
+      tabs={tabs}
+      status={`${LINES.filter((l) => l.on).length} lines on · ${THREADS.length} conversations · $7.42 this month`}
+    >
+      {tab === "sms" ? <MessagesTab initialThread={initialThread} /> : tab === "calls" ? <CallsTab /> : <LinesTab />}
+    </PageShell>
+  )
+}
+
+const meta = {
+  title: "Pages/Numbers",
+  parameters: { layout: "fullscreen" },
+  tags: ["!autodocs"],
+} satisfies Meta
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = { render: () => <NumbersPage /> }
+
+export const Conversation: Story = { render: () => <NumbersPage initialThread="t2" /> }
+
+export const Phishing: Story = { render: () => <NumbersPage initialThread="t5" /> }
+
+export const Calls: Story = { render: () => <NumbersPage initialTab="calls" /> }
+
+export const Lines: Story = { render: () => <NumbersPage initialTab="lines" /> }

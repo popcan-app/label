@@ -89,7 +89,7 @@ Done means `make check` is green.
 
 - Every component file in `packages/ui/src` has a sibling `<name>.stories.tsx` (CSF3, `satisfies Meta<typeof X>`,
   `fn()` from `storybook/test` for callbacks). `packages/ui/src/stories.test.ts` enforces it.
-- Titles: `Foundations/X` (pages in `apps/storybook/src`), `Primitives/X` (shadcn), `Components/X` (kit), `Brand/X` (brand pages in `apps/storybook/src/brand`).
+- Titles: `Foundations/X` (pages in `apps/storybook/src`), `Primitives/X` (shadcn), `Components/X` (kit), `Pages/X` (the app screens in `apps/storybook/src/pages`), `Brand/X` (brand pages in `apps/storybook/src/brand`).
 - Cover the real states: default, variants, disabled and invalid, loading, empty, error, very long text and an
   unbroken id in a narrow frame, many items and zero items, both themes.
 - Invented sample data only, from `@popcan/storybook-kit`; never the network, never product fixtures.

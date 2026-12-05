@@ -1,7 +1,6 @@
-import { LookGrid, Narrow, Row, text } from "@popcan/storybook-kit"
+import { LookGrid, Narrow, Row, sampleBars, sampleMatrix, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Gift } from "lucide-react"
-import { sampleBars, sampleMatrix } from "./samples"
 import { WalletFace } from "./wallet-face"
 import { WidgetCode } from "./widget-code"
 

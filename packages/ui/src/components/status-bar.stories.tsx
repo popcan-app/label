@@ -17,7 +17,7 @@ const items = (
     <StatusBarItem>7 items</StatusBarItem>
     <StatusBarItem icon={<HardDrive aria-hidden />}>38 of 200 GB used</StatusBarItem>
     <StatusBarSpacer />
-    <StatusBarItem icon={<StatusDot status="ok" label={null} />}>lab.example.dev</StatusBarItem>
+    <StatusBarItem icon={<StatusDot status="ok" label={null} />}>lab.example.net</StatusBarItem>
     <StatusBarItem icon={<Wifi aria-hidden />}>Synced 14:10</StatusBarItem>
   </>
 )

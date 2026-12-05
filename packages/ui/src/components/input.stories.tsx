@@ -35,7 +35,7 @@ export const States: Story = {
   render: (args) => (
     <Stack>
       <Input {...args} aria-label="Empty" />
-      <Input {...args} aria-label="Filled" defaultValue="lab.example.dev" />
+      <Input {...args} aria-label="Filled" defaultValue="lab.example.net" />
       <Input {...args} aria-label="Invalid" aria-invalid defaultValue="not a host" />
       <Input {...args} aria-label="Disabled" disabled defaultValue="Asleep" />
       <Input {...args} aria-label="Read only" readOnly defaultValue="com.example.testshop" />

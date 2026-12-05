@@ -14,6 +14,7 @@
     "@popcan/storybook-kit": "workspace:*",
     "@popcan/tokens": "workspace:*",
     "@popcan/ui": "workspace:*",
+    "lucide-react": "1.87.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.147.0"

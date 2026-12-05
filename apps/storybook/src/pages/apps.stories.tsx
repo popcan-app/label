@@ -1,0 +1,739 @@
+import {
+  AppIcon,
+  Button,
+  Empty,
+  Input,
+  SegmentedControl,
+  SegmentedControlItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SettingsGroup,
+  SettingsRow,
+  SourceList,
+  SourceListGroup,
+  SourceListItem,
+  StatusDot,
+  Switch,
+  Tag,
+} from "@popcan/ui"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import {
+  Bell,
+  BookUser,
+  Box,
+  CalendarDays,
+  Camera,
+  Database,
+  FolderOpen,
+  Globe,
+  Lock,
+  MapPin,
+  MessageSquare,
+  Mic,
+  Phone,
+  Play,
+  Plus,
+  Power,
+  RefreshCw,
+  Search,
+  Smartphone,
+  Square,
+  Tablet,
+  Trash2,
+  Wifi,
+  type LucideIcon,
+} from "lucide-react"
+import { useMemo, useState } from "react"
+import { fn } from "storybook/test"
+import { PageShell } from "./page-shell"
+
+type DeviceId = "pixel" | "tablet" | "daily"
+type Kind = "user" | "sys" | "run" | "all"
+type Level = "allow" | "use" | "ask" | "deny"
+type PermId =
+  | "contacts"
+  | "phone"
+  | "sms"
+  | "calendar"
+  | "camera"
+  | "mic"
+  | "location"
+  | "files"
+  | "notifications"
+  | "nearby"
+
+interface Device {
+  id: DeviceId
+  name: string
+  short: string
+  tablet: boolean
+}
+
+const devices: readonly Device[] = [
+  { id: "pixel", name: "Pixel-ish 6.1″", short: "Pixel-ish", tablet: false },
+  { id: "tablet", name: "Tablet 11″", short: "Tablet", tablet: true },
+  { id: "daily", name: "Daily", short: "Daily", tablet: false },
+]
+
+const catalog: Record<string, { name: string; pkg: string }> = {
+  G: { name: "Greenleaf Market", pkg: "com.example.greenleaf" },
+  P: { name: "Parcelo", pkg: "net.example.parcelo" },
+  C: { name: "Chatterly", pkg: "com.example.chatterly" },
+  N: { name: "Notewise", pkg: "org.example.notewise" },
+  T: { name: "Test Shop", pkg: "com.example.testshop" },
+  B: { name: "Bankly", pkg: "com.example.bankly" },
+  K: { name: "Calendar", pkg: "android.calendar" },
+  S: { name: "System", pkg: "android" },
+  F: { name: "FitTrail", pkg: "com.example.fittrail" },
+  X: { name: "StreamBox", pkg: "com.example.streambox" },
+  Y: { name: "CloudNotes", pkg: "org.example.cloudnotes" },
+  R: { name: "RailGo", pkg: "com.example.railgo" },
+  M: { name: "CineMax", pkg: "com.example.cinemax" },
+  O: { name: "Bookly", pkg: "com.example.bookly" },
+  W: { name: "Newsly", pkg: "net.example.newsly" },
+  V: { name: "CityMove", pkg: "com.example.citymove" },
+  E: { name: "Bean & Co", pkg: "com.example.beanco" },
+}
+
+const installed: Record<DeviceId, string> = { pixel: "GPCNBKFTYS", tablet: "NXMOWKS", daily: "CGNPBKRVES" }
+const systemApps = new Set(["K", "S"])
+
+const permissions: readonly { id: PermId; label: string; icon: LucideIcon }[] = [
+  { id: "contacts", label: "Contacts", icon: BookUser },
+  { id: "phone", label: "Phone", icon: Phone },
+  { id: "sms", label: "SMS", icon: MessageSquare },
+  { id: "calendar", label: "Calendar", icon: CalendarDays },
+  { id: "camera", label: "Camera", icon: Camera },
+  { id: "mic", label: "Microphone", icon: Mic },
+  { id: "location", label: "Location", icon: MapPin },
+  { id: "files", label: "Photos and files", icon: FolderOpen },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "nearby", label: "Nearby devices", icon: Wifi },
+]
+
+const levels: Record<Level, { label: string }> = {
+  allow: { label: "Allowed" },
+  use: { label: "While in use" },
+  ask: { label: "Ask every time" },
+  deny: { label: "Not allowed" },
+}
+
+const wants: Record<string, readonly PermId[]> = {
+  G: ["location", "camera", "notifications"],
+  P: ["location", "notifications", "camera"],
+  C: ["contacts", "phone", "camera", "mic", "files", "notifications"],
+  N: ["files", "notifications"],
+  B: ["camera", "notifications", "location"],
+  K: ["calendar", "contacts", "notifications"],
+  F: ["location", "nearby", "notifications"],
+  T: ["camera", "location", "files", "notifications"],
+  Y: ["files", "notifications"],
+  S: ["phone", "sms", "contacts", "location", "notifications"],
+  X: ["notifications", "files"],
+  M: ["location", "notifications"],
+  O: ["files", "notifications"],
+  W: ["notifications"],
+  R: ["location", "notifications", "calendar"],
+  V: ["location", "notifications"],
+  E: ["location", "notifications"],
+}
+
+const levelDot: Record<Level, "ok" | "busy" | "warn" | "off"> = {
+  allow: "ok",
+  use: "busy",
+  ask: "warn",
+  deny: "off",
+}
+
+const levelIds: readonly Level[] = ["allow", "use", "ask", "deny"]
+
+const openAppsData = fn()
+
+function levelOf(value: string): Level {
+  return levelIds.find((l) => l === value) ?? "deny"
+}
+
+const kinds: readonly Kind[] = ["user", "sys", "run", "all"]
+
+interface App {
+  id: string
+  device: DeviceId
+  key: string
+  name: string
+  pkg: string
+  system: boolean
+  version: string
+  appMb: number
+  dataMb: number
+  cacheMb: number
+  running: boolean
+  update: boolean
+  perms: Partial<Record<PermId, Level>>
+}
+
+const boxIcon = <Box />
+const askedFor = <span className="text-xs text-muted-foreground">What the app asked for</span>
+const searchIcon = <Search aria-hidden />
+const installAction = (
+  <Button variant="primary" onClick={fn()}>
+    <Plus aria-hidden />
+    Install
+  </Button>
+)
+
+function seeded(seed: string) {
+  let x = seed.split("").reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 233280, 7)
+  return () => {
+    x = (x * 9301 + 49297) % 233280
+    return x / 233280
+  }
+}
+
+function makeApp(device: DeviceId, key: string): App {
+  const id = `${device}:${key}`
+  const r = seeded(id)
+  const info = catalog[key] ?? { name: key, pkg: key }
+  const perms: Partial<Record<PermId, Level>> = {}
+  for (const p of wants[key] ?? []) {
+    perms[p] = r() > 0.6 ? "allow" : r() > 0.4 ? "use" : r() > 0.3 ? "ask" : "deny"
+  }
+  return {
+    id,
+    device,
+    key,
+    name: info.name,
+    pkg: info.pkg,
+    system: systemApps.has(key),
+    version: `${1 + Math.floor(r() * 9)}.${Math.floor(r() * 30)}.${Math.floor(r() * 9)}`,
+    appMb: Math.round((8 + r() * 140) * 10) / 10,
+    dataMb: Math.round(r() * 900),
+    cacheMb: Math.round(r() * 260),
+    running: r() > 0.55,
+    update: key === "G" || key === "T",
+    perms,
+  }
+}
+
+const allApps: readonly App[] = devices.flatMap((d) => installed[d.id].split("").map((k) => makeApp(d.id, k)))
+
+function mb(n: number): string {
+  return n >= 1000 ? `${(n / 1000).toFixed(1)} GB` : `${Math.round(n)} MB`
+}
+
+function deviceOf(id: DeviceId): Device {
+  return devices.find((d) => d.id === id) ?? devices[0]!
+}
+
+function DeviceIcon({ device }: { device: Device }) {
+  return device.tablet ? <Tablet aria-hidden /> : <Smartphone aria-hidden />
+}
+
+function matches(app: App, device: DeviceId | "all", kind: Kind, query: string): boolean {
+  if (device !== "all" && app.device !== device) return false
+  if (kind === "sys" && !app.system) return false
+  if (kind === "run" && !app.running) return false
+  if (kind === "user" && app.system) return false
+  const q = query.trim().toLowerCase()
+  return !q || `${app.name} ${app.pkg}`.toLowerCase().includes(q)
+}
+
+function AppList({
+  apps,
+  device,
+  selected,
+  onSelect,
+}: {
+  apps: readonly App[]
+  device: DeviceId | "all"
+  selected: string
+  onSelect: (id: string) => void
+}) {
+  if (apps.length === 0) {
+    return <Empty icon={boxIcon} title="No apps match" description="Try another name or filter." />
+  }
+  const groups = devices.filter((d) => device === "all" || d.id === device)
+  return (
+    <SourceList label="Apps">
+      {groups.map((d) => {
+        const group = apps.filter((a) => a.device === d.id)
+        if (group.length === 0) return null
+        return <DeviceGroup key={d.id} device={d} apps={group} selected={selected} onSelect={onSelect} />
+      })}
+    </SourceList>
+  )
+}
+
+function DeviceGroup({
+  device,
+  apps,
+  selected,
+  onSelect,
+}: {
+  device: Device
+  apps: readonly App[]
+  selected: string
+  onSelect: (id: string) => void
+}) {
+  const label = useMemo(
+    () => (
+      <span className="flex min-w-0 items-center gap-1.5 [&_svg]:size-3 [&_svg]:shrink-0">
+        <DeviceIcon device={device} />
+        <span className="min-w-0 flex-1 truncate">{device.name}</span>
+        <span className="tabular-nums">{apps.length}</span>
+      </span>
+    ),
+    [device, apps.length],
+  )
+  return (
+    <SourceListGroup label={label}>
+      {apps.map((app) => (
+        <AppRow key={app.id} app={app} selected={app.id === selected} onSelect={onSelect} />
+      ))}
+    </SourceListGroup>
+  )
+}
+
+function AppRow({ app, selected, onSelect }: { app: App; selected: boolean; onSelect: (id: string) => void }) {
+  const icon = useMemo(() => <AppIcon name={app.name} />, [app.name])
+  const description = useMemo(() => <span className="font-mono">{app.pkg}</span>, [app.pkg])
+  const badge = useMemo(
+    () => (
+      <span className="flex shrink-0 items-center gap-1.5">
+        {app.update ? (
+          <Tag tone="primary" size="sm">
+            Update
+          </Tag>
+        ) : null}
+        {app.running ? <StatusDot status="ok" label="Running" /> : null}
+        <span className="text-xs text-muted-foreground tabular-nums">{mb(app.appMb + app.dataMb + app.cacheMb)}</span>
+      </span>
+    ),
+    [app],
+  )
+  return (
+    <SourceListItem
+      icon={icon}
+      label={app.name}
+      description={description}
+      badge={badge}
+      selected={selected}
+      onClick={() => onSelect(app.id)}
+    />
+  )
+}
+
+function StorageBar({ app }: { app: App }) {
+  const total = app.appMb + app.dataMb + app.cacheMb
+  const parts = [
+    { label: "App", value: app.appMb, className: "bg-primary" },
+    { label: "Data", value: app.dataMb, className: "bg-agent" },
+    { label: "Cache", value: app.cacheMb, className: "bg-warn" },
+  ]
+  return (
+    <div
+      role="img"
+      aria-label={`App ${mb(app.appMb)}, data ${mb(app.dataMb)}, cache ${mb(app.cacheMb)}`}
+      className="flex h-2 w-full min-w-0 overflow-hidden rounded-full bg-muted"
+    >
+      {parts.map((p) => (
+        <span
+          key={p.label}
+          className={p.className}
+          style={{ width: `${total > 0 ? ((p.value / total) * 100).toFixed(1) : 0}%` }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Swatch({ className }: { className: string }) {
+  return <span aria-hidden className={`size-2 shrink-0 rounded-full ${className}`} />
+}
+
+function ActionTile({
+  icon: Icon,
+  label,
+  reason,
+  danger,
+  onClick,
+}: {
+  icon: LucideIcon
+  label: string
+  reason?: string
+  danger?: boolean
+  onClick: () => void
+}) {
+  return (
+    <Button
+      variant={danger ? "danger-ghost" : "secondary"}
+      disabled={reason !== undefined}
+      title={reason ?? label}
+      aria-description={reason}
+      onClick={onClick}
+      className="min-h-16 min-w-24 flex-col gap-1 py-2"
+    >
+      <Icon aria-hidden />
+      <span className="min-w-0 truncate">{label}</span>
+    </Button>
+  )
+}
+
+function PermissionRow({
+  perm,
+  level,
+  onLevelChange,
+}: {
+  perm: (typeof permissions)[number]
+  level: Level
+  onLevelChange: (level: Level) => void
+}) {
+  const Icon = perm.icon
+  const icon = useMemo(() => <Icon />, [Icon])
+  const dot = useMemo(() => <StatusDot status={levelDot[level]} label={null} />, [level])
+  return (
+    <SettingsRow label={perm.label} icon={icon}>
+      <Select value={level} onValueChange={(value) => onLevelChange(levelOf(value))}>
+        <SelectTrigger aria-label={`${perm.label}: ${levels[level].label}`} className="w-40" start={dot} />
+        <SelectContent>
+          {levelIds.map((l) => (
+            <SelectItem key={l} value={l}>
+              {levels[l].label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </SettingsRow>
+  )
+}
+
+function AppDetail({ app, onSelect }: { app: App; onSelect: (id: string) => void }) {
+  const device = deviceOf(app.device)
+  const [disabled, setDisabled] = useState(false)
+  const [perms, setPerms] = useState(app.perms)
+  const [agents, setAgents] = useState(!app.system)
+  const [forward, setForward] = useState(perms.notifications !== "deny")
+  const [battery, setBattery] = useState(app.running ? "opt" : "unres")
+  const [background, setBackground] = useState(true)
+  const [overlay, setOverlay] = useState(false)
+  const [unknown, setUnknown] = useState(false)
+  const verifiedLink = app.key === "G" ? "shop.example.com" : app.key === "P" ? "track.example.net" : undefined
+  const [links, setLinks] = useState(verifiedLink !== undefined)
+  const total = app.appMb + app.dataMb + app.cacheMb
+  const storageTotal = useMemo(
+    () => <span className="text-xs text-muted-foreground tabular-nums">{mb(total)} in all</span>,
+    [total],
+  )
+  const used = permissions.filter((p) => perms[p.id] !== undefined)
+  const unused = permissions.filter((p) => perms[p.id] === undefined)
+  const others = devices.filter((d) => d.id !== app.device)
+  const stash = app.key === "P" ? 3 : app.key === "G" || app.key === "B" ? 2 : 0
+  const route =
+    app.key === "B"
+      ? { label: "Direct (rule 1)", icon: <Globe aria-hidden />, tone: "ok" as const }
+      : app.device === "tablet"
+        ? { label: "Mullvad · Amsterdam", icon: <Lock aria-hidden />, tone: "primary" as const }
+        : { label: "Direct", icon: <Globe aria-hidden />, tone: "ok" as const }
+  return (
+    <div className="mx-auto grid max-w-2xl min-w-0 gap-5 px-4 py-5 md:px-6">
+      <header className="flex min-w-0 items-start gap-4">
+        <AppIcon name={app.name} size="xl" />
+        <div className="grid min-w-0 flex-1 gap-1">
+          <h2 className="min-w-0 truncate text-lg font-semibold" dir="auto" title={app.name}>
+            {app.name}
+          </h2>
+          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground" title={app.pkg}>
+            {app.pkg}
+          </span>
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            <Tag>
+              <DeviceIcon device={device} />
+              <span className="min-w-0 truncate">{device.name}</span>
+            </Tag>
+            <Tag className="font-mono">v{app.version}</Tag>
+            {app.system ? <Tag>System app</Tag> : null}
+            {disabled ? (
+              <Tag tone="warn">Disabled</Tag>
+            ) : app.running ? (
+              <Tag tone="ok">Running</Tag>
+            ) : (
+              <Tag>Stopped</Tag>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="flex min-w-0 flex-wrap gap-2">
+        <ActionTile icon={Play} label="Open" reason={disabled ? "Enable it first" : undefined} onClick={fn()} />
+        <ActionTile
+          icon={Square}
+          label="Force stop"
+          reason={app.running && !disabled ? undefined : "Not running"}
+          onClick={fn()}
+        />
+        <ActionTile icon={Power} label={disabled ? "Enable" : "Disable"} onClick={() => setDisabled(!disabled)} />
+        {app.update ? <ActionTile icon={RefreshCw} label="Update" onClick={fn()} /> : null}
+        <ActionTile
+          icon={Trash2}
+          label="Uninstall"
+          danger
+          reason={app.system ? "System apps can only be disabled" : undefined}
+          onClick={fn()}
+        />
+      </div>
+
+      <SettingsGroup title="Storage" action={storageTotal}>
+        <div className="grid min-w-0 gap-3 p-3">
+          <StorageBar app={app} />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Swatch className="bg-primary" />
+              <span className="text-muted-foreground">App</span>
+              <b className="font-medium tabular-nums">{mb(app.appMb)}</b>
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Swatch className="bg-agent" />
+              <span className="text-muted-foreground">Data</span>
+              <b className="font-medium tabular-nums">{mb(app.dataMb)}</b>
+              <Button
+                size="sm"
+                variant="danger-ghost"
+                disabled={app.dataMb === 0}
+                title={app.dataMb === 0 ? "No data" : undefined}
+                onClick={fn()}
+              >
+                Clear data
+              </Button>
+            </span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Swatch className="bg-warn" />
+              <span className="text-muted-foreground">Cache</span>
+              <b className="font-medium tabular-nums">{mb(app.cacheMb)}</b>
+              <Button
+                size="sm"
+                disabled={app.cacheMb === 0}
+                title={app.cacheMb === 0 ? "Cache is empty" : undefined}
+                onClick={fn()}
+              >
+                Clear cache
+              </Button>
+            </span>
+          </div>
+          <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+            <Database aria-hidden />
+            <span className="min-w-0">
+              Its databases are in{" "}
+              <button
+                type="button"
+                onClick={openAppsData}
+                className="rounded-xs text-primary underline-offset-2 outline-none not-disabled:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                Apps data
+              </button>
+              . Clearing data signs you out of the app.
+            </span>
+          </p>
+        </div>
+      </SettingsGroup>
+
+      <SettingsGroup title="Android permissions" action={used.length > 0 ? askedFor : undefined}>
+        {used.length === 0 ? <SettingsRow label="This app asked for no permissions" /> : null}
+        {used.map((p) => (
+          <PermissionRow
+            key={p.id}
+            perm={p}
+            level={perms[p.id] ?? "deny"}
+            onLevelChange={(level) => setPerms({ ...perms, [p.id]: level })}
+          />
+        ))}
+        {unused.length > 0 ? (
+          <div className="min-w-0 px-3 py-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            Not asked for: {unused.map((p) => p.label).join(", ")}
+          </div>
+        ) : null}
+      </SettingsGroup>
+
+      <SettingsGroup title="Popcan extras">
+        <SettingsRow label="Contacts it can see" description="Shown to the app instead of the whole book">
+          <Select defaultValue={perms.contacts ? "favourites" : "none"} onValueChange={fn()}>
+            <SelectTrigger aria-label="Contacts it can see" className="w-40" />
+            <SelectContent>
+              <SelectItem value="none">None</SelectItem>
+              <SelectItem value="favourites">Favourites only</SelectItem>
+              <SelectItem value="everyone">Everyone</SelectItem>
+              <SelectItem value="pick">Pick contacts…</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+        <SettingsRow label="Stash entries" description="Passwords and personas bound to it">
+          <span className="text-sm text-muted-foreground tabular-nums">{stash}</span>
+          <Button size="sm" variant="ghost" onClick={fn()}>
+            Open Stash
+          </Button>
+        </SettingsRow>
+        <SettingsRow label="Traffic goes">
+          <Tag tone={route.tone}>
+            {route.icon}
+            <span className="min-w-0 truncate">{route.label}</span>
+          </Tag>
+          <Button size="sm" variant="ghost" onClick={fn()}>
+            Routing
+          </Button>
+        </SettingsRow>
+        <SettingsRow label="Agents may use it" description="Open it, tap and read its screen">
+          <Switch aria-label={`Agents may use ${app.name}`} checked={agents} onCheckedChange={setAgents} />
+        </SettingsRow>
+        <SettingsRow label="Forward its notifications" description="To Inbox">
+          <Switch
+            aria-label={`Forward notifications from ${app.name}`}
+            checked={forward}
+            onCheckedChange={setForward}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+
+      <SettingsGroup title="Special access">
+        <SettingsRow label="Battery">
+          <SegmentedControl aria-label="Battery" value={battery} onValueChange={setBattery}>
+            <SegmentedControlItem value="unres">Unrestricted</SegmentedControlItem>
+            <SegmentedControlItem value="opt">Optimized</SegmentedControlItem>
+            <SegmentedControlItem value="res">Restricted</SegmentedControlItem>
+          </SegmentedControl>
+        </SettingsRow>
+        <SettingsRow label="Background data">
+          <Switch aria-label="Background data" checked={background} onCheckedChange={setBackground} />
+        </SettingsRow>
+        <SettingsRow label="Display over other apps">
+          <Switch aria-label="Display over other apps" checked={overlay} onCheckedChange={setOverlay} />
+        </SettingsRow>
+        <SettingsRow label="Install unknown apps">
+          <Switch aria-label="Install unknown apps" checked={unknown} onCheckedChange={setUnknown} />
+        </SettingsRow>
+        <SettingsRow label="Open supported links" description={verifiedLink ?? "No verified links"}>
+          <Switch aria-label="Open supported links" checked={links} onCheckedChange={setLinks} />
+        </SettingsRow>
+      </SettingsGroup>
+
+      <section className="grid min-w-0 gap-1.5" aria-label="On other devices">
+        <h3 className="min-w-0 truncate ps-1 text-xs font-semibold text-muted-foreground">On other devices</h3>
+        <div className="flex min-w-0 flex-wrap gap-2">
+          {others.map((d) =>
+            installed[d.id].includes(app.key) ? (
+              <Button key={d.id} size="sm" variant="secondary" onClick={() => onSelect(`${d.id}:${app.key}`)}>
+                <DeviceIcon device={d} />
+                <span className="min-w-0 truncate">{d.name}</span>
+              </Button>
+            ) : (
+              <Button key={d.id} size="sm" variant="ghost" onClick={fn()}>
+                <Plus aria-hidden />
+                <span className="min-w-0 truncate">Install on {d.name}</span>
+              </Button>
+            ),
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+interface AppsPageProps {
+  initialQuery?: string
+  initialSelected?: string
+  initialKind?: Kind
+}
+
+function AppsPage({ initialQuery = "", initialSelected = "pixel:G", initialKind = "user" }: AppsPageProps) {
+  const [device, setDevice] = useState<DeviceId | "all">("all")
+  const [kind, setKind] = useState<Kind>(initialKind)
+  const [query, setQuery] = useState(initialQuery)
+  const [selected, setSelected] = useState(initialSelected)
+  const visible = allApps.filter((a) => matches(a, device, kind, query))
+  const current = allApps.find((a) => a.id === selected)
+  const updates = allApps.filter((a) => a.update).length
+  const tabs = useMemo(() => {
+    const pickDevice = (value: string) => {
+      const next = value === "all" ? "all" : (devices.find((d) => d.id === value)?.id ?? "all")
+      setDevice(next)
+      if (next !== "all" && !selected.startsWith(`${next}:`)) {
+        const first = allApps.find((a) => matches(a, next, kind, query))
+        if (first) setSelected(first.id)
+      }
+    }
+    return (
+      <SegmentedControl aria-label="Phone" value={device} onValueChange={pickDevice}>
+        <SegmentedControlItem value="all">All phones</SegmentedControlItem>
+        {devices.map((d) => (
+          <SegmentedControlItem key={d.id} value={d.id}>
+            {d.short}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>
+    )
+  }, [device, selected, kind, query])
+  return (
+    <PageShell
+      section="apps"
+      title="Apps"
+      subtitle="Installed on your phones"
+      tabs={tabs}
+      actions={installAction}
+      status={`${allApps.length} apps on ${devices.length} devices · ${updates} updates`}
+    >
+      <div className="grid size-full min-h-0 min-w-0 grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
+        <div className="flex min-h-0 min-w-0 flex-col border-e border-border bg-sidebar">
+          <div className="grid min-w-0 shrink-0 gap-2 p-2">
+            <Input
+              type="search"
+              aria-label="Find an app"
+              placeholder="Find by name or package"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              start={searchIcon}
+            />
+            <SegmentedControl
+              aria-label="Kind"
+              value={kind}
+              onValueChange={(value) => setKind(kinds.find((k) => k === value) ?? "user")}
+            >
+              <SegmentedControlItem value="user">Installed</SegmentedControlItem>
+              <SegmentedControlItem value="sys">System</SegmentedControlItem>
+              <SegmentedControlItem value="run">Running</SegmentedControlItem>
+              <SegmentedControlItem value="all">All</SegmentedControlItem>
+            </SegmentedControl>
+          </div>
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-2 pt-0 [scrollbar-width:thin]">
+            <AppList apps={visible} device={device} selected={selected} onSelect={setSelected} />
+          </div>
+        </div>
+        <div className="min-h-0 min-w-0 overflow-y-auto [scrollbar-width:thin]">
+          {current ? (
+            <AppDetail key={current.id} app={current} onSelect={setSelected} />
+          ) : (
+            <Empty icon={boxIcon} title="No app selected" description="Pick an app from the list." />
+          )}
+        </div>
+      </div>
+    </PageShell>
+  )
+}
+
+const meta = {
+  title: "Pages/Apps",
+  component: AppsPage,
+  parameters: { layout: "fullscreen" },
+  tags: ["!autodocs"],
+} satisfies Meta<typeof AppsPage>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {}
+
+export const SystemApp: Story = {
+  args: { initialSelected: "tablet:K", initialKind: "sys" },
+}
+
+export const NoMatches: Story = {
+  args: { initialQuery: "zzz-no-such-app" },
+}

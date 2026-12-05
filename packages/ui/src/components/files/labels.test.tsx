@@ -8,11 +8,15 @@ import {
   BulkBar,
   bulkBarLabels,
   copyMoveDialogLabels,
+  deleteFilesDialogLabels,
+  FileActionsMenu,
+  fileActionsMenuLabels,
   FileBrowser,
   fileBrowserLabels,
   FilePreview,
   filePreviewLabels,
   newFolderDialogLabels,
+  renameDialogLabels,
   StorageTree,
   storageTreeLabels,
   uploadDialogLabels,
@@ -27,9 +31,12 @@ const consts: Record<string, unknown> = {
   breadcrumbsLabels,
   bulkBarLabels,
   copyMoveDialogLabels,
+  deleteFilesDialogLabels,
+  fileActionsMenuLabels,
   fileBrowserLabels,
   filePreviewLabels,
   newFolderDialogLabels,
+  renameDialogLabels,
   storageTreeLabels,
   uploadDialogLabels,
 }
@@ -69,6 +76,14 @@ describe("files labels", () => {
       fileBrowserLabels.selectText(note),
     )
     expect(html(<FilePreview entry={null} now={now} />)).toContain(filePreviewLabels.empty)
+    expect(
+      html(<FilePreview entry={{ id: "d", name: "Scans", kind: "folder" }} now={now} folderItemCount={2} />),
+    ).toContain(filePreviewLabels.folderItems(2))
+    expect(html(<FileActionsMenu entryId={note.id} name={note.name} onAction={noop} />)).toContain(
+      fileActionsMenuLabels.trigger(note.name),
+    )
+    expect(fileBrowserLabels.itemCount(1)).toBe("1 item")
+    expect(fileBrowserLabels.itemCount(3)).toBe("3 items")
     expect(
       html(
         <StorageTree

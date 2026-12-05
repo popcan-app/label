@@ -112,7 +112,11 @@ export const AudioPlaying: Story = {
 }
 
 export const FolderItem: Story = {
-  args: { entry: byId("scans"), folderItemsText: "2 items", onOpen: fn() },
+  args: { entry: byId("scans"), folderItemCount: 2, onOpen: fn() },
+}
+
+export const EmptyFolderItem: Story = {
+  args: { entry: byId("scans"), folderItemCount: 0, onOpen: fn() },
 }
 
 export const MadeBySkill: Story = {

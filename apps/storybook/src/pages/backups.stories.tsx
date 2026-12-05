@@ -9,6 +9,8 @@ import {
   KeyValueRow,
   KpiTile,
   Meter,
+  Panel,
+  SectionHeading,
   Switch,
   Tag,
   dayIndexOf,
@@ -93,17 +95,6 @@ function storedGb(all: Record<DeviceId, BackupEntry[]>): number {
   return Object.values(all)
     .flat()
     .reduce((sum, b) => sum + b.size / gb, 0)
-}
-
-function SectionTitle({ title, end }: { title: ReactNode; end?: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-      <h2 className="min-w-0 flex-1 truncate text-2xs font-semibold text-muted-foreground" dir="auto">
-        {title}
-      </h2>
-      {end ? <div className="flex min-w-0 items-center text-2xs font-medium text-muted-foreground">{end}</div> : null}
-    </div>
-  )
 }
 
 const serverDisk = (
@@ -237,7 +228,7 @@ function BackupsPage({
           <KpiTile label="Restores" value="2" hint="this month" loading={loading} />
         </div>
         <section className="mt-2.5 grid min-w-0 gap-2" aria-label="Devices">
-          <SectionTitle title="Devices" end={legend} />
+          <SectionHeading title="Devices" action={legend} as="h2" className="px-0" />
           <div className="grid min-w-0 gap-1.5">
             {devices.map((d) => (
               <BackupDeviceRow
@@ -254,8 +245,13 @@ function BackupsPage({
           </div>
         </section>
         <section className="mt-3 grid min-w-0 gap-2" aria-label={device?.name ?? "Backups"}>
-          <SectionTitle title={device?.name} end="Restoring replaces everything on the device" />
-          <div className="squircle min-w-0 overflow-auto rounded-xl bg-surface inset-ring inset-ring-border">
+          <SectionHeading
+            title={device?.name ?? "Backups"}
+            action="Restoring replaces everything on the device"
+            as="h2"
+            className="px-0"
+          />
+          <Panel padding="none" className="overflow-auto">
             <BackupTable
               backups={rows}
               now={now}
@@ -276,7 +272,7 @@ function BackupsPage({
               }
               empty={noBackups}
             />
-          </div>
+          </Panel>
         </section>
       </div>
     </PageShell>

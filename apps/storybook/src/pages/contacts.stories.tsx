@@ -1,4 +1,5 @@
 import {
+  AccessMatrix,
   Button,
   CallList,
   AppIcon,
@@ -8,10 +9,6 @@ import {
   Input,
   SegmentedControl,
   SegmentedControlItem,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
   SettingsGroup,
   SettingsRow,
   SettingsSelect,
@@ -21,7 +18,9 @@ import {
   type CallEntry,
   type ContactDevice,
   type ContactSummary,
-  type SelectTriggerProps,
+  type AccessCapability,
+  type AccessRow,
+  type LevelOption,
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Bot, Code, Plug, Plus, Search, TriangleExclamationPoint } from "lucide-react"
@@ -353,21 +352,34 @@ function CallsTab() {
   )
 }
 
-const CAPS = ["Contacts", "Call log", "Place calls"] as const
-const LEVELS: Record<Level, string> = {
-  none: "None",
-  read: "Read",
-  write: "Read and edit",
-  ask: "Ask first",
-  yes: "Allowed",
+const LEVELS: Record<Level, LevelOption<Level>> = {
+  none: { value: "none", label: "None", tone: "neutral" },
+  read: { value: "read", label: "Read", tone: "primary" },
+  write: { value: "write", label: "Read and edit", tone: "agent" },
+  ask: { value: "ask", label: "Ask first", tone: "warn" },
+  yes: { value: "yes", label: "Allowed", tone: "ok" },
 }
 
-const levelTone: Record<Level, NonNullable<SelectTriggerProps["tone"]>> = {
-  none: "neutral",
-  read: "primary",
-  write: "agent",
-  ask: "warn",
-  yes: "ok",
+const dataLevels = [LEVELS.none, LEVELS.read, LEVELS.write]
+
+const clientCaps: readonly AccessCapability<Level>[] = [
+  { id: "contacts", label: "Contacts", levels: dataLevels },
+  { id: "calls", label: "Call log", levels: dataLevels },
+  { id: "place", label: "Place calls", levels: [LEVELS.none, LEVELS.ask, LEVELS.yes] },
+]
+
+const appCaps: readonly AccessCapability<Level>[] = [
+  { id: "contacts", label: "Contacts", levels: dataLevels },
+  { id: "calls", label: "Call log", levels: dataLevels },
+  { id: "place", label: "Place calls", levels: [LEVELS.none, LEVELS.yes] },
+]
+
+const capIds = ["contacts", "calls", "place"] as const
+
+const changeLevel = fn()
+
+function levelsOf(levels: readonly [Level, Level, Level]): Record<string, Level> {
+  return Object.fromEntries(capIds.map((id, index) => [id, levels[index] ?? "none"]))
 }
 
 const iconChip = (tone: string, icon: ReactNode) => (
@@ -420,112 +432,32 @@ const appIcons = new Map<string, ReactNode>(
   [...new Set(APP_ROWS.map((r) => r.app))].map((app) => [app, <AppIcon key={app} name={app} />]),
 )
 
-function LevelPick({ label, value, options }: { label: string; value: Level; options: readonly Level[] }) {
-  const [level, setLevel] = useState(value)
-  return (
-    <Select
-      value={level}
-      onValueChange={(v) => {
-        setLevel(v as Level)
-        changeLevel(v)
-      }}
-    >
-      <SelectTrigger
-        variant="pill"
-        tone={levelTone[level]}
-        aria-label={`${label}: ${LEVELS[level]}`}
-        className="w-full max-w-35"
-      />
-      <SelectContent>
-        {options.map((o) => (
-          <SelectItem key={o} value={o}>
-            {LEVELS[o]}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
+const initialClientRows: readonly AccessRow<Level>[] = CLIENTS.map((c) => ({
+  id: c.name,
+  name: c.name,
+  description: c.sub,
+  icon: c.icon,
+  levels: levelsOf(c.levels),
+}))
+
+const initialAppRows: readonly (AccessRow<Level> & { dev: DeviceId })[] = APP_ROWS.map((r) => ({
+  id: `${r.app}-${r.dev}`,
+  name: r.app,
+  description: deviceName(r.dev),
+  icon: appIcons.get(r.app),
+  levels: levelsOf(r.levels),
+  dev: r.dev,
+}))
+
+function setLevel<Row extends AccessRow<Level>>(rows: readonly Row[], rowId: string, capId: string, level: Level) {
+  return rows.map((row) => (row.id === rowId ? { ...row, levels: { ...row.levels, [capId]: level } } : row))
 }
-
-const changeLevel = fn()
-
-const dataLevels: readonly Level[] = ["none", "read", "write"]
-const clientCallLevels: readonly Level[] = ["none", "ask", "yes"]
-const appCallLevels: readonly Level[] = ["none", "yes"]
-
-function AccessMatrix({
-  label,
-  rows,
-  callLevels,
-}: {
-  label: string
-  rows: readonly { key: string; name: string; sub: string; icon: ReactNode; levels: readonly Level[] }[]
-  callLevels: readonly Level[]
-}) {
-  return (
-    <div
-      role="table"
-      aria-label={label}
-      className="grid min-w-0 divide-y divide-border overflow-x-auto rounded-lg border border-border bg-surface"
-    >
-      <div
-        role="row"
-        className="grid min-h-8 min-w-0 grid-cols-[minmax(11rem,1fr)_repeat(3,minmax(7.25rem,8.75rem))] items-center gap-2 px-3 py-1.5 text-2xs font-semibold text-muted-foreground"
-      >
-        <span role="columnheader" className="min-w-0 truncate">
-          Who
-        </span>
-        {CAPS.map((c) => (
-          <span key={c} role="columnheader" className="min-w-0 truncate">
-            {c}
-          </span>
-        ))}
-      </div>
-      {rows.map((r) => (
-        <div
-          key={r.key}
-          role="row"
-          className="grid min-h-12.5 min-w-0 grid-cols-[minmax(11rem,1fr)_repeat(3,minmax(7.25rem,8.75rem))] items-center gap-2 px-3 py-1.5"
-        >
-          <div role="rowheader" className="flex min-w-0 items-center gap-2.5">
-            <span aria-hidden className="shrink-0">
-              {r.icon}
-            </span>
-            <span className="grid min-w-0 leading-snug">
-              <span className="min-w-0 truncate text-sm font-medium" title={r.name}>
-                {r.name}
-              </span>
-              <span className="min-w-0 truncate text-2xs text-muted-foreground" title={r.sub}>
-                {r.sub}
-              </span>
-            </span>
-          </div>
-          {CAPS.map((c, i) => (
-            <div key={c} role="cell" className="min-w-0">
-              <LevelPick
-                label={`${r.name} ${r.sub ? `· ${r.sub} ` : ""}${c}`}
-                value={r.levels[i] ?? "none"}
-                options={i === 2 ? callLevels : dataLevels}
-              />
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-const clientRows = CLIENTS.map((c) => ({ key: c.name, name: c.name, sub: c.sub, icon: c.icon, levels: c.levels }))
 
 function AccessTab() {
   const [device, setDevice] = useState<"all" | DeviceId>("all")
-  const appRows = APP_ROWS.filter((r) => device === "all" || r.dev === device).map((r) => ({
-    key: `${r.app}-${r.dev}`,
-    name: r.app,
-    sub: deviceName(r.dev),
-    icon: appIcons.get(r.app),
-    levels: r.levels,
-  }))
+  const [clientRows, setClientRows] = useState(initialClientRows)
+  const [allAppRows, setAppRows] = useState(initialAppRows)
+  const appRows = allAppRows.filter((r) => device === "all" || r.dev === device)
   return (
     <div className="grid max-w-220 min-w-0 content-start gap-5 px-5.5 pt-4 pb-8">
       <p className="text-sm text-muted-foreground">
@@ -533,7 +465,15 @@ function AccessTab() {
       </p>
       <section className="grid min-w-0 gap-1.5">
         <h2 className="px-1 text-label font-semibold text-muted-foreground">Agents and clients</h2>
-        <AccessMatrix label="Agents and clients" rows={clientRows} callLevels={clientCallLevels} />
+        <AccessMatrix
+          label="Agents and clients"
+          capabilities={clientCaps}
+          rows={clientRows}
+          onLevelChange={(rowId, capId, level) => {
+            changeLevel(rowId, capId, level)
+            setClientRows((rows) => setLevel(rows, rowId, capId, level))
+          }}
+        />
       </section>
       <section className="grid min-w-0 gap-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 ps-1">
@@ -547,7 +487,16 @@ function AccessTab() {
             ))}
           </SegmentedControl>
         </div>
-        <AccessMatrix label="Apps on devices" rows={appRows} callLevels={appCallLevels} />
+        <AccessMatrix
+          label="Apps on devices"
+          capabilities={appCaps}
+          rows={appRows}
+          empty="No apps on this device use contacts"
+          onLevelChange={(rowId, capId, level) => {
+            changeLevel(rowId, capId, level)
+            setAppRows((rows) => setLevel(rows, rowId, capId, level))
+          }}
+        />
       </section>
       <SettingsGroup title="Sync">
         {DEVICES.map((d) => (

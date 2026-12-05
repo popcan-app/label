@@ -5,7 +5,7 @@ import { AchievementCard } from "./achievement-card"
 import { formatMinor } from "./engagement-format"
 import { GoalMeter } from "./goal-meter"
 import { LevelRing } from "./level-ring"
-import { SpendBreakdown } from "./spend-breakdown"
+import { capacityWidths, SpendBreakdown } from "./spend-breakdown"
 import { selectionAmount, SupportAmounts } from "./support-amounts"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -340,5 +340,71 @@ describe("Hostile text", () => {
     )
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("<script")
+  })
+})
+
+const gb = (value: number) => `${value} GB`
+const totalSummary = <b>28 GB of 64 GB</b>
+
+describe("SpendBreakdown storage options", () => {
+  const parts = [
+    { id: "devices", label: "Devices", value: 18, tone: "primary" as const },
+    { id: "backups", label: "Backups", value: 9, tone: "agent" as const },
+  ]
+
+  test("capacity scales segments to the whole disk and names the free space", () => {
+    const markup = html(<SpendBreakdown items={parts} label="Storage" format={gb} capacity={60} />)
+    expect(markup).toContain('style="width:30%"')
+    expect(markup).toContain('style="width:15%"')
+    expect(markup).toContain('aria-label="Storage: Devices 18 GB, Backups 9 GB, 33 GB free"')
+  })
+
+  test("an empty disk with a capacity still says how much is free", () => {
+    const markup = html(<SpendBreakdown items={[]} label="Storage" format={gb} capacity={64} legend="none" />)
+    expect(markup).toContain("64 GB free")
+    expect(markup).not.toContain("spend-breakdown-empty")
+  })
+
+  test("inline legend without shares shows label and value only", () => {
+    const markup = html(<SpendBreakdown items={parts} label="Storage" format={gb} legend="inline" showShares={false} />)
+    expect(markup).toContain('data-legend="inline"')
+    expect(markup).toContain("18 GB")
+    expect(markup).not.toContain(">66.7%<")
+  })
+
+  test("no legend renders the bar alone", () => {
+    const markup = html(<SpendBreakdown items={parts} label="Storage" format={gb} legend="none" />)
+    expect(markup).toContain("spend-breakdown-bar")
+    expect(markup).not.toContain("spend-breakdown-legend")
+  })
+
+  test("item actions get their own column and a summary replaces the total line", () => {
+    const markup = html(
+      <SpendBreakdown
+        items={[...parts, { id: "cache", label: "Cache", value: 1, action: <button type="button">Clear</button> }]}
+        label="Storage"
+        format={gb}
+        totalLabel="Total"
+        summary={totalSummary}
+        showShares={false}
+      />,
+    )
+    expect(markup).toContain('data-slot="spend-breakdown-summary"')
+    expect(markup).not.toContain("spend-breakdown-total")
+    expect(markup.match(/data-slot="spend-breakdown-action"/g)?.length).toBe(3)
+    expect(markup).toContain("grid-cols-[auto_minmax(0,1fr)_auto_auto]")
+    expect(markup).toContain("<button")
+  })
+})
+
+describe("capacityWidths", () => {
+  test.each([
+    [[10, 20], 100, [10, 20]],
+    [[80, 80], 100, [80, 20]],
+    [[-5, Number.NaN, 50], 100, [0, 0, 50]],
+    [[10], 0, [0]],
+    [[10], Number.NaN, [0]],
+  ])("%p of %p", (values, capacity, expected) => {
+    expect(capacityWidths(values, capacity)).toEqual(expected)
   })
 })

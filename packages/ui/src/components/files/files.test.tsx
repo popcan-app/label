@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { Breadcrumbs } from "./breadcrumbs"
 import { BulkBar } from "./bulk-bar"
-import { FileBrowser, FileGrid, FileList } from "./file-browser"
+import { FileBrowser, FileGrid, FileList, gridKeyShortcuts } from "./file-browser"
 import { FileIcon, FileThumb } from "./file-icon"
 import type { FileEntry } from "./file-model"
 import { FilePreview } from "./file-preview"
@@ -179,25 +179,78 @@ describe("FileList", () => {
 })
 
 describe("FileGrid", () => {
-  test("uses thumbnails for images and icons for the rest", () => {
+  test("is one listbox of options with thumbnails for images and icons for the rest", () => {
     const withSrc = entries.map((entry) =>
       entry.id === "i1" ? { ...entry, thumbnailSrc: "https://example.com/t.jpg" } : entry,
     )
-    const markup = html(<FileGrid label="Files" entries={withSrc} now={now} onCheckedIdsChange={noop} />)
-    expect(markup).toContain('role="list" aria-label="Files"')
-    expect(markup.match(/role="listitem"/g)?.length).toBe(4)
+    const markup = html(<FileGrid label="Files" entries={withSrc} onCheckedIdsChange={noop} />)
+    expect(markup).toContain('role="listbox" aria-label="Files" aria-multiselectable="true"')
+    expect(markup.match(/role="option"/g)?.length).toBe(4)
+    expect(markup).not.toContain('role="listitem"')
     expect(markup).toContain('src="https://example.com/t.jpg"')
     expect(markup).toContain('alt=""')
     expect(markup).toContain(">Folder<")
-    expect(markup.match(/role="checkbox"/g)?.length).toBe(4)
   })
 
-  test("checkboxes stay hidden until hover, focus or a checked cell", () => {
+  test("keeps one tab stop and no focusable control inside the options", () => {
     const markup = html(
-      <FileGrid label="Files" entries={entries} now={now} checkedIds={["d1"]} onCheckedIdsChange={noop} />,
+      <FileGrid label="Files" entries={entries} selectedId="d1" onCheckedIdsChange={noop} onAction={noop} />,
     )
-    expect(markup.match(/opacity-0 group-hover\/cell:opacity-100 focus-within:opacity-100/g)?.length).toBe(3)
-    expect(markup.match(/focus-within:opacity-100 opacity-100/g)?.length).toBe(1)
+    expect(markup.match(/tabindex="0"/g)?.length).toBe(1)
+    expect(markup).toMatch(/role="option" data-slot="file-grid-cell" data-kind="folder"[^>]*tabindex="0"/)
+    const inner = markup.match(/<(button|input|a)\b[^>]*>/g) ?? []
+    expect(inner.length).toBe(12)
+    for (const tag of inner) expect(tag).toContain('tabindex="-1"')
+    const menus = markup.match(/<button data-slot="file-actions-menu"[^>]*>/g) ?? []
+    expect(menus.length).toBe(4)
+    for (const tag of menus) expect(tag).toContain('aria-hidden="true"')
+  })
+
+  test("selection is aria-selected: checks when checkable, the selected entry otherwise", () => {
+    const checkable = html(
+      <FileGrid label="Files" entries={entries} selectedId="f1" checkedIds={["d1"]} onCheckedIdsChange={noop} />,
+    )
+    expect(checkable.match(/aria-selected="true"/g)?.length).toBe(1)
+    expect(checkable).toContain('data-kind="folder" data-state="checked" aria-selected="true"')
+    expect(checkable).toContain('data-kind="text" data-state="selected" aria-selected="false" aria-current="true"')
+    const single = html(<FileGrid label="Files" entries={entries} selectedId="f1" />)
+    expect(single).not.toContain("aria-multiselectable")
+    expect(single.match(/aria-selected="true"/g)?.length).toBe(1)
+    expect(single).not.toContain('aria-current="true"')
+  })
+
+  test("announces the context keys the actions allow", () => {
+    expect(gridKeyShortcuts(["download", "rename", "delete"])).toBe("Shift+F10 F2 Delete")
+    expect(gridKeyShortcuts(["open"])).toBe("Shift+F10")
+    expect(gridKeyShortcuts([])).toBeUndefined()
+    const markup = html(<FileGrid label="Files" entries={entries.slice(0, 1)} onAction={noop} />)
+    expect(markup).toContain('aria-keyshortcuts="Shift+F10 F2 Delete"')
+    expect(html(<FileGrid label="Files" entries={entries.slice(0, 1)} />)).not.toContain("aria-keyshortcuts")
+  })
+
+  test("checkboxes are hidden from assistive tech and stay hidden until hover, focus or a checked cell", () => {
+    const markup = html(<FileGrid label="Files" entries={entries} checkedIds={["d1"]} onCheckedIdsChange={noop} />)
+    expect(markup.match(/opacity-0 group-hover\/cell:opacity-100 group-focus-visible\/cell:opacity-100/g)?.length).toBe(
+      3,
+    )
+    expect(markup.match(/group-focus-visible\/cell:opacity-100 opacity-100/g)?.length).toBe(1)
+    expect(markup.match(/role="checkbox"[^>]*tabindex="-1"/g)?.length).toBe(4)
+  })
+
+  test("loading cells are hidden placeholders inside a busy listbox", () => {
+    const markup = html(<FileGrid label="Files" entries={entries} loading />)
+    expect(markup).toContain('aria-busy="true"')
+    expect(markup).not.toContain('role="option"')
+    expect(markup.match(/aria-hidden="true" data-slot="file-grid-cell" data-state="loading"/g)?.length).toBe(8)
+  })
+
+  test("renders hostile names as text", () => {
+    const markup = html(
+      <FileGrid label="Files" entries={[{ id: "h", name: hostile, kind: "text", size: 1 }]} onAction={noop} />,
+    )
+    expect(markup).not.toContain("<script>")
+    expect(markup).not.toContain("<img src=x")
+    expect(markup).toContain('dir="auto"')
   })
 
   test("generates a placeholder without a source", () => {

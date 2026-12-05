@@ -5,7 +5,9 @@ import { sampleWalletPasses, sampleWidgets } from "@popcan/storybook-kit"
 import {
   maxBarcodeBars,
   maxBlocks,
+  maxChartBars,
   maxChartPoints,
+  maxChartSeries,
   maxFields,
   maxGalleryItems,
   maxIdLength,
@@ -28,10 +30,12 @@ import {
   widgetBlockTypes,
   widgetButtonVariants,
   widgetChartKinds,
+  widgetChartTones,
   widgetIcons,
   widgetSizes,
   widgetStatuses,
   widgetTones,
+  widgetValueChartKinds,
 } from "./schema"
 
 type Schema = Readonly<Record<string, unknown>>
@@ -189,6 +193,8 @@ describe("widget.schema.json", () => {
     expect(enumOf("meterTone")).toEqual([...meterTones])
     expect(enumOf("buttonVariant")).toEqual([...widgetButtonVariants])
     expect(enumOf("chartKind")).toEqual([...widgetChartKinds])
+    expect(enumOf("valueChartKind")).toEqual([...widgetValueChartKinds])
+    expect(enumOf("chartTone")).toEqual([...widgetChartTones])
     expect(enumOf("fieldKind")).toEqual([...actionFieldKinds])
   })
 
@@ -218,6 +224,38 @@ describe("widget.schema.json", () => {
       return p.modules?.maxItems ?? p.bars?.maxItems
     })
     expect(caps).toEqual([maxQrSize, maxBarcodeBars])
+    const stacked = (blockVariants().find((v) => (v.properties as Record<string, Schema>).kind?.const === "stacked-bar")
+      ?.properties ?? {}) as Record<string, Schema>
+    expect(stacked.series?.maxItems).toBe(maxChartSeries)
+    expect(stacked.labels?.maxItems).toBe(maxChartBars)
+    const seriesProps = ((stacked.series?.items as Schema | undefined)?.properties ?? {}) as Record<string, Schema>
+    expect(seriesProps.values?.maxItems).toBe(maxChartBars)
+  })
+
+  test("the schema and the parser agree on stacked bar charts", () => {
+    const base = { version: 1, id: "w", title: "T" }
+    const chart = (block: Record<string, unknown>) => ({
+      ...base,
+      blocks: [{ type: "chart", kind: "stacked-bar", label: "Spend", ...block }],
+    })
+    const series = [
+      { id: "a", label: "A", tone: "primary", values: [1, 2] },
+      { id: "b", label: "B", values: [0, 3] },
+    ]
+    expect(both(chart({ series }))).toEqual({ schema: true, parser: true })
+    expect(both(chart({ series, labels: ["Mon", "Tue"], startLabel: "Mon", endLabel: "Tue" }))).toEqual({
+      schema: true,
+      parser: true,
+    })
+    expect(both(chart({ series: [] }))).toEqual({ schema: false, parser: false })
+    expect(both(chart({}))).toEqual({ schema: false, parser: false })
+    expect(both(chart({ series: [{ id: "a", label: "A", values: [-1] }] }))).toEqual({ schema: false, parser: false })
+    expect(both(chart({ series: [{ id: "a", label: "A", tone: "scarlet", values: [1] }] }))).toEqual({
+      schema: false,
+      parser: false,
+    })
+    expect(both(chart({ series, values: [1] })).schema).toBe(false)
+    expect(both({ ...base, blocks: [{ type: "chart", kind: "bar", series, label: "x" }] }).schema).toBe(false)
   })
 
   test.each(Object.entries(sampleWidgets).filter(([name]) => name !== "invalid"))(

@@ -11,12 +11,14 @@ describe("widgets label consts", () => {
   test("every one is exported from the area and the kit", () => {
     expect(Object.keys(consts).toSorted()).toEqual([
       "actionFormLabels",
+      "addWidgetTileLabels",
       "devicePickerLabels",
       "walletFaceLabels",
       "widgetCardLabels",
       "widgetChartLabels",
       "widgetGalleryLabels",
       "widgetListLabels",
+      "widgetLookMenuLabels",
       "widgetUpdatedLabels",
     ])
     for (const [name, value] of Object.entries(consts)) expect((kit as Record<string, unknown>)[name]).toBe(value)
@@ -44,6 +46,17 @@ describe("widgets label consts", () => {
     ],
     ["WidgetList", <area.WidgetList key="l" items={[]} />, [area.widgetListLabels.empty]],
     ["WidgetChart", <area.WidgetChart key="h" values={[]} label="Visits" />, [area.widgetChartLabels.empty]],
+    [
+      "WidgetChart stacked",
+      <area.WidgetChart key="k" kind="stacked-bar" series={[{ id: "a", label: "A", values: [1] }]} label="Spend" />,
+      [area.widgetChartLabels.categoryHeader, area.widgetChartLabels.totalHeader],
+    ],
+    ["AddWidgetTile", <area.AddWidgetTile key="t" />, [area.addWidgetTileLabels.label]],
+    [
+      "WidgetLookMenu",
+      <area.WidgetLookMenu key="m" title="Points" size="s" tone="plain" onSizeChange={noop} onToneChange={noop} />,
+      [area.widgetLookMenuLabels.menuLabel("Points")],
+    ],
     [
       "WidgetGallery",
       <area.WidgetGallery key="g" items={[{ id: "a", label: "Shot", failed: true }]} />,

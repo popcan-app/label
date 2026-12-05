@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   IconButton,
+  IconTile,
   LineCard,
   LineSettings,
   LineTag,
@@ -23,7 +24,6 @@ import {
   Switch,
   Tag,
   VoicemailPlayer,
-  cn,
   type CallEntry,
   type LineSettingsValue,
   type MailAccent,
@@ -566,15 +566,7 @@ function LinesTab() {
               onClick={fn()}
               className="squircle flex min-w-0 justify-start gap-2.5 rounded-xl px-3 py-2.5 text-start whitespace-normal"
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "squircle grid size-7.5 shrink-0 place-items-center rounded-lg",
-                  s.sip ? "bg-ok-soft text-ok" : "bg-primary-soft text-primary",
-                )}
-              >
-                {s.sip ? plugIcon : cloudIcon}
-              </span>
+              <IconTile icon={s.sip ? plugIcon : cloudIcon} tone={s.sip ? "ok" : "primary"} />
               <span className="grid min-w-0 flex-1 leading-snug">
                 <span className="min-w-0 truncate text-sm font-medium">{s.name}</span>
                 <span className="min-w-0 truncate text-label font-normal text-muted-foreground" title={s.detail}>

@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test"
-import { ariaSortOf, formatCount, nextSort, pageInfo, selectionOf, toggleAll, toggleOne, type SortState } from "./table"
+import {
+  ariaSortOf,
+  formatCount,
+  nextSort,
+  pageInfo,
+  selectionOf,
+  selectAll,
+  toggleAll,
+  toggleOne,
+  type SortState,
+} from "./table"
 
 const sortCases: [SortState | null | undefined, string, SortState | null][] = [
   [null, "name", { column: "name", direction: "asc" }],
@@ -72,6 +82,11 @@ describe("selection", () => {
 
   test("toggleAll clears only this page when it is fully selected", () => {
     expect(toggleAll(page, ["x", "a", "b", "c"])).toEqual(["x"])
+  })
+
+  test("selectAll never clears, even when everything is selected", () => {
+    expect(selectAll(page, ["x", "b"])).toEqual(["x", "b", "a", "c"])
+    expect(selectAll(page, ["a", "b", "c"])).toEqual(["a", "b", "c"])
   })
 
   test("toggleOne adds once and removes", () => {

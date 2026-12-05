@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import {
   maxBlocks,
+  maxChartBars,
   maxChartPoints,
+  maxChartSeries,
   maxErrors,
   maxIdLength,
   maxLabelLength,
@@ -246,7 +248,7 @@ describe("parseWidget blocks", () => {
     )
     const [list, chart, text, stat] = value(result).blocks
     expect(list?.type === "list" && list.items.length).toBe(maxListItems)
-    expect(chart?.type === "chart" && chart.values.length).toBe(maxChartPoints)
+    expect(chart?.type === "chart" && chart.kind !== "stacked-bar" && chart.values.length).toBe(maxChartPoints)
     expect(text?.type === "text" && text.text.length).toBe(maxTextLength)
     expect(stat?.type === "stat" && stat.value.length).toBe(maxLabelLength)
     expect(codes(result)).toEqual([
@@ -255,6 +257,44 @@ describe("parseWidget blocks", () => {
       "blocks.2.text:too_long",
       "blocks.3.value:too_long",
     ])
+  })
+
+  test("stacked bar series keep their alignment, drop duplicates and are capped", () => {
+    const result = parseWidget(
+      widget([
+        {
+          type: "chart",
+          kind: "stacked-bar",
+          label: "Spend",
+          series: [
+            { id: "a", label: "A", tone: "agent", values: [1, -2, "x", Number.POSITIVE_INFINITY, 5] },
+            { id: "a", label: "Again", values: [1] },
+            { id: "b", label: "B", tone: "scarlet", values: Array.from({ length: 500 }, () => 1) },
+            ...Array.from({ length: 20 }, (_, i) => ({ id: `s${i}`, label: "S", values: [1] })),
+          ],
+        },
+      ]),
+    )
+    const [chart] = value(result).blocks
+    if (chart?.type !== "chart" || chart.kind !== "stacked-bar") throw new Error("no stacked chart")
+    expect(chart.series[0]?.values).toEqual([1, 0, 0, 0, 5])
+    expect(chart.series.map((s) => s.id).slice(0, 2)).toEqual(["a", "b"])
+    expect(chart.series[1]?.tone).toBeUndefined()
+    expect(chart.series[1]?.values).toHaveLength(maxChartBars)
+    expect(chart.series.length).toBeLessThanOrEqual(maxChartSeries)
+    expect(codes(result)).toEqual([
+      "blocks.0.series:too_many",
+      "blocks.0.series.0.values:range",
+      "blocks.0.series.1:duplicate",
+      "blocks.0.series.2.values:too_many",
+      "blocks.0.series.2.tone:enum",
+    ])
+  })
+
+  test("a stacked bar chart without series is dropped", () => {
+    const result = parseWidget(widget([{ type: "chart", kind: "stacked-bar", label: "Spend", series: [] }]))
+    expect(value(result).blocks).toEqual([])
+    expect(codes(result)).toEqual(["blocks.0.series:required", "blocks.0:dropped"])
   })
 
   test("duplicate item ids and reserved field names are dropped", () => {
@@ -482,7 +522,13 @@ function checkCaps(def: WidgetDefinition) {
       if (block.type === "row") visit(block.blocks, depth + 1)
       if (block.type === "text") expect(block.text.length).toBeLessThanOrEqual(maxTextLength)
       if (block.type === "list") expect(block.items.length).toBeLessThanOrEqual(maxListItems)
-      if (block.type === "chart") {
+      if (block.type === "chart" && block.kind === "stacked-bar") {
+        expect(block.series.length).toBeLessThanOrEqual(maxChartSeries)
+        for (const item of block.series) {
+          expect(item.values.length).toBeLessThanOrEqual(maxChartBars)
+          expect(item.values.every((v) => Number.isFinite(v) && v >= 0)).toBe(true)
+        }
+      } else if (block.type === "chart") {
         expect(block.values.length).toBeLessThanOrEqual(maxChartPoints)
         expect(block.values.every(Number.isFinite)).toBe(true)
       }

@@ -1,7 +1,11 @@
 import {
   DataTable,
+  IconTile,
+  type IconTileTone,
   KeyValueGrid,
   Meter,
+  Panel,
+  SectionHeading,
   SegmentedControl,
   SegmentedControlItem,
   Select,
@@ -13,6 +17,7 @@ import {
   SpendBreakdown,
   UsageMeter,
   WidgetCard,
+  WidgetChart,
   WidgetProgress,
   WidgetStat,
   type DataTableColumn,
@@ -138,45 +143,28 @@ function spendSeries(period: Period): number[][] {
   )
 }
 
+const startLabels: Record<Period, string> = { "1": "00:00", "7": "7 days ago", "30": "30 days ago" }
+
 function SpendChart({ period }: { period: Period }) {
-  const series = spendSeries(period)
-  const max = Math.max(...series.map((d) => d.reduce((a, b) => a + b, 0)))
-  const unit = period === "1" ? "hour" : "day"
+  const days = spendSeries(period)
   return (
-    <div className="grid min-w-0 gap-1.5">
-      <div
-        role="img"
-        aria-label={`Estimated spend per ${unit} by model`}
-        className="flex h-37.5 min-w-0 items-end gap-0.75"
-      >
-        {series.map((d, i) => {
-          const total = d.reduce((a, b) => a + b, 0)
-          const when = period === "1" ? `${i}:00` : `Day ${i + 1}`
-          return (
-            <span
-              key={when}
-              title={`${when} · ${money(total)}`}
-              className="flex h-full min-w-0.75 flex-1 flex-col-reverse gap-px hover:brightness-110"
-            >
-              {d.map((v, k) => {
-                const model = models[k]
-                return model ? (
-                  <i
-                    key={model.id}
-                    className={`block rounded-xs ${barTones[model.tone]}`}
-                    style={{ height: `${((v / max) * 100).toFixed(1)}%` }}
-                  />
-                ) : null
-              })}
-            </span>
-          )
-        })}
-      </div>
-      <div className="flex justify-between text-2xs text-muted-foreground tabular-nums">
-        <span>{period === "1" ? "00:00" : `${period} days ago`}</span>
-        <span>{period === "1" ? "Now" : "Today"}</span>
-      </div>
-    </div>
+    <WidgetChart
+      kind="stacked-bar"
+      series={models.slice(0, 3).map((model, k) => ({
+        id: model.id,
+        label: model.short,
+        tone: model.tone,
+        values: days.map((d) => d[k] ?? 0),
+      }))}
+      labels={days.map((_, i) => (period === "1" ? `${i}:00` : String(i + 1)))}
+      label={period === "1" ? "Estimated spend per hour by model" : "Estimated spend per day by model"}
+      categoryHeader={period === "1" ? "Hour" : "Day"}
+      format={money}
+      startLabel={startLabels[period]}
+      endLabel={period === "1" ? "Now" : "Today"}
+      legend={false}
+      className="h-37.5 flex-none"
+    />
   )
 }
 
@@ -236,11 +224,11 @@ const spendRows: Record<Group, Spend[]> = {
   ],
 }
 
-const kindIcons: Record<Spend["kind"], { icon: ReactNode; className: string }> = {
-  task: { icon: <ListChecks />, className: "bg-ok-soft text-ok" },
-  chat: { icon: <Bot />, className: "bg-agent-soft text-agent" },
-  skill: { icon: <Code />, className: "bg-muted text-muted-foreground" },
-  client: { icon: <Plug />, className: "bg-primary-soft text-primary" },
+const kindIcons: Record<Spend["kind"], { icon: ReactNode; tone: IconTileTone }> = {
+  task: { icon: <ListChecks />, tone: "ok" },
+  chat: { icon: <Bot />, tone: "agent" },
+  skill: { icon: <Code />, tone: "neutral" },
+  client: { icon: <Plug />, tone: "primary" },
 }
 
 const groupHeader: Record<Group, string> = { tasks: "Task", chats: "Chat", skills: "Skill", clients: "Client" }
@@ -253,12 +241,7 @@ function spendColumns(group: Group): DataTableColumn<Spend>[] {
       mono: group === "skills",
       cell: (r) => (
         <span className="flex min-w-0 items-center gap-2.5">
-          <span
-            aria-hidden
-            className={`squircle grid size-7.5 shrink-0 place-items-center rounded-lg [&_svg]:size-3.5 ${kindIcons[r.kind].className}`}
-          >
-            {kindIcons[r.kind].icon}
-          </span>
+          <IconTile icon={kindIcons[r.kind].icon} tone={kindIcons[r.kind].tone} />
           <span className="truncate font-medium" dir="auto" title={r.name}>
             {r.name}
           </span>
@@ -360,20 +343,9 @@ const windows = [
   { id: "week", label: "Anthropic · weekly", value: 38, note: "Resets Monday 09:00" },
 ]
 
-function Heading({ children, side }: { children: ReactNode; side?: ReactNode }) {
-  return (
-    <div className="mx-1 mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-      <h2 className="min-w-0 flex-1 truncate text-2xs font-semibold text-muted-foreground">{children}</h2>
-      {side}
-    </div>
-  )
+function Heading({ children, side }: { children: string; side?: ReactNode }) {
+  return <SectionHeading as="h2" title={children} action={side} className="mt-2" />
 }
-
-const Box = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <div className={`squircle min-w-0 rounded-lg bg-surface p-3 inset-ring inset-ring-border ${className}`}>
-    {children}
-  </div>
-)
 
 const budgetPercent = Math.round((14.82 / 25) * 100)
 const budgetRing = <WidgetProgress variant="mini" value={budgetPercent} label="Monthly budget used" />
@@ -443,7 +415,7 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
         </div>
 
         <Heading side={periodControl}>Spend by model</Heading>
-        <Box className="grid gap-2.5 p-3.5">
+        <Panel padding="lg" className="gap-2.5">
           <SpendChart period={period} />
           <SpendBreakdown
             label="Spend by model"
@@ -451,10 +423,10 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
             items={models.slice(0, 3).map((m) => ({ id: m.id, label: m.short, value: m.cost[i], tone: m.tone }))}
           />
           <p className="text-xs text-muted-foreground">Local model is free</p>
-        </Box>
+        </Panel>
 
         <Heading>Models</Heading>
-        <Box className="overflow-x-auto p-0">
+        <Panel padding="none" className="overflow-x-auto">
           <ModelTable
             label="Models"
             columns={modelColumns(period, t.cost)}
@@ -463,12 +435,12 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
             layout="table"
             density="compact"
           />
-        </Box>
+        </Panel>
 
         <Heading>Limits</Heading>
         <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(13.125rem,1fr))] gap-2.5">
           {windows.map((w) => (
-            <Box key={w.id} className="grid gap-2 px-3.5 text-xs">
+            <Panel key={w.id} className="text-xs">
               <div className="flex min-w-0 items-baseline justify-between gap-2">
                 <span className="min-w-0 truncate font-semibold" title={w.label}>
                   {w.label}
@@ -477,18 +449,18 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
               </div>
               <Meter value={w.value} label={w.label} valueText={`${w.value}%`} thresholds={{ warn: 0.8 }} />
               <p className="text-xs text-muted-foreground">{w.note}</p>
-            </Box>
+            </Panel>
           ))}
-          <Box className="px-3.5">
+          <Panel>
             <UsageMeter label="Budget · today" spent={0.84} budget={2} note="AI tasks pause at the limit" />
-          </Box>
-          <Box className="px-3.5">
+          </Panel>
+          <Panel>
             <UsageMeter label="Budget · this month" spent={14.82} budget={25} />
-          </Box>
+          </Panel>
         </div>
 
         <Heading side={groupControl}>Where it went</Heading>
-        <Box className="grid gap-2 overflow-x-auto p-0">
+        <Panel padding="none" className="overflow-x-auto">
           <SpendTable
             label={`Spend by ${groupHeader[group].toLowerCase()}`}
             columns={spendColumns(group)}
@@ -503,10 +475,10 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
               MCP clients run on their own model and account. Popcan only counts their requests.
             </p>
           )}
-        </Box>
+        </Panel>
 
         <Heading>Cache</Heading>
-        <Box className="flex flex-wrap items-center gap-5 p-4">
+        <Panel padding="lg" className="flex flex-wrap items-center gap-5">
           <div className="grid w-27.5 justify-items-center gap-1">
             <WidgetProgress
               value={t.hit}
@@ -534,7 +506,7 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
               { id: "saved", label: "Saved", value: `~${money(t.saved)}`, hint: "Compared with no cache" },
             ]}
           />
-        </Box>
+        </Panel>
         <SettingsGroup>
           <SettingsRow
             label="Biggest cached parts"

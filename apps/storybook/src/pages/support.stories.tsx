@@ -3,6 +3,8 @@ import {
   GoalMeter,
   KeyValueList,
   KeyValueRow,
+  Panel,
+  SectionHeading,
   SegmentedControl,
   SegmentedControlItem,
   SpendBreakdown,
@@ -14,7 +16,7 @@ import {
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Heart } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 
@@ -80,22 +82,16 @@ function CanArt() {
   )
 }
 
-function Heading({ id, first = false, children }: { id?: string; first?: boolean; children: ReactNode }) {
+function Heading({ id, first = false, children }: { id?: string; first?: boolean; children: string }) {
   return (
-    <h2
-      id={id}
-      className={
-        first
-          ? "mx-1 mt-0.5 mb-1.5 text-label font-semibold text-muted-foreground"
-          : "mx-1 mt-3.5 mb-1.5 text-label font-semibold text-muted-foreground"
-      }
-    >
-      {children}
-    </h2>
+    <SectionHeading
+      as="h2"
+      headingId={id}
+      title={children}
+      className={first ? "mt-0.5 mb-1.5 px-0" : "mt-3.5 mb-1.5 px-0"}
+    />
   )
 }
-
-const card = "squircle min-w-0 rounded-xl bg-surface inset-ring inset-ring-border"
 
 function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Frequency }) {
   const [frequency, setFrequency] = useState<Frequency>(initialFrequency)
@@ -122,7 +118,7 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
         </section>
 
         <div className="grid min-w-0 items-start gap-4.5 md:grid-cols-2">
-          <section aria-labelledby="sup-how" className={`grid p-4 ${card}`}>
+          <Panel as="section" padding="lg" aria-labelledby="sup-how" className="gap-0">
             <Heading id="sup-how" first>
               How often
             </Heading>
@@ -158,16 +154,16 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
             <p className="mt-2 text-center text-sm text-muted-foreground">
               Payment opens on the payment provider's page. Cancel a monthly gift any time.
             </p>
-          </section>
+          </Panel>
 
           <div className="grid min-w-0">
             <section aria-labelledby="sup-where" className="grid min-w-0">
               <Heading id="sup-where" first>
                 Where the money goes
               </Heading>
-              <div className={`p-3 ${card}`}>
+              <Panel>
                 <SpendBreakdown items={spending} label="Where the money goes" format={percent} variant="rows" />
-              </div>
+              </Panel>
             </section>
             <section aria-labelledby="sup-goal" className="grid min-w-0">
               <Heading id="sup-goal">Goal for December</Heading>
@@ -197,10 +193,10 @@ function SupportPage({ initialFrequency = "month" }: { initialFrequency?: Freque
           </h2>
           <ol className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(12.5rem,100%),1fr))] gap-2.5">
             {story.map((s) => (
-              <li key={s.id} className={`grid content-start p-3 ${card}`}>
+              <Panel as="li" key={s.id} className="gap-1">
                 <time className="text-label font-semibold text-brand tabular-nums">{s.when}</time>
-                <p className="mt-1 min-w-0 text-sm leading-normal [overflow-wrap:anywhere]">{s.text}</p>
-              </li>
+                <p className="min-w-0 text-sm leading-normal [overflow-wrap:anywhere]">{s.text}</p>
+              </Panel>
             ))}
           </ol>
         </section>

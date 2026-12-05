@@ -1,5 +1,7 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { fn } from "storybook/test"
+import { Button } from "../button"
 import { formatMinor } from "./engagement-format"
 import { SpendBreakdown } from "./spend-breakdown"
 
@@ -26,6 +28,89 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+const gb = (value: number) => `${value} GB`
+const mb = (value: number) => `${value} MB`
+const percent = (value: number) => `${value}%`
+
+export const StorageWithCapacity: Story = {
+  args: {
+    label: "Storage on the server",
+    format: gb,
+    totalLabel: undefined,
+    capacity: 64,
+    legend: "inline",
+    showShares: false,
+    summary: (
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <b className="text-2xl font-semibold tracking-tight tabular-nums">34 GB</b>
+        <span className="text-sm text-muted-foreground tabular-nums">of 64 GB</span>
+      </p>
+    ),
+    items: [
+      { id: "devices", label: "Devices", value: 18, tone: "primary" },
+      { id: "backups", label: "Backups", value: 9, tone: "agent" },
+      { id: "recordings", label: "Recordings", value: 5, tone: "warn" },
+      { id: "other", label: "Other", value: 2, tone: "muted" },
+    ],
+  },
+}
+
+export const FullCapacity: Story = {
+  args: { ...StorageWithCapacity.args, capacity: 30, summary: undefined },
+}
+
+export const InlineShares: Story = {
+  args: {
+    label: "Where traffic went today",
+    format: percent,
+    totalLabel: undefined,
+    legend: "inline",
+    showShares: false,
+    items: [
+      { id: "direct", label: "Direct", value: 58, tone: "ok" },
+      { id: "amsterdam", label: "VPN · Amsterdam", value: 24, tone: "primary" },
+      { id: "new-york", label: "VPN · New York", value: 13, tone: "agent" },
+      { id: "blocked", label: "Blocked", value: 5, tone: "danger" },
+    ],
+  },
+}
+
+export const WithActions: Story = {
+  args: {
+    label: "App storage",
+    format: mb,
+    totalLabel: undefined,
+    showShares: false,
+    items: [
+      { id: "app", label: "App", value: 84, tone: "primary" },
+      {
+        id: "data",
+        label: "Data",
+        value: 212,
+        tone: "agent",
+        action: (
+          <Button size="sm" variant="danger-ghost" onClick={fn()}>
+            Clear data
+          </Button>
+        ),
+      },
+      {
+        id: "cache",
+        label: "Cache",
+        value: 0,
+        tone: "warn",
+        action: (
+          <Button size="sm" disabled title="Cache is empty" onClick={fn()}>
+            Clear cache
+          </Button>
+        ),
+      },
+    ],
+  },
+}
+
+export const NoLegend: Story = { args: { legend: "none" } }
 
 export const Rows: Story = {
   args: {

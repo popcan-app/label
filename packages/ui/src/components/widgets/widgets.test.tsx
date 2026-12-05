@@ -18,7 +18,9 @@ import {
   WidgetTier,
   WidgetUpdated,
 } from "./widget-card"
+import { AddWidgetTile } from "./add-widget-tile"
 import { WidgetChart } from "./widget-chart"
+import { WidgetLookMenu } from "./widget-look-menu"
 import { WidgetCode } from "./widget-code"
 import { WidgetDeviceDots, WidgetIconStack, WidgetMiniBars, WidgetSummary } from "./widget-summary"
 import { WidgetCaption, WidgetCta, WidgetGallery, WidgetRing, WidgetShortcuts } from "./widget-tiles"
@@ -391,5 +393,95 @@ describe("WalletStamps", () => {
     expect(markup).toContain('data-color="green"')
     expect(markup).toContain("--color-app-green")
     expect(html(<WalletFace name="Gold" color="yellow" />)).toContain("text-app-ink-dark")
+  })
+})
+
+describe("WidgetChart stacked-bar", () => {
+  const series = [
+    { id: "opus", label: "Opus", tone: "primary" as const, values: [1, 2, 3] },
+    { id: "sonnet", label: "Sonnet", tone: "agent" as const, values: [1, 0] },
+  ]
+
+  test("draws hidden columns and an accessible data table", () => {
+    const markup = html(
+      <WidgetChart
+        kind="stacked-bar"
+        series={series}
+        labels={["Mon", "Tue", "Wed"]}
+        label="Spend per day"
+        format={(v) => `$${v}`}
+        startLabel="Monday"
+        endLabel="Today"
+      />,
+    )
+    expect(markup).toContain('data-kind="stacked-bar"')
+    expect(markup).toMatch(/aria-hidden="true" data-slot="widget-chart-bars"/)
+    expect(markup).toContain('data-slot="widget-chart-table"')
+    expect(markup).toContain("<caption>Spend per day</caption>")
+    expect(markup).toContain('<th scope="col">Opus</th>')
+    expect(markup).toContain('<th scope="row">Wed</th><td>$3</td><td>$0</td><td>$3</td>')
+    expect(markup).toContain('title="Tue · $2"')
+    expect(markup).toContain("bg-primary")
+    expect(markup).toContain("Monday")
+    expect(markup.match(/<tr>/g)?.length).toBe(4)
+  })
+
+  test("empty, all-zero and missing series show the empty text", () => {
+    for (const s of [[], [{ id: "a", label: "A", values: [0, 0] }]]) {
+      const markup = html(<WidgetChart kind="stacked-bar" series={s} label="Spend" empty="Nothing yet" />)
+      expect(markup).toContain("Nothing yet")
+      expect(markup).toContain('<span class="sr-only">Spend: </span>')
+      expect(markup).not.toContain("<table")
+      expect(markup).not.toContain("widget-chart-legend")
+    }
+    expect(html(<WidgetChart kind="stacked-bar" label="Spend" />)).toContain("No data")
+  })
+
+  test("a visible legend names every series by default and can be turned off", () => {
+    const markup = html(<WidgetChart kind="stacked-bar" series={series} label="Spend" />)
+    expect(markup).toContain('data-slot="widget-chart-legend"')
+    expect(markup).toContain('title="Opus">Opus</span>')
+    expect(markup).toContain('title="Sonnet">Sonnet</span>')
+    expect(html(<WidgetChart kind="stacked-bar" series={series} label="Spend" legend={false} />)).not.toContain(
+      "widget-chart-legend",
+    )
+  })
+
+  test("bars without labels are numbered and hostile labels stay text", () => {
+    const markup = html(
+      <WidgetChart kind="stacked-bar" series={[{ id: "x", label: hostile, values: [1, 1] }]} label={hostile} />,
+    )
+    expect(markup).toContain('<th scope="row">2</th>')
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("<script")
+  })
+})
+
+const inboxLink = <a href="/inbox">Open Inbox</a>
+
+describe("WidgetCard footer", () => {
+  test("renders below the body only when given", () => {
+    expect(html(<WidgetCard title="Needs you" footer={inboxLink} />)).toContain('data-slot="widget-card-footer"')
+    expect(html(<WidgetCard title="Needs you" />)).not.toContain("widget-card-footer")
+  })
+})
+
+describe("AddWidgetTile", () => {
+  test("is a button with a decorative icon and its label", () => {
+    const markup = html(<AddWidgetTile label={hostile} onClick={noop} />)
+    expect(markup).toContain('data-slot="add-widget-tile"')
+    expect(markup).toContain('type="button"')
+    expect(markup).toContain('dir="auto"')
+    expect(markup).not.toContain("<img")
+  })
+})
+
+describe("WidgetLookMenu", () => {
+  test("names its trigger after the widget", () => {
+    const markup = html(
+      <WidgetLookMenu title="Points" size="m" tone="tint" onSizeChange={noop} onToneChange={noop} onRemove={noop} />,
+    )
+    expect(markup).toContain('aria-label="Menu for Points"')
+    expect(markup).toContain('data-slot="widget-look-menu"')
   })
 })

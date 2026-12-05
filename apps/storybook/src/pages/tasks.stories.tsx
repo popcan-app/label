@@ -3,6 +3,7 @@ import {
   Button,
   Callout,
   DataTable,
+  Panel,
   type DataTableColumn,
   Dialog,
   DialogContent,
@@ -317,7 +318,7 @@ function runColumns(kind: TaskKind, runId: string, onOpen: (id: string) => void)
 
 function RunsTable({ task, runId, onOpen }: { task: Task; runId: string; onOpen: (id: string) => void }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
+    <Panel padding="none" className="overflow-hidden">
       <DataTable
         label="Runs"
         columns={runColumns(task.kind, runId, onOpen)}
@@ -325,7 +326,7 @@ function RunsTable({ task, runId, onOpen }: { task: Task; runId: string; onOpen:
         getRowId={(run) => run.id}
         selectedIds={[runId]}
       />
-    </div>
+    </Panel>
   )
 }
 

@@ -8,6 +8,7 @@ import {
   DeviceCode,
   Field,
   IconButton,
+  IconTile,
   InspectorGroup,
   KeyValueList,
   KeyValueRow,
@@ -188,6 +189,8 @@ const chatIcon = <MessageSquare />
 const liveDot = <StatusDot status="busy" label="Running" />
 const botIcon = <Bot />
 const serverIcon = <HardDrive />
+const lockIcon = <Lock />
+const rulesIcon = <SlidersHorizontal />
 const composerMeta = <span className="tabular-nums">$0.08 so far</span>
 const composerContext = (
   <>
@@ -439,12 +442,7 @@ function SettingsView() {
             className="squircle grid min-w-0 gap-2.5 rounded-2xl bg-muted/40 px-3.5 py-3 shadow-raise"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                aria-hidden
-                className="squircle grid size-7.5 shrink-0 place-items-center rounded-lg bg-selected text-muted-foreground [&_svg]:size-3.5"
-              >
-                <Lock />
-              </span>
+              <IconTile icon={lockIcon} />
               <div className="grid min-w-0 flex-1">
                 <span className="truncate text-sm font-semibold">Popcan rules</span>
                 <span className="truncate text-2xs text-muted-foreground">
@@ -464,12 +462,7 @@ function SettingsView() {
             className="squircle grid min-w-0 gap-2.5 rounded-2xl bg-surface px-3.5 py-3 shadow-raise"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                aria-hidden
-                className="squircle grid size-7.5 shrink-0 place-items-center rounded-lg bg-agent-soft text-agent [&_svg]:size-3.5"
-              >
-                <SlidersHorizontal />
-              </span>
+              <IconTile icon={rulesIcon} tone="agent" />
               <div className="grid min-w-0 flex-1">
                 <span className="truncate text-sm font-semibold">Your rules</span>
                 <span className="truncate text-2xs text-muted-foreground">

@@ -1,27 +1,17 @@
 import { sampleBars, sampleCleanupItems, sampleMatrix } from "@popcan/storybook-kit"
 import {
+  AddWidgetTile,
   Button,
   type CalendarEvent,
-  CleanupNotice,
   type CleanupStatus,
   CountBadge,
-  Dialog,
-  DialogContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   Empty,
   EventCard,
   IconButton,
-  Meter,
-  MoreMenu,
   NeedsYouItem,
   SectionHeading,
-  StatusDot,
-  StorageCleanup,
-  Tag,
+  ServerCard,
+  type ServerPill,
   TextButton,
   WalletFace,
   type WidgetAccent,
@@ -35,6 +25,7 @@ import {
   WidgetIconStack,
   WidgetList,
   type WidgetListItem,
+  WidgetLookMenu,
   WidgetMiniBars,
   WidgetProgress,
   WidgetRing,
@@ -54,7 +45,6 @@ import {
   Camera,
   Check,
   ChevronRight,
-  Code,
   Globe,
   HardDriveDownload,
   KeyRound,
@@ -63,13 +53,11 @@ import {
   MessageCircle,
   Package,
   Play,
-  Plus,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Star,
   Tablet,
-  Trash2,
   X,
   Zap,
 } from "lucide-react"
@@ -305,62 +293,9 @@ const widgets: WidgetSpec[] = [
   },
 ]
 
-const sizeLabels: Record<WidgetSize, string> = { s: "Small", m: "Medium", l: "Large", w: "Wide" }
-const toneLabels: Record<WidgetTone, string> = { plain: "Plain", tint: "Tinted", solid: "Solid" }
-const solidAccents = new Set<WidgetAccent>(["primary", "brand", "agent", "danger"])
-
 interface Look {
   size: WidgetSize
   tone: WidgetTone
-}
-
-function WidgetMenu({
-  spec,
-  look,
-  onLook,
-  onRemove,
-}: {
-  spec: WidgetSpec
-  look: Look
-  onLook: (look: Look) => void
-  onRemove: () => void
-}) {
-  const tones = (Object.keys(toneLabels) as WidgetTone[]).filter((t) => t !== "solid" || solidAccents.has(spec.accent))
-  return (
-    <MoreMenu label={`Menu for ${spec.title}`} variant="quiet">
-      <DropdownMenuLabel>Size</DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={look.size} onValueChange={(v) => onLook({ ...look, size: v as WidgetSize })}>
-        {(Object.keys(sizeLabels) as WidgetSize[]).map((s) => (
-          <DropdownMenuRadioItem key={s} value={s}>
-            {sizeLabels[s]}
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuLabel>Look</DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={look.tone} onValueChange={(v) => onLook({ ...look, tone: v as WidgetTone })}>
-        {tones.map((t) => (
-          <DropdownMenuRadioItem key={t} value={t}>
-            {toneLabels[t]}
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={fn()}>
-        <Bot aria-hidden />
-        Ask the agent to change it
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={fn()}>
-        <Code aria-hidden />
-        Open the skill
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem tone="danger" onSelect={onRemove}>
-        <Trash2 aria-hidden />
-        Remove
-      </DropdownMenuItem>
-    </MoreMenu>
-  )
 }
 
 interface Summary {
@@ -482,9 +417,7 @@ interface Server {
   ramTotal: number
   diskUsed: number
   diskTotal: number
-  net: string
-  devices: number
-  agents: number
+  pills: ServerPill[]
   warn?: string
 }
 
@@ -501,9 +434,11 @@ const servers: Server[] = [
     ramTotal: 32,
     diskUsed: 312,
     diskTotal: 512,
-    net: "18 Mb/s",
-    devices: 2,
-    agents: 1,
+    pills: [
+      { id: "devices", icon: <Smartphone />, label: "Devices", value: "2" },
+      { id: "agents", icon: <Bot />, label: "Agents", value: "1" },
+      { id: "network", icon: <Globe />, label: "Network", value: "18 Mb/s" },
+    ],
   },
   {
     id: "home",
@@ -517,9 +452,11 @@ const servers: Server[] = [
     ramTotal: 16,
     diskUsed: 201,
     diskTotal: 256,
-    net: "3 Mb/s",
-    devices: 1,
-    agents: 1,
+    pills: [
+      { id: "devices", icon: <Smartphone />, label: "Devices", value: "1" },
+      { id: "agents", icon: <Bot />, label: "Agents", value: "1" },
+      { id: "network", icon: <Globe />, label: "Network", value: "3 Mb/s" },
+    ],
     warn: "Disk 79% full",
   },
 ]
@@ -572,9 +509,24 @@ const calendarButton = (
   </Button>
 )
 
+const inboxLink = (
+  <TextButton tone="agent" onClick={fn()} className="mt-0.5 py-1 text-xs">
+    Open Inbox
+    <ChevronRight aria-hidden />
+  </TextButton>
+)
+
 function NeedsYou() {
   return (
-    <WidgetCard title="Needs you" icon={bellIcon} accent="agent" tone="tint" aside={needsCount} className="gap-1.5">
+    <WidgetCard
+      title="Needs you"
+      icon={bellIcon}
+      accent="agent"
+      tone="tint"
+      aside={needsCount}
+      footer={inboxLink}
+      className="gap-1.5"
+    >
       <ul className="-mx-1.5 mt-1 grid min-w-0 gap-1">
         {needs.map((n) => (
           <li key={n.id} className="min-w-0">
@@ -582,115 +534,29 @@ function NeedsYou() {
           </li>
         ))}
       </ul>
-      <TextButton tone="agent" onClick={fn()} className="mt-0.5 self-start py-1 text-xs">
-        Open Inbox
-        <ChevronRight aria-hidden />
-      </TextButton>
     </WidgetCard>
   )
 }
 
-const onlineDot = <StatusDot status="ok" label="Online" />
-
-function ServerCard({ server }: { server: Server }) {
-  const [cleaning, setCleaning] = useState(false)
+function HomeServer({ server }: { server: Server }) {
   const [cleanup, setCleanup] = useState<CleanupStatus>("idle")
-  const role = useMemo(() => <Tag>{server.role}</Tag>, [server.role])
-  const up = useMemo(
-    () => <span className="pe-1.5 pt-1.5 text-2xs text-muted-foreground tabular-nums">up {server.up}</span>,
-    [server.up],
-  )
   return (
-    <WidgetCard title={server.name} icon={onlineDot} mono aside={role} badge={up} className="gap-1.5 pb-3">
-      <div className="flex min-w-0 items-baseline justify-between gap-2">
-        <WidgetStat value={`${server.cpuNow}%`} unit="CPU" />
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{server.temp}</span>
-      </div>
-      <WidgetChart
-        values={server.cpu}
-        label={`CPU load on ${server.name}`}
-        className="-mx-3.5 h-11 min-h-0 flex-none"
-      />
-      <div className="mt-1 grid min-w-0 grid-cols-2 gap-3">
-        <Usage
-          label="Memory"
-          used={server.ramUsed.toFixed(1)}
-          total={`${server.ramTotal} GB`}
-          share={server.ramUsed / server.ramTotal}
-          tone="agent"
-          meterLabel={`Memory on ${server.name}`}
-        />
-        <Usage
-          label="Disk"
-          used={String(server.diskUsed)}
-          total={`${server.diskTotal} GB`}
-          share={server.diskUsed / server.diskTotal}
-          meterLabel={`Disk on ${server.name}`}
-        />
-      </div>
-      <p className="mt-1 flex min-w-0 flex-wrap gap-1.5 text-label text-muted-foreground tabular-nums [&_svg]:size-3.5">
-        <span className="flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2" title="Devices">
-          <Smartphone aria-label="Devices" />
-          {server.devices}
-        </span>
-        <span className="flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2" title="Agents">
-          <Bot aria-label="Agents" />
-          {server.agents}
-        </span>
-        <span className="flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2" title="Network">
-          <Globe aria-label="Network" />
-          {server.net}
-        </span>
-      </p>
-      {server.warn && <CleanupNotice className="mt-1" message={server.warn} onClick={() => setCleaning(true)} />}
-      {server.warn && (
-        <Dialog open={cleaning} onOpenChange={setCleaning}>
-          <DialogContent title={`Clean up ${server.name}`} showClose>
-            <StorageCleanup
-              items={sampleCleanupItems}
-              framed={false}
-              status={cleanup}
-              freedBytes={cleanup === "done" ? 38 * 1024 ** 3 : undefined}
-              onCleanUp={() => setCleanup("done")}
-            />
-          </DialogContent>
-        </Dialog>
-      )}
-    </WidgetCard>
-  )
-}
-
-function Usage({
-  label,
-  used,
-  total,
-  share,
-  tone,
-  meterLabel,
-}: {
-  label: string
-  used: string
-  total: string
-  share: number
-  tone?: "agent"
-  meterLabel: string
-}) {
-  return (
-    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-1.5 gap-y-1 text-2xs">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="justify-self-end truncate text-xs font-semibold tabular-nums">
-        {used}
-        <span className="text-2xs font-normal text-muted-foreground"> / {total}</span>
-      </span>
-      <Meter
-        value={share}
-        max={1}
-        label={meterLabel}
-        tone={tone}
-        thresholds={tone ? undefined : { warn: 0.75 }}
-        className="col-span-2"
-      />
-    </div>
+    <ServerCard
+      name={server.name}
+      role={server.role}
+      uptime={server.up}
+      cpu={server.cpu}
+      cpuNow={server.cpuNow}
+      temperature={server.temp}
+      memory={{ used: server.ramUsed, total: server.ramTotal }}
+      disk={{ used: server.diskUsed, total: server.diskTotal }}
+      pills={server.pills}
+      warning={server.warn}
+      cleanupItems={sampleCleanupItems}
+      cleanupStatus={cleanup}
+      cleanupFreedBytes={cleanup === "done" ? 38 * 1024 ** 3 : undefined}
+      onCleanUp={() => setCleanup("done")}
+    />
   )
 }
 
@@ -714,7 +580,17 @@ function HomeWidget({
           <X />
         </IconButton>
       ) : (
-        <WidgetMenu spec={spec} look={look} onLook={onLook} onRemove={onRemove} />
+        <WidgetLookMenu
+          title={spec.title}
+          accent={spec.accent}
+          size={look.size}
+          tone={look.tone}
+          onSizeChange={(size) => onLook({ ...look, size })}
+          onToneChange={(tone) => onLook({ ...look, tone })}
+          onAsk={fn()}
+          onOpenSkill={fn()}
+          onRemove={onRemove}
+        />
       ),
     [arrange, spec, look, onLook, onRemove],
   )
@@ -792,16 +668,7 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
                     onRemove={() => remove(w.id)}
                   />
                 ))}
-                {arrange && (
-                  <button
-                    type="button"
-                    onClick={fn()}
-                    className="squircle grid min-w-0 content-center justify-items-center gap-1.5 rounded-3xl border-[1.5px] border-dashed border-border p-3.5 text-center font-medium text-muted-foreground not-disabled:hover:bg-hover [&_svg]:size-5"
-                  >
-                    <Plus aria-hidden />
-                    <span className="max-w-full">Ask an agent for a widget</span>
-                  </button>
-                )}
+                {arrange && <AddWidgetTile onClick={fn()} />}
               </div>
             )}
           </section>
@@ -812,7 +679,7 @@ function HomePage({ initialArrange = false, empty = false }: { initialArrange?: 
                 Servers
               </SectionTitle>
               {servers.map((s) => (
-                <ServerCard key={s.id} server={s} />
+                <HomeServer key={s.id} server={s} />
               ))}
             </section>
             <section aria-labelledby="home-today" className="mt-4 grid min-w-0 gap-2">

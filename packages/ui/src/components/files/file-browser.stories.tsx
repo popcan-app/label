@@ -1,9 +1,8 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { Folder, MoreHorizontal, Power, SearchX } from "lucide-react"
+import { Folder, Power, SearchX } from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
-import { IconButton } from "../button"
 import type { SortState } from "../data-display/table"
 import { Empty } from "../empty"
 import { LoadError } from "../load-error"
@@ -49,17 +48,19 @@ const listError = (
   <LoadError title="Could not list this folder" description="The device stopped answering." onRetry={fn()} />
 )
 
-function moreFor(entry: FileEntry) {
-  return (
-    <IconButton size="sm" label={`More for ${entry.name}`}>
-      <MoreHorizontal aria-hidden />
-    </IconButton>
-  )
+export const List: Story = { args: { onAction: fn() } }
+
+export const Grid: Story = { args: { view: "grid", onAction: fn() } }
+
+export const GridWithoutActions: Story = { args: { view: "grid", onCheckedIdsChange: undefined } }
+
+export const OnlySomeActions: Story = {
+  args: {
+    view: "grid",
+    onAction: fn(),
+    fileActions: (entry: FileEntry) => (entry.kind === "folder" ? ["open"] : ["download", "copy"]),
+  },
 }
-
-export const List: Story = { args: { actions: moreFor } }
-
-export const Grid: Story = { args: { view: "grid" } }
 
 function BrowsingDemo({ view }: { view: "list" | "grid" }) {
   const [selectedId, setSelectedId] = useState<string | null>("shopping")
@@ -78,6 +79,7 @@ function BrowsingDemo({ view }: { view: "list" | "grid" }) {
       onCheckedIdsChange={setCheckedIds}
       sort={sort}
       onSortChange={setSort}
+      onAction={fn()}
     />
   )
 }
@@ -190,6 +192,8 @@ export const RightToLeft: Story = {
   args: {
     entries: rtlEntries,
     selectedId: "t",
+    onAction: fn(),
+    actionLabels: { trigger: (name: string) => `المزيد لـ ${name}` },
     labels: {
       name: "الاسم",
       size: "الحجم",

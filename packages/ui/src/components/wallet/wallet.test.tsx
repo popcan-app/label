@@ -1,0 +1,321 @@
+import { describe, expect, test } from "bun:test"
+import { renderToStaticMarkup } from "react-dom/server"
+import { appColors } from "../launcher/tint"
+import { appFill, appInkClass } from "./app-fill"
+import {
+  filterPromoCodes,
+  LoyaltyCardStack,
+  maxLoyaltyCards,
+  maxReceiptLines,
+  OfferCard,
+  OrderDetail,
+  PassView,
+  periodPassed,
+  PromoCodesPane,
+  ReceiptView,
+  SubscriptionView,
+  TicketView,
+  type Offer,
+  type PromoCode,
+} from "./index"
+
+const html = renderToStaticMarkup
+const noop = () => {}
+const hostile = "<img src=x onerror=alert(1)>‮evil\u0000"
+const matrix = [
+  [true, false],
+  [false, true],
+]
+
+const steps = [
+  { id: "a", label: "Ordered" },
+  { id: "b", label: "Shipped" },
+  { id: "c", label: "Delivered" },
+]
+
+const count = (markup: string, needle: string) => markup.split(needle).length - 1
+
+const baseOffer: Offer = {
+  id: "o1",
+  kind: "activate",
+  state: "todo",
+  title: "Double points",
+  badge: "x2",
+  text: "Text",
+  until: "Sunday",
+  icon: null,
+  tone: "warn",
+  source: "agent",
+}
+
+const codes: PromoCode[] = [
+  { code: "A", what: "a", appName: "App", color: "green", until: "Sun", state: "active", source: "agent" },
+  {
+    code: "B",
+    what: "b",
+    appName: "App",
+    color: "green",
+    until: "Today",
+    daysLeft: 0,
+    state: "expiring",
+    source: "mcp",
+  },
+  { code: "C", what: "c", appName: "App", color: "green", until: "Nov 30", state: "used", source: "you" },
+]
+
+describe("LoyaltyCardStack", () => {
+  const cards = [
+    { id: "a", name: "Alpha", kind: "Points", balance: "1" },
+    { id: "b", name: "Beta", kind: "Points", balance: "2" },
+  ]
+
+  test("is a named radio group with the selected card checked", () => {
+    const markup = html(<LoyaltyCardStack cards={cards} selectedId="b" onSelect={noop} label="Cards" />)
+    expect(markup).toContain('role="radiogroup"')
+    expect(markup).toContain('aria-label="Cards"')
+    expect(count(markup, 'role="radio"')).toBe(2)
+    expect(count(markup, 'aria-checked="true"')).toBe(1)
+    expect(markup.indexOf('aria-checked="true"')).toBeGreaterThan(markup.indexOf("Alpha"))
+  })
+
+  test("passes the direction to the group", () => {
+    expect(html(<LoyaltyCardStack cards={cards} onSelect={noop} dir="rtl" />)).toContain('dir="rtl"')
+  })
+
+  test("caps the number of cards", () => {
+    const many = Array.from({ length: maxLoyaltyCards + 5 }, (_, index) => ({
+      id: String(index),
+      name: `Card ${index}`,
+      kind: "Points",
+      balance: "1",
+    }))
+    expect(count(html(<LoyaltyCardStack cards={many} onSelect={noop} />), 'role="radio"')).toBe(maxLoyaltyCards)
+  })
+
+  test("renders hostile names as text", () => {
+    const markup = html(
+      <LoyaltyCardStack cards={[{ id: "x", name: hostile, kind: hostile, balance: hostile }]} onSelect={noop} />,
+    )
+    expect(markup).not.toContain("<img")
+  })
+})
+
+describe("OfferCard", () => {
+  test.each([
+    ["todo", "activate", "Activate"],
+    ["activating", "activate", "Activating"],
+    ["done", "activate", "Activated"],
+    ["later", "activate", "Not yet"],
+    ["todo", "code", "Show code"],
+    ["todo", "coupon", "Show at till"],
+    ["info", "info", "Details"],
+  ] as const)("%s %s shows %s", (state, kind, label) => {
+    const markup = html(<OfferCard offer={{ ...baseOffer, state, kind }} onActivate={noop} onOpen={noop} />)
+    expect(markup).toContain(`>${label}</`)
+    expect(markup).toContain(`data-state="${state}"`)
+  })
+
+  test("uses a tone token for the art, never a custom property", () => {
+    const markup = html(<OfferCard offer={baseOffer} onActivate={noop} onOpen={noop} />)
+    expect(markup).toContain("bg-warn")
+    expect(markup).not.toContain("--ot")
+  })
+
+  test("the status region stays mounted and only its text changes", () => {
+    const idle = html(<OfferCard offer={baseOffer} onActivate={noop} onOpen={noop} />)
+    expect(idle).toContain('<span role="status" class="sr-only"></span>')
+    const busy = html(<OfferCard offer={{ ...baseOffer, state: "activating" }} onActivate={noop} onOpen={noop} />)
+    expect(busy).toContain('<span role="status" class="sr-only">Activating</span>')
+  })
+
+  test("the open button is described by the offer details and badge", () => {
+    const markup = html(<OfferCard offer={baseOffer} onActivate={noop} onOpen={noop} />)
+    const id = /aria-describedby="([^"]+)"/.exec(markup)?.[1]
+    expect(id).toBeDefined()
+    expect(markup).toContain(`id="${id}"`)
+    expect(markup).toContain(`<span class="sr-only">${baseOffer.badge}</span>`)
+  })
+
+  test("a later offer is muted with token colours, not opacity", () => {
+    const markup = html(<OfferCard offer={{ ...baseOffer, state: "later" }} onActivate={noop} onOpen={noop} />)
+    expect(markup).not.toContain("opacity-")
+    expect(markup).toContain("bg-surface-2")
+  })
+
+  test("renders hostile text as text", () => {
+    const markup = html(
+      <OfferCard
+        offer={{ ...baseOffer, title: hostile, text: hostile, badge: hostile, until: hostile }}
+        onActivate={noop}
+        onOpen={noop}
+      />,
+    )
+    expect(markup).not.toContain("<img")
+  })
+})
+
+describe("wallet views", () => {
+  test("TicketView caps its fields", () => {
+    const fields = Array.from({ length: 6 }, (_, index) => ({ label: `F${index}`, value: String(index) }))
+    const markup = html(
+      <TicketView
+        appName="App"
+        color="yellow"
+        date="Today"
+        headline="19:00"
+        title={hostile}
+        time="19:00"
+        fields={fields}
+        modules={matrix}
+      />,
+    )
+    expect(count(markup, "<dt")).toBe(4)
+    expect(markup).toContain("text-app-ink-dark")
+    expect(markup).not.toContain("<img")
+  })
+
+  test("ReceiptView caps its lines and warns when the return window is short", () => {
+    const lines = Array.from({ length: maxReceiptLines + 3 }, (_, index) => ({
+      id: String(index),
+      name: `Line ${index}`,
+      price: "1.00",
+    }))
+    const markup = html(
+      <ReceiptView
+        store={hostile}
+        date="Dec 3"
+        number="R1"
+        lines={lines}
+        total="€1"
+        returnWindow={{ daysLeft: 3, days: 14 }}
+      />,
+    )
+    expect(markup).toContain("+3 more")
+    expect(markup).toContain('data-tone="warn"')
+    expect(markup).not.toContain("<img")
+  })
+
+  test("SubscriptionView hides trial buttons without callbacks", () => {
+    const props = {
+      name: "Sub",
+      price: "€5",
+      period: "month" as const,
+      nextCharge: "Dec 6",
+      daysLeft: 2,
+      yearTotal: "€0",
+      charges: [],
+      trial: { endsOn: "Dec 6", priceAfter: "€5" },
+    }
+    expect(html(<SubscriptionView {...props} />)).not.toContain("Cancel the trial")
+    expect(html(<SubscriptionView {...props} onCancelTrial={noop} />)).toContain("Cancel the trial")
+  })
+
+  test("periodPassed stays inside the cycle", () => {
+    expect(periodPassed(2, "month")).toBe(28)
+    expect(periodPassed(400, "year")).toBe(0)
+    expect(periodPassed(-3, "month")).toBe(30)
+    expect(periodPassed(Number.NaN, "month")).toBe(0)
+  })
+
+  test("OrderDetail shows a revealed locker code instead of the mask", () => {
+    const props = {
+      title: "Order",
+      steps,
+      current: 1,
+      eta: "Sat",
+      items: [],
+      total: "€1",
+    }
+    const hidden = html(
+      <OrderDetail {...props} locker={{ number: "14", modules: matrix, daysLeft: 2, days: 3 }} onRevealCode={noop} />,
+    )
+    expect(hidden).toContain("Code hidden")
+    const shown = html(
+      <OrderDetail {...props} locker={{ number: "14", modules: matrix, code: "4821", daysLeft: 2, days: 3 }} />,
+    )
+    expect(shown).toContain("4821")
+    expect(shown).not.toContain("Code hidden")
+    expect(shown).not.toContain(">Reveal<")
+  })
+
+  test("PassView renders hostile text as text", () => {
+    expect(
+      html(<PassView name={hostile} value={hostile} detail={hostile} fields={[{ label: hostile, value: hostile }]} />),
+    ).not.toContain("<img")
+  })
+})
+
+describe("PromoCodesPane", () => {
+  test("filterPromoCodes keeps expiring codes among active ones", () => {
+    expect(filterPromoCodes(codes, "active").map((code) => code.code)).toEqual(["A", "B"])
+    expect(filterPromoCodes(codes, "used").map((code) => code.code)).toEqual(["C"])
+    expect(filterPromoCodes(codes, "all")).toHaveLength(3)
+  })
+
+  test("filterPromoCodes keeps the first of repeated codes", () => {
+    expect(filterPromoCodes([...codes, { ...codes[2], code: "A" } as PromoCode], "all")).toHaveLength(3)
+  })
+
+  test("marks the selected code and says when it expires", () => {
+    const markup = html(<PromoCodesPane codes={codes} selectedCode="B" onSelect={noop} onCopy={noop} />)
+    expect(count(markup, 'aria-current="true"')).toBe(1)
+    expect(markup).not.toContain('aria-pressed="')
+    expect(markup).toContain("Expires today")
+    expect(markup).not.toContain(">C<")
+  })
+
+  test("use is disabled for a used or missing selection", () => {
+    const used = html(
+      <PromoCodesPane
+        codes={codes}
+        selectedCode="C"
+        defaultFilter="all"
+        onSelect={noop}
+        onCopy={noop}
+        onCheckout={noop}
+      />,
+    )
+    expect(used).toMatch(/<button[^>]*disabled=""[^>]*>.*Use at checkout/)
+    const none = html(<PromoCodesPane codes={codes} onSelect={noop} onCopy={noop} onCheckout={noop} />)
+    expect(none).toMatch(/<button[^>]*disabled=""[^>]*>.*Use at checkout/)
+  })
+
+  test("use is disabled when the filter hides the selected code", () => {
+    const hidden = html(
+      <PromoCodesPane
+        codes={[...codes, { ...codes[0], code: "D" } as PromoCode]}
+        selectedCode="C"
+        defaultFilter="active"
+        onSelect={noop}
+        onCopy={noop}
+        onCheckout={noop}
+      />,
+    )
+    expect(hidden).toMatch(/<button[^>]*disabled=""[^>]*>.*Use at checkout/)
+  })
+
+  test("a used code is muted with token colours, not opacity", () => {
+    const markup = html(<PromoCodesPane codes={codes} defaultFilter="used" onSelect={noop} onCopy={noop} />)
+    const item = /<li[^>]*data-slot="promo-code"[^>]*>/.exec(markup)?.[0] ?? ""
+    expect(item).toContain("bg-surface-2")
+    expect(item).not.toContain("opacity-")
+  })
+
+  test("renders hostile codes as text", () => {
+    const markup = html(
+      <PromoCodesPane
+        codes={[{ ...codes[0], code: hostile, what: hostile, appName: hostile, found: hostile } as PromoCode]}
+        onSelect={noop}
+        onCopy={noop}
+      />,
+    )
+    expect(markup).not.toContain("<img")
+  })
+})
+
+test("every app colour has a fill and an ink", () => {
+  for (const color of appColors) {
+    expect(appFill[color]).toBe(`bg-app-${color}`)
+    expect(appInkClass(color)).toMatch(/^text-app-ink/)
+  }
+})

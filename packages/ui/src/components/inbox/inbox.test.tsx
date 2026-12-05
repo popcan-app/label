@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AnsweredBanner } from "./answered-banner"
 import { ApprovalCard } from "./approval-card"
+import { NotificationDetailHeader } from "./notification-detail-header"
 import { NotificationRow } from "./notification-row"
 import { OptionPrompt } from "./option-prompt"
 import { OwnerPromptCard } from "./owner-prompt-card"
@@ -369,5 +370,36 @@ describe("AnsweredBanner", () => {
 
   test("model text stays text", () => {
     expectInert(html(<AnsweredBanner outcome="answered" who={hostile} answer={hostile} />))
+  })
+})
+
+describe("NotificationDetailHeader", () => {
+  test("is a header with the title as a heading, meta and the two actions", () => {
+    const markup = html(
+      <NotificationDetailHeader
+        title="Allow a payment step?"
+        meta="Built-in agent · 14:12"
+        onMute={noop}
+        onDone={noop}
+      />,
+    )
+    expect(markup).toContain('data-slot="notification-detail-header"')
+    expect(markup).toMatch(/<h2 dir="auto"[^>]*>Allow a payment step\?<\/h2>/)
+    expect(markup).toContain("Built-in agent · 14:12")
+    expect(markup).toContain('aria-label="Mute this sender"')
+    expect(markup).toContain('aria-label="Mark as done"')
+  })
+
+  test("leaves out the actions it has no callback for", () => {
+    const markup = html(<NotificationDetailHeader title="Hi" as="h3" onDone={noop} />)
+    expect(markup).not.toContain("Mute this sender")
+    expect(markup).toContain("<h3")
+    expect(html(<NotificationDetailHeader title="Hi" />)).not.toContain("notification-detail-header-actions")
+  })
+
+  test("hostile titles stay text", () => {
+    const markup = html(<NotificationDetailHeader title={hostile} meta={hostile} />)
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("<script")
   })
 })

@@ -216,6 +216,18 @@ describe("ProviderCard", () => {
     expect(markup).toContain(`id="${id}"`)
   })
 
+  test("multi-line promo text keeps its line breaks", () => {
+    const markup = html(
+      <ProviderCard
+        name="Larchbox"
+        promo={{ title: "First month free", text: "Use the code at checkout.\nNew accounts only." }}
+      />,
+    )
+    expect(markup).toMatch(
+      /<span[^>]*class="[^"]*whitespace-pre-line[^"]*"[^>]*>Use the code at checkout.\nNew accounts only.<\/span>/,
+    )
+  })
+
   test("hostile names stay text", () => {
     expect(html(<ProviderCard name={hostile} description={hostile} />)).not.toContain("<img")
   })

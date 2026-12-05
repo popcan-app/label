@@ -10,6 +10,7 @@ import {
   type DeviceState,
 } from "./device-state"
 import { disabledReason, labelFor } from "./stage-controls-state"
+import { stageBadgeLabels } from "./stage-badge"
 
 describe("frameRatio", () => {
   test.each([
@@ -79,7 +80,7 @@ describe("badgeText", () => {
     ["agent" as const, "", "is typing", "Agent is typing"],
     ["you" as const, "Errand runner", "is tapping", "You are in control"],
   ])("%s %p", (driver, agent, activity, expected) => {
-    expect(badgeText(driver, agent, activity)).toBe(expected)
+    expect(badgeText(driver, agent, activity, stageBadgeLabels)).toBe(expected)
   })
 })
 

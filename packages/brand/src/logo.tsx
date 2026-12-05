@@ -17,6 +17,14 @@ export interface PopcanLogoProps extends Omit<ComponentProps<"span">, "children"
   decorative?: boolean
 }
 
+export interface PopcanLogoLabels {
+  label: string
+}
+
+export const popcanLogoLabels: PopcanLogoLabels = {
+  label: "Popcan",
+}
+
 export function logoMetrics(size: number, orientation: PopcanLogoOrientation) {
   const stacked = orientation === "stacked"
   return {
@@ -30,7 +38,7 @@ function PopcanLogo({
   size,
   orientation = "horizontal",
   variant = "plain",
-  label = "Popcan",
+  label = popcanLogoLabels.label,
   decorative = false,
   className,
   style,

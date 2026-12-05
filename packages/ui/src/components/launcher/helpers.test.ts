@@ -10,7 +10,8 @@ import {
   visibleSections,
   type LauncherSection,
 } from "./launcher-order"
-import { defaultLauncherLabels, tileActions } from "./tile-actions"
+import { launcherGridLabels } from "./launcher-grid"
+import { tileActions } from "./tile-actions"
 import { appColor, appColors, appInitial, appInk, appTone, appTones, hashName } from "./tint"
 
 describe("tint", () => {
@@ -210,7 +211,7 @@ describe("tileActions", () => {
     const actions = tileActions(
       { id: "x", name: "X", system: true },
       { onOpen: noop, onStop: noop, onUninstall: noop, onBlockedChange: noop },
-      defaultLauncherLabels,
+      launcherGridLabels,
     )
     expect(actions.map((a) => a.id)).toEqual(["open", "stop", "block", "uninstall"])
     expect(actions.find((a) => a.id === "stop")?.disabled).toBe(true)
@@ -223,7 +224,7 @@ describe("tileActions", () => {
     const [block] = tileActions(
       { id: "x", name: "X", blocked: true },
       { onBlockedChange: (_, blocked) => calls.push(blocked) },
-      defaultLauncherLabels,
+      launcherGridLabels,
     )
     expect(block?.label).toBe("Unblock")
     expect(block?.separatorBefore).toBe(false)
@@ -232,6 +233,6 @@ describe("tileActions", () => {
   })
 
   test("no handlers, no actions", () => {
-    expect(tileActions({ id: "x", name: "X" }, {}, defaultLauncherLabels)).toEqual([])
+    expect(tileActions({ id: "x", name: "X" }, {}, launcherGridLabels)).toEqual([])
   })
 })

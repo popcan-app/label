@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { deviceInspectorLabels } from "./device-inspector"
 import { clampText, formatUtcTime, idleLabel, idleOptions, retryNote } from "./device-text"
 
 describe("idleLabel", () => {
@@ -13,7 +14,7 @@ describe("idleLabel", () => {
     [3600, "1 hour"],
     [7200, "2 hours"],
   ])("%p seconds is %p", (seconds, label) => {
-    expect(idleLabel(seconds)).toBe(label)
+    expect(idleLabel(seconds, deviceInspectorLabels)).toBe(label)
   })
 })
 
@@ -47,20 +48,25 @@ describe("formatUtcTime", () => {
 
 describe("retryNote", () => {
   test("names tries, reason and the next time", () => {
-    expect(retryNote({ attempts: 1, reason: "no slot", nextAttemptAt: 0 })).toBe(
+    expect(retryNote({ attempts: 1, reason: "no slot", nextAttemptAt: 0 }, deviceInspectorLabels)).toBe(
       "Didn't come back after 1 try: no slot. Next try at 00:00 UTC",
     )
-    expect(retryNote({ attempts: 3, reason: "  ", nextAttemptAt: 1_764_857_100_000 })).toBe(
+    expect(retryNote({ attempts: 3, reason: "  ", nextAttemptAt: 1_764_857_100_000 }, deviceInspectorLabels)).toBe(
       "Didn't come back after 3 tries. Next try at 14:05 UTC",
     )
   })
 
   test("hostile counts and reasons stay bounded text", () => {
-    const note = retryNote({ attempts: Number.NaN, reason: "x".repeat(10_000), nextAttemptAt: Number.NaN })
+    const note = retryNote(
+      { attempts: Number.NaN, reason: "x".repeat(10_000), nextAttemptAt: Number.NaN },
+      deviceInspectorLabels,
+    )
     expect(note).toContain("0 tries")
     expect(note).toContain("--:--")
     expect(note.length).toBeLessThan(300)
-    expect(retryNote({ attempts: -4, reason: "<b>x</b>", nextAttemptAt: 0 })).toContain("0 tries: <b>x</b>.")
+    expect(retryNote({ attempts: -4, reason: "<b>x</b>", nextAttemptAt: 0 }, deviceInspectorLabels)).toContain(
+      "0 tries: <b>x</b>.",
+    )
   })
 })
 

@@ -26,6 +26,7 @@ import {
   keepLast,
   shortCommitHash,
 } from "./skills-format"
+import { gitPanelLabels } from "./git-panel"
 
 const tree: FileTreeNode[] = [
   {
@@ -234,9 +235,9 @@ describe("skills format", () => {
   })
 
   test("aheadBehindText", () => {
-    expect(aheadBehindText(1, 0)).toBe("1 ahead")
-    expect(aheadBehindText(2, 3)).toBe("2 ahead, 3 behind")
-    expect(aheadBehindText(0, 0)).toBe("up to date")
-    expect(aheadBehindText(Number.NaN, -2)).toBe("up to date")
+    expect(aheadBehindText(1, 0, gitPanelLabels)).toBe("1 ahead")
+    expect(aheadBehindText(2, 3, gitPanelLabels)).toBe("2 ahead, 3 behind")
+    expect(aheadBehindText(0, 0, gitPanelLabels)).toBe("up to date")
+    expect(aheadBehindText(Number.NaN, -2, gitPanelLabels)).toBe("up to date")
   })
 })

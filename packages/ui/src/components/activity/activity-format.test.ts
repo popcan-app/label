@@ -9,6 +9,11 @@ import {
   summarizeActivity,
   totalActivity,
 } from "./activity-format"
+import { activityPanelLabels } from "./activity-panel"
+import { scheduleRowLabels } from "./activity-row"
+
+const summaryLabels = activityPanelLabels.summaryLabels
+const scheduleLabels = { tomorrow: scheduleRowLabels.tomorrowLabel, overdue: scheduleRowLabels.overdueLabel }
 
 describe("safeCount", () => {
   test.each([
@@ -31,13 +36,13 @@ describe("summarizeActivity", () => {
     [{ live: 0, queued: 0, scheduled: 0 }, ""],
     [{ live: Number.NaN, queued: -1, scheduled: 2.5 }, "2 scheduled"],
   ])("%p", (counts, expected) => {
-    expect(summarizeActivity(counts)).toBe(expected)
+    expect(summarizeActivity(counts, summaryLabels)).toBe(expected)
   })
 
   test("takes labels and a separator", () => {
-    expect(summarizeActivity({ live: 1, queued: 2, scheduled: 0 }, { live: "en cours", separator: ", " })).toBe(
-      "1 en cours, 2 queued",
-    )
+    expect(
+      summarizeActivity({ live: 1, queued: 2, scheduled: 0 }, { ...summaryLabels, live: "en cours", separator: ", " }),
+    ).toBe("1 en cours, 2 queued")
   })
 
   test("total ignores hostile counts", () => {
@@ -96,21 +101,29 @@ describe("formatScheduleTime", () => {
     [Date.UTC(2026, 11, 4, 12, 0), "Overdue"],
     [now, "12:30"],
   ])("%p in UTC", (at, expected) => {
-    expect(formatScheduleTime(at, now)).toBe(expected)
+    expect(formatScheduleTime(at, now, scheduleLabels)).toBe(expected)
   })
 
   test("follows the given time zone", () => {
-    expect(formatScheduleTime(Date.UTC(2026, 11, 4, 23, 0), now, { timeZone: "Asia/Tokyo" })).toBe("Tomorrow 08:00")
-    expect(formatScheduleTime(Date.UTC(2026, 11, 4, 18, 0), now, { timeZone: "America/New_York" })).toBe("13:00")
+    expect(formatScheduleTime(Date.UTC(2026, 11, 4, 23, 0), now, { ...scheduleLabels, timeZone: "Asia/Tokyo" })).toBe(
+      "Tomorrow 08:00",
+    )
+    expect(
+      formatScheduleTime(Date.UTC(2026, 11, 4, 18, 0), now, { ...scheduleLabels, timeZone: "America/New_York" }),
+    ).toBe("13:00")
   })
 
   test("falls back to UTC for an unknown zone", () => {
-    expect(formatScheduleTime(Date.UTC(2026, 11, 4, 18, 0), now, { timeZone: "Not/AZone<script>" })).toBe("18:00")
+    expect(
+      formatScheduleTime(Date.UTC(2026, 11, 4, 18, 0), now, { ...scheduleLabels, timeZone: "Not/AZone<script>" }),
+    ).toBe("18:00")
   })
 
   test("takes labels", () => {
-    expect(formatScheduleTime(Date.UTC(2026, 11, 5, 4, 0), now, { tomorrow: "Demain" })).toBe("Demain 04:00")
-    expect(formatScheduleTime(0, now, { overdue: "En retard" })).toBe("En retard")
+    expect(formatScheduleTime(Date.UTC(2026, 11, 5, 4, 0), now, { ...scheduleLabels, tomorrow: "Demain" })).toBe(
+      "Demain 04:00",
+    )
+    expect(formatScheduleTime(0, now, { ...scheduleLabels, overdue: "En retard" })).toBe("En retard")
   })
 
   test.each([
@@ -119,7 +132,7 @@ describe("formatScheduleTime", () => {
     [Number.POSITIVE_INFINITY, now],
     [9e15, now],
   ])("invalid %p, %p gives a dash", (at, base) => {
-    expect(formatScheduleTime(at, base)).toBe("—")
+    expect(formatScheduleTime(at, base, scheduleLabels)).toBe("—")
   })
 })
 

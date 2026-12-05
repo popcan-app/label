@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { tokenListLabels } from "./token-list"
 import {
   capabilitiesOf,
   checkNewToken,
@@ -143,7 +144,7 @@ describe("relative time", () => {
     [now - 3 * 3_600_000, "3 h ago"],
     [now - 2 * 86_400_000 - 1, "2 d ago"],
   ])("formatAgo(%p)", (then, expected) => {
-    expect(formatAgo(then, now)).toBe(expected)
+    expect(formatAgo(then, now, tokenListLabels.relativeText)).toBe(expected)
   })
 
   test.each([
@@ -155,7 +156,7 @@ describe("relative time", () => {
     [now + 90 * 60_000, "Expires in 2 h"],
     [now + 21 * 86_400_000, "Expires in 21 d"],
   ])("formatExpiry(%p)", (at, expected) => {
-    expect(formatExpiry(at, now)).toBe(expected)
+    expect(formatExpiry(at, now, tokenListLabels.relativeText)).toBe(expected)
   })
 
   test("isExpired", () => {

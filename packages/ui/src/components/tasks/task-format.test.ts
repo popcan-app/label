@@ -10,6 +10,10 @@ import {
   safeOffset,
   summarizeTaskStatuses,
 } from "./task-format"
+import { activityTableLabels } from "./activity-table"
+import { runStripLabels } from "./run-strip"
+
+const when = activityTableLabels.whenLabels
 
 const now = Date.UTC(2026, 11, 4, 12, 30)
 const hour = 3_600_000
@@ -38,12 +42,12 @@ describe("formatRunTime", () => {
     [now + 10 * hour, 120, "Tomorrow 00:30"],
     [Number.NaN, 0, "—"],
   ])("%p offset %p", (at, offset, expected) => {
-    expect(formatRunTime(at, now, offset)).toBe(expected)
+    expect(formatRunTime(at, now, offset, when)).toBe(expected)
   })
 
   test("takes labels", () => {
-    expect(formatRunTime(now, now, 0, { today: "Heute" })).toBe("Heute 12:30")
-    expect(formatRunTime(now, Number.NaN, 0)).toBe("12:30")
+    expect(formatRunTime(now, now, 0, { ...when, today: "Heute" })).toBe("Heute 12:30")
+    expect(formatRunTime(now, Number.NaN, 0, when)).toBe("12:30")
   })
 })
 
@@ -93,8 +97,10 @@ describe("helpers", () => {
   })
 
   test("summaries count statuses in a fixed order", () => {
-    expect(summarizeTaskStatuses(["done", "failed", "done", "running"])).toBe("1 running, 2 succeeded, 1 failed")
-    expect(summarizeTaskStatuses([])).toBe("")
+    expect(summarizeTaskStatuses(["done", "failed", "done", "running"], runStripLabels.statusLabels)).toBe(
+      "1 running, 2 succeeded, 1 failed",
+    )
+    expect(summarizeTaskStatuses([], runStripLabels.statusLabels)).toBe("")
     expect(countTaskStatuses(["queued", "nope" as never]).queued).toBe(1)
   })
 

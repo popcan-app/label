@@ -12,9 +12,17 @@ export interface PopcanWordmarkProps extends Omit<ComponentProps<"span">, "child
   decorative?: boolean
 }
 
+export interface PopcanWordmarkLabels {
+  label: string
+}
+
+export const popcanWordmarkLabels: PopcanWordmarkLabels = {
+  label: "Popcan",
+}
+
 function PopcanWordmark({
   size,
-  label = "Popcan",
+  label = popcanWordmarkLabels.label,
   decorative = false,
   className,
   style,

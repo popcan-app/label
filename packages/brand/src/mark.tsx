@@ -28,10 +28,18 @@ export interface PopcanMarkProps extends Omit<ComponentProps<"svg">, "children" 
   decorative?: boolean
 }
 
+export interface PopcanMarkLabels {
+  label: string
+}
+
+export const popcanMarkLabels: PopcanMarkLabels = {
+  label: "Popcan",
+}
+
 function PopcanMark({
   size,
   variant = "plain",
-  label = "Popcan",
+  label = popcanMarkLabels.label,
   decorative = false,
   className,
   ...props

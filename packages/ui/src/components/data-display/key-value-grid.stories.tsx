@@ -78,3 +78,19 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+const levels: KeyValueGridItem[] = [
+  { label: "Editor", value: "writes and changes pages, can’t publish" },
+  { label: "Reviewer", value: "comments on drafts and approves them" },
+  { label: "Reader", value: "reads everything, changes nothing" },
+]
+
+export const Inline: Story = { args: { items: levels, layout: "inline" } }
+
+export const InlineLongText: Story = {
+  render: () => (
+    <Narrow width={240}>
+      <KeyValueGrid layout="inline" items={[{ label: text.unbroken, value: text.long, hint: "Hint" }]} />
+    </Narrow>
+  ),
+}

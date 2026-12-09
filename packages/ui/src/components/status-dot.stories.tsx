@@ -1,6 +1,6 @@
-import { LookGrid, Row } from "@popcan/storybook-kit"
+import { LookGrid, Narrow, Row, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { StatusDot } from "./status-dot"
+import { StatusDot, StatusLabel } from "./status-dot"
 
 const meta = {
   title: "Components/StatusDot",
@@ -44,5 +44,32 @@ export const AllLooks: Story = {
         ))}
       </Row>
     </LookGrid>
+  ),
+}
+
+export const Labels: Story = {
+  render: () => (
+    <div className="grid gap-2 text-sm">
+      {all.map(([status, label]) => (
+        <StatusLabel key={status} status={status}>
+          {label}
+        </StatusLabel>
+      ))}
+      {all.map(([status, label]) => (
+        <StatusLabel key={`${status}-toned`} status={status} toned>
+          {label} · 4 s ago
+        </StatusLabel>
+      ))}
+    </div>
+  ),
+}
+
+export const LabelLongText: Story = {
+  render: () => (
+    <Narrow width={160}>
+      <StatusLabel status="warn" toned title={text.long}>
+        {text.long}
+      </StatusLabel>
+    </Narrow>
   ),
 }

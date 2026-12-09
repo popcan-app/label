@@ -123,3 +123,43 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+export const Bar: Story = {
+  decorators: [(Story) => <div className="w-full">{Story()}</div>],
+  args: {
+    variant: "bar",
+    tone: "info",
+    role: "status",
+    icon: <Info />,
+    title: "3 edits are waiting to be sent.",
+    children: "Subscribers still get last week’s issue until you send.",
+    actions: (
+      <Button size="sm" variant="primary" onClick={fn()}>
+        Review and send
+      </Button>
+    ),
+  },
+}
+
+export const BarTones: Story = {
+  decorators: [(Story) => <div className="w-full">{Story()}</div>],
+  render: () => (
+    <Stack>
+      {tones.map(([tone, icon, title]) => (
+        <Callout key={tone} variant="bar" tone={tone} icon={icon} title={title} className="w-full">
+          A sentence that explains what happened.
+        </Callout>
+      ))}
+    </Stack>
+  ),
+}
+
+export const BarLongText: Story = {
+  render: () => (
+    <Narrow width={280}>
+      <Callout variant="bar" tone="info" title={text.long} actions={longButton}>
+        {text.unbroken}
+      </Callout>
+    </Narrow>
+  ),
+}

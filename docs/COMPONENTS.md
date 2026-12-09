@@ -250,6 +250,21 @@ into the kit before Popcan builds that screen.
 | FileGrid as one composite widget (grid or listbox) so screen readers switch to focus mode; cells hold several controls today                                                                                                         | ✅     |
 | Counts that change inside a page: Files items and News posts are label functions now; the Home status ("N widgets · N servers") and the News status ("N new") are still page-built strings with no kit owner                         | ⬜     |
 
+## 12. Stages, changes and notices
+
+Generic pieces for pages that move work through stages and review what changed before it goes out.
+
+| Piece                                                                                                                        | Status |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `StageFlow` (`stages` with `label`, `value`, `description`, `tone`; `current`, `numbered`, `label`): stage cards with counts | ✅     |
+| `Callout` `variant="bar"`: a full-width strip with a call to action, for a persistent page bar                               | ✅     |
+| `ChangeGroup` (`title`, `count`) and `ChangeItem` (`kind` added/changed/removed, `title`, `action`, detail as children)      | ✅     |
+| `TextDiff` (`before`, `after`): one changed sentence as `del` and `ins`                                                      | ✅     |
+| `StatusLabel` (`status`, `toned`): a status dot with visible text                                                            | ✅     |
+| `ChipGroup` (`items` with counts, `value`, `onValueChange`, `label`): one-of-many filter chips                               | ✅     |
+| `NoticeList` and `NoticeItem` (`status`, `statusLabel`, `action`, `href` or `onSelect`): sentences that ask for an action    | ✅     |
+| `KeyValueGrid` `layout="inline"`: "term · description" rows                                                                  | ✅     |
+
 ## Build order
 
 1. Foundations and Button (done).

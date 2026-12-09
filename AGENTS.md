@@ -5,7 +5,7 @@ Read [docs/RULES.md](docs/RULES.md) first: the rules of every popcan repository,
 records what was decided and why; [docs/QUESTIONS.md](docs/QUESTIONS.md) lists what the maintainer still has to
 decide. Read `AGENTS.local.md` when it exists.
 
-The Popcan UI kit in one public repository (Apache-2.0): `@popcan/tokens`, `@popcan/ui`, `@popcan/can` (the three.js can),
+The Popcan UI kit in one public repository (source available, PolyForm Shield 1.0.0): `@popcan/tokens`, `@popcan/ui`, `@popcan/can` (the three.js can),
 `@popcan/brand` (mark, wordmark, logo), `@popcan/storybook-kit` and the Storybook in `apps/storybook`. Popcan's web panel consumes it as a vendored copy at a pinned commit; nothing is
 published to a registry.
 
@@ -110,9 +110,11 @@ to see Vite's transform errors).
 
 ## Licence and publishing
 
-- Public under Apache-2.0: `LICENSE` holds the official text, `NOTICE` credits third-party code (shadcn/ui), and every
-  `package.json` is `"private": true` with `"license": "Apache-2.0"`; no `publishConfig`, no publishing workflow, no
-  CHANGELOG. Code from elsewhere enters only under a licence Apache-2.0 can carry, credited in `NOTICE` (LIC-5). A change to the kit updates its consumers in the same piece of work.
+- Source available under the PolyForm Shield License 1.0.0, never called open source: `LICENSE` holds the official text,
+  `NOTICE` names the rights holder and credits third-party code (shadcn/ui), and every `package.json` is
+  `"private": true` with `"license": "SEE LICENSE IN LICENSE"`; no `publishConfig`, no publishing workflow, no
+  CHANGELOG. Code from elsewhere keeps its licence and enters only under one this distribution can carry, credited in
+  `NOTICE` (LIC-5). Outside contributors accept `CLA.md` (LIC-6). A change to the kit updates its consumers in the same piece of work.
 - Versions are exact (`bunfig.toml` `exact = true`) and equal to Popcan's, so the kit and the app run the same React,
   Storybook, Vite and Tailwind.
 - GitHub Actions are pinned by commit SHA with the version in a comment; workflows start from `permissions: {}`,

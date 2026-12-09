@@ -452,3 +452,20 @@ The popcan.app ID's recovery phrase is 12 words everywhere (contracts `id.Words`
 `wordCount` prop that defaults to 12 (`phraseWordCount`) and warns when the list has another length;
 `isPhraseLength(count, expected)` replaces the fixed 12-or-24 check and `phraseLengths` is gone. The grid still renders
 at most 24 words (`maxPhraseWords`) so a hostile list stays bounded. The default `invalidLabel` says 12 words.
+
+## 2026-12-09: label is source available under PolyForm Shield
+
+The maintainer, sole author and rights holder of the kit, decided to license it under the PolyForm Shield License 1.0.0
+(formula DECISIONS.md 29 and 30). This supersedes the licence of "label is public under Apache-2.0"; the repository
+stays public.
+
+- **Why.** Everyone may use, change and share the kit for free, at home and at work, but not to provide a product that
+  competes with Popcan, even a free one. That does not meet the open source definition, so the documents say "source
+  available".
+- **Since when.** From the relicensing commit on. Versions published under Apache-2.0 before it stay available under it.
+- **Files.** `LICENSE` is the official text. `NOTICE` names the rights holder and the line of business the noncompete
+  protects and keeps the MIT notice of shadcn/ui, which the licence change does not touch. Every `package.json` says
+  `"license": "SEE LICENSE IN LICENSE"`, because PolyForm Shield is not on the SPDX list, and stays `"private": true`.
+- **Contributors.** Outside contributors accept `CLA.md` in their own pull request; the `cla` job checks it.
+- **Consumers.** Popcan vendors the manifests as they are and carries the same licence. The portal's vendored manifests
+  stay `"license": "UNLICENSED"`.

@@ -4,5 +4,13 @@
   "semi": false,
   "singleQuote": false,
   "trailingComma": "all",
-  "ignorePatterns": ["bun.lock", "docs/RULES.md", "**/storybook-static/**", "packages/ui/src/components/ui/**"]
+  "ignorePatterns": [
+    "bun.lock",
+    "docs/RULES.md",
+    "CLA.md",
+    "CONTRIBUTING.md",
+    "cla/**",
+    "**/storybook-static/**",
+    "packages/ui/src/components/ui/**"
+  ]
 }

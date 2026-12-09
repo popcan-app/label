@@ -57,7 +57,7 @@
   so `packages/ui` can reference it for its stories without a cycle. Its own helpers have stories because
   `formula check` asks for one per component file.
 - **Desktop cursors.** The maintainer approved changing UI-5 in formula: the pointer only for links, the arrow for
-  buttons and every other control, so the window feels like a program. `base.css` follows it.
+  buttons and every other control, so the window feels like a program. `base.css` follows it. Superseded on 2026-12-09.
 
 ## 2026-12-04: wave 1 of the component build
 
@@ -469,3 +469,11 @@ stays public.
 - **Contributors.** Outside contributors accept `CLA.md` in their own pull request; the `cla` job checks it.
 - **Consumers.** Popcan vendors the manifests as they are and carries the same licence. The portal's vendored manifests
   stay `"license": "UNLICENSED"`.
+
+## 2026-12-09: the pointer on every interactive element
+
+- **Web cursors.** formula's rules v3 change UI-5 at the maintainer's request (formula decision 32), superseding the
+  desktop cursors of 2026-12-04: the pointer on every interactive element, the text cursor on text inputs,
+  `not-allowed` on disabled controls. `base.css` gives the pointer by element and role, and to the label of a
+  checkbox, radio or switch when it wraps the control, follows it, or sits in a block that follows it, so components
+  need no `cursor-*` classes. Clickable rows and cards stay `<button>` or `<a href>` and get it from those.

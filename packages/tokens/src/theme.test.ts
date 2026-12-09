@@ -76,3 +76,33 @@ describe("live pulse", () => {
     expect(base).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{\s*--motion-k: 0;/)
   })
 })
+
+describe("cursors", () => {
+  const rules = [...base.matchAll(/([^{}]+)\{\s*cursor:\s*([\w-]+);\s*\}/g)].map((m) => ({
+    selector: m[1] ?? "",
+    cursor: m[2] ?? "",
+  }))
+  const pointer = rules.find((rule) => rule.cursor === "pointer")?.selector ?? ""
+
+  test.each([
+    "a[href]",
+    "button",
+    "select",
+    "summary",
+    '[type="checkbox"]',
+    '[type="radio"]',
+    '[role="tab"]',
+    '[role="option"]',
+    '[role="menuitem"]',
+    '[role="switch"]',
+    "label:has(",
+  ])("the pointer covers %s", (selector) => {
+    expect(pointer).toContain(selector)
+  })
+
+  test("text inputs, then disabled controls, override the pointer", () => {
+    const order = rules.map((rule) => rule.cursor)
+    expect(order.indexOf("pointer")).toBeLessThan(order.indexOf("text"))
+    expect(order.at(-1)).toBe("not-allowed")
+  })
+})

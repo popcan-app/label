@@ -4,9 +4,10 @@ import {
   badgeText,
   deviceStateDot,
   deviceStateLabels,
-  fitWidth,
   frameRatio,
   isTransition,
+  screenWidth,
+  type DeviceKind,
   type DeviceState,
 } from "./device-state"
 import { disabledReason, labelFor } from "./stage-controls-state"
@@ -30,15 +31,53 @@ describe("frameRatio", () => {
   })
 })
 
-describe("fitWidth", () => {
-  test.each([
-    [0.5, "min(100cqw, calc(100cqh * 0.5000))"],
-    [4 / 3, "min(100cqw, calc(100cqh * 1.3333))"],
-    [99, "min(100cqw, calc(100cqh * 5.0000))"],
-    [Number.NaN, "min(100cqw, calc(100cqh * 0.4615))"],
-    [-3, "min(100cqw, calc(100cqh * 0.4615))"],
-  ])("%p", (ratio, expected) => {
-    expect(fitWidth(ratio)).toBe(expected)
+function layout(kind: DeviceKind, ratio: number, box: { width: number; height: number }) {
+  const terms = /^min\(100cqw - ([\d.]+)rem, ([\d.]+)rem, \(100cqh - ([\d.]+)rem\) \* ([\d.]+)\)$/.exec(
+    screenWidth(kind, ratio),
+  )
+  if (!terms) throw new Error(screenWidth(kind, ratio))
+  const [side = 0, max = 0, ends = 0, scale = 0] = terms.slice(1).map(Number)
+  const width = Math.min(box.width - side * 16, max * 16, (box.height - ends * 16) * scale)
+  return { width, height: width / ratio }
+}
+
+describe("screenWidth", () => {
+  const bezel = 20
+  const maxFrame: Record<DeviceKind, number> = { phone: 300, tablet: 460 }
+
+  const boxes = [
+    { width: 900, height: 1400 },
+    { width: 900, height: 500 },
+    { width: 260, height: 900 },
+    { width: 320, height: 240 },
+  ]
+  const ratios: [DeviceKind, number][] = [
+    ["phone", 1080 / 2400],
+    ["phone", 2400 / 1080],
+    ["phone", frameRatio({ kind: "phone" })],
+    ["tablet", 2560 / 1600],
+    ["tablet", 1600 / 2560],
+    ["tablet", frameRatio({ kind: "tablet" })],
+    ["phone", 0.2],
+    ["phone", 5],
+  ]
+
+  test.each(ratios)("%s %p: the bezel around the screen fits the box and touches one limit", (kind, ratio) => {
+    for (const box of boxes) {
+      const screen = layout(kind, ratio, box)
+      const slack = [
+        box.width - (screen.width + bezel),
+        maxFrame[kind] - (screen.width + bezel),
+        box.height - (screen.height + bezel),
+      ]
+      expect(Math.min(...slack)).toBeCloseTo(0, 1)
+    }
+  })
+
+  test("a 1080 x 2400 phone at full width has a 280 x 622.2 screen", () => {
+    const screen = layout("phone", 1080 / 2400, { width: 900, height: 1400 })
+    expect(screen.width).toBe(280)
+    expect(screen.height).toBeCloseTo(622.22, 2)
   })
 })
 

@@ -18,7 +18,7 @@ const badge = <StageBadge driver="you" />
 const controls = <StageControls onBack={noop} />
 
 describe("DeviceStage", () => {
-  test("is a labelled region with a frame sized by the device ratio", () => {
+  test("is a labelled region with a screen of the device ratio inside the bezel", () => {
     const markup = html(
       <DeviceStage label="Phone screen" overlay={overlay} badge={badge} controls={controls}>
         {video}
@@ -27,8 +27,12 @@ describe("DeviceStage", () => {
     expect(markup).toContain('<section data-slot="device-stage" data-kind="phone" aria-label="Phone screen"')
     expect(markup).toContain("bg-stage text-stage-foreground")
     expect(markup).toContain('data-slot="device-frame"')
-    expect(markup).toContain("aspect-ratio:0.46153")
-    expect(markup).toContain("width:min(100cqw, calc(100cqh * 0.4615))")
+    expect(markup).toMatch(
+      /data-slot="device-frame"[^>]*class="[^"]*w-fit[^"]*p-2\.5[^"]*"><div data-slot="device-screen"/,
+    )
+    expect(markup).toMatch(
+      /data-slot="device-screen"[^>]*style="aspect-ratio:0\.46153\d+;width:min\(100cqw - 1\.25rem, 17\.5rem, \(100cqh - 1\.25rem\) \* 0\.461538\)"/,
+    )
     expect(markup).toMatch(
       /data-slot="device-screen"[^>]*>.*<video data-testid="feed"><\/video><div data-slot="stage-overlay"/,
     )
@@ -41,11 +45,10 @@ describe("DeviceStage", () => {
     expect(phone).toContain('data-slot="device-stage-dots"')
     expect(phone).toContain('data-slot="device-stage-shadow"')
     expect(phone).toContain("bg-bezel")
-    expect(phone).toContain("max-w-75")
     expect(phone).toMatch(/data-slot="device-stage-badge" class="absolute[^"]*top-3.5/)
     expect(phone).toMatch(/data-slot="device-stage-controls" class="absolute[^"]*bottom-5/)
     expect(phone).toContain("pb-21")
-    expect(html(<DeviceStage label="Tablet" kind="tablet" />)).toContain("max-w-115")
+    expect(html(<DeviceStage label="Tablet" kind="tablet" />)).toContain("27.5rem")
     expect(html(<DeviceStage label="Phone" />)).not.toContain("pb-21")
   })
 

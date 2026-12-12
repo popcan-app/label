@@ -1,7 +1,9 @@
 import {
   LookGrid,
   Narrow,
+  sampleBars,
   sampleMatrix,
+  samplePng,
   sampleWalletOffers,
   text,
   type SampleOffer,
@@ -72,6 +74,8 @@ export const Code: Story = { args: { offer: byKind("code") } }
 export const Coupon: Story = { args: { offer: byKind("coupon") } }
 
 export const Info: Story = { args: { offer: byKind("info") } }
+
+export const WithImage: Story = { args: { offer: { ...byKind("activate", "todo"), image: samplePng } } }
 
 export const AllOffers: Story = {
   decorators: [(Story) => <div className="w-full">{Story()}</div>],
@@ -144,6 +148,14 @@ export const DialogCode: Story = { render: () => <DialogDemo offer={byKind("code
 export const DialogCoupon: Story = { render: () => <DialogDemo offer={byKind("coupon")} /> }
 
 export const DialogInfo: Story = { render: () => <DialogDemo offer={byKind("info")} /> }
+
+export const DialogImage: Story = {
+  render: () => <DialogDemo offer={{ ...byKind("code"), image: samplePng }} />,
+}
+
+export const DialogBarcodeCoupon: Story = {
+  render: () => <DialogDemo offer={{ ...byKind("coupon"), modules: undefined, bars: sampleBars(48, 5) }} />,
+}
 
 export const DialogLongText: Story = {
   render: () => (

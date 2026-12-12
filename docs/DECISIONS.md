@@ -477,3 +477,10 @@ stays public.
   `not-allowed` on disabled controls. `base.css` gives the pointer by element and role, and to the label of a
   checkbox, radio or switch when it wraps the control, follows it, or sits in a block that follows it, so components
   need no `cursor-*` classes. Clickable rows and cards stay `<button>` or `<a href>` and get it from those.
+
+## 2026-12-12: offer images keep their aspect
+
+- **Contained, on paper.** An offer's `image` is drawn with `object-contain` on `bg-paper` instead of covering the
+  art on its tone. Agents save offers' pictures from app screens, mostly product shots on white that are smaller than
+  the art box or of another aspect; covering cropped them and blew them up. The tone art stays for offers without an
+  image.

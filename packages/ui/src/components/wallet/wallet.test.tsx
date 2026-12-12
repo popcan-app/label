@@ -175,11 +175,20 @@ describe("offer images", () => {
     expect(markup).toContain(">x2</span>")
   })
 
+  test("an image keeps its aspect on a neutral background", () => {
+    const markup = html(<OfferArt tone="ok" icon={starIcon} badge="x2" image="/media/abc" />)
+    expect(markup).toContain("object-contain")
+    expect(markup).not.toContain("object-cover")
+    expect(markup).toContain(' bg-paper"')
+    expect(markup).not.toContain("bg-ok")
+  })
+
   test("without an image the art keeps its icon", () => {
     const markup = html(<OfferArt tone="ok" icon={starIcon} badge="New" />)
     expect(markup).toContain("<svg")
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("data-image")
+    expect(markup).toContain("bg-ok")
   })
 
   test("an image source is an attribute, never markup", () => {

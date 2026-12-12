@@ -1,4 +1,13 @@
-import { LookGrid, many, Narrow, sampleBars, sampleWalletCards, text } from "@popcan/storybook-kit"
+import {
+  LookGrid,
+  many,
+  Narrow,
+  sampleBars,
+  sampleMatrix,
+  samplePng,
+  sampleWalletCards,
+  text,
+} from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
@@ -92,6 +101,19 @@ export const Face: Story = {
       bars={sampleBars(61, 3)}
     />
   ),
+  decorators: [(Story) => <div className="w-96 max-w-full">{Story()}</div>],
+}
+
+export const QrFaceWithLogo: Story = {
+  render: () => {
+    const card = sampleWalletCards[0] ?? { id: "x", name: "X", kind: "Points", balance: "0" }
+    return (
+      <LoyaltyCardFace
+        card={{ ...card, logo: <img src={samplePng} alt="" className="size-full object-cover" /> }}
+        modules={sampleMatrix(25, 4)}
+      />
+    )
+  },
   decorators: [(Story) => <div className="w-96 max-w-full">{Story()}</div>],
 }
 

@@ -4,7 +4,9 @@ import { appColors } from "../launcher/tint"
 import { appFill, appInkClass } from "./app-fill"
 import {
   filterPromoCodes,
+  LoyaltyCardFace,
   LoyaltyCardStack,
+  OfferArt,
   maxLoyaltyCards,
   maxReceiptLines,
   OfferCard,
@@ -32,6 +34,8 @@ const steps = [
   { id: "b", label: "Shipped" },
   { id: "c", label: "Delivered" },
 ]
+
+const starIcon = <svg />
 
 const count = (markup: string, needle: string) => markup.split(needle).length - 1
 
@@ -151,6 +155,56 @@ describe("OfferCard", () => {
       />,
     )
     expect(markup).not.toContain("<img")
+  })
+})
+
+describe("offer images", () => {
+  test("an image replaces the tone art and keeps the badge", () => {
+    const markup = html(
+      <OfferCard
+        offer={{ ...baseOffer, icon: <svg data-icon="" />, image: "/media/abc" }}
+        onActivate={noop}
+        onOpen={noop}
+      />,
+    )
+    expect(markup).toContain('src="/media/abc"')
+    expect(markup).toContain('alt=""')
+    expect(markup).toContain('referrerPolicy="no-referrer"')
+    expect(markup).toContain("data-image")
+    expect(markup).not.toContain("data-icon")
+    expect(markup).toContain(">x2</span>")
+  })
+
+  test("without an image the art keeps its icon", () => {
+    const markup = html(<OfferArt tone="ok" icon={starIcon} badge="New" />)
+    expect(markup).toContain("<svg")
+    expect(markup).not.toContain("<img")
+    expect(markup).not.toContain("data-image")
+  })
+
+  test("an image source is an attribute, never markup", () => {
+    const markup = html(<OfferArt tone="ok" icon={null} badge="b" image={hostile} />)
+    expect(count(markup, "<img")).toBe(1)
+    expect(markup).not.toContain("onerror=alert(1)>")
+  })
+})
+
+describe("LoyaltyCardFace codes", () => {
+  const card = { id: "c", name: "Shop", kind: "Points", balance: "10", number: "123" }
+
+  test("draws a QR code from modules when there are no bars", () => {
+    const markup = html(<LoyaltyCardFace card={card} modules={matrix} />)
+    expect(markup).toContain('data-kind="qr"')
+  })
+
+  test("bars win over modules", () => {
+    const markup = html(<LoyaltyCardFace card={card} bars={[1, 1, 2]} modules={matrix} />)
+    expect(markup).toContain('data-kind="barcode"')
+    expect(markup).not.toContain('data-kind="qr"')
+  })
+
+  test("a compact face draws no code", () => {
+    expect(html(<LoyaltyCardFace card={card} modules={matrix} compact />)).not.toContain("widget-code")
   })
 })
 

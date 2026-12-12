@@ -22,6 +22,7 @@ import {
 } from "./index"
 
 const html = renderToStaticMarkup
+const hex = (digits: string) => `#${digits}`
 const noop = () => {}
 const hostile = "<img src=x onerror=alert(1)>‮evil\u0000"
 const matrix = [
@@ -191,10 +192,52 @@ describe("offer images", () => {
     expect(markup).toContain("bg-ok")
   })
 
+  test("without an image a valid paint fills the art with contrasting ink", () => {
+    const dark = html(<OfferArt tone="ok" icon={starIcon} badge="New" paint={hex("0b3d2e")} />)
+    expect(dark).toContain("data-paint")
+    expect(dark).toContain(`--wf:${hex("0b3d2e")}`)
+    expect(dark).toContain("text-app-ink")
+    expect(dark).not.toContain("text-app-ink-dark")
+    expect(dark).not.toContain("bg-ok")
+    const light = html(<OfferArt tone="ok" icon={starIcon} badge="New" paint={hex("f4d35e")} />)
+    expect(light).toContain("text-app-ink-dark")
+  })
+
+  test("an image or an invalid paint keeps the art's own fill", () => {
+    expect(
+      html(<OfferArt tone="ok" icon={starIcon} badge="x" image="/media/abc" paint={hex("0b3d2e")} />),
+    ).not.toContain("style=")
+    const bad = html(<OfferArt tone="ok" icon={starIcon} badge="x" paint="red;background:url(x)" />)
+    expect(bad).not.toContain("style=")
+    expect(bad).toContain("bg-ok")
+  })
+
   test("an image source is an attribute, never markup", () => {
     const markup = html(<OfferArt tone="ok" icon={null} badge="b" image={hostile} />)
     expect(count(markup, "<img")).toBe(1)
     expect(markup).not.toContain("onerror=alert(1)>")
+  })
+})
+
+describe("LoyaltyCardFace paint", () => {
+  const card = { id: "c", name: "Shop", kind: "Points", balance: "10" }
+
+  test("a paint colours the face and picks ink for contrast", () => {
+    const markup = html(<LoyaltyCardFace card={{ ...card, paint: hex("1b5e20") }} />)
+    expect(markup).toContain(`--wf:${hex("1b5e20")}`)
+    expect(markup).toContain("data-paint")
+    expect(markup).not.toContain("data-tone")
+    expect(markup).toContain("text-app-ink")
+    expect(html(<LoyaltyCardFace card={{ ...card, paint: hex("ffeb3b") }} />)).toContain("text-app-ink-dark")
+  })
+
+  test("a named colour wins over a paint and a bad paint is ignored", () => {
+    const named = html(<LoyaltyCardFace card={{ ...card, color: "blue", paint: hex("1b5e20") }} />)
+    expect(named).toContain('data-color="blue"')
+    expect(named).not.toContain("style=")
+    const bad = html(<LoyaltyCardFace card={{ ...card, paint: "url(x)" }} />)
+    expect(bad).not.toContain("style=")
+    expect(bad).toContain('data-tone="brand"')
   })
 })
 

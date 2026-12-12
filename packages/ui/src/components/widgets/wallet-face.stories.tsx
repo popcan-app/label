@@ -51,6 +51,21 @@ export const AppColours: Story = {
   ),
 }
 
+const paint = (digits: string) => `#${digits}`
+
+export const AppPaint: Story = {
+  decorators: [(Story) => <div className="w-full">{Story()}</div>],
+  render: (args) => (
+    <Row>
+      {["0b6e4f", "e30613", "ffd400", "1a1a2e", "f5f5f5"].map((digits) => (
+        <div key={digits} className="w-64">
+          <WalletFace {...args} paint={paint(digits)} subtitle={paint(digits)} />
+        </div>
+      ))}
+    </Row>
+  ),
+}
+
 export const Stamps: Story = {
   args: {
     color: "brown",

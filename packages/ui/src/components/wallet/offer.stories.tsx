@@ -77,6 +77,10 @@ export const Info: Story = { args: { offer: byKind("info") } }
 
 export const WithImage: Story = { args: { offer: { ...byKind("activate", "todo"), image: samplePng } } }
 
+const paint = (digits: string) => `#${digits}`
+
+export const AppPaint: Story = { args: { offer: { ...byKind("info"), paint: paint("0b6e4f") } } }
+
 export const AllOffers: Story = {
   decorators: [(Story) => <div className="w-full">{Story()}</div>],
   render: (args) => (

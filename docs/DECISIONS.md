@@ -484,3 +484,13 @@ stays public.
   art on its tone. Agents save offers' pictures from app screens, mostly product shots on white that are smaller than
   the art box or of another aspect; covering cropped them and blew them up. The tone art stays for offers without an
   image.
+
+## 2026-12-12: an app's own colour on wallet faces and offer art
+
+- **Paint is data, not a token.** Popcan reads a card's colour from its app (the theme's declared colours, else the
+  icon's dominant colour), so `WalletFace`, `LoyaltyCard` and `OfferArt` take `paint`, a `#rrggbb` string set as the
+  `--wf` variable. It is a value from the server, never a colour in the kit's source, so UI-1 holds; anything that is
+  not exactly six hex digits is ignored and the token look stays. A named `color` wins over `paint`, and an offer's
+  image over both.
+- **Ink by contrast, biased to light.** `paintInk` takes the light app ink unless dark ink has half again its WCAG
+  contrast: brand reds and mid greens keep white text as their apps draw it, yellows and pale colours get dark text.

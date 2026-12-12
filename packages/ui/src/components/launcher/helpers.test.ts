@@ -12,9 +12,36 @@ import {
 } from "./launcher-order"
 import { launcherGridLabels } from "./launcher-grid"
 import { tileActions } from "./tile-actions"
-import { appColor, appColors, appInitial, appInk, appTone, appTones, hashName } from "./tint"
+import { appColor, appColors, appInitial, appInk, appTone, appTones, hashName, isPaint, paintInk } from "./tint"
+
+const hex = (digits: string) => `#${digits}`
 
 describe("tint", () => {
+  test("a paint is exactly six hex digits after a hash", () => {
+    expect(isPaint(hex("1B5E20"))).toBe(true)
+    for (const bad of [
+      undefined,
+      "",
+      "1b5e20",
+      hex("1b5e2"),
+      hex("1b5e200"),
+      "red",
+      hex("1b5e2g"),
+      `${hex("1b5e20")};x`,
+    ]) {
+      expect(isPaint(bad)).toBe(false)
+    }
+  })
+
+  test("paint ink is light unless dark ink reads half again better", () => {
+    expect(paintInk(hex("000000"))).toBe("light")
+    expect(paintInk(hex("ffffff"))).toBe("dark")
+    expect(paintInk(hex("1b5e20"))).toBe("light")
+    expect(paintInk(hex("ffeb3b"))).toBe("dark")
+    expect(paintInk(hex("e53935"))).toBe("light")
+    expect(paintInk("nope")).toBe("light")
+  })
+
   test("hash is stable and unsigned", () => {
     expect(hashName("Parcelo")).toBe(hashName("Parcelo"))
     expect(hashName("")).toBe(0x811c9dc5)

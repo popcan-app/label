@@ -96,6 +96,34 @@ describe("WidgetView", () => {
     expect(markup).toContain('referrerPolicy="no-referrer"')
   })
 
+  test("list items show their image without a referrer", () => {
+    const markup = renderToStaticMarkup(<WidgetView widget={def(sampleWidgets.parcels)} />)
+    expect(markup).toContain('data-slot="widget-list-image"')
+    expect(markup.match(/data-slot="status-dot"/g)?.length).toBe(3)
+  })
+
+  test("block labels reach the nested blocks", () => {
+    const widget = def({
+      version: 1,
+      id: "w",
+      title: "T",
+      blocks: [
+        { type: "list", items: [] },
+        { type: "chart", kind: "bar", values: [], label: "Visits" },
+        { type: "gallery", items: [{ id: "g", label: "Shot", failed: true }] },
+      ],
+    })
+    const markup = renderToStaticMarkup(
+      <WidgetView
+        widget={widget}
+        blockLabels={{ list: { empty: "Leer" }, chart: { empty: "Keine Daten" }, gallery: { failedLabel: "Fehler" } }}
+      />,
+    )
+    expect(markup).toContain("Leer")
+    expect(markup).toContain("Keine Daten")
+    expect(markup).toContain("Fehler")
+  })
+
   test("button paths resolve back to the block", () => {
     const widget = def(sampleWidgets.tier)
     const button = widgetBlockAt(widget, "blocks.2.blocks.2")

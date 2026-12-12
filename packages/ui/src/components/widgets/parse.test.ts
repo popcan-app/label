@@ -291,6 +291,23 @@ describe("parseWidget blocks", () => {
     ])
   })
 
+  test("list item images keep safe URLs only", () => {
+    const result = parseWidget(
+      widget([
+        {
+          type: "list",
+          items: [
+            { id: "a", title: "Milk", image: "/media/abc" },
+            { id: "b", title: "Bread", image: "javascript:alert(1)" },
+          ],
+        },
+      ]),
+    )
+    const [list] = value(result).blocks
+    expect(list?.type === "list" && list.items.map((item) => item.image)).toEqual(["/media/abc", undefined])
+    expect(codes(result)).toEqual(["blocks.0.items.1.image:url"])
+  })
+
   test("a stacked bar chart without series is dropped", () => {
     const result = parseWidget(widget([{ type: "chart", kind: "stacked-bar", label: "Spend", series: [] }]))
     expect(value(result).blocks).toEqual([])

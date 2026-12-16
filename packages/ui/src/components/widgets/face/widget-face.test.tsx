@@ -165,6 +165,44 @@ describe("parsing", () => {
       { type: "text", text: "Hi" },
     ])
   })
+  test("checks, counters and choices work without an action, a broken one still drops the block", () => {
+    const item = { id: "milk", title: "Milk" }
+    const options = [
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+    ]
+    const widget = read({
+      ...base,
+      face: {},
+      blocks: [
+        { type: "check", id: "food", items: [item] },
+        { type: "counter", label: "Cups", value: 3, undo: 2 },
+        { type: "choice", label: "Seat", options },
+        { type: "choice", label: "Seat", options, action: 4 },
+      ],
+    })
+    expect(widget.blocks).toEqual([
+      { type: "check", items: [item], id: "food" },
+      { type: "counter", label: "Cups", value: 3, undo: 2 },
+      { type: "choice", label: "Seat", options },
+    ])
+    const out = renderToStaticMarkup(<WidgetFace widget={{ ...widget, blocks: widget.blocks.slice(1, 2) }} />)
+    expect(out).toContain('aria-label="Undo"')
+    expect(out).not.toContain('aria-label="Undo" aria-disabled')
+    const spent = renderToStaticMarkup(
+      <WidgetFace widget={{ ...widget, blocks: widget.blocks.slice(1, 2) }} values={{ "blocks.0": { last: 0 } }} />,
+    )
+    expect(spent).toContain('aria-label="Undo" aria-disabled')
+  })
+  test("text that was not accepted is back in its field", () => {
+    const prompt = { type: "prompt", label: "Note", button: "Save", to: "Notes", action: "notes#add" }
+    const widget = read({ ...base, face: {}, blocks: [prompt] })
+    const out = renderToStaticMarkup(<WidgetFace widget={widget} values={{ "blocks.0": { text: "Buy stamps" } }} />)
+    expect(out).toContain('value="Buy stamps"')
+    const [block] = widget.blocks
+    if (block?.type !== "prompt") throw new Error("no prompt")
+    expect(nextFaceValue(block, { text: "Buy stamps" }, { kind: "prompt", text: "x" })).toEqual({ sent: true })
+  })
   test("a broken picture leaves the words", () => {
     const parsed = parseWidget({
       ...base,

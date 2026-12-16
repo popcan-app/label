@@ -180,7 +180,8 @@ take over, release, stop; live feed; app blocks).
 ## 7. Widgets and wallet
 
 WidgetCard with blocks (text, stat, progress, tier, list, line/bar/spark chart, barcode or QR on paper, image,
-button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicker, ActionForm. ✅
+button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicker, ActionForm, WidgetFace (palettes,
+figures, scenes, art, photos on glass, maps and the interactive blocks). ✅
 
 The wallet area (`components/wallet/`): LoyaltyCardFace and LoyaltyCardStack, OfferCard, OfferDialog and OfferArt,
 TicketView with TicketNotch, ReceiptView, GiftCardView, SubscriptionView, PassView, OrderDetail, PromoCodesPane,

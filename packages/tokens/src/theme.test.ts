@@ -11,7 +11,7 @@ function rem(name: string): number {
 }
 
 describe("radius scale", () => {
-  const steps = ["2xs", "xs", "sm", "sm-plus", "md", "md-plus", "lg", "lg-plus", "xl", "2xl", "3xl", "4xl"]
+  const steps = ["2xs", "xs", "sm", "sm-plus", "md", "md-plus", "lg", "lg-plus", "xl", "2xl", "3xl", "widget", "4xl"]
 
   test("ascends without gaps or repeats", () => {
     const px = steps.map((step) => rem(`radius-${step}`))

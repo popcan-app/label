@@ -1,6 +1,7 @@
 export { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./calendar"
 export { sampleCleanupItems } from "./cleanup"
 export { sampleDeviceNames, sampleDevices, sampleServers, type SampleDevice, type SampleDeviceId } from "./devices"
+export { sampleFaces, type SampleFaceName } from "./faces"
 export { sampleEntries, sampleFilesNow, sampleFileText, sampleImages, sampleRoots } from "./files"
 export { Narrow, Row, Stack } from "./frames"
 export { LookGrid, lookGlobalType, withLook, type LookGridProps } from "./looks"

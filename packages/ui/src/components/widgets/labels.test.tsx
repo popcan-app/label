@@ -16,6 +16,7 @@ describe("widgets label consts", () => {
       "walletFaceLabels",
       "widgetCardLabels",
       "widgetChartLabels",
+      "widgetFaceLabels",
       "widgetGalleryLabels",
       "widgetListLabels",
       "widgetLookMenuLabels",

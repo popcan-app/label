@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { sampleWalletPasses, sampleWidgets } from "@popcan/storybook-kit"
+import { sampleFaces, sampleWalletPasses, sampleWidgets } from "@popcan/storybook-kit"
 import {
   maxBarcodeBars,
   maxBlocks,
@@ -21,6 +21,24 @@ import {
   parseWalletPass,
   parseWidget,
 } from "./parse"
+import { faceArts, faceIcons, facePalettes } from "./face/parse"
+import {
+  faceFigures,
+  faceLayouts,
+  faceScenes,
+  faceShows,
+  faceTones,
+  faceWordCaps,
+  maxFaceButtons,
+  maxFaceChecks,
+  maxFaceGridColumns,
+  maxFaceGridRows,
+  maxFaceOptions,
+  maxFaceParts,
+  maxFaceRows,
+  maxFaceScroll,
+  maxFaceSteps,
+} from "./face/schema"
 import {
   actionFieldKinds,
   meterTones,
@@ -196,6 +214,14 @@ describe("widget.schema.json", () => {
     expect(enumOf("valueChartKind")).toEqual([...widgetValueChartKinds])
     expect(enumOf("chartTone")).toEqual([...widgetChartTones])
     expect(enumOf("fieldKind")).toEqual([...actionFieldKinds])
+    expect(enumOf("facePalette")).toEqual([...facePalettes])
+    expect(enumOf("faceIcon")).toEqual([...faceIcons])
+    expect(enumOf("faceArt")).toEqual([...faceArts])
+    expect(enumOf("faceTone")).toEqual([...faceTones])
+    expect(enumOf("faceLayout")).toEqual([...faceLayouts])
+    expect(enumOf("faceFigure")).toEqual([...faceFigures])
+    expect(enumOf("faceScene")).toEqual([...faceScenes])
+    expect(enumOf("faceShow")).toEqual([...faceShows])
   })
 
   test("block variants cover exactly the block types", () => {
@@ -258,7 +284,25 @@ describe("widget.schema.json", () => {
     expect(both({ ...base, blocks: [{ type: "chart", kind: "bar", series, label: "x" }] }).schema).toBe(false)
   })
 
-  test.each(Object.entries(sampleWidgets).filter(([name]) => name !== "invalid"))(
+  test("the caps of a face equal the parser's", () => {
+    const face = (name: string) => (defs[name]?.properties ?? {}) as Record<string, Schema>
+    expect(defs.faceRows?.maxItems).toBe(maxFaceRows)
+    expect(defs.faceButtons?.maxItems).toBe(maxFaceButtons)
+    expect(defs.faceGrid?.maxItems).toBe(maxFaceGridRows)
+    expect((defs.faceGrid?.items as Schema | undefined)?.maxItems).toBe(maxFaceGridColumns)
+    for (const [key, cap] of Object.entries(faceWordCaps)) {
+      expect(face("face")[key]?.maxLength).toBe(cap)
+      expect(face("faceSize")[key]?.maxLength).toBe(cap)
+    }
+    const props = (type: string) => blockOf(type).properties as Record<string, Schema>
+    expect(props("scroll").items?.maxItems).toBe(maxFaceScroll)
+    expect(props("check").items?.maxItems).toBe(maxFaceChecks)
+    expect(props("choice").options?.maxItems).toBe(maxFaceOptions)
+    expect(props("steps").items?.maxItems).toBe(maxFaceSteps)
+    expect(props("split").parts?.maxItems).toBe(maxFaceParts)
+  })
+
+  test.each([...Object.entries(sampleWidgets).filter(([name]) => name !== "invalid"), ...Object.entries(sampleFaces)])(
     "sample widget %s parses cleanly and validates",
     (_, sample) => {
       const parsed = parseWidget(sample)

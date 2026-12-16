@@ -494,3 +494,24 @@ stays public.
   image over both.
 - **Ink by contrast, biased to light.** `paintInk` takes the light app ink unless dark ink has half again its WCAG
   contrast: brand reds and mid greens keep white text as their apps draw it, yellows and pale colours get dark text.
+
+## 2026-12-16: widgets with a face
+
+- **Data in, look out.** A widget definition may carry `face`: words, rows, buttons, one picture and the name of a
+  palette. Nothing in it is a coordinate. `layoutFace` turns it into a flat list of placed nodes (text, box, drawing,
+  icon, image, glass, tap, input, scroll) and `WidgetFace` draws the list. The list is plain data, so a phone can draw
+  the same one natively.
+- **Text is measured from a table.** `face/widths.ts` holds, for every character, the widest of Geist, Inter and
+  Roboto. The layout picks the size and the number of lines from it, so it needs no browser and `fit.test.ts` can check
+  cut text, overlaps, small targets and moving frames in every size, platform, theme and text length. The price is a
+  little unused room; the widths of other scripts are safe guesses, and the browser still cuts what does not fit.
+- **Colours are tokens.** 24 palettes live in `@popcan/tokens` with a dark pair each and are applied by
+  `data-widget-palette`. The owner's own colour goes through `widgetPaletteFrom`, which moves it only as far as 4.5:1
+  needs; it arrives as data, like `paint` on a wallet face.
+- **Frames follow counts, never text or state.** A tap changes what is inside a block, not its place. Pages replace
+  scroll areas when the host asks for `paged`.
+- **Glass uses a second picture.** The host sends a blurred copy of the photo and three tones of it; the kit puts the
+  copy under the panel at the same place. No filter runs over a live photo, and the tint is as dense as the brightest
+  and the darkest part need.
+- **Maps draw lines they are given.** The kit fetches nothing and prints "© OpenStreetMap" on every map.
+- **Widgets without a face are drawn as before.** A new block type without one shows its `fallback`.

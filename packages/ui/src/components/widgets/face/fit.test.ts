@@ -14,16 +14,16 @@ import { codeColors, sampleOwnColors, samplePhotoTones } from "@popcan/tokens/wi
 import { parseWidget } from "../parse"
 import type { WidgetDefinition } from "../schema"
 import { facePlatforms, sizeOf, widgetFaceLabels, type FaceContext, type FacePlatform, type FaceSize } from "./context"
-import { layoutFace, type FaceInput } from "./engine"
+import { layoutFace } from "./engine"
+import { faceInput } from "./input"
 import { problems, shifts, withValue } from "./fit"
 import type { FaceNode } from "./nodes"
-import { faceBlockTypes, faceFigures, faceScenes, type WidgetFaceBlock } from "./schema"
+import { faceFigures, faceScenes } from "./schema"
 import { countLines } from "./text"
 import { nextFaceValue } from "./values"
 
 const platforms = Object.keys(facePlatforms) as FacePlatform[]
 const sizes = ["s", "m", "l"] as const
-const isFace = (b: { type: string }): b is WidgetFaceBlock => (faceBlockTypes as readonly string[]).includes(b.type)
 
 export function read(raw: unknown): WidgetDefinition {
   const parsed = parseWidget(raw)
@@ -31,11 +31,6 @@ export function read(raw: unknown): WidgetDefinition {
   expect(parsed.errors).toEqual([])
   return parsed.value
 }
-
-const inputOf = (w: WidgetDefinition): FaceInput => ({
-  face: w.face ?? {},
-  blocks: w.blocks.flatMap((def, i) => (isFace(def) ? [{ def, path: `blocks.${i}` }] : [])),
-})
 
 function context(
   platform: FacePlatform,
@@ -147,7 +142,7 @@ describe.each(samples)("%s", (_, raw) => {
     const bad: string[] = []
     for (const stress of stresses) {
       const def = read(strain(raw, stress))
-      const input = inputOf(def)
+      const input = faceInput(def)
       for (const platform of platforms)
         for (const size of sizes)
           for (const at of problems(
@@ -172,7 +167,7 @@ describe.each(samples)("%s", (_, raw) => {
     for (const platform of platforms)
       for (const size of sizes) {
         const c = context(platform, size, def.title)
-        const picture = layoutFace(inputOf(def), c).filter((n) => n.slot === "picture")
+        const picture = layoutFace(faceInput(def), c).filter((n) => n.slot === "picture")
         if (picture.length === 0) continue
         const top = Math.min(...picture.map((n) => n.y))
         const foot = Math.max(...picture.map((n) => n.y + n.h))
@@ -188,7 +183,7 @@ describe.each(samples)("%s", (_, raw) => {
 
   test("a tap moves nothing", () => {
     const def = read(raw)
-    const input = inputOf(def)
+    const input = faceInput(def)
     const bad: string[] = []
     for (const platform of platforms)
       for (const size of sizes) {
@@ -268,7 +263,7 @@ describe("every picture", () => {
     for (const platform of platforms)
       for (const size of sizes) {
         const c = context(platform, size, def.title)
-        const nodes = layoutFace(inputOf(def), c)
+        const nodes = layoutFace(faceInput(def), c)
         expect(nodes.some((n) => n.kind === "draw")).toBe(true)
         for (const at of problems(nodes, c, true)) bad.push(`${platform} ${size}: ${at}`)
       }
@@ -323,7 +318,7 @@ describe("contrast on the drawn card", () => {
       const weather = def.face?.picture?.kind === "scene" && def.face.picture.scene !== "box"
       for (const platform of platforms)
         for (const size of sizes) {
-          const nodes = layoutFace(inputOf(def), context(platform, size, def.title))
+          const nodes = layoutFace(faceInput(def), context(platform, size, def.title))
           const visit = (all: readonly FaceNode[], under?: string) => {
             all.forEach((n, i) => {
               if (n.kind === "scroll") visit(n.nodes, groundAt(all.slice(0, i), n) ?? "base")
@@ -383,9 +378,9 @@ describe("a secret", () => {
         for (const size of sizes) {
           const c = context(platform, size, def.title)
           const held = withValue(c, "blocks.0", { secret: { text: secret } })
-          expect(JSON.stringify(layoutFace(inputOf(def), held))).not.toContain(secret)
+          expect(JSON.stringify(layoutFace(faceInput(def), held))).not.toContain(secret)
           const open = { ...held, open: new Set(["blocks.0"]) }
-          const nodes = layoutFace(inputOf(def), open)
+          const nodes = layoutFace(faceInput(def), open)
           const shown = nodes.find((n) => n.kind === "text" && n.value === secret)
           if (shown?.kind !== "text") throw new Error(`${platform} ${size}: not shown`)
           expect(countLines(secret, shown.type, shown.w)).toBeLessThanOrEqual(shown.lines)
@@ -393,4 +388,25 @@ describe("a secret", () => {
         }
     },
   )
+})
+
+describe("a block the kit does not know", () => {
+  const text =
+    "Two parcels wait at the corner shop until Friday evening, bring the pickup code and a passport with you to the counter"
+  const faces = {
+    free: { title: "Parcels" },
+    words: { title: "Parcels", detail: "Two parcels" },
+    full: { title: "Parcels", detail: "Two parcels", note: "Since Monday" },
+  }
+  test.each(Object.entries(faces))("its fallback text stands on the card: %s", (_, face) => {
+    const def = read({ version: 1, id: "w", title: "Parcels", face, blocks: [{ type: "text", text }] })
+    for (const platform of platforms) {
+      const nodes = layoutFace(faceInput(def), context(platform, "l", def.title))
+      expect(nodes.some((n) => n.kind === "text" && n.value === text)).toBe(true)
+      for (const size of sizes) {
+        const c = context(platform, size, def.title)
+        expect(problems(layoutFace(faceInput(def), c), c, false)).toEqual([])
+      }
+    }
+  })
 })

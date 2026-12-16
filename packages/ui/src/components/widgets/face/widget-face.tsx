@@ -28,10 +28,10 @@ import {
   type FacePlatform,
   type FaceValues,
 } from "./context"
-import { layoutFace, type FaceInput } from "./engine"
+import { layoutFace } from "./engine"
 import { faceIconPaths } from "./icons"
+import { faceInput } from "./input"
 import type { FaceInputNode, FaceNode, FaceRole, FaceShape, FaceTapNode, FaceTapTarget, FaceTapValue } from "./nodes"
-import { faceBlockTypes, type FaceBlockType, type WidgetFaceBlock } from "./schema"
 import { countLines } from "./text"
 import { nextFaceValue } from "./values"
 
@@ -319,14 +319,6 @@ function Nodes({ nodes, handlers }: { nodes: readonly FaceNode[]; handlers: Hand
     }
   })
 }
-
-const isFaceBlock = (block: { type: string }): block is WidgetFaceBlock =>
-  faceBlockTypes.includes(block.type as FaceBlockType)
-
-const faceInput = (widget: WidgetDefinition): FaceInput => ({
-  face: widget.face ?? {},
-  blocks: widget.blocks.flatMap((def, i) => (isFaceBlock(def) ? [{ def, path: `blocks.${i}` }] : [])),
-})
 
 function cardStyle(widget: WidgetDefinition): CSSProperties {
   const { face } = widget

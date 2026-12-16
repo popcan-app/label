@@ -513,5 +513,10 @@ stays public.
 - **Glass uses a second picture.** The host sends a blurred copy of the photo and three tones of it; the kit puts the
   copy under the panel at the same place. No filter runs over a live photo, and the tint is as dense as the brightest
   and the darkest part need.
+- **A code on the card is open.** `face.code` is drawn only by the `code` layout, for a shop card that is always shown. A
+  ticket or a pass is a `reveal` block, whose code is not in the definition at all, so there is no "Show code" button
+  over a code that has already been sent.
+- **A prompt names the one who really gets the text.** When "Goes to Your notes, with notes" does not fit, the line keeps
+  the skill and drops the friendly name, which the widget's author chose.
 - **Maps draw lines they are given.** The kit fetches nothing and prints "© OpenStreetMap" on every map.
 - **Widgets without a face are drawn as before.** A new block type without one shows its `fallback`.

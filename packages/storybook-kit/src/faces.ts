@@ -1,9 +1,8 @@
 import { sampleOwnColor, samplePhotoTones } from "@popcan/tokens/widget-samples"
-import { sampleBars, sampleMatrix } from "./sample"
+import { sampleBars } from "./sample"
 import { samplePng, sampleWidgetNow } from "./widgets"
 
 const hour = 3_600_000
-const qr = (seed: number) => sampleMatrix(25, seed).map((row) => row.map((dark) => (dark ? "1" : "0")).join(""))
 
 const widget = (id: string, title: string, face: object, blocks: object[] = []) => ({
   version: 1,
@@ -79,19 +78,23 @@ export const sampleFaces = {
       },
     ],
   ),
-  train: widget("train", "Train ticket", {
-    palette: "sky",
-    label: "Coach 7",
-    big: "Seat 42",
-    detail: "Berlin, 16:04",
-    picture: { kind: "figure", figure: "coaches", label: "Coach 7 of 8", value: 7, max: 8 },
-    rows: [
-      { title: "Leaves", value: "16:04" },
-      { title: "Platform", value: "8, sector C" },
-      { title: "Arrives", value: "20:17" },
-    ],
-    code: { kind: "qr", modules: qr(5), label: "Ticket code", caption: "Coach 7, seat 42" },
-  }),
+  train: widget(
+    "train",
+    "Train ticket",
+    {
+      palette: "sky",
+      label: "Coach 7",
+      big: "Seat 42",
+      detail: "Berlin, 16:04",
+      picture: { kind: "figure", figure: "coaches", label: "Coach 7 of 8", value: 7, max: 8 },
+      rows: [
+        { title: "Leaves", value: "16:04" },
+        { title: "Platform", value: "8, sector C" },
+        { title: "Arrives", value: "20:17" },
+      ],
+    },
+    [{ type: "reveal", label: "Ticket code", button: "Show code", shape: "code" }],
+  ),
   coffee: widget("coffee", "Coffee card", {
     palette: "sand",
     label: "Corner Coffee",

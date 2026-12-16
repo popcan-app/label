@@ -410,3 +410,96 @@ describe("a block the kit does not know", () => {
     }
   })
 })
+
+const widget = (face: Dict, blocks: Dict[]) => read({ version: 1, id: "w", title: "Notes", face, blocks })
+const drawn = (def: WidgetDefinition, c: FaceContext): FaceNode[] => {
+  const flat = (nodes: readonly FaceNode[]): FaceNode[] =>
+    nodes.flatMap((n) => (n.kind === "scroll" ? [n, ...flat(n.nodes)] : [n]))
+  return flat(layoutFace(faceInput(def), c))
+}
+const everywhere = (check: (platform: FacePlatform, size: FaceSize) => void) => {
+  for (const platform of platforms) for (const size of sizes) check(platform, size)
+}
+
+describe("what the owner must be able to see", () => {
+  const prompt = { type: "prompt", label: "New note", button: "Save", to: "Your notes", via: "notes", action: "a" }
+  test("the skill that gets a prompt's text is never cut away by a long name", () => {
+    const def = widget({}, [{ ...prompt, to: "Your own private notes on this very phone and nobody else at all" }])
+    everywhere((platform, size) => {
+      const line = drawn(def, context(platform, size, def.title)).find(
+        (n) => n.kind === "text" && n.value.startsWith("Goes to"),
+      )
+      if (line?.kind !== "text") throw new Error(`${platform} ${size}: nobody named`)
+      expect(line.value).toBe("Goes to notes")
+      expect(countLines(line.value, line.type, line.w)).toBe(1)
+    })
+  })
+
+  test("after a text was sent another one can be written", () => {
+    const def = widget({}, [prompt])
+    everywhere((platform, size) => {
+      const sent = withValue(context(platform, size, def.title), "blocks.0", { sent: true })
+      const nodes = drawn(def, sent)
+      expect(nodes.some((n) => n.kind === "input")).toBe(false)
+      const again = nodes.find((n) => n.kind === "tap" && n.target.kind === "open")
+      if (again?.kind !== "tap" || again.target.kind !== "open") throw new Error(`${platform} ${size}: stuck`)
+      expect(drawn(def, { ...sent, open: new Set([again.target.key]) }).some((n) => n.kind === "input")).toBe(true)
+    })
+  })
+
+  test("a block that was open says it is opening only while the host asks for the secret", () => {
+    const def = widget({ title: "Parcel" }, [{ type: "reveal", label: "Code", button: "Show", shape: "text" }])
+    everywhere((platform, size) => {
+      const open = { ...context(platform, size, def.title), open: new Set(["blocks.0"]) }
+      const words = (c: FaceContext) => drawn(def, c).flatMap((n) => (n.kind === "text" ? [n.value] : []))
+      expect(words(open)).toContain("Show")
+      expect(words(open)).not.toContain("Opening")
+      expect(words(withValue(open, "blocks.0", { opening: true }))).toContain("Opening")
+      expect(words(withValue(open, "blocks.0", { failed: true }))).toContain("Try again")
+    })
+  })
+
+  test("in the large size a long first block leaves room for the others", () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({ id: `i${i}`, title: `Item ${i}` }))
+    const def = widget({ title: "Shopping" }, [{ type: "check", items, action: "a" }, prompt])
+    for (const platform of platforms) {
+      const c = context(platform, "l", def.title)
+      const nodes = drawn(def, c)
+      for (const path of ["blocks.0", "blocks.1"]) expect(nodes.some((n) => n.slot === `block:${path}`)).toBe(true)
+      expect(problems(layoutFace(faceInput(def), c), c, false)).toEqual([])
+    }
+  })
+
+  test("a code is drawn at once only by the code layout", () => {
+    const code = { kind: "qr", modules: ["101", "010", "101"], label: "Card" }
+    const open = read({ version: 1, id: "w", title: "Card", face: { layout: "code", code }, blocks: [] })
+    expect(open.face?.code).toBeDefined()
+    const parsed = parseWidget({ version: 1, id: "w", title: "Card", face: { title: "Ticket", code }, blocks: [] })
+    if (!parsed.ok) throw new Error("not read")
+    expect(parsed.value.face).toEqual({ title: "Ticket" })
+    expect(parsed.errors).toEqual([{ path: "face.code", code: "invalid" }])
+  })
+
+  test("a button with one narrow letter is still easy to tap", () => {
+    const def = widget({ big: "8", buttons: [{ label: "I", action: "a" }] }, [])
+    everywhere((platform, size) => {
+      const c = context(platform, size, def.title)
+      expect(problems(layoutFace(faceInput(def), c), c, false)).toEqual([])
+    })
+  })
+
+  test("any blocks stand together in the large size", () => {
+    const blocks = samples.flatMap(([, raw]) => list(raw.blocks))
+    const bad = new Set<string>()
+    for (const a of blocks)
+      for (const b of blocks) {
+        const def = widget({ label: "Today", title: "Two things" }, [a, b, prompt])
+        for (const platform of platforms) {
+          const c = context(platform, "l", def.title)
+          for (const at of problems(layoutFace(faceInput(def), c), c, false))
+            bad.add(`${platform} ${String(a.type)} ${String(b.type)}: ${at}`)
+        }
+      }
+    expect([...bad]).toEqual([])
+  })
+})

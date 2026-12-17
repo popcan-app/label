@@ -193,3 +193,19 @@ describe("controls", () => {
     expect(html(drop)).toContain("Broken")
   })
 })
+
+test("actions that change under the owner's press can take the focus", () => {
+  const group = /<div[^>]*data-slot="(?:store-header-actions|app-update-action)"[^>]*>/
+  for (const markup of [
+    html(<StoreHeader name="Notes" install={{ kind: "installing" }} />),
+    html(<AppUpdateAction app="Notes" status={{ kind: "installing" }} />),
+  ]) {
+    const tag = group.exec(markup)?.[0]
+    expect(tag).toContain('tabindex="-1"')
+    expect(tag).toContain('aria-label="Notes"')
+  }
+})
+
+test("icons of a long list load when they come into view", () => {
+  expect(html(<AppListItem name="Notes" iconSrc="/icon" state="ready" />)).toContain('loading="lazy"')
+})

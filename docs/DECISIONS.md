@@ -543,3 +543,5 @@ stays public.
 - **Added repositories are sources like the stores.** `StoreSearch` takes `{ id, name }` next to the built-in sources and
   turns the choice into chips when there are more than three.
 - **A file for another phone has its own verdict.** `ApkCompare` says `unfit` for it and offers no button.
+- **A press keeps its place.** When Install or Update turns into progress, the group of actions takes the focus that the
+  replaced button lost (`useKeepFocus`). App icons load when they come into view, so a list of 500 apps asks for few.

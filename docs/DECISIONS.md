@@ -545,3 +545,5 @@ stays public.
 - **A file for another phone has its own verdict.** `ApkCompare` says `unfit` for it and offers no button.
 - **A press keeps its place.** When Install or Update turns into progress, the group of actions takes the focus that the
   replaced button lost (`useKeepFocus`). App icons load when they come into view, so a list of 500 apps asks for few.
+- **An app can come as a bundle.** `ApkDrop` takes `.apk`, `.apks`, `.xapk`, `.apkm` and `.zip`, since the phone picks what
+  it needs out of them. The words say "app file", not one ending.

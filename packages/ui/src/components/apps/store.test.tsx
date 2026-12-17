@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { checkFiles } from "../data-display/files"
 import { ApkCompare, ApkDrop, type ApkVerdict } from "./apk-file"
 import { releaseItems, splitContent, storeBlocks, storeHref, type StoreBlock } from "./store-content"
 import { formatRating, StoreFacts, storeFacts, storeFactsLabels } from "./store-facts"
@@ -276,6 +277,13 @@ describe("file of an app", () => {
     expect(markup).toMatch(/data-decisive="true"[^>]*>Somebody/)
     expect(markup).toContain("Unknown")
     expect(markup).toContain('role="alert"')
+  })
+
+  test("the drop area takes single files and every kind of bundle", () => {
+    const accept = /accept="([^"]*)"/.exec(html(<ApkDrop onFile={noop} />))?.[1]
+    for (const name of ["a.apk", "a.APKS", "a.xapk", "a.apkm", "a.zip"])
+      expect(checkFiles([{ name, size: 1, type: "" }], { accept }).accepted).toHaveLength(1)
+    expect(checkFiles([{ name: "a.pdf", size: 1, type: "" }], { accept }).rejected[0]?.reason).toBe("type")
   })
 
   test("the drop area says why it is closed", () => {

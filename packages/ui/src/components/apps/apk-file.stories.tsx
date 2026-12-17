@@ -96,6 +96,12 @@ export const DropReading: Story = {
   ),
 }
 
+export const DropReadingBundle: Story = {
+  render: () => (
+    <ApkDrop onFile={fn()} upload={{ name: "trailmap-2.0.xapk", size: 264_000_000, progress: 0.1 }} onCancel={fn()} />
+  ),
+}
+
 export const DropFailed: Story = {
   render: () => (
     <ApkDrop

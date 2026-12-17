@@ -4,13 +4,28 @@ import { useState } from "react"
 import { fn } from "storybook/test"
 import { Callout } from "../callout"
 import { Empty } from "../empty"
-import { StoreResult, StoreResultList, StoreResultSkeleton, StoreSearch, type AppSource } from "./store-search"
+import { StoreResult, StoreResultList, StoreResultSkeleton, StoreSearch, type StoreSearchProps } from "./store-search"
 
-function Whole({ start = "google-play", query: first = "" }: { start?: AppSource; query?: string }) {
+function Whole({
+  start = "google-play",
+  query: first = "",
+  sources,
+}: {
+  start?: string
+  query?: string
+  sources?: StoreSearchProps["sources"]
+}) {
   const [source, setSource] = useState(start)
   const [query, setQuery] = useState(first)
   return (
-    <StoreSearch source={source} onSourceChange={setSource} query={query} onQueryChange={setQuery} onSubmit={fn()} />
+    <StoreSearch
+      source={source}
+      onSourceChange={setSource}
+      sources={sources}
+      query={query}
+      onQueryChange={setQuery}
+      onSubmit={fn()}
+    />
   )
 }
 
@@ -54,6 +69,27 @@ export const File: Story = { render: () => <Whole start="file" /> }
 export const OneSource: Story = {
   render: () => (
     <StoreSearch source="f-droid" sources={["f-droid"]} onSourceChange={fn()} query="" onQueryChange={fn()} />
+  ),
+}
+
+const added = { id: "example-repo", name: "Example repository" }
+
+export const AddedSource: Story = {
+  render: () => <Whole start="example-repo" sources={["google-play", "f-droid", added, "file"]} />,
+}
+
+export const ManySources: Story = {
+  render: () => (
+    <Narrow>
+      <Whole
+        sources={[
+          "google-play",
+          "f-droid",
+          ...many(12, (index) => ({ id: `repo-${index}`, name: index === 0 ? text.long : `Repository ${index + 1}` })),
+          "file",
+        ]}
+      />
+    </Narrow>
   ),
 }
 

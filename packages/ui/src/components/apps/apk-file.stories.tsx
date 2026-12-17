@@ -36,6 +36,13 @@ const verdicts: Partial<ApkCompareProps>[] = [
   { verdict: "signer", fileName: "shiftly-1.5-fixed.apk", file: { ...file, signer: "Unknown Person" } },
   { verdict: "package", fileName: "other.apk", file: { ...file, packageName: "org.example.other" } },
   {
+    verdict: "unfit",
+    fileName: "shiftly-tv.apk",
+    installed: undefined,
+    file: { version: "2.0", size: "61 MB", packageName: "com.example.shiftly" },
+    newPermissions: undefined,
+  },
+  {
     app: "Trailmap",
     verdict: "new",
     fileName: "trailmap-2.0.apk",

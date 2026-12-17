@@ -82,6 +82,7 @@ import {
   type AgentAccess,
   type ApkFacts,
   type ApkVerdict,
+  appSources,
   type AppSource,
   type AppState,
   type AppUpdateMode,
@@ -677,6 +678,7 @@ const files: Record<ApkVerdict, { name: string; facts?: ApkFacts; permissions?: 
     facts: { ...shiftly, version: "1.5", signer: "Unknown Person" },
     permissions: [],
   },
+  unfit: { name: "shiftly-tv.apk", facts: { ...shiftly, version: "2.0" } },
   package: { name: "shift-planner.apk", facts: { ...shiftly, version: "8.0", packageName: "org.example.planner" } },
   new: {
     name: "trailmap-2.0.apk",
@@ -990,6 +992,7 @@ const installTitles: Record<ApkVerdict, string> = {
   older: "You already have Shiftly",
   signer: "You already have Shiftly",
   package: "You already have Shiftly",
+  unfit: "Shiftly",
   new: "Trailmap",
   unreadable: "Install from a file",
 }
@@ -1016,7 +1019,7 @@ function Install({
       <Page>
         <StoreSearch
           source={source}
-          onSourceChange={setSource}
+          onSourceChange={(next) => setSource(appSources.find((item) => item === next) ?? source)}
           query={query}
           onQueryChange={setQuery}
           onSubmit={(value) => go("search", value)}

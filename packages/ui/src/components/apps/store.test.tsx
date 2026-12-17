@@ -7,7 +7,7 @@ import { formatRating, StoreFacts, storeFacts, storeFactsLabels } from "./store-
 import { StoreHeader, type StoreInstallState } from "./store-header"
 import { RequestedPermissions, SignerNote, StoreLinks, StoreNotes } from "./store-notes"
 import { RatingSummary, ratingShares, ReviewList, StarRating } from "./store-ratings"
-import { StoreResult, StoreSearch } from "./store-search"
+import { StoreResult, StoreSearch, type StoreSearchProps } from "./store-search"
 import { ScreenshotStrip } from "./store-shots"
 import { shotRatio, swipeStep, viewerStep, wrapIndex } from "./store-shots-model"
 import { ReleaseNotes, StoreText } from "./store-text"
@@ -204,12 +204,27 @@ describe("ratings", () => {
   })
 })
 
+const search = (sources: StoreSearchProps["sources"]) =>
+  html(<StoreSearch source="repo" onSourceChange={noop} sources={sources} query="" onQueryChange={noop} />)
+
 describe("search and versions", () => {
   test("choosing a file leaves no search field", () => {
     const file = <StoreSearch source="file" onSourceChange={noop} query="" onQueryChange={noop} />
     const store = <StoreSearch source="f-droid" onSourceChange={noop} query="" onQueryChange={noop} />
     expect(html(file)).not.toContain('type="search"')
     expect(html(store)).toContain('type="search"')
+  })
+
+  test("added sources stand next to the stores under their own names", () => {
+    const few = search(["f-droid", { id: "repo", name: "Example repository" }])
+    expect(few).toContain('data-slot="segmented-control"')
+    expect(few).toContain("Example repository")
+    expect(few).toContain('type="search"')
+    const several = search(["google-play", "f-droid", { id: "repo", name: hostile }, "file"])
+    expect(several).toContain('data-slot="chip-group"')
+    expect(several).toMatch(/<button(?=[^>]*data-value="repo")(?=[^>]*aria-pressed="true")/)
+    expect(several).not.toContain("\u202E")
+    expect(several).not.toContain("<img")
   })
 
   test("a version that can not be installed says why", () => {
@@ -229,7 +244,7 @@ describe("search and versions", () => {
 })
 
 describe("file of an app", () => {
-  const verdicts: ApkVerdict[] = ["replace", "older", "signer", "package", "new", "unreadable"]
+  const verdicts: ApkVerdict[] = ["replace", "older", "signer", "package", "unfit", "new", "unreadable"]
 
   test("only a fitting or a new app can be installed", () => {
     const allowed = verdicts.filter((verdict) =>

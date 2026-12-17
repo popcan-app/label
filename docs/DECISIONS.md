@@ -540,3 +540,6 @@ stays public.
 - **A file has one verdict.** The server decides it; the kit draws it and offers a button only for `replace` and `new`.
 - **What a file or a store says about itself is cleaned in the kit too.** Versions, signers, package names and permissions
   lose control and bidi characters and are cut short, so a signer written backwards can not pass for another one.
+- **Added repositories are sources like the stores.** `StoreSearch` takes `{ id, name }` next to the built-in sources and
+  turns the choice into chips when there are more than three.
+- **A file for another phone has its own verdict.** `ApkCompare` says `unfit` for it and offers no button.

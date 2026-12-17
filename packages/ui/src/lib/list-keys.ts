@@ -10,7 +10,7 @@ export function nextIndex(key: string, index: number, count: number): number | n
 }
 
 export function moveListFocus(event: KeyboardEvent<HTMLElement>, itemSelector: string): void {
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return
   const items = [...event.currentTarget.querySelectorAll<HTMLElement>(itemSelector)]
   const index = items.indexOf(document.activeElement as HTMLElement)
   const fromSearch =

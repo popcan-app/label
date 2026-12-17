@@ -520,3 +520,21 @@ stays public.
   the skill and drops the friendly name, which the widget's author chose.
 - **Maps draw lines they are given.** The kit fetches nothing and prints "© OpenStreetMap" on every map.
 - **Widgets without a face are drawn as before.** A new block type without one shows its `fallback`.
+
+## 2026-12-17: the Apps section
+
+- **One section for the phone and its apps.** `Pages/Devices` and the old `Pages/Apps` are replaced by one `Pages/Apps`:
+  a list by state, a board, a workspace per app (Now, Permissions, History, App), updates, installing and the phone.
+  `AppList` is rewritten for it and `DeviceChip` is gone; the device stage, its dock and the launcher stay for the
+  Android home screen.
+- **A state decides everything.** `AppState` has seven values. The group in the list, the badge, the frame and the one
+  action of the live screen follow from it, so two places can not disagree.
+- **Your own use stays private.** With `state="you"` the list, the cards and the tiles say "You are using it"
+  and never the app's line.
+- **App colours arrive as data.** `paint` is a six-digit hex. `cardPaint` in `@popcan/tokens/app-paint` keeps the ink the
+  kit already picks and moves the colour only until the text reaches 4.5:1, for the card and for its darker panel.
+- **Store text is a list of blocks.** `StoreText` takes plain text or paragraphs, headings and lists; there is no HTML
+  path. Links other than https and a bare `mailto:` are dropped.
+- **Facts are optional one by one.** F-Droid and Google Play know different things, so a missing fact is skipped and only
+  a known `false` is said ("No ads").
+- **A file has one verdict.** The server decides it; the kit draws it and offers a button only for `replace` and `new`.

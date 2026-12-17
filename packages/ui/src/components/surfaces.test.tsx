@@ -1,12 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { DeviceChip } from "./device-chip"
 import { IconTile } from "./icon-tile"
 import { Panel } from "./panel"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
-const noop = () => {}
 const hostile = "<img src=x onerror=alert(1)>‮evil<script>x</script>"
 const icon = <svg />
 const editButton = <button type="button">Edit</button>
@@ -77,28 +75,5 @@ describe("IconTile", () => {
     ["xl", "size-12"],
   ] as const)("size %s", (size, cls) => {
     expect(html(<IconTile icon={icon} size={size} />)).toContain(cls)
-  })
-})
-
-describe("DeviceChip", () => {
-  test("an installed device is a button with its name", () => {
-    const markup = html(<DeviceChip name="Tablet 11″" icon={icon} onClick={noop} />)
-    expect(markup).toContain('data-slot="device-chip"')
-    expect(markup).toContain('type="button"')
-    expect(markup).toContain('data-installed="true"')
-    expect(markup).toContain("Tablet 11″")
-  })
-
-  test("a missing app offers to install with the label function", () => {
-    const markup = html(<DeviceChip name="Phone" installed={false} />)
-    expect(markup).toContain("Install on Phone")
-    expect(markup).toContain("inset-ring-border")
-    expect(html(<DeviceChip name="Phone" installed={false} installLabel={(n) => `Add to ${n}`} />)).toContain(
-      "Add to Phone",
-    )
-  })
-
-  test("hostile names stay text", () => {
-    expectEscaped(html(<DeviceChip name={hostile} installed={false} />))
   })
 })

@@ -2,21 +2,12 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
-import {
-  AppListItem,
-  appListItemLabels,
-  LauncherEditor,
-  launcherEditorLabels,
-  LauncherGrid,
-  launcherGridLabels,
-  type LauncherSection,
-} from "./index"
+import { LauncherEditor, launcherEditorLabels, LauncherGrid, launcherGridLabels, type LauncherSection } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
 
 const consts: Record<string, unknown> = {
-  appListItemLabels,
   launcherEditorLabels,
   launcherGridLabels,
 }
@@ -47,7 +38,6 @@ describe("launcher labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(html(<AppListItem name="Parcelo" running />)).toContain(appListItemLabels.runningLabel)
     expect(html(<LauncherEditor label="Edit" value={sections} onChange={noop} />)).toContain(
       launcherEditorLabels.instructions,
     )

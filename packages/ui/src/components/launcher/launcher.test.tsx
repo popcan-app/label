@@ -1,3 +1,4 @@
+import { sampleAppPaints } from "@popcan/tokens/widget-samples"
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -55,6 +56,16 @@ describe("AppIcon", () => {
       const dark = html(<AppIcon name="X" color={color} />).includes("text-app-ink-dark")
       expect(dark).toBe(appInk(color) === "dark")
     }
+  })
+
+  test("an own paint is used as it is, unless it is not a colour or a named one is given", () => {
+    const own = html(<AppIcon name="Parcelo" paint={sampleAppPaints.parcelo} />)
+    expect(own).toContain(`--app-paint:${sampleAppPaints.parcelo}`)
+    expect(own).toContain("text-app-ink-dark")
+    expect(html(<AppIcon name="Parcelo" paint={sampleAppPaints.northbank} />)).not.toContain("text-app-ink-dark")
+    expect(html(<AppIcon name="Parcelo" paint="url(//x)" />)).toBe(html(<AppIcon name="Parcelo" />))
+    expect(html(<AppIcon name="Parcelo" color="amber" paint={sampleAppPaints.northbank} />)).toContain("bg-app-amber")
+    expect(html(<AppIcon name="Parcelo" src="/i.png" paint={sampleAppPaints.northbank} />)).not.toContain("--app-paint")
   })
 
   test("a tone overrides the app colour", () => {

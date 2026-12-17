@@ -1,4 +1,4 @@
-import { LookGrid, Narrow, Row, text } from "@popcan/storybook-kit"
+import { LookGrid, Narrow, Row, sampleApps, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { AppIcon } from "./app-icon"
 import { appColors, appTones } from "./tint"
@@ -8,7 +8,7 @@ const meta = {
   component: AppIcon,
   args: { name: "Greenleaf Market", size: "lg" },
   argTypes: {
-    size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
+    size: { control: "inline-radio", options: ["sm", "md", "lg", "xl", "2xl"] },
     color: { control: "select", options: appColors },
     tone: { control: "select", options: appTones },
   },
@@ -33,6 +33,7 @@ export const Sizes: Story = {
       <AppIcon {...args} size="md" />
       <AppIcon {...args} size="lg" />
       <AppIcon {...args} size="xl" />
+      <AppIcon {...args} size="2xl" />
     </Row>
   ),
 }
@@ -106,6 +107,16 @@ export const RightToLeft: Story = {
         <AppIcon name="الخرائط" size="lg" label="الخرائط" />
       </Row>
     </div>
+  ),
+}
+
+export const OwnPaint: Story = {
+  render: () => (
+    <Row>
+      {sampleApps.map((app) => (
+        <AppIcon key={app.id} name={app.name} paint={app.paint} size="2xl" label={app.name} />
+      ))}
+    </Row>
   ),
 }
 

@@ -52,7 +52,7 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Appearance panel: look picker, glass toggle                                                                                                        | ✅     |
 
 Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
-canvas: Devices, Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
+canvas: Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
 variables, Backups, Inbox, Skills (a small TypeScript IDE with git), Tasks (scripts and AI agents on a schedule),
 Agent (the built-in agent: chats, connections, settings), Achievements, Support. Where the earlier panel's remaining
 sections go is still open (`docs/QUESTIONS.md`).
@@ -152,7 +152,7 @@ HTML mail stays out by design: MessageView renders plain text only, and no compo
 | Stage badges: "Agent · X is tapping", "You are in control", agent outline                                                              | ✅     |
 | StageControls (glass dock): Back, Home, Recents, Sound, More (volume, power, rotate, keyboard mode, clipboard, screenshot, fullscreen) | ✅     |
 | DeviceThumb (phone, tablet), DeviceStatePill (Asleep, Waking up, Online, Going to sleep, Failed)                                       | ✅     |
-| AppIcon, AppList, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                               | ✅     |
+| AppIcon, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                                        | ✅     |
 | Device inspector: mode, idle timeout, screen off, economy, control You/Agent, keyboard mode (`KeyboardMode`), retry note               | ✅     |
 | NewDeviceForm (name, mode, system version, economy)                                                                                    | ✅     |
 | CameraInputCard (test card, no picture, file, live browser camera; front/back; active, idle, error, permission denied)                 | ✅     |
@@ -161,6 +161,25 @@ Device tabs: Apps (install by drop with progress; launch, stop, uninstall), Snap
 download, restore, delete, pinned), Traffic (mode, capture window, request list with filters, flow detail with
 headers and bodies), Camera (CameraInputCard in the device inspector), Location (later), Agent (QueueStrip with pause, resume,
 take over, release, stop; live feed; app blocks).
+
+## 5a. Apps
+
+The Apps section stands in for the former Devices and Apps pages: every installed app is a workspace, and the phone
+itself is one small page. `Pages/Apps` draws every screen from the pieces below (`components/apps/`).
+
+| Piece                                                                                                                                                                                                                      | Status |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| App list: `AppList` with header and footer slots, `AppListGroup`, `AppListItem`, `AppListLink`, `AppListSkeleton`; `groupApps` puts apps in order by state                                                                 | ✅     |
+| `AppStateBadge`, `AppStateText`: needs you, you, agent, next, installing, ready, turned off                                                                                                                                | ✅     |
+| Board: `AppBoard`, `AppCard` (one solid colour, live picture cut by the card edge); `AppTileGrid`, `AppTile`, `AddAppTile`                                                                                                 | ✅     |
+| Workspace: `AppHeader`, `AppTabs`, `AppUpdateLink`; `LiveScreen` with its three owners, `AgentPointer`                                                                                                                     | ✅     |
+| `AppTaskCard` (steps, start, stop), `AppSkillCard`, `TellAgent`                                                                                                                                                            | ✅     |
+| Permissions: `AgentAccessRow` (Allow, Ask me, Never), `AppAccessRow` (any choice or an own control, inherited or undone)                                                                                                   | ✅     |
+| `AppHistory` by day with a paging slot; `LinkRow` and `LinkRowList` for rows that lead somewhere or do one thing                                                                                                           | ✅     |
+| Updates: `AppUpdateCard`, `AppUpdateList`, `AppUpdateRow`, `AppUpdateAction`, `AppUpdatePolicy`                                                                                                                            | ✅     |
+| Store search: `StoreSearch` (source choice), `StoreResultList`, `StoreResult`                                                                                                                                              | ✅     |
+| Store page: `StoreHeader`, `StoreFacts`, `ScreenshotStrip` with a viewer, `StoreText`, `ReleaseNotes`, `RatingSummary`, `ReviewList`, `StoreVersionList`, `StoreNotes`, `RequestedPermissions`, `StoreLinks`, `SignerNote` | ✅     |
+| Files: `ApkDrop`, `ApkCompare` (can replace, older, other signer, other package, new, unreadable)                                                                                                                          | ✅     |
 
 ## 6. Agents and work
 
@@ -242,7 +261,7 @@ into the kit before Popcan builds that screen.
 | `LevelSelect` and `AccessMatrix` with `onLevelChange(rowId, capabilityId, level)` (Apps `PermissionRow`, Contacts `LevelPick`, `AccessMatrix`)                                                                                       | ✅     |
 | `Panel`, one surface style for page boxes (Usage `Box`, Support `card`, Network `box`, Vault `Box`, Backups, Tasks, Home), headings through `SectionHeading`; Wallet `Pane` is a layout wrapper, not a box                           | ✅     |
 | `IconTile` (`tone`, `size`, `icon`; Agent, Inbox, Numbers, Usage)                                                                                                                                                                    | ✅     |
-| `Chip` with `onClick` or `DeviceChip` for "On other devices" (Apps)                                                                                                                                                                  | ✅     |
+| `Chip` with `onClick` for picking one of a few things in place                                                                                                                                                                       | ✅     |
 | Stacked bar chart: `WidgetChart` `kind="stacked-bar"` with an accessible table (Usage `SpendChart`)                                                                                                                                  | ✅     |
 | `RouteTestForm` (`devices`, `apps`, `onTest`, `result`) on RoutingCondition `kind` (Network `RouteTest`, `matchRule`)                                                                                                                | ✅     |
 | Support can art in `@popcan/brand` with the mascot (Support `CanArt`)                                                                                                                                                                | ⬜     |
@@ -264,7 +283,7 @@ Generic pieces for pages that move work through stages and review what changed b
 | `StatusLabel` (`status`, `toned`): a status dot with visible text                                                            | ✅     |
 | `ChipGroup` (`items` with counts, `value`, `onValueChange`, `label`): one-of-many filter chips                               | ✅     |
 | `NoticeList` and `NoticeItem` (`status`, `statusLabel`, `action`, `href` or `onSelect`): sentences that ask for an action    | ✅     |
-| `KeyValueGrid` `layout="inline"`: "term · description" rows                                                                  | ✅     |
+| `KeyValueGrid` `layout="inline"`: "term · description" rows; `layout="rows"`: one name and value per line                    | ✅     |
 
 ## Build order
 

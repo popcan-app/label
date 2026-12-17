@@ -28,7 +28,6 @@ import {
 export type SectionId =
   | "home"
   | "inbox"
-  | "devices"
   | "apps"
   | "files"
   | "network"
@@ -77,8 +76,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
   {
     label: "Phones",
     sections: [
-      { id: "devices", label: "Devices", icon: Smartphone, count: 3, countLabel: "3 devices" },
-      { id: "apps", label: "Apps", icon: Box, count: 5, countLabel: "5 updates" },
+      { id: "apps", label: "Apps", icon: Smartphone, count: 4, countLabel: "4 updates" },
       { id: "files", label: "Files", icon: Folder },
       { id: "network", label: "Internet", icon: Globe },
       { id: "backups", label: "Backups", icon: HardDriveDownload, count: 11, countLabel: "11 backups" },

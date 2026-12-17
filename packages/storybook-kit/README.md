@@ -7,3 +7,5 @@ The file samples (`sampleEntries`, `sampleRoots`, `sampleImages`, `sampleFilesNo
 (`samplePersona`, `emptyPersona`) and the calendar week (`storyEvents`, `storyAt`, `storyNow`, `storyZone`,
 `storyHostile`) live here so no vendored package ships story data; they take their types and calendar math from
 `@popcan/ui`, the only reason this package depends on it.
+The apps (`sampleApps`, `sampleApp`, `SampleScreen`, `sampleShots` and the task, history, review and store text samples)
+are what the Apps stories and `Pages/Apps` share.

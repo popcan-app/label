@@ -12,7 +12,7 @@ published to a registry.
 Status: redesign in progress. Built: foundations (looks, theme, corners, fonts, press motion) and the motion
 primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, InlineConfirm, Sheet, ScrollArea); the
 window shell (AppWindow, sidebar, toolbar, inspector, status bar, command palette, PhoneLayout, AppearancePanel); the
-Activity zone; the device stage, launcher and device forms; data display (DataTable, viewers, DropZone); the section
+Activity zone; the device stage, launcher and device forms; the Apps section (`components/apps`); data display (DataTable, viewers, DropZone); the section
 areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
 engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, the popcan.app portal: news and hosting); `StorageCleanup`; `AchievementCan`; `@popcan/can`
 (`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
@@ -20,7 +20,7 @@ can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, 
 (`@popcan/brand`, `Brand/Logo`, with its `styles.css`); the skills `CodeEditor` (CodeMirror 6) and `SkillReview`;
 `TextButton`; the wallet area (loyalty cards, offers, tickets, receipts, gift cards, subscriptions, passes, orders,
 promo codes) and `StepTrack`; the page pieces of section 11 of [docs/COMPONENTS.md](docs/COMPONENTS.md): `Panel`,
-`IconTile`, `DeviceChip`, the Home `ServerCard`, `WidgetLookMenu` and `AddWidgetTile`, `NotificationDetailHeader`,
+`IconTile`, the Home `ServerCard`, `WidgetLookMenu` and `AddWidgetTile`, `NotificationDetailHeader`,
 `LevelSelect` and `AccessMatrix`, `RouteTestForm` and `matchRule`, the file rename, delete and actions pieces with
 FileGrid as a listbox, stacked `SpendBreakdown` and stacked-bar `WidgetChart`. Not built: the mascot and the Support
 can art on it, and the page-built Home and News status counts (section 11).

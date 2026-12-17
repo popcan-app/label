@@ -148,7 +148,7 @@ describe("live screen", () => {
 
   test("a reason turns the action off, no handler removes it", () => {
     expect(html(<LiveScreen app="Attic" state="ready" onAction={noop} disabledReason="Only look" />)).toMatch(
-      /<button[^>]*disabled/,
+      /<button[^>]*disabled=""/,
     )
     expect(html(<LiveScreen app="Attic" state="ready" />)).not.toContain("<button")
   })
@@ -174,7 +174,7 @@ describe("task and skills", () => {
       { id: "b", label: "B" },
     ]
     const card = html(<AppSkillCard app="Attic" skills={skills} running="a" onRun={noop} />)
-    expect(card.match(/data-slot="app-skill"[^>]*disabled/g)).toHaveLength(2)
+    expect(card.match(/data-slot="app-skill"[^>]*disabled=""/g)).toHaveLength(2)
     expect(html(<AppSkillCard app="Attic" skills={[]} onRun={noop} onTeach={noop} />)).toContain("Teach it something")
   })
 })
@@ -200,7 +200,7 @@ describe("access rows", () => {
     )
     expect(row).toContain("No payments here")
     expect(row).not.toContain("Undo")
-    expect(row.match(/<button[^>]*disabled/g)?.length).toBe(3)
+    expect(row.match(/<button[^>]*disabled=""/g)?.length).toBe(3)
   })
 
   test("the chosen option explains itself and an error is announced", () => {
@@ -257,7 +257,7 @@ describe("updates", () => {
     expect(card).not.toContain("You have")
     const row = html(<AppUpdateRow name="Attic" current="1" version="2" status={{ kind: "available" }} />)
     expect(row).toContain("1 to 2")
-    expect(row).toMatch(/<button[^>]*disabled/)
+    expect(row).toMatch(/<button[^>]*disabled=""/)
   })
 
   test("the policy explains the picked mode", () => {

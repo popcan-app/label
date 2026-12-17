@@ -6,7 +6,7 @@ import { InlineConfirm } from "../inline-confirm"
 import { ReplyComposer } from "../inbox/reply-composer"
 import { Panel } from "../panel"
 import { Skeleton } from "../skeleton"
-import { RunTimeline, type RunStep, type RunStepStatus } from "../tasks/run-timeline"
+import { RunTimeline, runTimelineLabels, type RunStep, type RunStepStatus } from "../tasks/run-timeline"
 
 export interface TellAgentLabels {
   label: string
@@ -57,6 +57,7 @@ export const appTaskCardLabels: AppTaskCardLabels = {
   stopQuestion: "Stop it? What is done stays in the app.",
   stopConfirm: "Stop",
   keep: "Keep going",
+  stepStates: runTimelineLabels.statusLabels,
 }
 
 export interface AppTaskCardProps extends Omit<ComponentProps<"section">, "title" | "children"> {
@@ -112,6 +113,7 @@ function AppTaskCard({
           )}
           {onStop && (
             <InlineConfirm
+              key={title}
               label={labels.stop}
               question={labels.stopQuestion}
               confirmLabel={labels.stopConfirm}

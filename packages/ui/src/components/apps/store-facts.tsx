@@ -1,6 +1,7 @@
 import { Star } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { cn } from "../../lib/utils"
+import { shortText } from "./store-content"
 
 export interface StoreFactValues {
   rating?: number
@@ -66,9 +67,11 @@ export function formatRating(rating: number | undefined): string | null {
 export function storeFacts(values: StoreFactValues, labels: StoreFactsLabels): StoreFact[] {
   const out: StoreFact[] = []
   const add = (id: string, value: string | undefined, label: string) => {
-    if (value?.trim()) out.push({ id, value, label })
+    const text = shortText(value, 80)
+    if (text) out.push({ id, value: text, label })
   }
   const rating = formatRating(values.rating)
+  const ratings = shortText(values.ratings, 40)
   if (rating) {
     out.push({
       id: "rating",
@@ -78,7 +81,7 @@ export function storeFacts(values: StoreFactValues, labels: StoreFactsLabels): S
           <Star aria-hidden className="size-3.5 fill-warn stroke-warn" />
         </>
       ),
-      label: values.ratings ? labels.ratings(values.ratings) : labels.rating,
+      label: ratings ? labels.ratings(ratings) : labels.rating,
     })
   }
   add("downloads", values.downloads, labels.downloads)

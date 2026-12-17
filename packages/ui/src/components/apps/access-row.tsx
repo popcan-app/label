@@ -116,8 +116,8 @@ function AppAccessRow({
             aria-label={label}
             aria-describedby={error ? `${noteId} ${errorId}` : noteId}
             value={value ?? ""}
-            onValueChange={onValueChange}
-            disabled={blocked || pending}
+            onValueChange={pending ? undefined : onValueChange}
+            disabled={blocked}
             className={cn("w-full", !stacked && "@md/access-row:w-auto")}
           >
             {options.map((option) => (

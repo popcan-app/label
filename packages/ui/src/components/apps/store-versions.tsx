@@ -2,6 +2,7 @@ import { useId, type ComponentProps } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { LoadMore, type LoadMoreProps } from "../comms/load-more"
+import { shortText } from "./store-content"
 
 export type StoreVersionState = "installed" | "newest" | "older" | "available"
 
@@ -60,10 +61,12 @@ function StoreVersionList({
             className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-2.5"
           >
             <div className="grid min-w-0 flex-1 basis-32 leading-snug">
-              <bdi className="min-w-0 text-sm font-medium tabular-nums [overflow-wrap:anywhere]">{item.version}</bdi>
+              <bdi className="min-w-0 text-sm font-medium tabular-nums [overflow-wrap:anywhere]">
+                {shortText(item.version, 60)}
+              </bdi>
               {(item.date || item.size) && (
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {[item.date, item.size].filter(Boolean).join(" · ")}
+                  {[item.date, shortText(item.size, 40)].filter(Boolean).join(" · ")}
                 </span>
               )}
               {item.reason && (
@@ -79,7 +82,7 @@ function StoreVersionList({
               onInstall && (
                 <Button
                   size="sm"
-                  aria-label={labels.installVersion(item.version)}
+                  aria-label={labels.installVersion(shortText(item.version, 60) ?? "")}
                   aria-describedby={item.reason ? `${base}-${index}` : undefined}
                   loading={installing === item.id}
                   disabled={Boolean(item.reason) || (installing !== undefined && installing !== item.id)}

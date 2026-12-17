@@ -202,7 +202,7 @@ function AppListItem({
               {text}
             </span>
           )}
-          {text !== stateLabel && <span className="sr-only">{stateLabel}</span>}
+          {(busy || text !== stateLabel) && <span className="sr-only">{stateLabel}</span>}
         </span>
         {unread > 0 && <CountBadge count={unread} label={labels.unread(unread)} />}
         {update && !busy && <UpdateMark label={labels.update} />}

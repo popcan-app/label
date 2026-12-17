@@ -31,7 +31,6 @@ import {
   AppListSkeleton,
   ApprovalCard,
   AppSkillCard,
-  appStateLabels,
   AppTabs,
   AppTaskCard,
   AppTile,
@@ -828,7 +827,6 @@ function Workspace({
         back={{ onClick: () => go("list") }}
         update={updateLink}
         tabs={tabs}
-        labels={{ states: appStateLabels }}
       />
       {tab === "now" && <Now app={app} picture={picture} />}
       {tab === "permissions" && <Permissions app={app} disabledReason={disabledReason} />}
@@ -987,6 +985,15 @@ function BeforeItStarts() {
   )
 }
 
+const installTitles: Record<ApkVerdict, string> = {
+  replace: "You already have Shiftly",
+  older: "You already have Shiftly",
+  signer: "You already have Shiftly",
+  package: "You already have Shiftly",
+  new: "Trailmap",
+  unreadable: "Install from a file",
+}
+
 function Install({
   source: start,
   query: first,
@@ -1018,7 +1025,7 @@ function Install({
           verdict ? (
             <Columns>
               <Panel as="section" padding="lg" className="gap-3">
-                <Title>{verdict === "new" ? "Trailmap" : "You already have Shiftly"}</Title>
+                <Title>{installTitles[verdict]}</Title>
                 <FileCompare verdict={verdict} name={verdict === "new" ? "Trailmap" : "Shiftly"} />
               </Panel>
               {verdict === "new" && <BeforeItStarts />}
@@ -1075,7 +1082,7 @@ function Install({
 function StorePage({ id, install, load }: { id: StoreId; install: StoreInstallState; load: Load }) {
   const app = storeApps.find((item) => item.id === id) ?? storeApps[0]!
   const play = app.source === "google-play"
-  const fresh = install.kind === "not-installed" || install.kind === "failed"
+  const fresh = install.kind === "not-installed" || (install.kind === "failed" && !install.installed)
   return (
     <>
       <AppHeader
@@ -1547,6 +1554,18 @@ export const StoreInstalling: Story = { args: { view: "store", install: { kind: 
 
 export const StoreFailed: Story = {
   args: { view: "store", install: { kind: "failed", reason: "Google Play did not answer. Nothing changed." } },
+}
+
+export const StoreUpdateFailed: Story = {
+  args: {
+    view: "store",
+    storeApp: "attic",
+    install: { kind: "failed", reason: "Not enough space on the phone", installed: true },
+  },
+}
+
+export const StoreUpdateWaits: Story = {
+  args: { view: "store", storeApp: "attic", install: { kind: "waiting", reason: "Updates when you close the app" } },
 }
 
 export const StoreLoading: Story = { args: { view: "store", load: "loading" } }

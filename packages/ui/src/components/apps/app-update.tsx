@@ -7,6 +7,7 @@ import { Progress } from "../meter"
 import { Panel } from "../panel"
 import { AppAccessRow } from "./access-row"
 import { percentOf, type AppLook } from "./app-state"
+import { shortText } from "./store-content"
 import { ReleaseNotes } from "./store-text"
 
 export type AppUpdateStatus =
@@ -61,7 +62,7 @@ function AppUpdateAction({
   const labels = { ...appUpdateActionLabels, ...labelOverrides }
   const reasonId = useId()
   const cancel = onCancel && (
-    <IconButton size="sm" label={labels.cancel} onClick={onCancel}>
+    <IconButton size="sm" label={`${labels.cancel}: ${app}`} onClick={onCancel}>
       <X aria-hidden />
     </IconButton>
   )
@@ -186,7 +187,9 @@ function AppUpdateCard({
 }: AppUpdateCardProps) {
   const labels = { ...appUpdateCardLabels, ...labelOverrides }
   const titleId = useId()
-  const line = facts(current && labels.current(current), size, source)
+  const shownVersion = shortText(version, 60) ?? ""
+  const shownCurrent = shortText(current, 60)
+  const line = facts(shownCurrent && labels.current(shownCurrent), shortText(size, 40), source)
   return (
     <Panel
       {...props}
@@ -199,7 +202,7 @@ function AppUpdateCard({
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
           <h2 id={titleId} className="min-w-0 text-title font-semibold [overflow-wrap:anywhere]">
-            {labels.title(version)}
+            {labels.title(shownVersion)}
           </h2>
           {line && (
             <p className="min-w-0 text-sm text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{line}</p>
@@ -250,7 +253,7 @@ export interface AppUpdateRowProps extends Omit<ComponentProps<"li">, "color">, 
 }
 
 function AppUpdateRow({
-  name,
+  name: rawName,
   iconSrc,
   color,
   paint,
@@ -272,7 +275,14 @@ function AppUpdateRow({
   ...props
 }: AppUpdateRowProps) {
   const labels = { ...appUpdateRowLabels, ...labelOverrides }
-  const line = facts(current ? labels.versions(current, version) : version, size, source)
+  const name = shortText(rawName, 120) ?? ""
+  const shownVersion = shortText(version, 60) ?? ""
+  const shownCurrent = shortText(current, 60)
+  const line = facts(
+    shownCurrent ? labels.versions(shownCurrent, shownVersion) : shownVersion,
+    shortText(size, 40),
+    source,
+  )
   return (
     <li
       data-slot="app-update-row"

@@ -9,6 +9,7 @@ import { SegmentedControl, SegmentedControlItem } from "../segmented-control"
 import { Skeleton } from "../skeleton"
 import { Tag } from "../tag"
 import { percentOf, type AppLook } from "./app-state"
+import { shortText } from "./store-content"
 import { formatRating } from "./store-facts"
 
 export const appSources = ["google-play", "f-droid", "file"] as const
@@ -141,20 +142,23 @@ interface StoreResultOwnProps extends AppLook {
 export type StoreResultProps = PressTargetProps<StoreResultOwnProps>
 
 function StoreResult({
-  name,
+  name: rawName,
   iconSrc,
   color,
   paint,
   summary,
   rating,
-  size,
-  licence,
+  size: rawSize,
+  licence: rawLicence,
   status,
   className,
   labels: labelOverrides,
   ...rest
 }: StoreResultProps) {
   const labels = { ...storeResultLabels, ...labelOverrides }
+  const name = shortText(rawName, 120) ?? ""
+  const size = shortText(rawSize, 40)
+  const licence = shortText(rawLicence, 80)
   const stars = formatRating(rating)
   const percent = status?.kind === "installing" ? percentOf(status.progress) : null
   return (
@@ -198,7 +202,14 @@ function StoreResult({
                 tone={status.kind === "update" ? "ok" : status.kind === "installing" ? "primary" : "neutral"}
                 className="tabular-nums"
               >
-                {percent === null ? labels[status.kind] : `${percent}%`}
+                {percent === null ? (
+                  labels[status.kind]
+                ) : (
+                  <>
+                    <span className="sr-only">{labels.installing} </span>
+                    {percent}%
+                  </>
+                )}
               </Tag>
             )}
           </>

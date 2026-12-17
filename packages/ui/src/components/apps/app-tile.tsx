@@ -28,6 +28,7 @@ export interface AppTileLabels {
   states: Record<AppState, string>
   unread: (count: number) => string
   update: string
+  updating: string
   percent: (percent: number) => string
 }
 
@@ -35,6 +36,7 @@ export const appTileLabels: AppTileLabels = {
   states: appStateLabels,
   unread: (count) => `${count} new`,
   update: "Update ready",
+  updating: "Updating",
   percent: (percent) => `${percent}%`,
 }
 
@@ -68,7 +70,10 @@ function AppTile({
   const percent = percentOf(progress)
   const stateLabel = labels.states[state]
   const own = state === "you" ? stateLabel : (line ?? stateLabel)
-  const text = percent === null ? own : `${stateLabel}, ${labels.percent(percent)}`
+  const busy = progress !== undefined
+  const work = state === "installing" ? stateLabel : labels.updating
+  const text = !busy ? own : percent === null ? work : `${work}, ${labels.percent(percent)}`
+  const statesItself = text === stateLabel || (busy && state === "installing")
   return (
     <li className="min-w-0">
       {pressTarget({
@@ -93,7 +98,7 @@ function AppTile({
                   className="absolute -end-2 -top-1.5 ring-2 ring-surface"
                 />
               )}
-              {update ? (
+              {update && !busy ? (
                 <UpdateMark label={labels.update} className="absolute -end-1.5 -bottom-1 ring-2 ring-surface" />
               ) : (
                 <AppStateBadge state={state} className="absolute -end-1.5 -bottom-1 ring-surface" />
@@ -108,6 +113,7 @@ function AppTile({
             >
               {text}
             </span>
+            {!statesItself && <span className="sr-only">{stateLabel}</span>}
           </>
         ),
       })}

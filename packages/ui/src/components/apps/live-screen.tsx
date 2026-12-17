@@ -1,5 +1,5 @@
 import { Bot, Hand } from "lucide-react"
-import type { ComponentProps, ReactNode } from "react"
+import { useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { frameRatio } from "../device/device-state"
@@ -90,6 +90,7 @@ function LiveScreen({
   ...props
 }: LiveScreenProps) {
   const labels = { ...liveScreenLabels, ...labelOverrides }
+  const reasonId = useId()
   const action = liveScreenAction(state, agentWaiting)
   const ratio = frameRatio({ kind: "phone", aspectRatio })
   const text = status ?? (state === "you" && agentWaiting ? labels.agentWaits : labels.status[state])
@@ -152,6 +153,7 @@ function LiveScreen({
             variant={action === "give-back" ? "agent" : action === "close" ? "secondary" : "primary"}
             loading={pending}
             disabled={Boolean(disabledReason)}
+            aria-describedby={disabledReason ? reasonId : undefined}
             onClick={() => onAction(action)}
             className="px-3 text-sm"
           >
@@ -160,7 +162,9 @@ function LiveScreen({
           </Button>
         )}
         {disabledReason && (
-          <p className="min-w-0 basis-full text-xs text-muted-foreground [overflow-wrap:anywhere]">{disabledReason}</p>
+          <p id={reasonId} className="min-w-0 basis-full text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            {disabledReason}
+          </p>
         )}
       </div>
       {controls && (

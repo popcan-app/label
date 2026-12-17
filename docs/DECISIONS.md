@@ -538,3 +538,5 @@ stays public.
 - **Facts are optional one by one.** F-Droid and Google Play know different things, so a missing fact is skipped and only
   a known `false` is said ("No ads").
 - **A file has one verdict.** The server decides it; the kit draws it and offers a button only for `replace` and `new`.
+- **What a file or a store says about itself is cleaned in the kit too.** Versions, signers, package names and permissions
+  lose control and bidi characters and are cut short, so a signer written backwards can not pass for another one.

@@ -8,7 +8,12 @@ export type StoreBlock =
 
 export type StoreContent = string | readonly StoreBlock[]
 
+export function shortText(value: string | undefined, max: number): string | undefined {
+  return value === undefined ? undefined : previewText(value, max) || undefined
+}
+
 const maxText = 20_000
+const maxTotal = 60_000
 const maxBlocks = 200
 const maxItems = 100
 const bullet = /^\s*(?:[-*•·–‣▪]|\d{1,2}[.)])\s+/
@@ -41,17 +46,26 @@ function parse(input: string): StoreBlock[] {
 export function storeBlocks(content: StoreContent): StoreBlock[] {
   const blocks = typeof content === "string" ? parse(content) : content
   const out: StoreBlock[] = []
+  let total = 0
+  const add = (block: StoreBlock) => {
+    out.push(block)
+    total += sizeOf(block)
+  }
   for (const block of blocks) {
-    if (out.length >= maxBlocks) break
+    const room = maxTotal - total
+    if (out.length >= maxBlocks || room <= 0) break
     if (block.type === "list") {
       const items = block.items
-        .slice(0, maxItems)
-        .map((item) => previewText(item, 1000))
+        .slice(0, Math.min(maxItems, Math.ceil(room / 1000)))
+        .map((item) => previewText(item, 999))
         .filter((item) => item !== "")
-      if (items.length > 0) out.push({ type: "list", items, ordered: block.ordered })
+      if (items.length > 0) add({ type: "list", items, ordered: block.ordered })
     } else {
-      const text = block.type === "heading" ? previewText(block.text, 200) : plainBody(block.text, maxText).text.trim()
-      if (text !== "") out.push({ type: block.type, text })
+      const text =
+        block.type === "heading"
+          ? previewText(block.text, 200)
+          : plainBody(block.text, Math.min(maxText, room)).text.trim()
+      if (text !== "") add({ type: block.type, text })
     }
   }
   return out
@@ -121,7 +135,7 @@ export function releaseItems(content: string | readonly string[], max = 50): str
     .slice(0, max)
 }
 
-const mail = /^mailto:[^\s@?&,;:<>"]+@[a-z0-9.-]+\.[a-z0-9-]{2,}$/i
+const mail = /^mailto:[a-z0-9.!#$'*+/=^_`{|}~-]+@[a-z0-9.-]+\.[a-z0-9-]{2,}$/i
 
 export function storeHref(href: string | undefined): string | undefined {
   const value = href?.trim() ?? ""

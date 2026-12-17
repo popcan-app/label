@@ -149,7 +149,7 @@ describe("header", () => {
     expect(show({ kind: "installing" })).toContain("Cancel")
     expect(show({ kind: "updating", progress: 0.1 })).toContain("Open")
     expect(show({ kind: "failed", reason: "No answer" })).toContain('role="alert"')
-    expect(show({ kind: "unavailable", reason: "Needs Android 17" })).toMatch(/<button[^>]*disabled/)
+    expect(show({ kind: "unavailable", reason: "Needs Android 17" })).toMatch(/<button[^>]*disabled=""/)
   })
 })
 
@@ -222,7 +222,7 @@ describe("search and versions", () => {
         onInstall={noop}
       />,
     )
-    expect(list).toMatch(/<button[^>]*disabled/)
+    expect(list).toMatch(/<button[^>]*disabled=""/)
     expect(list).toContain("Needs Android 17")
     expect(list).toContain("On your phone")
   })

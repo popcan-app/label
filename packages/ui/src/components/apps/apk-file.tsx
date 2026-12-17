@@ -6,6 +6,8 @@ import { Callout, type CalloutTone } from "../callout"
 import { previewText } from "../comms/comms-format"
 import { DropZone, dropZoneLabels, type DropZoneItem } from "../data-display/drop-zone"
 import type { RejectReason } from "../data-display/files"
+import { percentOf } from "./app-state"
+import { shortText } from "./store-content"
 
 export interface ApkDropLabels {
   title: string
@@ -14,6 +16,7 @@ export interface ApkDropLabels {
   button: string
   remove: (name: string) => string
   retry: (name: string) => string
+  failed: string
   rejected: Record<RejectReason, string>
 }
 
@@ -24,6 +27,7 @@ export const apkDropLabels: ApkDropLabels = {
   button: "Choose a file",
   remove: dropZoneLabels.removeLabel,
   retry: dropZoneLabels.retryLabel,
+  failed: dropZoneLabels.failedLabel,
   rejected: {
     type: "This is not an .apk file.",
     size: "This file is too big.",
@@ -61,6 +65,7 @@ function ApkDrop({
 }: ApkDropProps) {
   const labels = { ...apkDropLabels, ...labelOverrides }
   const [rejected, setRejected] = useState<RejectReason | null>(null)
+  const percent = percentOf(upload?.progress)
   const items: DropZoneItem[] = upload
     ? [
         {
@@ -68,7 +73,7 @@ function ApkDrop({
           name: upload.name,
           size: upload.size,
           status: upload.error ? "error" : "uploading",
-          progress: upload.progress,
+          progress: percent === null ? null : percent / 100,
           error: upload.error,
         },
       ]
@@ -89,6 +94,7 @@ function ApkDrop({
       onRetry={onRetry ? () => onRetry() : undefined}
       removeLabel={labels.remove}
       retryLabel={labels.retry}
+      failedLabel={labels.failed}
       status={rejected ? labels.rejected[rejected] : undefined}
       onFiles={(accepted, refused) => {
         setRejected(refused[0]?.reason ?? null)
@@ -119,6 +125,7 @@ export interface ApkCompareLabels {
   packageName: string
   made: string
   newPermissions: string
+  morePermissions: (count: number) => string
   none: string
   unknown: string
   titles: Record<ApkVerdict, string>
@@ -143,6 +150,7 @@ export const apkCompareLabels: ApkCompareLabels = {
   packageName: "Name inside",
   made: "Made",
   newPermissions: "New permissions",
+  morePermissions: (count) => `and ${count} more`,
   none: "None",
   unknown: "Unknown",
   titles: {
@@ -190,6 +198,13 @@ type FactId = keyof ApkFacts
 
 const factIds: readonly FactId[] = ["version", "size", "signer", "packageName", "made"]
 
+const factLengths: Record<FactId, number> = { version: 40, size: 40, signer: 120, packageName: 255, made: 60 }
+
+const maxPermissions = 30
+
+const cleanFacts = (facts: ApkFacts | undefined): ApkFacts =>
+  Object.fromEntries(factIds.map((id) => [id, shortText(facts?.[id], factLengths[id])]))
+
 const decisive: Partial<Record<ApkVerdict, { fact: FactId; tone: string }>> = {
   replace: { fact: "version", tone: "text-ok" },
   older: { fact: "version", tone: "text-warn" },
@@ -215,8 +230,8 @@ function ApkCompare({
   app,
   fileName,
   verdict,
-  installed,
-  file,
+  installed: rawInstalled,
+  file: rawFile,
   newPermissions,
   onConfirm,
   onCancel,
@@ -229,11 +244,15 @@ function ApkCompare({
   const labels = { ...apkCompareLabels, ...labelOverrides }
   const name = previewText(app, 80)
   const allowed = verdict === "replace" || verdict === "new"
-  const facts = factIds.filter((id) => installed?.[id] || file?.[id])
+  const installed = rawInstalled && cleanFacts(rawInstalled)
+  const file = cleanFacts(rawFile)
+  const facts = factIds.filter((id) => rawInstalled?.[id] || rawFile?.[id])
+  const permissions = (newPermissions ?? []).slice(0, maxPermissions).map((item) => previewText(item, 120))
+  const morePermissions = (newPermissions?.length ?? 0) - permissions.length
   const texts: Record<ApkVerdict, string> = {
     replace: labels.replaceText,
-    older: labels.olderText(name, previewText(installed?.version ?? labels.unknown, 40)),
-    signer: labels.signerText(name, previewText(installed?.signer ?? labels.unknown, 80)),
+    older: labels.olderText(name, installed?.version ?? labels.unknown),
+    signer: labels.signerText(name, installed?.signer ?? labels.unknown),
     package: labels.packageText(name),
     new: labels.newText,
     unreadable: labels.unreadableText,
@@ -275,7 +294,7 @@ function ApkCompare({
                     className={cn("font-semibold", mono && "font-mono text-xs", mark?.fact === id && mark.tone)}
                     dir="auto"
                   >
-                    {file?.[id] ?? labels.unknown}
+                    {file[id] ?? labels.unknown}
                   </td>
                 </tr>
               )
@@ -286,8 +305,9 @@ function ApkCompare({
                   {labels.newPermissions}
                 </th>
                 {installed && <td />}
-                <td className={newPermissions.length > 0 ? "font-semibold text-warn" : undefined} dir="auto">
-                  {newPermissions.length > 0 ? newPermissions.join(", ") : labels.none}
+                <td className={permissions.length > 0 ? "font-semibold text-warn" : undefined} dir="auto">
+                  {permissions.length > 0 ? permissions.join(", ") : labels.none}
+                  {morePermissions > 0 && ` ${labels.morePermissions(morePermissions)}`}
                 </td>
               </tr>
             )}
@@ -310,9 +330,7 @@ function ApkCompare({
         {allowed && onConfirm && (
           <Button size="lg" variant="primary" loading={pending} onClick={onConfirm}>
             <span className="truncate">
-              {verdict === "new"
-                ? labels.install(name)
-                : labels.replace(previewText(file?.version ?? labels.unknown, 40))}
+              {verdict === "new" ? labels.install(name) : labels.replace(file.version ?? labels.unknown)}
             </span>
           </Button>
         )}

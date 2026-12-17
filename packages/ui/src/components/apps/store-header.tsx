@@ -5,15 +5,16 @@ import { AppIcon } from "../launcher/app-icon"
 import { Progress } from "../meter"
 import { Skeleton } from "../skeleton"
 import { percentOf, type AppLook } from "./app-state"
+import { shortText } from "./store-content"
 
 export type StoreInstallState =
   | { kind: "not-installed" }
   | { kind: "installed" }
   | { kind: "update"; version: string }
-  | { kind: "waiting" }
+  | { kind: "waiting"; reason?: string }
   | { kind: "installing"; progress?: number | null }
   | { kind: "updating"; progress?: number | null }
-  | { kind: "failed"; reason: string }
+  | { kind: "failed"; reason: string; installed?: boolean }
   | { kind: "unavailable"; reason: string }
 
 export interface StoreHeaderLabels {
@@ -52,12 +53,12 @@ export interface StoreHeaderProps extends Omit<ComponentProps<"header">, "childr
 }
 
 function StoreHeader({
-  name,
+  name: rawName,
   iconSrc,
   color,
   paint,
-  maker,
-  summary,
+  maker: rawMaker,
+  summary: rawSummary,
   meta,
   install,
   onInstall,
@@ -71,11 +72,16 @@ function StoreHeader({
 }: StoreHeaderProps) {
   const labels = { ...storeHeaderLabels, ...labelOverrides }
   const reasonId = useId()
+  const name = shortText(rawName, 120) ?? ""
+  const maker = shortText(rawMaker, 120)
+  const summary = shortText(rawSummary, 500)
   const busy = install.kind === "installing" || install.kind === "updating"
   const percent = busy ? percentOf(install.progress) : null
   const busyLabel = install.kind === "updating" ? labels.updating : labels.installing
   const reason = install.kind === "failed" || install.kind === "unavailable" ? install.reason : undefined
-  const canOpen = ["installed", "update", "waiting", "updating"].includes(install.kind)
+  const failedUpdate = install.kind === "failed" && install.installed === true
+  const canOpen = failedUpdate || ["installed", "update", "waiting", "updating"].includes(install.kind)
+  const retry = failedUpdate ? onUpdate : onInstall
   return (
     <header
       data-slot="store-header"
@@ -121,18 +127,18 @@ function StoreHeader({
           </Button>
         )}
         {install.kind === "failed" && (
-          <Button size="lg" variant="primary" aria-describedby={reasonId} onClick={onInstall}>
+          <Button size="lg" variant="primary" disabled={!retry} aria-describedby={reasonId} onClick={retry}>
             {labels.retry}
           </Button>
         )}
         {install.kind === "update" && (
           <Button size="lg" variant="primary" disabled={!onUpdate} onClick={onUpdate}>
-            {labels.update(install.version)}
+            {labels.update(shortText(install.version, 60) ?? "")}
           </Button>
         )}
         {install.kind === "waiting" && (
           <span aria-live="polite" className="min-w-0 text-sm text-muted-foreground">
-            {labels.waiting}
+            {install.reason ?? labels.waiting}
           </span>
         )}
         {busy && (

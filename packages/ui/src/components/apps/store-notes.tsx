@@ -87,20 +87,31 @@ function StoreNotes({ notes, labels: labelOverrides, className, ...props }: Stor
 export interface RequestedPermissionsLabels {
   none: string
   risky: string
+  more: (count: number) => string
 }
 
 export const requestedPermissionsLabels: RequestedPermissionsLabels = {
   none: "It asks for nothing",
   risky: "Risky",
+  more: (count) => `${count} more`,
 }
 
 export interface RequestedPermissionsProps extends Omit<ComponentProps<"ul">, "children"> {
   permissions: readonly PermissionItem[]
+  maxItems?: number
   labels?: Partial<RequestedPermissionsLabels>
 }
 
-function RequestedPermissions({ permissions, labels: labelOverrides, className, ...props }: RequestedPermissionsProps) {
+function RequestedPermissions({
+  permissions,
+  maxItems = 100,
+  labels: labelOverrides,
+  className,
+  ...props
+}: RequestedPermissionsProps) {
   const labels = { ...requestedPermissionsLabels, ...labelOverrides }
+  const shown = permissions.slice(0, Math.max(1, maxItems))
+  const hidden = permissions.length - shown.length
   if (permissions.length === 0) {
     return (
       <p data-slot="requested-permissions-empty" className={cn("text-sm text-muted-foreground", className)}>
@@ -110,24 +121,25 @@ function RequestedPermissions({ permissions, labels: labelOverrides, className, 
   }
   return (
     <ul data-slot="requested-permissions" className={cn("grid min-w-0 divide-y divide-border", className)} {...props}>
-      {permissions.map((item) => (
+      {shown.map((item) => (
         <li
           key={item.id}
           className="flex min-w-0 items-start justify-between gap-3 py-2 leading-snug first:pt-0 last:pb-0"
         >
           <span className="grid min-w-0 flex-1 [overflow-wrap:anywhere]">
             <span className="text-sm font-medium" dir="auto">
-              {item.label}
+              {previewText(item.label, 120)}
             </span>
             {item.description && (
               <span className="text-xs text-muted-foreground" dir="auto">
-                {item.description}
+                {previewText(item.description, 300)}
               </span>
             )}
           </span>
           {item.risky && <RiskyPill label={labels.risky} />}
         </li>
       ))}
+      {hidden > 0 && <li className="pt-2 text-xs text-muted-foreground tabular-nums">{labels.more(hidden)}</li>}
     </ul>
   )
 }
@@ -262,7 +274,7 @@ function SignerNote({
         <span dir="auto">{state === "unknown" ? labels.unknown : labels[state](name)}</span>
         {fingerprint && (
           <code className="font-mono text-2xs" dir="ltr">
-            {fingerprint}
+            {previewText(fingerprint, 200)}
           </code>
         )}
       </span>

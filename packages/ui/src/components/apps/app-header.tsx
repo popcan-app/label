@@ -5,7 +5,7 @@ import { cn } from "../../lib/utils"
 import { Indicator, IndicatorGroup } from "../../motion/indicator"
 import { AppIcon } from "../launcher/app-icon"
 import { AppStateText } from "./app-state-badge"
-import type { AppLook, AppState } from "./app-state"
+import { appStateLabels, type AppLook, type AppState } from "./app-state"
 
 export interface AppTab {
   id: string
@@ -64,6 +64,7 @@ export interface AppHeaderLabels {
 
 export const appHeaderLabels: AppHeaderLabels = {
   back: "All apps",
+  states: appStateLabels,
 }
 
 export interface AppHeaderBack {

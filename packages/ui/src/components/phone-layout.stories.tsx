@@ -133,6 +133,8 @@ export const RightToLeft: Story = {
   ),
 }
 
+export const OwnHeader: Story = { args: { mode: "wide", detailHeader: false, listWidth: "19.25rem" } }
+
 export const AllLooks: Story = {
   args: { mode: "narrow" },
   render: (args) => (

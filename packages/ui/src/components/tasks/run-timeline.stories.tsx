@@ -117,6 +117,10 @@ export const RightToLeft: Story = {
   ),
 }
 
+export const Steps: Story = { args: { variant: "steps" } }
+
+export const StepsFailed: Story = { args: { variant: "steps", steps: failed } }
+
 export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>

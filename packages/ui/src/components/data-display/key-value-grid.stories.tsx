@@ -71,6 +71,8 @@ export const RightToLeft: Story = {
   ),
 }
 
+export const Rows: Story = { args: { layout: "rows" } }
+
 export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>

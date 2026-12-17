@@ -300,6 +300,15 @@ describe("RunTimeline", () => {
     { id: "3", label: hostile, detail: hostile, status: "pending" },
   ]
 
+  test("the steps look has no clock and keeps the words for a screen reader", () => {
+    const markup = html(<RunTimeline steps={steps} variant="steps" />)
+    expect(markup).toContain('data-variant="steps"')
+    expect(markup).toContain('aria-current="step"')
+    expect(markup).not.toContain("<time")
+    expect(markup).not.toContain("<img")
+    expect(html(<RunTimeline steps={steps} variant="steps" maxSteps={1} />)).toContain("run-timeline-hidden")
+  })
+
   test("marks the current step and formats times", () => {
     const markup = html(<RunTimeline steps={steps} offsetMinutes={60} />)
     expect(markup).toContain('<ol data-slot="run-timeline"')

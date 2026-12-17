@@ -167,6 +167,21 @@ describe("DataTable", () => {
 })
 
 describe("KeyValueGrid", () => {
+  test("rows keep one name and value per line", () => {
+    const markup = html(
+      <KeyValueGrid
+        layout="rows"
+        items={[
+          { label: "Seller", value: "" },
+          { label: "Sum", value: hostile },
+        ]}
+      />,
+    )
+    expect(markup).toContain('data-layout="rows"')
+    expect(markup.match(/<dt/g)).toHaveLength(2)
+    expectEscaped(markup)
+  })
+
   test("renders a description list with a dash for blank values", () => {
     const markup = html(
       <KeyValueGrid

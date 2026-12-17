@@ -33,6 +33,15 @@ describe("PhoneLayout", () => {
     expect(markup).toContain("the detail")
   })
 
+  test("a detail with its own header drops ours, and the list can be wider", () => {
+    const markup = html(
+      <PhoneLayout view="detail" onBack={noop} list={list} detail={detail} detailHeader={false} listWidth="20rem" />,
+    )
+    expect(markup).not.toContain("phone-layout-header")
+    expect(markup).not.toContain('aria-label="Back"')
+    expect(markup).toContain("--phone-layout-list:20rem")
+  })
+
   test("narrow mode hides the list while the detail shows", () => {
     const markup = html(<PhoneLayout mode="narrow" view="detail" onBack={noop} list={list} detail={detail} />)
     expect(slot(markup, "phone-layout-list")).toMatch(/class="[^"]*\bhidden\b/)

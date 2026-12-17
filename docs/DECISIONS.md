@@ -547,3 +547,5 @@ stays public.
   replaced button lost (`useKeepFocus`). App icons load when they come into view, so a list of 500 apps asks for few.
 - **An app can come as a bundle.** `ApkDrop` takes `.apk`, `.apks`, `.xapk`, `.apkm` and `.zip`, since the phone picks what
   it needs out of them. The words say "app file", not one ending.
+- **The stage says "phone".** Popcan runs one phone, so the default words of the stage, its controls and the camera do not
+  say "device".

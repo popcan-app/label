@@ -165,7 +165,7 @@ describe("StageControls", () => {
       <StageControls onBack={noop} onHome={noop} onRecents={noop} onSoundChange={noop} onPower={noop} />,
     )
     expect(markup).toContain('role="toolbar"')
-    expect(markup).toContain('aria-label="Device controls"')
+    expect(markup).toContain('aria-label="Phone controls"')
     for (const name of ["Back", "Home", "Recents", "Sound", "More controls"]) {
       expect(markup).toContain(`aria-label="${name}"`)
     }

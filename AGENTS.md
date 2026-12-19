@@ -22,7 +22,8 @@ can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, 
 promo codes) and `StepTrack`; the page pieces of section 11 of [docs/COMPONENTS.md](docs/COMPONENTS.md): `Panel`,
 `IconTile`, the Home `ServerCard`, `WidgetLookMenu` and `AddWidgetTile`, `NotificationDetailHeader`,
 `LevelSelect` and `AccessMatrix`, `RouteTestForm` and `matchRule`, the file rename, delete and actions pieces with
-FileGrid as a listbox, stacked `SpendBreakdown` and stacked-bar `WidgetChart`. Not built: the mascot and the Support
+FileGrid as a listbox, stacked `SpendBreakdown` and stacked-bar `WidgetChart`; the accessibility pieces in `components/a11y` (`DeviceA11yMirror`, `NumberOverlay`,
+`GridOverlay`, `CaptionsPanel`, `VoiceControl`, `A11yModeBadge`). Not built: the mascot and the Support
 can art on it, and the page-built Home and News status counts (section 11).
 [docs/COMPONENTS.md](docs/COMPONENTS.md) tracks each piece. The earlier panel's components are rebuilt here,
 not copied.

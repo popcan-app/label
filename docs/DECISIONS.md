@@ -630,3 +630,63 @@ stays public.
   waiting is dropped, whitespace is folded, length is capped at 500 characters, a flood keeps the newest 20, and the
   region empties after each message so the same words can be said again later. Without the provider announcing is a
   no-op, so components may call it freely.
+
+## 2026-12-19: the phone for screen readers, voice and captions
+
+- **The phone's accessibility tree becomes real DOM.** `DeviceA11yMirror` takes windows of `MirrorNode`s, a model of
+  the kit's own that the panel maps from the server's bridge messages; the kit never sees the device protocol. Roles
+  map to native elements and ARIA: buttons, links, checkboxes with `aria-checked="mixed"`, switches, radios, sliders
+  with `aria-valuenow`/`aria-valuetext`, progress bars, text fields with `aria-required`, `aria-invalid` and an error
+  referenced by `aria-errormessage` and `aria-describedby`, headings, lists with `aria-setsize`/`aria-posinset`,
+  tablists, named panes as sections with an `h2`, and a dialog per dialog window. A node with no name takes its
+  children's text, and an actionable node with neither says "No label" rather than nothing.
+- **Two layouts, one tree.** `layout="text"` is a document: an `h1` with the app and window, `h2` panes and dialogs,
+  then the elements in traversal order, styled to be seen. `layout="overlay"` renders the same elements absolutely
+  positioned on their bounds over the video, transparent, with only the focus ring visible. Containers stay static and
+  boxless so every leaf positions against the screen while lists and panes keep their structure. The panel passes
+  `project` (device bounds to screen); `projectInto(size)` gives percentages. Overlay leaves ignore the pointer, so
+  gestures still reach the video and activation stays semantic. In forced colours the overlay is kept transparent
+  (`base.css`) so the system palette never paints over the picture.
+- **Activation is semantic.** Every action goes out through `onAct(id, action, args)`: `click`, `setText {text}`,
+  `commit` (Enter, or Ctrl/⌘+Enter in a multi-line field: the field's IME action), `setProgress {value}`, `custom
+  {customId}` and the menu actions (`longClick`, `expand`, `collapse`, `dismiss`, `copy`, `cut`, `paste`). Disabled
+  nodes stay focusable and readable but do nothing.
+- **A field keeps what you type.** A text field holds a local draft from the first keystroke until blur or Enter, then
+  sends `setText` once; values arriving from the phone while you type do not overwrite it. Passwords are never echoed:
+  the field shows empty and only what you type is sent.
+- **One tab stop, arrows inside.** The mirror is a roving-tabindex composite: Arrow Up/Down move through every
+  readable element in traversal order, Home/End jump to the ends; Tab leaves. The tab stop is set on the DOM directly,
+  so moving it never re-renders an element. A slider keeps Left/Right, Page Up/Down, Home and End for its value and a
+  single-line field keeps Home and End for the caret; a multi-line field keeps all arrows.
+- **The focused element is never replaced.** Elements are keyed by node id and memoised on a structural comparison, so
+  an update elsewhere leaves the focused element untouched. When the focused node disappears, focus goes to whatever
+  now stands at its place in the order. Focus reported by the phone (`focusId`) moves the tab stop, and moves DOM focus
+  only while focus is already in the mirror and not in a text field; it never pulls focus in from the rest of the
+  panel.
+- **List ends ask for more.** Arrowing past the last (or first) element of a container that can scroll that way calls
+  `onNeedMore(direction, scroller)` and keeps the cursor where it is; new rows arrive behind it with their own keys
+  and the next arrow press reaches them. A container that cannot scroll further lets the cursor leave.
+- **Actions in a context menu.** Shift+F10, the Menu key or a right click open the node's menu: the long press,
+  expand and similar actions the node offers, its custom actions with the app's own labels, and "Fix label" when the
+  panel passes `onFixLabel`. A node with nothing to offer opens no menu, not even the browser's. Focus returns to the
+  node when the menu closes.
+- **Guesses are marked.** `origin: "guessed"` (an AI label) or `"synthetic"` (an element found in the screen image)
+  adds `aria-description` ("Guessed label", "Found in the screen image") and a visible mark: a tag in the text layout,
+  a dashed agent-coloured border in the overlay.
+- **An app the owner excluded is said plainly.** `paused` with `pausedApp` replaces the tree with "The screen reader
+  view is off while X is open". The kit never hides or fakes the accessibility state; that stays the panel's and the
+  device's decision.
+- **Numbers and the grid are DOM too.** `NumberOverlay` numbers tap targets in reading order (rows by top, then
+  left; `numberTargets`) as buttons named "7, Send", so a screen reader or a voice tool sees the same numbers.
+  `GridOverlay` is the recursive grid for canvases and games: cells are buttons named "Square 5"; a click, Enter or a
+  digit shows smaller squares until `maxDepth`, where they tap; Shift taps at once. `gridArea` and `gridCenter` give
+  the chosen area as fractions of the screen, which the panel turns into device coordinates.
+- **Captions are a log.** `CaptionsPanel` puts final lines in a `role="log"` region, which braille displays and
+  screen readers follow, and shows the interim text outside it (hidden from assistive technology) so partial words
+  are not announced over and over. The history sticks to the bottom unless the reader has scrolled up.
+- **Push to talk works for everyone.** `VoiceControl`'s Talk button listens while a pointer or Space/Enter is held;
+  a click without a hold (how screen readers and switches activate) starts, and a second click ends. In conversation
+  mode it toggles. The state is a `role="status"` line, the level bars are decorative, and Stop shows while
+  listening, thinking or speaking. `A11yModeBadge` says "Accessibility mode on", and where the bridge is off.
+- **The pages show it in place.** The Settings page has Accessibility and Voice sections built from the strings in
+  translations; the Apps page has the phone's Text, Video and Both views with numbers, the voice bar and captions.

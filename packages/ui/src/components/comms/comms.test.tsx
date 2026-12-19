@@ -62,7 +62,7 @@ describe("MailFolderList", () => {
     const markup = html(<MailFolderList label="Mailboxes" groups={groups} selectedId="inbox" onSelect={noop} />)
     expect(markup).toContain('<nav data-slot="mail-folder-list" aria-label="Mailboxes"')
     expect(count(markup, /aria-current="page"/g)).toBe(1)
-    expect(markup).toContain('aria-label="4 unread"')
+    expect(markup).toContain('<span class="sr-only">4 unread</span>')
     expect(markup).toContain('role="img" aria-label="Password rejected"')
     expect(markup).toContain('data-folder-kind="sent"')
   })
@@ -84,8 +84,8 @@ describe("MailFolderList", () => {
     )
     expect(markup).toContain('data-accent="ok"')
     expect(markup).toContain("bg-ok-soft text-ok")
-    expect(markup).toContain('aria-label="3 messages"')
-    expect(markup).toContain('aria-label="2 unread"')
+    expect(markup).toContain('<span class="sr-only">3 messages</span>')
+    expect(markup).toContain('<span class="sr-only">2 unread</span>')
   })
 
   test("caps folders across groups", () => {

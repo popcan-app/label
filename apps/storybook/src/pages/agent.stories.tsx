@@ -18,6 +18,7 @@ import {
   SettingsGroup,
   SettingsRow,
   SourceList,
+  SourceListGroup,
   SourceListItem,
   StatusDot,
   Switch,
@@ -316,19 +317,21 @@ function Chats() {
         <ScrollArea label="Chats" className="min-h-0 flex-1">
           <div className="p-1.5">
             <SourceList label="Chats">
-              {CHATS.map((c) => (
-                <SourceListItem
-                  key={c.id}
-                  size="lg"
-                  iconTone="agent"
-                  icon={chatIcon}
-                  label={c.title}
-                  description={`${c.device} · ${c.when}`}
-                  selected={c.id === chat}
-                  badge={"live" in c ? liveDot : undefined}
-                  onClick={() => setChat(c.id)}
-                />
-              ))}
+              <SourceListGroup>
+                {CHATS.map((c) => (
+                  <SourceListItem
+                    key={c.id}
+                    size="lg"
+                    iconTone="agent"
+                    icon={chatIcon}
+                    label={c.title}
+                    description={`${c.device} · ${c.when}`}
+                    selected={c.id === chat}
+                    badge={"live" in c ? liveDot : undefined}
+                    onClick={() => setChat(c.id)}
+                  />
+                ))}
+              </SourceListGroup>
             </SourceList>
           </div>
         </ScrollArea>

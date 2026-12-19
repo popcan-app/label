@@ -1,4 +1,4 @@
-import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
+import { LookGrid, many, Narrow, repeatedLandmarks, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
@@ -51,6 +51,7 @@ export const Snippets: Story = {
 }
 
 export const WrapVersusScroll: Story = {
+  parameters: repeatedLandmarks,
   render: (args) => (
     <div className="grid gap-4">
       <CodeBlock {...args} code={`${text.long} ${text.unbroken}${text.unbroken}`} wrap />

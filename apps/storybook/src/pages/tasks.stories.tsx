@@ -229,12 +229,12 @@ const mayUse = (
 function BudgetRow({ budget }: { budget: [number, number] }) {
   const text = `$${budget[0].toFixed(2)} of $${budget[1]}`
   return (
-    <div className="grid min-w-0 gap-1.5 border-t border-border p-2.5 text-sm">
-      <div className="flex min-w-0 justify-between gap-2.5">
-        <span className="min-w-0 truncate">Budget today</span>
-        <span className="shrink-0 tabular-nums">{text}</span>
-      </div>
-      <Meter label="Budget today" value={budget[0]} max={budget[1]} valueText={text} tone="agent" />
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 gap-y-1.5 border-t border-border p-2.5 text-sm">
+      <dt className="min-w-0 truncate">Budget today</dt>
+      <dd className="tabular-nums">{text}</dd>
+      <dd className="col-span-2">
+        <Meter label="Budget today" value={budget[0]} max={budget[1]} valueText={text} tone="agent" />
+      </dd>
     </div>
   )
 }

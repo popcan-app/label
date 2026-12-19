@@ -226,7 +226,7 @@ describe("TokenList", () => {
 
   test("lists tokens with risky pills marked in text, last use and expiry", () => {
     const markup = html(<TokenList tokens={tokens} capabilities={catalog} now={now} onRevoke={noop} />)
-    expect(markup).toMatch(/^<section data-slot="token-list" aria-label="Tokens"/)
+    expect(markup).toMatch(/^<section role="group" data-slot="token-list" aria-label="Tokens"/)
     expect(markup.match(/data-slot="token-list-item"/g)?.length).toBe(2)
     expect(markup.match(/data-risky="true"/g)?.length).toBe(2)
     expect(markup.match(/· risky</g)?.length).toBe(2)

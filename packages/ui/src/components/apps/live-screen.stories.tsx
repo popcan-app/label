@@ -1,4 +1,4 @@
-import { LookGrid, Narrow, sampleApp, SampleScreen, text } from "@popcan/storybook-kit"
+import { LookGrid, Narrow, repeatedLandmarks, sampleApp, SampleScreen, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import { StageOverlay } from "../device/stage-overlay"
@@ -36,6 +36,7 @@ export const NeedsYou: Story = { args: { state: "needs-you", children: plain } }
 export const YouInUse: Story = { args: { state: "you", agentWaiting: true, children: plain } }
 
 export const AllStates: Story = {
+  parameters: repeatedLandmarks,
   render: (args) => (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-6">
       {appStates.map((state) => (

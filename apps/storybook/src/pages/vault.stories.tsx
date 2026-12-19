@@ -916,13 +916,13 @@ function VaultPage({
             />
             <FilterChips value={filter} onChange={setFilter} />
           </div>
-          <div
-            role="list"
-            aria-label="Entries"
-            className="grid min-h-0 min-w-0 flex-1 content-start gap-px overflow-y-auto p-1.5"
-          >
+          <div className="grid min-h-0 min-w-0 flex-1 content-start gap-px overflow-y-auto p-1.5">
             {listed.length ? (
-              listed.map((e) => <EntryRow key={e.id} entry={e} selected={e.id === selected} onSelect={setSelected} />)
+              <div role="list" aria-label="Entries" className="grid min-w-0 gap-px">
+                {listed.map((e) => (
+                  <EntryRow key={e.id} entry={e} selected={e.id === selected} onSelect={setSelected} />
+                ))}
+              </div>
             ) : (
               <Empty icon={emptyIcon} title="Nothing found" description="Try another name or slug." />
             )}

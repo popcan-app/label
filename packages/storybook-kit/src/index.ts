@@ -11,6 +11,7 @@ export {
   type SampleApp,
   type SampleAppId,
 } from "./apps"
+export { repeatedLandmarks } from "./a11y"
 export { storyAt, storyEvents, storyHostile, storyNow, storyZone } from "./calendar"
 export { sampleCleanupItems } from "./cleanup"
 export { sampleDeviceNames, sampleDevices, sampleServers, type SampleDevice, type SampleDeviceId } from "./devices"

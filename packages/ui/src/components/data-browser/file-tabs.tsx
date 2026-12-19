@@ -43,6 +43,7 @@ function FileTabs({ label, files, value, defaultValue, onValueChange, className,
             data-slot="file-tabs-trigger"
             value={file.name}
             disabled={file.disabled}
+            {...(children === undefined && { "aria-controls": undefined })}
             title={file.description ? `${file.name} · ${file.description}` : file.name}
             className="inline-flex min-h-7.5 max-w-56 min-w-0 shrink-0 items-center gap-1.5 rounded-t-md px-2.5 text-sm text-muted-foreground outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-45 data-[state=active]:bg-muted data-[state=active]:text-foreground"
           >

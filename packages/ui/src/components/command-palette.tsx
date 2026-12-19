@@ -59,8 +59,8 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
         <input
           role="combobox"
           aria-label={label}
-          aria-expanded={flat.length > 0}
-          aria-controls={listId}
+          aria-expanded={visible.length > 0}
+          aria-controls={visible.length > 0 ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={activeItem ? optionId(activeItem.id) : undefined}
           autoComplete="off"
@@ -77,17 +77,18 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
           className="min-h-11.5 min-w-0 flex-1 bg-transparent px-4 text-[length:calc(var(--text-base)*1.07)] outline-none placeholder:text-muted-foreground/75"
         />
       </div>
+      {visible.length === 0 && (
+        <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]">
+          {emptyText}
+        </p>
+      )}
       <div
         id={listId}
         role="listbox"
         aria-label={label}
+        hidden={visible.length === 0}
         className="max-h-[min(60dvh,21.25rem)] min-h-0 overflow-y-auto p-1.5 [scrollbar-width:thin]"
       >
-        {visible.length === 0 && (
-          <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]">
-            {emptyText}
-          </p>
-        )}
         {visible.map((group) => (
           <div key={group.id} role="group" aria-labelledby={`${base}-group-${group.id}`}>
             <div id={`${base}-group-${group.id}`} className={menuLabel}>

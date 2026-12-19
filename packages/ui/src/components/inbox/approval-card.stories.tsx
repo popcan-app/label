@@ -1,4 +1,4 @@
-import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
+import { LookGrid, Narrow, repeatedLandmarks, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import { ApprovalCard } from "./approval-card"
@@ -38,6 +38,7 @@ export const Default: Story = {}
 export const WithDevice: Story = { args: { device: "Daily phone" } }
 
 export const Risks: Story = {
+  parameters: repeatedLandmarks,
   render: (args) => (
     <div className="grid gap-3">
       <ApprovalCard {...args} risk="low" riskLabel="Low risk" details={undefined} />

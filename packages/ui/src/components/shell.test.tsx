@@ -170,7 +170,7 @@ describe("CountBadge", () => {
   test("shows text in place of the number and keeps the label", () => {
     const markup = html(<CountBadge count={6} text="6/12" label="6 of 12 earned" tone="brand" />)
     expect(markup).toContain(">6/12<")
-    expect(markup).toContain('aria-label="6 of 12 earned"')
+    expect(markup).toContain('<span class="sr-only">6 of 12 earned</span>')
     expect(markup).toContain("bg-brand/14")
   })
 

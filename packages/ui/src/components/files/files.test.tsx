@@ -230,10 +230,10 @@ describe("FileGrid", () => {
 
   test("checkboxes are hidden from assistive tech and stay hidden until hover, focus or a checked cell", () => {
     const markup = html(<FileGrid label="Files" entries={entries} checkedIds={["d1"]} onCheckedIdsChange={noop} />)
-    expect(markup.match(/opacity-0 group-hover\/cell:opacity-100 group-focus-visible\/cell:opacity-100/g)?.length).toBe(
-      3,
-    )
-    expect(markup.match(/group-focus-visible\/cell:opacity-100 opacity-100/g)?.length).toBe(1)
+    expect(
+      markup.match(/opacity-0 group-hover\/cell:opacity-100 group-has-focus-visible\/cell:opacity-100/g)?.length,
+    ).toBe(3)
+    expect(markup.match(/group-has-focus-visible\/cell:opacity-100 opacity-100/g)?.length).toBe(1)
     expect(markup.match(/role="checkbox"[^>]*tabindex="-1"/g)?.length).toBe(4)
   })
 

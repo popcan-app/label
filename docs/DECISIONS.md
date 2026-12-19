@@ -560,3 +560,28 @@ stays public.
   part of a disk is not, so five chart colours were added to `@popcan/tokens`: one set per scheme, each colour at 3:1
   on both surfaces of every look of that scheme. The looks keep their own palettes; the chart set follows only light
   or dark.
+
+## 2026-12-19: accessibility in the kit
+
+- **axe runs in `bun test`, not in a browser.** The rules forbid browser tests (TEST-11, VERIFY-1), so neither
+  `@storybook/addon-vitest` nor the test-runner fits. `apps/storybook/src/a11y` composes every story with the real
+  preview (`composeStories` and `setProjectAnnotations`), renders it into happy-dom and runs axe-core over the whole
+  body, portals included, once in `milk` and once in `ink`. Any violation fails `make check`. Eight shard files run in
+  parallel workers (`bun test --parallel`), each in a fresh global, so the DOM never leaks into the server-rendered
+  tests; the main run skips `*.dom.test.tsx`.
+- **What axe can not see here is checked elsewhere.** happy-dom has no layout or CSS, so `color-contrast` is off and
+  contrast stays with the token tests in `@popcan/tokens`. `region` is off because a story is a fragment, as in the
+  Storybook addon. `heading-order` is off because a component does not know its depth; the panel owns heading levels.
+  Stories that need a canvas (the can) are skipped. A gallery that repeats a component (`LookGrid`, or a story with
+  `parameters: repeatedLandmarks`) may repeat landmark names; nothing else may.
+- **The background of an open modal is out of scope.** Radix marks it `data-aria-hidden` while a modal is open, so the
+  trigger behind a dialog is not reported as focusable inside `aria-hidden`.
+- **Story parameters are honoured.** `a11y.test: "off" | "todo"`, `a11y.disable`, `a11y.config.rules` and
+  `a11y.options` mean the same as in the Storybook addon, so one story setting serves both.
+- **Fixes the first run found.** Counts speak through visually hidden text instead of `aria-label` on a bare `span`
+  (`CountBadge`, mail folder counts). Small widgets that are not page areas (`KpiTile`, `SpendBreakdown`,
+  `PasskeyList`, `TokenList`, the skill detail sections) are named groups, not landmarks, so they do not repeat the
+  name of the section around them. A file grid cell no longer nests its pointer-only checkbox and menu inside the
+  option. A copy button in `ContactCard` sits inside its `dd`. The command palette hides an empty listbox and
+  announces the empty text outside it. `FileTabs` without a panel drops `aria-controls`. Unlabelled table headers got
+  hidden names.

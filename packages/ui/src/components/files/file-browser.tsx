@@ -134,7 +134,7 @@ const listColumns: readonly { id: FileSortColumn; label: "name" | "size" | "modi
 ]
 
 const nameButton =
-  "flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-md text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+  "flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-md text-start outline-hidden focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
 
 function FileList({
   label,
@@ -213,7 +213,7 @@ function FileList({
                       data-slot="file-list-sort"
                       onClick={() => onSortChange(nextSort(sort, column.id))}
                       className={cn(
-                        "-mx-1.5 inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 rounded-sm px-1.5 outline-none not-disabled:hover:bg-hover not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                        "-mx-1.5 inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 rounded-sm px-1.5 outline-hidden not-disabled:hover:bg-hover not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
                         ariaSort !== "none" && "text-foreground",
                         column.end && "flex-row-reverse",
                       )}

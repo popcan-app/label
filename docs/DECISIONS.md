@@ -592,3 +592,27 @@ stays public.
   the overlay opened and returns there; it steps aside when that element is gone.
 - **Enter resets a splitter.** Double click already restored the default width; Enter does the same from the keyboard
   when a `resetValue` is given.
+- **Controls have a border colour of their own.** `--control` (Tailwind `control`) is set per look at 3:1 or more
+  against the background and both surfaces, and white reads at 3:1 on it. Checkbox, radio, the off switch track,
+  inputs, textareas and the select field draw a real `border` in it instead of a faint `inset-ring`, so the boundary
+  survives forced colours (which drop box shadows) and passes WCAG 1.4.11. A checked switch thumb takes
+  `primary-foreground`. Placeholders use the full muted colour (4.5:1). `looks.test.ts` checks the new non-text pairs
+  at 3:1 and the mixed tokens (`*-soft`, `agent-link`, `sidebar`, the field fill) at 4.5:1 with an OKLab mix that
+  matches the CSS `color-mix`; three `--ok` greens were darkened to pass on their soft fill.
+- **Forced colours are handled in one place.** `base.css` gives every focused element a Highlight outline, draws a
+  ButtonText border on buttons, fields, menus, dialogs, toasts and popovers, and paints selection, the current page,
+  checked controls and the highlighted menu item in Highlight/HighlightText. `outline-none` became `outline-hidden`
+  everywhere; outside focus its transparent outline is switched off again so forced colours do not frame every row.
+  A current source list item is also bolder, so colour is not its only cue.
+- **One high-contrast look and two preference layers.** The `contrast` look is black on white with 7:1 text and 4.5:1
+  controls. `prefers-contrast: more`, or `data-contrast="more"` on the root, lifts muted text, borders and control
+  borders in any look; `data-contrast="normal"` opts out of the media query. `prefers-reduced-transparency`, or
+  `data-transparency="reduce"`, makes the glass surfaces opaque. `applyAppearance` in `@popcan/tokens/looks` sets the
+  attributes; the panel stores the choices.
+- **Density is a root attribute.** `data-density="compact" | "large"` (comfortable is the default and sets nothing)
+  scales the root font size (large: 13px body text becomes 16px). Large also gives every button, field, tab, menu item
+  and option a 44px minimum, grows the hit area of checkboxes and switches to 44px and the splitter's to 24px, and
+  shows the label of icon-only buttons (`large:` variant). Storybook has density and contrast toolbars.
+- **Icon-only buttons keep their name visible.** `IconButton` already took a required `label` as `aria-label` and
+  `title`; in large density the label is drawn next to the icon, so voice control users can say what they see
+  (WCAG 2.5.3). A custom `title` must start with the label.

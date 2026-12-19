@@ -7,7 +7,7 @@ import { cn } from "../lib/utils"
 import { Kbd } from "./kbd"
 
 const paletteItem =
-  "group/palette-item flex min-h-8 min-w-0 items-center gap-2.5 rounded-md px-2.5 text-sm outline-none select-none data-highlighted:bg-primary data-highlighted:text-primary-foreground data-disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-highlighted:[&>svg]:text-current"
+  "group/palette-item flex min-h-8 min-w-0 items-center gap-2.5 rounded-md px-2.5 text-sm outline-hidden select-none data-highlighted:bg-primary data-highlighted:text-primary-foreground data-disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-highlighted:[&>svg]:text-current"
 
 export interface PaletteCommand extends Command {
   description?: string
@@ -75,7 +75,7 @@ function PaletteBody({ groups, onSelect, placeholder, emptyText, limit, label }:
             setActive(0)
           }}
           onKeyDown={onKeyDown}
-          className="min-h-11.5 min-w-0 flex-1 bg-transparent px-4 text-[length:calc(var(--text-base)*1.07)] outline-none placeholder:text-muted-foreground/75"
+          className="min-h-11.5 min-w-0 flex-1 bg-transparent px-4 text-[length:calc(var(--text-base)*1.07)] outline-hidden placeholder:text-muted-foreground"
         />
       </div>
       {visible.length === 0 && (

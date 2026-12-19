@@ -228,7 +228,7 @@ function ToggleGroup({ label, className, children }: { label: string; className?
 }
 
 const pressable =
-  "rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+  "rounded-md outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 
 function CanStudio({ initialState, className }: CanStudioProps) {
   const [state, setState] = useState<CanState>(() => clampState({ ...DEFAULT_STATE, ...initialState }))

@@ -1,5 +1,5 @@
 import "./preview.css"
-import { lookGlobalType, withLook } from "@popcan/storybook-kit"
+import { contrastGlobalType, densityGlobalType, lookGlobalType, withLook } from "@popcan/storybook-kit"
 import { registerCorners } from "@popcan/ui"
 import { MotionProvider } from "@popcan/ui/motion"
 import type { Preview } from "@storybook/react-vite"
@@ -8,8 +8,8 @@ registerCorners()
 
 const preview: Preview = {
   tags: ["autodocs"],
-  globalTypes: { look: lookGlobalType },
-  initialGlobals: { look: "milk" },
+  globalTypes: { look: lookGlobalType, density: densityGlobalType, contrast: contrastGlobalType },
+  initialGlobals: { look: "milk", density: "comfortable", contrast: "auto" },
   decorators: [
     (Story) => (
       <MotionProvider>

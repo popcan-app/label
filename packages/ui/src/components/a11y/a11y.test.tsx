@@ -12,7 +12,9 @@ import {
   foldedText,
   gridArea,
   gridCenter,
+  gridEntry,
   GridOverlay,
+  mirrorDomId,
   moveCursor,
   NumberOverlay,
   numberTargets,
@@ -42,6 +44,31 @@ describe("accessibility labels", () => {
 })
 
 describe("mirror model", () => {
+  test("DOM ids are injective in the node id", () => {
+    const ids = ["a.b", "a_b", "a-b", "a b", "a_2e_b", "a😀b", "a\u00e9b", "ab", "a.b.", "_"]
+    const dom = ids.map((id) => mirrorDomId("m", id, "pane"))
+    expect(new Set(dom).size).toBe(ids.length)
+    for (const value of dom) expect(value).toMatch(/^m-[A-Za-z0-9_-]+-pane$/)
+    expect(mirrorDomId("m", "a.b", "pane")).not.toBe(mirrorDomId("m", "a_b", "pane"))
+    expect(mirrorDomId("m", "x", "pane")).not.toBe(mirrorDomId("m", "x", "window"))
+  })
+
+  test("panes with ids that differ only in punctuation get their own headings", () => {
+    const windows: MirrorWindow[] = [
+      {
+        id: "w",
+        kind: "app",
+        nodes: [
+          { id: "a.b", role: "pane", name: "First", children: [{ id: "x", role: "button", name: "X" }] },
+          { id: "a_b", role: "pane", name: "Second", children: [{ id: "y", role: "button", name: "Y" }] },
+        ],
+      },
+    ]
+    const markup = html(<DeviceA11yMirror windows={windows} onAct={noop} layout="text" />)
+    const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map((match) => match[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.length).toBeGreaterThanOrEqual(3)
+  })
   test("the cursor walks leaves in traversal order and skips unnamed text", () => {
     const windows: MirrorWindow[] = [
       {
@@ -191,6 +218,17 @@ describe("DeviceA11yMirror markup", () => {
 })
 
 describe("number and grid overlays", () => {
+  test("typed numbers wait only while a longer number could follow", () => {
+    expect(gridEntry("3", 9)).toBe("pick")
+    expect(gridEntry("1", 16)).toBe("wait")
+    expect(gridEntry("2", 16)).toBe("pick")
+    expect(gridEntry("16", 16)).toBe("pick")
+    expect(gridEntry("17", 16)).toBe("drop")
+    expect(gridEntry("0", 16)).toBe("drop")
+    expect(gridEntry("1", 100)).toBe("wait")
+    expect(gridEntry("10", 100)).toBe("wait")
+  })
+
   test("numbers follow reading order, row by row", () => {
     const numbered = numberTargets([
       { id: "c", bounds: [600, 105, 700, 200] },
@@ -226,7 +264,9 @@ describe("number and grid overlays", () => {
     expect(markup.match(/data-slot="grid-overlay-cell"/g)).toHaveLength(9)
     expect(markup).toContain('aria-label="Square 5"')
     expect(markup).toContain("Enter shows smaller squares")
-    expect(html(<GridOverlay path={[1, 2]} onZoom={noop} onTap={noop} />)).toContain('aria-description="Enter taps"')
+    expect(html(<GridOverlay path={[1, 2]} onZoom={noop} onTap={noop} />)).toContain(
+      'aria-description="Enter taps. Backspace shows larger squares"',
+    )
   })
 })
 
@@ -236,6 +276,8 @@ describe("captions, voice and the mode badge", () => {
       <CaptionsPanel lines={[{ id: "1", text: "Hello", source: "Phone", time: "18:02" }]} partial="And th" />,
     )
     expect(markup).toMatch(/role="log"[^>]*aria-live="polite"/)
+    expect(markup.match(/aria-label="Caption history"/g)).toHaveLength(1)
+    expect(markup).not.toContain('role="group"')
     expect(markup).toContain("18:02 · Phone")
     expect(markup).toMatch(/<\/div><p data-slot="captions-panel-partial" aria-hidden="true"/)
     expect(html(<CaptionsPanel lines={[]} />)).toContain("Captions appear here")

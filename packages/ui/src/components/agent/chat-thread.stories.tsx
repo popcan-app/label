@@ -57,6 +57,38 @@ export const Default: Story = {}
 
 export const Typing: Story = { args: { typing: true } }
 
+export const MarkdownReply: Story = {
+  args: {
+    messages: [
+      { id: "1", role: "you", text: "Make me a widget that shows today's weather." },
+      {
+        id: "2",
+        role: "agent",
+        text: [
+          "Here is a **weather** widget. It reads the forecast every *30 minutes*:",
+          "",
+          "```tsx",
+          "export default defineWidget({",
+          '  title: "Weather now",',
+          "  render() {",
+          "    const { data } = useSource(forecast)",
+          '    return <Face big={`${data?.temp ?? 0}°`} label="Now" />',
+          "  },",
+          "})",
+          "```",
+          "",
+          "- Data comes from [the forecast service](https://api.example.com/docs)",
+          "- Tap the widget to open the `forecast` page",
+        ].join("\n"),
+        time: "09:12",
+      },
+    ],
+    onCopyCode: fn(),
+  },
+}
+
+export const PlainText: Story = { args: { markdown: false } }
+
 export const WithNoticesAndErrors: Story = {
   args: {
     messages: [

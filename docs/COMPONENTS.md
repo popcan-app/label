@@ -192,6 +192,7 @@ itself is one small page. `Pages/Apps` draws every screen from the pieces below 
 | AgentStatusStrip (on/off, backend sign-in, container, queue, usage), Stop with confirm                       | ✅     |
 | TaskRow and status pill; TaskDetail facts grid; HostList (allow)                                             | ✅     |
 | AgentChat (messages, composer, device select, busy reasons)                                                  | ✅     |
+| MarkdownView and `parseMarkdown` (agent Markdown as React elements, highlighted code blocks) in ChatThread   | ✅     |
 | ApprovalCard (allow, deny, expiry), OwnerPromptCard (choose, confirm, input)                                 | ✅     |
 | Tasks: list with filters, notes (pin, clear, restore), observations with DiffView, runs table                | ✅     |
 | Skills: list and detail (source, capabilities, params, output with barcode, runs)                            | ✅     |
@@ -217,6 +218,8 @@ WalletDetailHeader and WalletDetailFooter, and StepTrack (shared with ParcelCard
 | KeyValueGrid                                                                                                                             | ✅     |
 | CodeBlock with copy and client tabs, CopyButton, CopyField (masked, reveal)                                                              | ✅     |
 | DiffView and the `diffLines` helper                                                                                                      | ✅     |
+| DiffView word marks (`diffWords`, `wordMarks`) and side-by-side mode (`splitRows`)                                                       | ✅     |
+| CodeHighlight and `highlightCode` (Lezer, ts/tsx/js/jsx/json/sql/css/shell/python/go/yaml, plain otherwise), used by CodeBlock           | ✅     |
 | JsonViewer, HeadersViewer (sensitive headers hidden) for traffic                                                                         | ✅     |
 | DropZone with per-file progress, accept/size/count checks                                                                                | ✅     |
 | Request list with filters and flow detail (Traffic tab), built from the pieces above                                                     | ✅     |

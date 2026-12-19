@@ -1,7 +1,8 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
 import { diffLines } from "./diff"
-import { DiffView } from "./diff-view"
+import { DiffView, type DiffViewMode } from "./diff-view"
 
 const before =
   "[Interface]\nAddress = 192.0.2.2/32\nDNS = 192.0.2.1\n\n[Peer]\nEndpoint = vpn.example.net:51820\nAllowedIPs = 0.0.0.0/0"
@@ -19,6 +20,31 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const SideBySide: Story = {
+  args: { mode: "split" },
+}
+
+function LayoutSwitch(args: Story["args"]) {
+  const [mode, setMode] = useState<DiffViewMode>("split")
+  return <DiffView label="Config changes" lines={[]} {...args} mode={mode} onModeChange={setMode} />
+}
+
+export const LayoutSwitchFlow: Story = {
+  render: (args) => <LayoutSwitch {...args} />,
+}
+
+export const WithoutWordMarks: Story = {
+  args: { words: false },
+}
+
+export const SideBySideNarrow: Story = {
+  render: (args) => (
+    <Narrow>
+      <DiffView {...args} mode="split" lines={diffLines(text.long, `${text.long} ${text.unbroken}`).lines} />
+    </Narrow>
+  ),
+}
 
 export const WithoutNumbers: Story = {
   args: { lineNumbers: false },
@@ -71,6 +97,7 @@ export const AllLooks: Story = {
   render: (args) => (
     <LookGrid>
       <DiffView {...args} />
+      <DiffView {...args} mode="split" />
     </LookGrid>
   ),
 }

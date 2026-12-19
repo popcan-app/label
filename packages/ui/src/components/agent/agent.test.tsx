@@ -74,7 +74,7 @@ describe("ChatThread", () => {
         ]}
       />,
     )
-    expect(markup).toContain('<strong class="font-semibold">€0.99</strong>')
+    expect(markup).toContain("<strong>€0.99</strong>")
     expect(markup).toContain("&lt;b&gt;x&lt;/b&gt;")
     expect(markup).toContain("**not bold**")
   })
@@ -86,8 +86,36 @@ describe("ChatThread", () => {
     expect(markup).toContain('data-slot="tool-call"')
   })
 
-  test("agent text stays text: only bold is shown, no links, code or injection", () => {
+  test("agent Markdown keeps only safe links and draws code, never markup", () => {
     const markup = html(<ChatThread messages={thread} />)
+    expect(markup).toContain("<strong>bold</strong>")
+    expect(markup).toContain('<code data-slot="markdown-code"')
+    expect(markup).toContain(" and link and ")
+    expect(markup).not.toContain("<b>")
+    expect(markup).not.toContain("<a ")
+    expect(markup).not.toContain("javascript")
+    expectEscaped(markup)
+  })
+
+  test("agent Markdown links show the host they lead to", () => {
+    const markup = html(
+      <ChatThread messages={[{ id: "a", role: "agent", text: "[the shop](https://shop.example/offers)" }]} />,
+    )
+    expect(markup).toContain('href="https://shop.example/offers"')
+    expect(markup).toContain("(shop.example)")
+  })
+
+  test("agent fenced code is highlighted in a code block", () => {
+    const markup = html(
+      <ChatThread messages={[{ id: "a", role: "agent", text: "```ts\nconst a = 1\n```" }]} codeLabel="Snippet" />,
+    )
+    expect(markup).toContain('data-slot="code-block"')
+    expect(markup).toContain('aria-label="Snippet"')
+    expect(markup).toContain('data-tone="keyword"')
+  })
+
+  test("without markdown, agent text stays text: only bold is shown, no links, code or injection", () => {
+    const markup = html(<ChatThread messages={thread} markdown={false} />)
     expect(markup).toContain('<strong class="font-semibold">bold</strong>')
     expect(markup).toContain(" and [link](javascript:alert(1)) and `code`\nsecond line")
     expect(markup).not.toContain("<b>")

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { CodeBlock } from "./code-block"
+import { CodeHighlight } from "./code-highlight"
 import { CopyField } from "./copy-field"
 import { DataTable, type DataTableColumn } from "./data-table"
 import { diffLines } from "./diff"
@@ -239,6 +240,29 @@ describe("CodeBlock", () => {
     expect(markup).not.toContain("‮")
     expectEscaped(markup)
   })
+
+  test("highlights known languages and keeps unknown ones plain", () => {
+    const ts = html(<CodeBlock code={'const a = "x"'} language="ts" />)
+    expect(ts).toContain('<span data-tone="keyword" class="text-agent">const</span>')
+    expect(ts).toContain('<span data-tone="string" class="text-ok">&quot;x&quot;</span>')
+    expect(html(<CodeBlock code="const a" language="ps1" />)).not.toMatch(/<span data-tone=/)
+  })
+
+  test("highlighted code still escapes and reveals invisibles", () => {
+    const markup = html(<CodeBlock code={`const s = "a‮b" // ${hostile}`} language="ts" />)
+    expect(markup).toContain("U+202E")
+    expect(markup).not.toContain("‮")
+    expectEscaped(markup)
+  })
+})
+
+describe("CodeHighlight", () => {
+  test("draws inline code with tones and plain fallback", () => {
+    expect(html(<CodeHighlight code="select 1" language="sql" />)).toContain('data-language="sql"')
+    const plain = html(<CodeHighlight code={hostile} language="nope" />)
+    expect(plain).not.toContain("data-language")
+    expectEscaped(plain)
+  })
 })
 
 describe("CopyField", () => {
@@ -296,6 +320,26 @@ describe("DiffView", () => {
     expect(markup).not.toContain("‮")
     expect(markup).not.toContain("x".repeat(100))
     expect(markup).toContain("x".repeat(99))
+  })
+
+  test("marks the changed words of a changed line", () => {
+    const markup = html(<DiffView label="Changes" lines={diffLines("let a = 1\n", "let a = 2\n").lines} />)
+    expect(markup).toMatch(/<mark data-slot="diff-word"[^>]*>1<\/mark>/)
+    expect(markup).toMatch(/<mark data-slot="diff-word"[^>]*>2<\/mark>/)
+    expect(
+      html(<DiffView label="Changes" lines={diffLines("let a = 1\n", "let a = 2\n").lines} words={false} />),
+    ).not.toContain("<mark")
+  })
+
+  test("split mode puts old and new side by side and offers the layout switch", () => {
+    const lines = diffLines("keep\nold\n", "keep\nnew\nmore\n").lines
+    const markup = html(<DiffView label="Changes" lines={lines} mode="split" onModeChange={noop} />)
+    expect(markup).toContain('data-mode="split"')
+    expect(markup.match(/data-slot="diff-row"/g)?.length).toBe(3)
+    expect(markup).toContain('data-kind="none"')
+    expect(markup).toContain('aria-label="Layout"')
+    expect(markup).toContain("Side by side")
+    expect(html(<DiffView label="Changes" lines={lines} />)).not.toContain('aria-label="Layout"')
   })
 })
 

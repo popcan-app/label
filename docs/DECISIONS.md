@@ -727,3 +727,27 @@ stays public.
 - **Going back from the first level keeps focus.** The "Larger squares" button exists only below the first level, so
   pressing it (or Backspace on it) at the first level used to unmount the focused element and drop focus to the page.
   The overlay now moves focus to the square that was just shown, once the new path has rendered.
+
+## 2026-12-20: chat kit (Markdown, highlighting, word and split diffs)
+
+- **Agent Markdown lives in the kit.** Popcan's panel parser and view moved to `components/agent/markdown`
+  (`parseMarkdown`, `safeLink`, `MarkdownView`) and `ChatThread` draws agent messages with it (`markdown`, default on;
+  `markdown={false}` keeps the old plain text with `**bold**`). This replaces the 2026-12 rule that agent text is plain
+  text. The output is React elements only: HTML stays text, a picture is its words, links are http/https without a
+  user name and show their host, the source is capped at 200 000 characters and nesting at depth 6. A fence keeps its
+  first info word as `lang`. Headings start at `headingAs` (default `h3`). The parser is a SEC-2 boundary with a
+  seeded fuzz test that also renders every sample.
+- **Highlighting is Lezer, not Shiki.** `highlightCode` runs the parsers the kit already ships (`lang-javascript`,
+  `lang-json`) plus `@codemirror/lang-sql` (SQLite dialect) and stream modes from `@codemirror/legacy-modes` (css,
+  shell, python, go, yaml), all MIT, through `highlightTree` and a tag highlighter that names seven tones. Tones map
+  to the same token colours as `CodeEditor`. Unknown languages, more than 100 000 characters or a parser error give
+  plain text. `CodeBlock` highlights whenever its `language` is known; `CodeHighlight` is the inline form. Shiki was
+  rejected for size (chat cards must stay under 1 MiB). The two packages are npm dependencies, not copied code, so
+  `NOTICE` needs no entry; the panel that vendors the kit adds them to its own manifest and third-party list.
+- **Diffs mark words and can go side by side.** `diffWords` runs the line LCS over word tokens (at most 400 per
+  line) and gives no marks when the lines share under 30% of their text; `wordMarks` pairs each run of removed lines
+  with the following added run, at most 500 pairs. Marks are `<mark>` in a stronger tint of the line colour; the line
+  keeps its sign and "Added"/"Removed" text, so colour is never the only cue. `DiffView` takes `mode`
+  (`unified`/`split`) and, with `onModeChange`, shows a `SegmentedControl` labelled "Layout". In split mode the new
+  copy of a context line is hidden from screen readers so it is read once. New labels: `diffViewLabels.modeLabel`,
+  `unifiedLabel`, `splitLabel`, `chatThreadLabels.codeLabel`, `markdownViewLabels.codeLabel`.

@@ -81,6 +81,19 @@ export const Empty: Story = {
   args: { code: "" },
 }
 
+export const HighlightedTypeScript: Story = {
+  args: {
+    title: "weather/index.tsx",
+    language: "tsx",
+    lineNumbers: true,
+    code: 'export const forecast = source({ every: "30m" }, async () => {\n  const r = await fetch("https://api.example.com/v1")\n  return { temp: 21 } // degrees\n})',
+  },
+}
+
+export const UnknownLanguagePlain: Story = {
+  args: { language: "ps1", code: "iwr https://install.example.com/install.ps1 | iex" },
+}
+
 export const HiddenCharacters: Story = {
   args: { code: 'const role = "user‮ ⁦// admin⁩⁦"\nzero​width\tand tab', language: "js" },
 }

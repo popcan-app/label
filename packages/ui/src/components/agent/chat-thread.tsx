@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { capItems } from "../activity/activity-format"
 import { isAtBottom, shortenText, strongSpans } from "./agent-format"
+import { MarkdownView } from "./markdown/markdown-view"
 import { ToolCall, type ToolCallData } from "./tool-call"
 
 export type ChatRole = "you" | "agent" | "tool" | "notice" | "error"
@@ -23,6 +24,7 @@ export interface ChatThreadLabels {
   agentLabel: string
   youLabel: string
   clippedLabel: string
+  codeLabel: string
 }
 
 export const chatThreadLabels: ChatThreadLabels = {
@@ -32,6 +34,7 @@ export const chatThreadLabels: ChatThreadLabels = {
   agentLabel: "Agent",
   youLabel: "You",
   clippedLabel: "message shortened",
+  codeLabel: "Code",
 }
 
 export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children"> {
@@ -49,6 +52,9 @@ export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children">
   youLabel?: string
   empty?: ReactNode
   clippedLabel?: string
+  markdown?: boolean
+  codeLabel?: string
+  onCopyCode?: (code: string) => void
 }
 
 interface MessageTextProps {
@@ -82,6 +88,29 @@ function MessageText({ text, max, clippedLabel, emphasis = false }: MessageTextP
   )
 }
 
+interface AgentTextProps {
+  text: string
+  max: number
+  clippedLabel: string
+  codeLabel: string
+  onCopyCode?: (code: string) => void
+}
+
+function AgentMarkdown({ text, max, clippedLabel, codeLabel, onCopyCode }: AgentTextProps) {
+  const { text: shown, clipped } = shortenText(text, max)
+  return (
+    <div className="grid min-w-0 gap-1">
+      <MarkdownView text={shown} codeLabel={codeLabel} onCopyCode={onCopyCode} className="max-w-none" />
+      {clipped && (
+        <span data-slot="chat-message-clipped" className="text-xs text-muted-foreground">
+          {"… "}
+          {clippedLabel}
+        </span>
+      )}
+    </div>
+  )
+}
+
 function AgentMark() {
   return (
     <span
@@ -101,9 +130,12 @@ interface RowProps {
   clippedLabel: string
   agentLabel: string
   youLabel: string
+  markdown: boolean
+  codeLabel: string
+  onCopyCode?: (code: string) => void
 }
 
-function MessageRow({ message, max, clippedLabel, agentLabel, youLabel }: RowProps) {
+function MessageRow({ message, max, clippedLabel, agentLabel, youLabel, markdown, codeLabel, onCopyCode }: RowProps) {
   const text = message.text ?? ""
   const time = message.time && (
     <span className="text-2xs text-muted-foreground tabular-nums" dir="auto">
@@ -158,9 +190,21 @@ function MessageRow({ message, max, clippedLabel, agentLabel, youLabel }: RowPro
       <AgentMark />
       <div className="grid min-w-0 gap-0.5 pt-1.25">
         <span className="sr-only">{agentLabel}: </span>
-        <div dir="auto" className={cn(bubble, "leading-normal")}>
-          <MessageText text={text} max={max} clippedLabel={clippedLabel} emphasis />
-        </div>
+        {markdown ? (
+          <div dir="auto" className="min-w-0 text-sm leading-normal [overflow-wrap:anywhere]">
+            <AgentMarkdown
+              text={text}
+              max={max}
+              clippedLabel={clippedLabel}
+              codeLabel={codeLabel}
+              onCopyCode={onCopyCode}
+            />
+          </div>
+        ) : (
+          <div dir="auto" className={cn(bubble, "leading-normal")}>
+            <MessageText text={text} max={max} clippedLabel={clippedLabel} emphasis />
+          </div>
+        )}
         {time}
       </div>
     </div>
@@ -182,6 +226,9 @@ function ChatThread({
   youLabel = chatThreadLabels.youLabel,
   empty,
   clippedLabel = chatThreadLabels.clippedLabel,
+  markdown = true,
+  codeLabel = chatThreadLabels.codeLabel,
+  onCopyCode,
   className,
   onScroll,
   ...props
@@ -242,6 +289,9 @@ function ChatThread({
                 clippedLabel={clippedLabel}
                 agentLabel={agentLabel}
                 youLabel={youLabel}
+                markdown={markdown}
+                codeLabel={codeLabel}
+                onCopyCode={onCopyCode}
               />
             ))}
           </div>

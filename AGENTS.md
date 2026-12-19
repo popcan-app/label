@@ -97,6 +97,13 @@ Done means `make check` is green.
   violation fails `make check`. Tests that need a DOM are named `*.dom.test.tsx` and import
   `@popcan/storybook-kit/dom` first.
 
+## Untrusted text (SEC-2)
+
+Agent and model output is parsed only in these declared places, with caps, into React elements; nothing becomes
+HTML: `components/agent/markdown/markdown.ts` (Markdown, 200 000 characters, depth 6, links http/https only),
+`components/data-display/highlight.ts` (code, 100 000 characters, Lezer parsers, plain text when unknown or over the
+cap) and `components/data-display/diff.ts` (line and word diffs, token and pair caps). Each has a seeded fuzz test.
+
 ## Stories
 
 - Every component file in `packages/ui/src` has a sibling `<name>.stories.tsx` (CSF3, `satisfies Meta<typeof X>`,

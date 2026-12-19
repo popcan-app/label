@@ -35,6 +35,16 @@ describe("WidgetFace", () => {
     expect(html("spent")).not.toMatch(/(?:background|color|fill="|stroke=")(?::)?#[0-9a-f]{3}/i)
   })
 
+  test("a drawing and a Material icon draw on the 256 grid in palette roles only", () => {
+    for (const name of ["plant", "scanned"] as const)
+      for (const size of ["s", "m", "l"] as const) {
+        const out = html(name, { size })
+        expect(out).toContain('viewBox="0 0 256 256"')
+        expect(out).not.toMatch(/(?:fill|stroke)="(?!none|var\(--wf-)/)
+      }
+    expect(html("plant")).toContain('aria-label="A basil plant in a pot"')
+  })
+
   test("a map always carries its attribution", () => {
     for (const size of ["s", "m", "l"] as const)
       for (const platform of ["web", "iphone", "android"] as const)

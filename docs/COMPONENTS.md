@@ -204,7 +204,11 @@ itself is one small page. `Pages/Apps` draws every screen from the pieces below 
 
 WidgetCard with blocks (text, stat, progress, tier, list, line/bar/spark chart, barcode or QR on paper, image,
 button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicker, ActionForm, WidgetFace (palettes,
-figures, scenes, art, photos on glass, maps and the interactive blocks). ✅
+figures, scenes, art, photos on glass, maps, `draw` pictures, Phosphor and Material Symbols (`ms:`) icons and the
+interactive blocks). ✅
+
+Page blocks (`components/pages/`): `Capture`, the camera or file input of a skill page (`document`, `qr`, `photo`);
+the panel uploads the picture and runs the page's action. ✅
 
 The wallet area (`components/wallet/`): LoyaltyCardFace and LoyaltyCardStack, OfferCard, OfferDialog and OfferArt,
 TicketView with TicketNotch, ReceiptView, GiftCardView, SubscriptionView, PassView, OrderDetail, PromoCodesPane,

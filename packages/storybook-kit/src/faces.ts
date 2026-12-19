@@ -536,6 +536,30 @@ export const sampleFaces = {
       { title: "You", value: "29" },
     ],
   }),
+  scanned: widget("scanned", "Documents", {
+    palette: "paper",
+    label: "Scanned",
+    big: "12",
+    detail: "Last one on Monday",
+    picture: { kind: "icon", icon: "ms:document_scanner" },
+    buttons: [{ label: "Scan", icon: "ms:photo_camera", action: "scan" }],
+    s: { show: "picture" },
+  }),
+  plant: widget("plant", "Basil", {
+    palette: "lime",
+    label: "Water in 2 days",
+    title: "Basil is fine",
+    picture: {
+      kind: "draw",
+      label: "A basil plant in a pot",
+      shapes: [
+        { d: "M128 168V92", stroke: "ink", width: 10 },
+        { d: "M128 128C92 128 68 104 68 68c36 0 60 24 60 60Z", fill: "accent" },
+        { d: "M128 108c0-36 24-60 60-60 0 36-24 60-60 60Z", fill: "accent" },
+        { d: "M72 168h112l-14 64H86Z", fill: "mid" },
+      ],
+    },
+  }),
 } as const
 
 export type SampleFaceName = keyof typeof sampleFaces

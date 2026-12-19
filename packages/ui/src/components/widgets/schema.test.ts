@@ -38,7 +38,11 @@ import {
   maxFaceRows,
   maxFaceScroll,
   maxFaceSteps,
+  maxDrawChars,
+  maxDrawShapes,
+  maxDrawWidth,
 } from "./face/schema"
+import { materialIcons } from "./face/icons"
 import {
   actionFieldKinds,
   meterTones,
@@ -300,6 +304,13 @@ describe("widget.schema.json", () => {
     expect(props("choice").options?.maxItems).toBe(maxFaceOptions)
     expect(props("steps").items?.maxItems).toBe(maxFaceSteps)
     expect(props("split").parts?.maxItems).toBe(maxFaceParts)
+    const drawing = ((defs.facePicture?.oneOf ?? []) as Schema[]).find(
+      (v) => (v.properties as Record<string, Schema>).kind?.const === "draw",
+    )
+    expect(((drawing?.properties ?? {}) as Record<string, Schema>).shapes?.maxItems).toBe(maxDrawShapes)
+    expect(face("faceDrawShape").d?.maxLength).toBe(maxDrawChars)
+    expect(face("faceDrawShape").width?.maximum).toBe(maxDrawWidth)
+    expect(enumOf("faceIcon").filter((name) => String(name).startsWith("ms:"))).toEqual([...materialIcons])
   })
 
   test.each([...Object.entries(sampleWidgets).filter(([name]) => name !== "invalid"), ...Object.entries(sampleFaces)])(

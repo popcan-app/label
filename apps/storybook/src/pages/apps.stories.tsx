@@ -3,14 +3,20 @@ import {
   sampleAppHistory,
   sampleApps,
   sampleAppSkills,
+  sampleCaptions,
+  sampleChatScreen,
+  sampleDialogScreen,
   sampleReviews,
   SampleScreen,
+  sampleScreenSize,
   sampleShots,
   sampleStoreText,
+  sampleTapTargets,
   sampleTaskSteps,
   type SampleApp,
 } from "@popcan/storybook-kit"
 import {
+  A11yModeBadge,
   AddAppTile,
   AgentAccessRow,
   AgentPointer,
@@ -43,7 +49,9 @@ import {
   Button,
   Callout,
   CameraInputCard,
+  CaptionsPanel,
   ChipGroup,
+  DeviceA11yMirror,
   DeviceStage,
   Empty,
   ExitPicker,
@@ -57,13 +65,17 @@ import {
   LiveScreen,
   Panel,
   PermissionsDelta,
+  NumberOverlay,
   PhoneLayout,
+  projectInto,
   Progress,
   RatingSummary,
   ReleaseNotes,
   RequestedPermissions,
   ReviewList,
   ScreenshotStrip,
+  SegmentedControl,
+  SegmentedControlItem,
   SignerNote,
   StageControls,
   StageOverlay,
@@ -79,6 +91,7 @@ import {
   StoreText,
   StoreVersionList,
   TellAgent,
+  VoiceControl,
   type AgentAccess,
   type ApkFacts,
   type ApkVerdict,
@@ -118,7 +131,8 @@ import { fn } from "storybook/test"
 import { PageShell } from "./page-shell"
 
 type Tab = "now" | "permissions" | "history" | "app"
-type View = "board" | "app" | "updates" | "install" | "store" | "phone" | "home-screen"
+type View = "board" | "app" | "updates" | "install" | "store" | "phone" | "home-screen" | "screen-reader"
+type ScreenView = "video" | "text" | "both"
 type Load = "ready" | "loading" | "error" | "empty"
 type StoreId = "weatherly" | "attic" | "notes" | "ledger"
 type ListFilter = "all" | "updates" | "agent"
@@ -1356,6 +1370,99 @@ function HomeScreen() {
   )
 }
 
+const mirrorProject = projectInto(sampleScreenSize)
+const mirrorRatio = sampleScreenSize.width / sampleScreenSize.height
+
+function ScreenReaderView({ initial, numbers, dialog }: { initial: ScreenView; numbers: boolean; dialog: boolean }) {
+  const [view, setView] = useState<ScreenView>(initial)
+  const [talk, setTalk] = useState<"idle" | "listening">(numbers ? "listening" : "idle")
+  const windows = dialog ? sampleDialogScreen : sampleChatScreen
+  const mirror = (layout: "overlay" | "text") => (
+    <DeviceA11yMirror
+      windows={windows}
+      layout={layout}
+      project={mirrorProject}
+      onAct={(id, action, args) => go("act", id, action, args)}
+      onFocus={(id) => go("focus", id)}
+      onNeedMore={(direction, scroller) => go("more", direction, scroller)}
+      onFixLabel={(id) => go("fix-label", id)}
+    />
+  )
+  const stage = (
+    <DeviceStage
+      label="Chatterly on the phone"
+      aspectRatio={mirrorRatio}
+      overlay={
+        <>
+          {mirror("overlay")}
+          {numbers && (
+            <NumberOverlay targets={sampleTapTargets} project={mirrorProject} onPick={(id) => go("tap", id)} />
+          )}
+        </>
+      }
+    >
+      <SampleScreen paint="var(--color-primary)" title="Mia Novak" rows={7} />
+    </DeviceStage>
+  )
+  return (
+    <>
+      <AppHeader
+        title="Chatterly"
+        subtitle="You control the phone"
+        back={{ always: true, onClick: () => go("phone") }}
+        labels={{ back: "Back to the phone" }}
+      />
+      <Page>
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <SegmentedControl
+            aria-label="View"
+            value={view}
+            onValueChange={(next) => setView(next === "video" || next === "both" ? next : "text")}
+          >
+            <SegmentedControlItem value="video">Video</SegmentedControlItem>
+            <SegmentedControlItem value="text">Text</SegmentedControlItem>
+            <SegmentedControlItem value="both">Both</SegmentedControlItem>
+          </SegmentedControl>
+          <A11yModeBadge />
+        </div>
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(21rem,100%),1fr))] items-start gap-4">
+          <div className="grid min-w-0 content-start gap-4">
+            {view === "text" ? (
+              <Panel padding="lg">{mirror("text")}</Panel>
+            ) : (
+              <div className="h-150 min-w-0 overflow-hidden rounded-xl">
+                {view === "both" ? (
+                  stage
+                ) : (
+                  <DeviceStage label="Chatterly on the phone" aspectRatio={mirrorRatio}>
+                    <SampleScreen paint="var(--color-primary)" title="Mia Novak" rows={7} />
+                  </DeviceStage>
+                )}
+              </div>
+            )}
+            <VoiceControl
+              mode="pushToTalk"
+              state={talk}
+              level={0.5}
+              transcript={talk === "listening" ? "show numbers" : undefined}
+              shortcut="Control+Space"
+              onStart={() => setTalk("listening")}
+              onEnd={() => setTalk("idle")}
+              onStop={() => setTalk("idle")}
+            />
+          </div>
+          <CaptionsPanel
+            className="max-h-110"
+            lines={sampleCaptions}
+            partial="Oh, and bring the"
+            footer="12 minutes of speech today · speech.home.example"
+          />
+        </div>
+      </Page>
+    </>
+  )
+}
+
 interface AppsPageProps {
   view?: View
   app?: string
@@ -1372,6 +1479,9 @@ interface AppsPageProps {
   install?: StoreInstallState
   disabledReason?: string
   onList?: boolean
+  screenView?: ScreenView
+  numbers?: boolean
+  dialog?: boolean
 }
 
 const noStates = {}
@@ -1394,6 +1504,9 @@ function AppsPage({
   install = notInstalled,
   disabledReason,
   onList = false,
+  screenView = "text",
+  numbers = false,
+  dialog = false,
 }: AppsPageProps) {
   const apps = useMemo(
     () => ((view === "board" && load === "empty") || load === "error" ? [] : withStates(states)),
@@ -1433,9 +1546,28 @@ function AppsPage({
         {view === "store" && <StorePage id={storeApp} install={install} load={load} />}
         {view === "phone" && <Phone disabledReason={disabledReason} />}
         {view === "home-screen" && <HomeScreen />}
+        {view === "screen-reader" && <ScreenReaderView initial={screenView} numbers={numbers} dialog={dialog} />}
       </>
     ),
-    [view, apps, load, app, tab, picture, update, verdict, disabledReason, updating, source, query, storeApp, install],
+    [
+      view,
+      apps,
+      load,
+      app,
+      tab,
+      picture,
+      update,
+      verdict,
+      disabledReason,
+      updating,
+      source,
+      query,
+      storeApp,
+      install,
+      screenView,
+      numbers,
+      dialog,
+    ],
   )
   return (
     <PageShell section="apps">
@@ -1578,3 +1710,11 @@ export const PhonePage: Story = { args: { view: "phone" } }
 export const PhoneOff: Story = { args: { view: "phone", disabledReason: "Start the phone first" } }
 
 export const AndroidHomeScreen: Story = { args: { view: "home-screen" } }
+
+export const PhoneTextView: Story = { args: { view: "screen-reader" } }
+
+export const PhoneTextViewDialog: Story = { args: { view: "screen-reader", dialog: true } }
+
+export const PhoneVideoAndText: Story = { args: { view: "screen-reader", screenView: "both" } }
+
+export const PhoneNumbers: Story = { args: { view: "screen-reader", screenView: "both", numbers: true } }

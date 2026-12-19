@@ -289,6 +289,20 @@ Generic pieces for pages that move work through stages and review what changed b
 | `NoticeList` and `NoticeItem` (`status`, `statusLabel`, `action`, `href` or `onSelect`): sentences that ask for an action    | ✅     |
 | `KeyValueGrid` `layout="inline"`: "term · description" rows; `layout="rows"`: one name and value per line                    | ✅     |
 
+## 13. Accessibility
+
+The phone for screen readers, switches and voice (`components/a11y`).
+
+| Piece                                                                                                                   | Status |
+| ----------------------------------------------------------------------------------------------------------------------- | ------ |
+| `DeviceA11yMirror` (`windows`, `layout` text/overlay, `project`, `focusId`, `paused`, `onAct`, `onFocus`, `onNeedMore`) | ✅     |
+| Mirror model: `MirrorNode`, `MirrorWindow`, `cursorStops`, `moveCursor`, `sameNode`, `projectInto`                      | ✅     |
+| `NumberOverlay` (`targets`, `project`, `onPick`) and `numberTargets`                                                    | ✅     |
+| `GridOverlay` (`rows`, `columns`, `path`, `maxDepth`, `onZoom`, `onTap`), `gridArea`, `gridCenter`                      | ✅     |
+| `CaptionsPanel` (`lines`, `partial`, `status`, `action`, `footer`): captions as a log with history                      | ✅     |
+| `VoiceControl` (`mode`, `state`, `transcript`, `level`, `onStart`, `onEnd`, `onStop`, `onModeChange`)                   | ✅     |
+| `A11yModeBadge` (`paused`, `app`, `action`)                                                                             | ✅     |
+
 ## Build order
 
 1. Foundations and Button (done).

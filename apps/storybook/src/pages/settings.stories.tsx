@@ -1,5 +1,6 @@
 import { sampleCleanupItems } from "@popcan/storybook-kit"
 import {
+  A11yModeBadge,
   AppearancePanel,
   Button,
   DropdownMenu,
@@ -26,6 +27,7 @@ import {
   Switch,
   Tag,
   TokenList,
+  VoiceControl,
   type AppearancePanelProps,
   type CapabilityDef,
   type PasskeyItem,
@@ -35,6 +37,7 @@ import {
 } from "@popcan/ui"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
+  Accessibility as AccessibilityIcon,
   ArrowRightLeft,
   Bell,
   Bot,
@@ -52,6 +55,7 @@ import {
   Link,
   Mail,
   MessageCircle,
+  Mic,
   Plug,
   Plus,
   RefreshCw,
@@ -76,6 +80,8 @@ const day = 24 * hour
 type CategoryId =
   | "general"
   | "appearance"
+  | "accessibility"
+  | "voice"
   | "security"
   | "access"
   | "nodes"
@@ -102,6 +108,21 @@ const categories: Category[] = [
     icon: <Wand />,
     keywords: "look theme dark light color glass blur corners motion tilt spring sidebar",
     intro: "Saved in this browser. Other browsers keep their own.",
+  },
+  {
+    id: "accessibility",
+    label: "Accessibility",
+    icon: <AccessibilityIcon />,
+    keywords:
+      "accessibility screen reader keyboard switch eye tracking contrast text size density motion messages gestures",
+    intro: "Make the panel easier to see and to use with a keyboard, screen reader, switch, eye tracker or voice.",
+  },
+  {
+    id: "voice",
+    label: "Voice",
+    icon: <Mic />,
+    keywords: "voice speech microphone dictation talk speak read aloud stt tts whisper",
+    intro: "Speech to text and spoken replies for the whole panel, through a speech server you choose.",
   },
   {
     id: "security",
@@ -489,6 +510,220 @@ function Appearance() {
           Reset appearance
         </Button>
       </div>
+    </>
+  )
+}
+
+const releaseKeys = [
+  { value: "ctrl-backquote", label: "Ctrl+`" },
+  { value: "ctrl-bracket", label: "Ctrl+]" },
+  { value: "ctrl-period", label: "Ctrl+." },
+]
+
+const toastTimes = [
+  { value: "5", label: "5 seconds" },
+  { value: "10", label: "10 seconds" },
+  { value: "30", label: "30 seconds" },
+  { value: "never", label: "Until you close them" },
+]
+
+function Accessibility() {
+  const [mode, setMode] = useState(true)
+  return (
+    <>
+      <SettingsGroup title="Accessibility mode">
+        <SettingsRow
+          label="Accessibility mode"
+          description="Shows gesture buttons beside every phone screen. Apps on the phone may see that accessibility is on once the screen reader bridge arrives."
+        >
+          <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {mode && <A11yModeBadge />}
+            <Switch aria-label="Accessibility mode" checked={mode} onCheckedChange={setMode} />
+          </span>
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Display">
+        <SettingsRow label="Size" description="Larger text and controls, for low vision, eye tracking and switches.">
+          <Seg
+            label="Size"
+            value="large"
+            options={[
+              ["compact", "Compact"],
+              ["comfortable", "Comfortable"],
+              ["large", "Large"],
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Contrast" description="Stronger text and borders.">
+          <Seg
+            label="Contrast"
+            value="system"
+            options={[
+              ["system", "As the system"],
+              ["more", "More"],
+              ["standard", "Standard"],
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Reduce motion" description="Turns off movement in the panel.">
+          <Seg
+            label="Reduce motion"
+            value="system"
+            options={[
+              ["system", "As the system"],
+              ["on", "On"],
+              ["off", "Off"],
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label="Full resolution"
+          description="Shows the phone's screen at its own size, sharp under a screen magnifier. Uses more of the server and the network."
+        >
+          <Toggle label="Full resolution" on={false} />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Phone screen and keyboard">
+        <SettingsRow
+          label="Give the keyboard back"
+          description="Leaves control of the phone and keeps focus on its screen. Escape stays the phone's Back."
+        >
+          <SettingsSelect
+            label="Give the keyboard back"
+            defaultValue="ctrl-backquote"
+            options={releaseKeys}
+            onValueChange={fn()}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label="Send Tab to the phone"
+          description="Tab and Shift+Tab then move inside the phone instead of leaving its screen. The key above still gives the keyboard back."
+        >
+          <Toggle label="Send Tab to the phone" on={false} />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Time">
+        <SettingsRow
+          label="Passing messages stay"
+          description="How long a message that goes away by itself stays on screen."
+        >
+          <SettingsSelect
+            label="Passing messages stay"
+            defaultValue="never"
+            options={toastTimes}
+            onValueChange={fn()}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Apps">
+        <SettingsRow
+          label="Apps that refuse accessibility"
+          description="Package names, separated by commas. The screen reader bridge stays off in these apps. Empty by default."
+        >
+          <Input
+            aria-label="Apps that refuse accessibility"
+            defaultValue="app.northbank.mobile"
+            className="w-60 max-w-full font-mono"
+          />
+        </SettingsRow>
+      </SettingsGroup>
+    </>
+  )
+}
+
+function Voice() {
+  const [talk, setTalk] = useState<"idle" | "listening">("idle")
+  const [pause, setPause] = useState(700)
+  return (
+    <>
+      <SettingsGroup title="Speech server">
+        <SettingsRow
+          label="Address"
+          description="The base address of an OpenAI-compatible speech server, best on this machine or your network. What you say is sent there."
+        >
+          <Input aria-label="Address" defaultValue="http://speech.home.example:8000/v1" className="w-70 max-w-full" />
+        </SettingsRow>
+        <SettingsRow
+          label="API key"
+          description="Only when the server asks for one. Kept on this server and never shown again."
+        >
+          <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <Tag tone="ok">Saved</Tag>
+            <Button size="sm" variant="ghost" onClick={fn()}>
+              Remove
+            </Button>
+          </span>
+        </SettingsRow>
+        <SettingsRow label="Speech-to-text model">
+          <SettingsSelect
+            label="Speech-to-text model"
+            defaultValue="whisper-small"
+            options={["whisper-small", "whisper-large-v3-turbo", "parakeet-tdt-v3"]}
+            onValueChange={fn()}
+          />
+        </SettingsRow>
+        <SettingsRow label="Text-to-speech model">
+          <SettingsSelect
+            label="Text-to-speech model"
+            defaultValue="kokoro"
+            options={["kokoro", "piper"]}
+            onValueChange={fn()}
+          />
+        </SettingsRow>
+        <SettingsRow label="Voice">
+          <SettingsSelect
+            label="Voice"
+            defaultValue="af_heart"
+            options={["af_heart", "bf_emma", "am_adam"]}
+            onValueChange={fn()}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      <SettingsGroup title="Listening">
+        <SettingsRow label="How you talk">
+          <Seg
+            label="How you talk"
+            value="pushToTalk"
+            options={[
+              ["pushToTalk", "Push to talk"],
+              ["conversation", "Conversation"],
+            ]}
+          />
+        </SettingsRow>
+        <SettingsRow label="Pause that ends a phrase" description="Longer helps when you speak slowly or pause often.">
+          <div className="flex w-60 max-w-full min-w-0 items-center gap-3">
+            <Slider
+              thumbLabels={["Pause that ends a phrase"]}
+              min={250}
+              max={1500}
+              step={50}
+              value={[pause]}
+              onValueChange={([next]) => setPause(next ?? pause)}
+              valueText={(value) => `${value} ms`}
+            />
+            <span className="shrink-0 text-sm tabular-nums">{pause} ms</span>
+          </div>
+        </SettingsRow>
+        <SettingsRow label="Noise suppression" description="The browser's filter. Turn it off when it cuts your words.">
+          <Toggle label="Noise suppression" on={false} />
+        </SettingsRow>
+        <SettingsRow
+          label="Speak replies"
+          description="Reads the agent's replies aloud. Leave it off when you use a screen reader."
+        >
+          <Toggle label="Speak replies" on={false} />
+        </SettingsRow>
+      </SettingsGroup>
+      <VoiceControl
+        mode="pushToTalk"
+        state={talk}
+        level={0.6}
+        transcript={talk === "listening" ? "show numbers" : undefined}
+        shortcut="Control+Space"
+        onStart={() => setTalk("listening")}
+        onEnd={() => setTalk("idle")}
+        onStop={() => setTalk("idle")}
+      />
     </>
   )
 }
@@ -1091,6 +1326,8 @@ function About() {
 const bodies: Record<CategoryId, () => ReactNode> = {
   general: () => <General />,
   appearance: () => <Appearance />,
+  accessibility: () => <Accessibility />,
+  voice: () => <Voice />,
   security: () => <Security />,
   access: () => <Access />,
   nodes: () => <Nodes />,
@@ -1169,3 +1406,7 @@ export const ApiAndMcpAccess: Story = { render: () => <SettingsPage initial="acc
 export const StorageAndRetention: Story = { render: () => <SettingsPage initial="storage" /> }
 
 export const NothingMatches: Story = { render: () => <SettingsPage initialQuery="bluetooth" /> }
+
+export const AccessibilityPage: Story = { render: () => <SettingsPage initial="accessibility" /> }
+
+export const VoicePage: Story = { render: () => <SettingsPage initial="voice" /> }

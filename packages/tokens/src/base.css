@@ -217,5 +217,14 @@
     :where(:disabled, [aria-disabled="true"], [data-disabled]) {
       color: GrayText !important;
     }
+
+    [data-slot="device-a11y-mirror"][data-layout="overlay"] * {
+      background-color: transparent !important;
+      color: transparent !important;
+    }
+
+    [data-slot="device-a11y-mirror"][data-layout="overlay"] *:not([data-origin]) {
+      border-color: transparent !important;
+    }
   }
 }

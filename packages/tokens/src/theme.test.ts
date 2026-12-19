@@ -130,6 +130,13 @@ describe("accessibility preferences", () => {
     expect(block).toContain("border: 1px solid ButtonText;")
   })
 
+  test("forced colours never paint the screen reader overlay over the phone's picture", () => {
+    const block = base.slice(base.indexOf("@media (forced-colors: active)"))
+    expect(block).toMatch(
+      /\[data-slot="device-a11y-mirror"\]\[data-layout="overlay"\] \* \{\s*background-color: transparent !important;\s*color: transparent !important;/,
+    )
+  })
+
   test("controls have a colour token", () => {
     expect(theme).toContain("--color-control: var(--control);")
   })

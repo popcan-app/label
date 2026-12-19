@@ -261,7 +261,9 @@ describe("updates", () => {
   })
 
   test("the policy explains the picked mode", () => {
-    expect(html(<AppUpdatePolicy value="auto" onValueChange={noop} />)).toContain("At night, when nobody uses the app")
+    expect(html(<AppUpdatePolicy value="auto" onValueChange={noop} />)).toContain(
+      "In service time, when nobody uses the app",
+    )
   })
 })
 

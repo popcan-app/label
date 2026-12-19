@@ -621,7 +621,8 @@ stays public.
   named after the panels (`aria-expanded`, `aria-controls`) open them above and below the content, which scrolls as one
   column. Panel widths stay numbers in the props and the splitter values, but render in rem.
 - **A skip link opens every window.** The first focusable thing in `AppWindow` is "Skip to content" (`skipLabel`),
-  visible on focus, pointing at `main`, which takes focus.
+  visible on focus, pointing at `main`, which takes focus. The link moves focus itself and keeps the hash out of the
+  address, so a panel that routes its own links (and drops the hash) can not swallow it.
 - **A toast can stay.** `persistent` on a toast, or on `ToastProvider` for all of them, removes the timeout and always
   shows Close, so the panel's "until you close them" setting is one prop (WCAG 2.2.1).
 - **One announcer per page.** `LiveAnnouncer` renders one polite (`role="status"`) and one assertive live region from
@@ -690,3 +691,7 @@ stays public.
   listening, thinking or speaking. `A11yModeBadge` says "Accessibility mode on", and where the bridge is off.
 - **The pages show it in place.** The Settings page has Accessibility and Voice sections built from the strings in
   translations; the Apps page has the phone's Text, Video and Both views with numbers, the voice bar and captions.
+- **Review fixes.** The mirror leaves the arrows to an input method while a word is being composed, and a disabled
+  field sends no `commit` on Enter. The grid reads Shift+digit from the key's code, since Shift turns the digit into a
+  symbol on most layouts. The Voice page shows "Install local voice" first and cloud voice as a switch that starts off,
+  as the owner decided: speech stays on this server unless the owner chooses otherwise.

@@ -185,6 +185,16 @@ export { normalizeSliderValue, Slider, sliderBounds, type SliderBounds, type Sli
 export { Separator, type SeparatorProps } from "./components/separator"
 export { ScrollArea, ScrollBar, type ScrollAreaProps, type ScrollBarProps } from "./components/scroll-area"
 export {
+  Announce,
+  LiveAnnouncer,
+  useAnnouncer,
+  type Announcer,
+  type AnnounceProps,
+  type LiveAnnouncerProps,
+  type Politeness,
+} from "./components/live-announcer"
+export { createAnnouncerQueue, maxAnnouncementLength, type AnnouncerQueue } from "./lib/announcer-queue"
+export {
   Toast,
   ToastProvider,
   ToastViewport,

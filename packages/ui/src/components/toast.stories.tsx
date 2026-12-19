@@ -33,6 +33,17 @@ export const WithAction: Story = { args: { title: "Widget removed", action: undo
 
 export const Closable: Story = { args: { title: "Snapshot saved", closable: true } }
 
+export const Persistent: Story = { args: { title: "Snapshot saved", persistent: true } }
+
+export const PersistentProvider: Story = {
+  render: (args) => (
+    <ToastProvider persistent>
+      <Toast {...args} title="Stays until you close it" />
+      <ToastViewport />
+    </ToastProvider>
+  ),
+}
+
 export const Ok: Story = { args: { tone: "ok", title: "Restored Phone 8" } }
 
 export const Danger: Story = {

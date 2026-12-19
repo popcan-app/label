@@ -11,12 +11,14 @@ Status: ✅ built, 🟡 next, ⬜ later.
 
 | Piece                                                   | Status | Notes                                                                           |
 | ------------------------------------------------------- | ------ | ------------------------------------------------------------------------------- |
-| Seven looks (`data-look`, `data-scheme`), contrast test | ✅     | Milk, Ink, Cola, Lime, Cherry, Tonic, Grape                                     |
+| Eight looks (`data-look`, `data-scheme`), contrast test | ✅     | Milk, Ink, Cola, Lime, Cherry, Tonic, Grape, Contrast; non-text pairs at 3:1    |
 | Tailwind theme: colours, radii, shadows, type scale     | ✅     | 13–14px desktop scale, `shadow-raise` follows `--lift`                          |
 | Corners: superellipse controls, round groups            | ✅     | native `corner-shape`, hyperellipse fallback                                    |
 | Fonts: Geist and Geist Mono                             | ✅     | fontsource, 400–600 / 400–500                                                   |
 | Motion tokens, `MotionProvider`, `usePress`             | ✅     | tilt toward the press, sink, spring back; reduced motion                        |
 | Motion primitives                                       | ✅     | Presence, Collapse, AutoHeight, Crossfade, Tick, Pop, Indicator, viewTransition |
+| Density, contrast and transparency preferences          | ✅     | `data-density`, `data-contrast`, `data-transparency`, `applyAppearance`         |
+| Forced colours                                          | ✅     | focus, borders, selection and checked controls in system colours                |
 
 ## 2. Primitives
 
@@ -34,14 +36,15 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Skeleton, Empty, LoadError, AsyncView (status as a prop) | ✅     | loading, empty and failed states on every page |
 | DropdownMenu, ContextMenu, Popover                       | ✅     | card menus, launcher tiles, stage "More"       |
 | Dialog, AlertDialog, InlineConfirm, Sheet (phones)       | ✅     | delete/restore confirms, ConfirmItsYou         |
-| Toast (Radix, controlled)                                | ✅     | uninstall with undo, copy confirmations        |
+| Toast (Radix, controlled, `persistent`)                  | ✅     | uninstall with undo, copy confirmations        |
+| LiveAnnouncer, `useAnnouncer`, Announce                  | ✅     | polite and assertive announcements, deduped    |
 | Slider, ScrollArea, Separator                            | ✅     | appearance, long lists                         |
 
 ## 3. Window shell
 
 | Piece                                                                                                                                              | Status |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| AppWindow layout: sidebar, main, inspector, status bar                                                                                             | ✅     |
+| AppWindow layout: skip link, sidebar, main, inspector, status bar; panels fold behind toggles in a narrow window                                   | ✅     |
 | Splitter (drag, arrow keys, Home/End, Enter or double click resets, sizes as props)                                                                | ✅     |
 | Sidebar: brand header, SourceList (groups, rows in three sizes, toned icon tiles, dot, pill and plain counts, selection, keyboard), footer actions | ✅     |
 | Toolbar: title block, tabs, search trigger, icon actions                                                                                           | ✅     |

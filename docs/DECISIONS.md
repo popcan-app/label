@@ -616,3 +616,17 @@ stays public.
 - **Icon-only buttons keep their name visible.** `IconButton` already took a required `label` as `aria-label` and
   `title`; in large density the label is drawn next to the icon, so voice control users can say what they see
   (WCAG 2.5.3). A custom `title` must start with the label.
+- **The window reflows instead of scrolling sideways.** `AppWindow` is a container (`@container/app-window`); below
+  42rem (a 1280px screen at 400 %) the sidebar and inspector leave the row, the splitters go, and two toggle buttons
+  named after the panels (`aria-expanded`, `aria-controls`) open them above and below the content, which scrolls as one
+  column. Panel widths stay numbers in the props and the splitter values, but render in rem.
+- **A skip link opens every window.** The first focusable thing in `AppWindow` is "Skip to content" (`skipLabel`),
+  visible on focus, pointing at `main`, which takes focus.
+- **A toast can stay.** `persistent` on a toast, or on `ToastProvider` for all of them, removes the timeout and always
+  shows Close, so the panel's "until you close them" setting is one prop (WCAG 2.2.1).
+- **One announcer per page.** `LiveAnnouncer` renders one polite (`role="status"`) and one assertive live region from
+  the first paint, so screen readers have registered them before anything is said, and provides `useAnnouncer` and a
+  declarative `Announce`. Each region shows one message at a time from a queue: a message equal to the one shown or
+  waiting is dropped, whitespace is folded, length is capped at 500 characters, a flood keeps the newest 20, and the
+  region empties after each message so the same words can be said again later. Without the provider announcing is a
+  no-op, so components may call it freely.

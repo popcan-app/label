@@ -99,7 +99,7 @@ describe("popcan.app pages", () => {
 
   test("hosting links go through popcan.app referrals", () => {
     const markup = renderStory("hosting.stories.tsx", "Default")
-    const links = [...markup.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
+    const links = [...markup.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1])
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) expect(link).toMatch(/^https:\/\/popcan\.app\/r\/[\w-]+(\/[\w-]+)?$/)
   })

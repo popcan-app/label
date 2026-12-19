@@ -638,8 +638,25 @@ function Voice() {
     <>
       <SettingsGroup title="Speech server">
         <SettingsRow
+          label="Local voice"
+          description="Runs a speech server in a container on this machine and downloads its models, about 1 GB. Audio stays here."
+        >
+          <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <Tag>Not installed</Tag>
+            <Button size="sm" onClick={fn()}>
+              Install local voice
+            </Button>
+          </span>
+        </SettingsRow>
+        <SettingsRow
+          label="Cloud voice"
+          description="Lets audio and text go to speech models outside this server and your network."
+        >
+          <Toggle label="Cloud voice" on={false} />
+        </SettingsRow>
+        <SettingsRow
           label="Address"
-          description="The base address of an OpenAI-compatible speech server, best on this machine or your network. What you say is sent there."
+          description="Or the base address of your own OpenAI-compatible speech server, best on this machine or your network. What you say is sent there."
         >
           <Input aria-label="Address" defaultValue="http://speech.home.example:8000/v1" className="w-70 max-w-full" />
         </SettingsRow>

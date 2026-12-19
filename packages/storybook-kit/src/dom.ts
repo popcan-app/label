@@ -35,6 +35,8 @@ export async function mount(node: ReactNode): Promise<Mounted> {
 }
 
 export interface KeyOptions {
+  code?: string
+  isComposing?: boolean
   shiftKey?: boolean
   ctrlKey?: boolean
   metaKey?: boolean

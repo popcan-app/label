@@ -93,7 +93,7 @@ function GridOverlay({
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-        const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : 0
+        const digit = Number(/^[1-9]$/.exec(event.key)?.[0] ?? /^(?:Digit|Numpad)([1-9])$/.exec(event.code)?.[1] ?? 0)
         if (digit < 1 || digit > count) return
         event.preventDefault()
         pick(digit, event.shiftKey)

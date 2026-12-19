@@ -695,3 +695,32 @@ stays public.
   field sends no `commit` on Enter. The grid reads Shift+digit from the key's code, since Shift turns the digit into a
   symbol on most layouts. The Voice page shows "Install local voice" first and cloud voice as a switch that starts off,
   as the owner decided: speech stays on this server unless the owner chooses otherwise.
+
+## 2026-12-19: accessibility, second round
+
+- **The app decides reduced motion.** `MotionProvider` takes `reducedMotion: "user" | "always" | "never"` (default
+  `"user"`, the system setting) and passes it to `MotionConfig`. The kit's own primitives (`Collapse`, `Presence`,
+  `Pop`, `Tick`, `AutoHeight`, `Indicator`, `usePress`) and the loyalty card and code editor read
+  `useReducedMotionConfig`, which honours that override, instead of `useReducedMotion`, which reads only the media
+  query. The panel maps its `a11y.reduceMotion` setting (system, on, off) to it; CSS animation stays with the panel's
+  own root attribute.
+- **Mirror DOM ids are injective.** `mirrorDomId` escapes every character outside `A-Za-z0-9-` as `_<hex>_`, so ids
+  such as `a.b` and `a_b` can no longer share a heading or error id. The part (`error`, `pane`, `window`) has no `-`,
+  so the id between prefix and part is recovered unambiguously.
+- **The caption history is one named log.** The scroll box itself is the `role="log"` region named "Caption history";
+  the extra group with the same name is gone, so a screen reader no longer meets the name twice.
+- **The grid takes numbers above nine and goes back.** Digits are collected while a longer number could still follow
+  (`gridEntry`): on a 4×4 grid, 2 to 9 pick at once, 1 waits for a second digit, Enter or a one-second pause
+  (`entryDelay`); a number past the last square is dropped. Typed digits show in a corner and the squares that could
+  match are tinted. Shift on any digit taps. Backspace removes a typed digit, or with none shows the larger squares
+  again; a visible "Larger squares" button does the same for pointers, switches and voice, and the cells' description
+  mentions Backspace once there is a level to go back to. Escape clears typed digits and is otherwise left to the
+  panel.
+- **Headings follow the page.** Kit components that render a fixed heading in pages (`SettingsGroup`, `BackendCard`,
+  `TokenList`, `ContactList`, `ProviderCard`, `NewsCard`/`NewsList`, `WidgetCard`, `ApprovalCard`, `SchemaCards`)
+  take `headingAs` (`h2`–`h4`, default `h3`), like `Panel` already did. The axe run turns `heading-order` on for the
+  Pages stories, which therefore never skip a level; components alone keep it off, since they do not know their depth.
+- **The Storybook config test runs.** Bun's test discovery and TypeScript's `include` both skip dot directories, so
+  `.storybook/main.test.ts` never ran and `.storybook` was never type-checked. The test moved to
+  `src/storybook-config.test.ts`, the tsconfig names `.storybook/*.ts(x)` explicitly, and the toolbar icons of the
+  storybook-kit global types became literal types to pass the check.

@@ -14,7 +14,7 @@ primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, I
 window shell (AppWindow, sidebar, toolbar, inspector, status bar, command palette, PhoneLayout, AppearancePanel); the
 Activity zone; the device stage, launcher and device forms; the Apps section (`components/apps`); data display (DataTable, viewers, DropZone); the section
 areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
-engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, the popcan.app portal: news and hosting); `StorageCleanup`; `AchievementCan`; `@popcan/can`
+engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, the popcan.app portal: news and hosting); `StorageCleanup`; `StorageBar` and the chart colours; `AchievementCan`; `@popcan/can`
 (`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
 can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, wordmark and logo lockup
 (`@popcan/brand`, `Brand/Logo`, with its `styles.css`); the skills `CodeEditor` (CodeMirror 6) and `SkillReview`;

@@ -549,3 +549,14 @@ stays public.
   it needs out of them. The words say "app file", not one ending.
 - **The stage says "phone".** Popcan runs one phone, so the default words of the stage, its controls and the camera do not
   say "device".
+
+## 2026-12-19: a storage bar of its own and chart colours
+
+- **`StorageBar` next to `SpendBreakdown`.** A disk is bytes against a capacity, with free space that matters as much as
+  the parts, parts too small to see (22 MB on 2 TB) and parts that can add up past the total when they are measured at
+  different moments. `StorageBar` draws exactly that: free space as the track and a "Free" legend row, a minimum width
+  for every non-zero part, and clamping by scaling. `SpendBreakdown` keeps money and shares.
+- **Categorical colours are tokens.** The status tones (`ok`, `warn`, `danger`) say something is good or bad, which a
+  part of a disk is not, so five chart colours were added to `@popcan/tokens`: one set per scheme, each colour at 3:1
+  on both surfaces of every look of that scheme. The looks keep their own palettes; the chart set follows only light
+  or dark.

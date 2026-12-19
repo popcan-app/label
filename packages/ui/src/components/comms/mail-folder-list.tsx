@@ -90,11 +90,11 @@ function FolderBadge({ folder, labels }: { folder: MailFolder; labels: MailFolde
   if (count <= 0) return null
   return (
     <span
-      aria-label={folder.countLabel ?? labels.countLabel(count)}
       title={folder.countLabel ?? labels.countLabel(count)}
       className="shrink-0 text-2xs text-muted-foreground tabular-nums"
     >
       <span aria-hidden>{count}</span>
+      <span className="sr-only">{folder.countLabel ?? labels.countLabel(count)}</span>
     </span>
   )
 }

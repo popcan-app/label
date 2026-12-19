@@ -509,7 +509,7 @@ function DataGrid({
               {loading && slice.length === 0
                 ? Array.from({ length: 6 }, (_, index) => (
                     <tr key={index} role="row" data-slot="data-grid-placeholder">
-                      <td role="rowheader" aria-colindex={1} className="h-8 border-b border-border px-2.5">
+                      <td role="gridcell" aria-colindex={1} className="h-8 border-b border-border px-2.5">
                         <Skeleton className="ms-auto w-5" />
                       </td>
                       {keyed.map(({ key }, col) => (

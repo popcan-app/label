@@ -92,7 +92,9 @@ Done means `make check` is green.
   `aria-invalid`.
 - Colour is never the only cue; async state changes are announced through live regions.
 - Focus is always visible, never trapped outside modals, and returns to the trigger. Pointer targets are at least
-  24×24px. The a11y addon fails a story on violations.
+  24×24px. Every story is checked with axe in `milk` and `ink` by `bun test` (`apps/storybook/src/a11y`); a
+  violation fails `make check`. Tests that need a DOM are named `*.dom.test.tsx` and import
+  `@popcan/storybook-kit/dom` first.
 
 ## Stories
 

@@ -81,8 +81,10 @@ export const NoScreen: Story = { args: { screen: undefined, paint: undefined } }
 export const LongText: Story = {
   render: (args) => (
     <Narrow>
-      <AppCard {...args} name={text.long} line={text.long} action={text.long} />
-      <AppCard {...args} name={text.unbroken} line={text.unbroken} />
+      <AppBoard>
+        <AppCard {...args} name={text.long} line={text.long} action={text.long} />
+        <AppCard {...args} name={text.unbroken} line={text.unbroken} />
+      </AppBoard>
     </Narrow>
   ),
 }

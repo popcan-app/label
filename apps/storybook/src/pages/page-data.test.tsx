@@ -49,7 +49,7 @@ describe("sidebar counts agree with the pages", () => {
   })
 
   test("mail unread, in all inboxes and per account", async () => {
-    const [all, ...accounts] = numbers(await pageText("mail"), /aria-label="(\d+) unread"/g)
+    const [all, ...accounts] = numbers(await pageText("mail"), /<span class="sr-only">(\d+) unread<\/span>/g)
     expect(all).toBe(countOf("mail"))
     expect(accounts.reduce((a, b) => a + b, 0)).toBe(countOf("mail"))
   })

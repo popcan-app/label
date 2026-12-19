@@ -185,7 +185,7 @@ export const LongText: Story = {
         value="a"
         description={text.long}
       >
-        <SettingsGroup title={text.long}>
+        <SettingsGroup title={text.unbroken}>
           <SettingsRow label={text.unbroken} description={text.long}>
             <Button size="sm">{text.long}</Button>
           </SettingsRow>

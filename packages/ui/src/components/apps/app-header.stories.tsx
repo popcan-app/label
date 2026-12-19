@@ -1,4 +1,4 @@
-import { LookGrid, Narrow, sampleApp, text } from "@popcan/storybook-kit"
+import { LookGrid, Narrow, repeatedLandmarks, sampleApp, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Ellipsis } from "lucide-react"
 import { useState } from "react"
@@ -65,6 +65,7 @@ export const AlwaysBack: Story = {
 }
 
 export const AllStates: Story = {
+  parameters: repeatedLandmarks,
   render: (args) => (
     <div className="grid gap-3">
       {appStates.map((state) => (
@@ -83,6 +84,7 @@ export const Phone: Story = {
 }
 
 export const LongText: Story = {
+  parameters: repeatedLandmarks,
   render: (args) => (
     <Narrow width={360}>
       <AppHeader {...args} title={text.long} update={longUpdate} />

@@ -32,7 +32,7 @@ describe("SmsThreadList", () => {
       />,
     )
     expect(markup.match(/data-slot="sms-thread-list-item"/g)?.length).toBe(2)
-    expect(markup).toContain('aria-label="3 unread messages"')
+    expect(markup).toContain('<span class="sr-only">3 unread messages</span>')
     expect(markup).toContain('data-slot="line-tag"')
     expect(markup.match(/aria-current="true"/g)?.length).toBe(1)
     expect(markup).toContain('data-unread="true"')

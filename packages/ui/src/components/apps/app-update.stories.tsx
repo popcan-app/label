@@ -1,4 +1,4 @@
-import { LookGrid, many, Narrow, sampleApps, text } from "@popcan/storybook-kit"
+import { LookGrid, many, Narrow, repeatedLandmarks, sampleApps, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "storybook/test"
 import { Empty } from "../empty"
@@ -68,6 +68,7 @@ const list = (
 export const Default: Story = {}
 
 export const AllStatuses: Story = {
+  parameters: repeatedLandmarks,
   render: (args) => (
     <div className="grid gap-3">
       {statuses.map((status) => (

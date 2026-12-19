@@ -125,7 +125,7 @@ describe("DataGrid", () => {
 
   test("loading placeholders carry column indexes", () => {
     const markup = html(<DataGrid label="t" columns={columns} rows={[]} loading />)
-    expect(markup).toMatch(/data-slot="data-grid-placeholder"><td role="rowheader" aria-colindex="1"/)
+    expect(markup).toMatch(/data-slot="data-grid-placeholder"><td role="gridcell" aria-colindex="1"/)
   })
 
   test("hostile cell text is escaped", () => {

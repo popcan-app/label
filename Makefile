@@ -24,7 +24,7 @@ typecheck: node_modules
 	$(BUN) run typecheck
 
 test: node_modules
-	$(BUN) test
+	$(BUN) run test
 
 build-storybook: node_modules
 	$(BUN) run build-storybook

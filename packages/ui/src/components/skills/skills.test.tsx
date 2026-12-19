@@ -165,7 +165,7 @@ describe("BottomPanel", () => {
     )
     expect(markup).toContain('<section data-slot="bottom-panel" aria-label="Bottom panel"')
     expect(count(markup, /role="tab"/g)).toBe(3)
-    expect(markup).toContain('aria-label="2 problems"')
+    expect(markup).toContain('<span class="sr-only">2 problems</span>')
     expect(markup).toContain("runs body")
   })
 

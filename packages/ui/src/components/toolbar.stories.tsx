@@ -4,7 +4,7 @@ import { ChevronLeft, FolderPlus, Upload } from "lucide-react"
 import { fn } from "storybook/test"
 import { Button, IconButton } from "./button"
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control"
-import { Tabs, TabsList, TabsTrigger } from "./tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs"
 import { SearchTrigger, Toolbar } from "./toolbar"
 
 const actions = (
@@ -36,15 +36,27 @@ export const WithTabs: Story = {
     title: "Phone 6.1″",
     subtitle: "Running a task",
     tabs: (
-      <Tabs defaultValue="screen">
-        <TabsList aria-label="Device views">
-          <TabsTrigger value="screen">Screen</TabsTrigger>
-          <TabsTrigger value="logs">Logs</TabsTrigger>
-          <TabsTrigger value="traffic">Traffic</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <TabsList aria-label="Device views">
+        <TabsTrigger value="screen">Screen</TabsTrigger>
+        <TabsTrigger value="logs">Logs</TabsTrigger>
+        <TabsTrigger value="traffic">Traffic</TabsTrigger>
+      </TabsList>
     ),
   },
+  render: (args) => (
+    <Tabs defaultValue="screen" className="gap-0">
+      <Toolbar {...args} />
+      <TabsContent value="screen" className="p-4">
+        The phone screen.
+      </TabsContent>
+      <TabsContent value="logs" className="p-4">
+        Logcat lines.
+      </TabsContent>
+      <TabsContent value="traffic" className="p-4">
+        Requests.
+      </TabsContent>
+    </Tabs>
+  ),
 }
 
 export const WithBackAndSegments: Story = {

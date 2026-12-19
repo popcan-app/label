@@ -50,7 +50,7 @@ export const LongText: Story = {
       <PopoverTrigger asChild>
         <Button>Details</Button>
       </PopoverTrigger>
-      <PopoverContent className="[overflow-wrap:anywhere]">
+      <PopoverContent aria-label="Details" className="[overflow-wrap:anywhere]">
         {text.long} {text.unbroken}
       </PopoverContent>
     </Popover>

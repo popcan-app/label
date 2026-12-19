@@ -32,7 +32,7 @@ describe("formatCount", () => {
 
   test("the number is hidden from readers, the label speaks", () => {
     const markup = html(<CountBadge count={150} label="150 unread" />)
-    expect(markup).toContain('aria-label="150 unread"')
+    expect(markup).toContain('<span class="sr-only">150 unread</span>')
     expect(markup).toContain('aria-hidden="true">99+<')
   })
 })

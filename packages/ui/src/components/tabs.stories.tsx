@@ -48,6 +48,9 @@ export const WithIcons: Story = {
           WebView DOM
         </TabsTrigger>
       </TabsList>
+      <TabsContent value="screen">The device screen.</TabsContent>
+      <TabsContent value="logs">Logcat lines.</TabsContent>
+      <TabsContent value="dom">The page tree.</TabsContent>
     </Tabs>
   ),
 }
@@ -63,6 +66,11 @@ export const ManyAndLong: Story = {
             </TabsTrigger>
           ))}
         </TabsList>
+        {many(10, (i) => (
+          <TabsContent key={i} value={`t${i}`}>
+            {`Panel ${i + 1}`}
+          </TabsContent>
+        ))}
       </Tabs>
     </Narrow>
   ),
@@ -84,6 +92,8 @@ export const RightToLeft: Story = {
           <TabsTrigger value="a">الشاشة</TabsTrigger>
           <TabsTrigger value="b">السجلات</TabsTrigger>
         </TabsList>
+        <TabsContent value="a">شاشة الجهاز</TabsContent>
+        <TabsContent value="b">سطور السجل</TabsContent>
       </Tabs>
     </div>
   ),
@@ -97,6 +107,8 @@ export const AllLooks: Story = {
           <TabsTrigger value="screen">Screen</TabsTrigger>
           <TabsTrigger value="logs">Logs</TabsTrigger>
         </TabsList>
+        <TabsContent value="screen">The device screen.</TabsContent>
+        <TabsContent value="logs">Logcat lines.</TabsContent>
       </Tabs>
     </LookGrid>
   ),

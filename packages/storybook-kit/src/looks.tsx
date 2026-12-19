@@ -1,4 +1,14 @@
-import { applyLook, lookAttributes, looks, type LookId } from "@popcan/tokens/looks"
+import {
+  applyAppearance,
+  applyLook,
+  contrastModes,
+  densities,
+  lookAttributes,
+  looks,
+  type ContrastMode,
+  type Density,
+  type LookId,
+} from "@popcan/tokens/looks"
 import type { ReactNode } from "react"
 import { useEffect } from "react"
 
@@ -12,17 +22,47 @@ export const lookGlobalType = {
   },
 }
 
-function LookRoot({ look, children }: { look: LookId; children: ReactNode }) {
+export const densityGlobalType = {
+  description: "Density",
+  toolbar: {
+    title: "Density",
+    icon: "component",
+    items: densities.map((density) => ({ value: density, title: density })),
+    dynamicTitle: true,
+  },
+}
+
+export const contrastGlobalType = {
+  description: "Contrast",
+  toolbar: {
+    title: "Contrast",
+    icon: "contrast",
+    items: contrastModes.map((mode) => ({ value: mode, title: mode })),
+    dynamicTitle: true,
+  },
+}
+
+interface LookRootProps {
+  look: LookId
+  density: Density
+  contrast: ContrastMode
+  children: ReactNode
+}
+
+function LookRoot({ look, density, contrast, children }: LookRootProps) {
   useEffect(() => {
     applyLook(document.documentElement, look)
-  }, [look])
+    applyAppearance(document.documentElement, { density, contrast })
+  }, [look, density, contrast])
   return children
 }
 
 export function withLook(Story: () => ReactNode, context: { globals: Record<string, unknown> }) {
   const look = (context.globals.look as LookId | undefined) ?? "milk"
+  const density = (context.globals.density as Density | undefined) ?? "comfortable"
+  const contrast = (context.globals.contrast as ContrastMode | undefined) ?? "auto"
   return (
-    <LookRoot look={look}>
+    <LookRoot look={look} density={density} contrast={contrast}>
       <Story />
     </LookRoot>
   )

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { IconButton } from "./button"
 import { Checkbox } from "./checkbox"
 import { Field } from "./field"
 import { Input } from "./input"
@@ -165,5 +166,59 @@ describe("Selection indicators", () => {
     ]) {
       expect(markup).toContain(`data-slot="${slot}"`)
     }
+  })
+})
+
+describe("Non-text contrast and forced colours", () => {
+  test("checkbox, radio, switch and fields draw a real 3:1 border, not only a shadow", () => {
+    expect(tag(html(<Checkbox aria-label="c" />), "checkbox")).toContain("border border-control")
+    expect(tag(html(<Switch aria-label="s" />), "switch")).toContain("border border-transparent bg-control")
+    expect(tag(html(<Input aria-label="i" />), "input")).toContain("border border-control")
+    expect(html(<Textarea aria-label="t" />)).toContain("border border-control")
+    expect(
+      html(
+        <RadioGroup aria-label="r">
+          <RadioGroupItem value="a" label="A" />
+        </RadioGroup>,
+      ),
+    ).toContain("border border-control")
+  })
+
+  test("placeholders use the full muted colour", () => {
+    expect(html(<Input aria-label="i" placeholder="p" />)).toContain("placeholder:text-muted-foreground ")
+    expect(html(<Input aria-label="i" placeholder="p" />)).not.toContain("placeholder:text-muted-foreground/")
+  })
+
+  test("a checked switch keeps its thumb readable on the primary track", () => {
+    expect(tag(html(<Switch aria-label="s" defaultChecked />), "switch-thumb")).toContain(
+      "in-data-[state=checked]:bg-primary-foreground",
+    )
+  })
+
+  test("nothing hides its outline outside forced colours only", () => {
+    const markup = html(
+      <>
+        <Input aria-label="i" />
+        <Textarea aria-label="t" />
+        <Checkbox aria-label="c" />
+      </>,
+    )
+    expect(markup).not.toContain("outline-none")
+  })
+})
+
+describe("IconButton", () => {
+  test("its title is its label and large density shows the label", () => {
+    const markup = html(
+      <IconButton label="Take snapshot">
+        <svg aria-hidden />
+      </IconButton>,
+    )
+    expect(markup).toContain('aria-label="Take snapshot"')
+    expect(markup).toContain('title="Take snapshot"')
+    expect(markup).toMatch(
+      /data-slot="icon-button-label" aria-hidden="true" class="hidden truncate large:inline">Take snapshot</,
+    )
+    expect(markup).toContain("large:w-auto")
   })
 })

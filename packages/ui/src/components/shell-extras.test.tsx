@@ -44,25 +44,25 @@ describe("PhoneLayout", () => {
 
   test("narrow mode hides the list while the detail shows", () => {
     const markup = html(<PhoneLayout mode="narrow" view="detail" onBack={noop} list={list} detail={detail} />)
-    expect(slot(markup, "phone-layout-list")).toMatch(/class="[^"]*\bhidden\b/)
-    expect(slot(markup, "phone-layout-detail")).not.toMatch(/class="[^"]*\bhidden\b/)
+    expect(slot(markup, "phone-layout-list")).toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
+    expect(slot(markup, "phone-layout-detail")).not.toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
   })
 
   test("narrow mode hides the detail on the list view and shows the placeholder there", () => {
     const markup = html(
       <PhoneLayout mode="narrow" view="list" onBack={noop} list={list} detail={detail} placeholder={placeholder} />,
     )
-    expect(slot(markup, "phone-layout-detail")).toMatch(/class="[^"]*\bhidden\b/)
-    expect(slot(markup, "phone-layout-list")).not.toMatch(/class="[^"]*\bhidden\b/)
+    expect(slot(markup, "phone-layout-detail")).toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
+    expect(slot(markup, "phone-layout-list")).not.toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
     expect(markup).toContain("pick one")
     expect(markup).not.toContain("the detail")
   })
 
   test("wide mode never hides a pane and hides the back header", () => {
     const markup = html(<PhoneLayout mode="wide" view="list" onBack={noop} list={list} detail={detail} />)
-    expect(slot(markup, "phone-layout-list")).not.toMatch(/class="[^"]*\bhidden\b/)
-    expect(slot(markup, "phone-layout-detail")).not.toMatch(/class="[^"]*\bhidden\b/)
-    expect(slot(markup, "phone-layout-header")).toMatch(/class="[^"]*\bhidden\b/)
+    expect(slot(markup, "phone-layout-list")).not.toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
+    expect(slot(markup, "phone-layout-detail")).not.toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
+    expect(slot(markup, "phone-layout-header")).toMatch(/class="[^"]*(?<![\w-])hidden(?![\w-])/)
   })
 
   test("auto mode decides by container width, not window size", () => {

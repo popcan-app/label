@@ -81,7 +81,7 @@ function Splitter({
       aria-valuemin={min}
       aria-valuemax={max}
       className={cn(
-        "relative z-10 w-px shrink-0 cursor-col-resize bg-border outline-none touch-none select-none before:absolute before:inset-y-0 before:-inset-x-1",
+        "relative z-10 w-px shrink-0 cursor-col-resize bg-border outline-hidden touch-none select-none before:absolute before:inset-y-0 before:-inset-x-1",
         "after:absolute after:inset-y-0 after:start-0 after:w-0.5 after:bg-ring after:opacity-0 focus-visible:after:opacity-100 data-dragging:after:opacity-100",
         className,
       )}

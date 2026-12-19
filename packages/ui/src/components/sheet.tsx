@@ -17,7 +17,7 @@ function SheetClose(props: ComponentProps<typeof DialogPrimitive.Close>) {
 }
 
 const sheetBox =
-  "fixed z-50 flex min-w-0 flex-col overflow-hidden bg-popover/96 text-popover-foreground shadow-dialog backdrop-blur-glass backdrop-saturate-150 outline-none [&_[data-variant=secondary]]:bg-hover [&_[data-variant=secondary]]:shadow-none animate-dialog-in data-[state=closed]:animate-dialog-out [--pop-scale:1]"
+  "fixed z-50 flex min-w-0 flex-col overflow-hidden bg-popover/96 text-popover-foreground shadow-dialog backdrop-blur-glass backdrop-saturate-150 outline-hidden [&_[data-variant=secondary]]:bg-hover [&_[data-variant=secondary]]:shadow-none animate-dialog-in data-[state=closed]:animate-dialog-out [--pop-scale:1]"
 
 export const sheetSides = {
   bottom: "inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] [--pop-y:100%]",

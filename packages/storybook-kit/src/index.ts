@@ -18,7 +18,7 @@ export { sampleDeviceNames, sampleDevices, sampleServers, type SampleDevice, typ
 export { sampleFaces, type SampleFaceName } from "./faces"
 export { sampleEntries, sampleFilesNow, sampleFileText, sampleImages, sampleRoots } from "./files"
 export { Narrow, Row, Stack } from "./frames"
-export { LookGrid, lookGlobalType, withLook, type LookGridProps } from "./looks"
+export { contrastGlobalType, densityGlobalType, LookGrid, lookGlobalType, withLook, type LookGridProps } from "./looks"
 export { emptyPersona, samplePersona } from "./persona"
 export { sampleNews, sampleNewsArticle, sampleProviders } from "./portal"
 export { many, sampleBars, sampleMatrix, text } from "./sample"

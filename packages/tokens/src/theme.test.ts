@@ -106,3 +106,31 @@ describe("cursors", () => {
     expect(order.at(-1)).toBe("not-allowed")
   })
 })
+
+describe("accessibility preferences", () => {
+  test("large density makes the body 16px and targets 44px", () => {
+    expect(base).toMatch(/:root\[data-density="large"\]\s*\{\s*font-size: 123\.077%;/)
+    expect(13 * 1.23077).toBeCloseTo(16, 2)
+    expect(base).toMatch(/min-block-size: 44px !important;/)
+    expect(base).toMatch(/\[data-density="large"\] :where\(\[data-slot="splitter"\]\)::before \{\s*inset-inline: -12px/)
+    expect(theme).toContain('@custom-variant large (&:where([data-density="large"], [data-density="large"] *));')
+  })
+
+  test("glass turns opaque when transparency is reduced", () => {
+    expect(base).toMatch(/@media \(prefers-reduced-transparency: reduce\)/)
+    expect(base).toMatch(/\[data-transparency="reduce"\] :where\(\.backdrop-blur-glass, \.bg-glass\)/)
+  })
+
+  test("forced colours keep focus, borders and selection visible", () => {
+    const block = base.slice(base.indexOf("@media (forced-colors: active)"))
+    expect(block).toMatch(/:focus-visible,[^{]*\{\s*outline: 2px solid Highlight !important;/)
+    expect(block).toContain("background-color: Highlight !important;")
+    expect(block).toContain('[aria-current="page"]')
+    expect(block).toContain('[data-slot="switch-thumb"]')
+    expect(block).toContain("border: 1px solid ButtonText;")
+  })
+
+  test("controls have a colour token", () => {
+    expect(theme).toContain("--color-control: var(--control);")
+  })
+})

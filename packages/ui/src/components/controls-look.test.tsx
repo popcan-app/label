@@ -87,10 +87,10 @@ describe("Input", () => {
     expect(html(<Input aria-label="Search" variant="search" />)).toContain('data-variant="search"')
   })
 
-  test("the box is 8px, the search field a borderless 7px surface-2 pill of 28px", () => {
-    expect(html(<Input aria-label="Name" />)).toContain("rounded-md-plus")
+  test("the box is 8px, the search field a 7px surface-2 pill of 28px, both with a 3:1 control border", () => {
+    expect(html(<Input aria-label="Name" />)).toContain("rounded-md-plus border border-control")
     const search = html(<Input aria-label="Search" variant="search" />)
-    expect(search).toContain("min-h-7 rounded-md bg-surface-2")
+    expect(search).toContain("min-h-7 rounded-md border border-control bg-surface-2")
     expect(search).not.toContain("inset-ring-transparent")
   })
 })

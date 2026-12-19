@@ -724,3 +724,6 @@ stays public.
   `.storybook/main.test.ts` never ran and `.storybook` was never type-checked. The test moved to
   `src/storybook-config.test.ts`, the tsconfig names `.storybook/*.ts(x)` explicitly, and the toolbar icons of the
   storybook-kit global types became literal types to pass the check.
+- **Going back from the first level keeps focus.** The "Larger squares" button exists only below the first level, so
+  pressing it (or Backspace on it) at the first level used to unmount the focused element and drop focus to the page.
+  The overlay now moves focus to the square that was just shown, once the new path has rendered.

@@ -285,6 +285,19 @@ describe("GridOverlay beyond nine squares", () => {
     expect(onZoom).toHaveBeenCalledTimes(2)
     expect(onZoom).toHaveBeenLastCalledWith([2])
   })
+
+  test("leaving the first level from the back button keeps focus on the square it showed", async () => {
+    let path: number[] = [4]
+    const view = await render(<GridOverlay path={path} onZoom={(next) => (path = next)} onTap={() => {}} />)
+    const back = document.querySelector<HTMLElement>('[data-slot="grid-overlay-back"]')
+    if (!back) throw new Error("no back button")
+    back.focus()
+    await press("Backspace")
+    expect(path).toEqual([])
+    await view.rerender(<GridOverlay path={path} onZoom={(next) => (path = next)} onTap={() => {}} />)
+    expect(document.querySelector('[data-slot="grid-overlay-back"]')).toBeNull()
+    expect(focused()).toBe(document.querySelector<HTMLElement>('[data-cell="4"]'))
+  })
 })
 
 describe("VoiceControl push to talk", () => {

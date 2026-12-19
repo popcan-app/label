@@ -16,7 +16,7 @@ export const lookGlobalType = {
   description: "Theme",
   toolbar: {
     title: "Look",
-    icon: "paintbrush",
+    icon: "paintbrush" as const,
     items: looks.map((look) => ({ value: look.id, title: `${look.name} (${look.scheme})` })),
     dynamicTitle: true,
   },
@@ -26,7 +26,7 @@ export const densityGlobalType = {
   description: "Density",
   toolbar: {
     title: "Density",
-    icon: "component",
+    icon: "component" as const,
     items: densities.map((density) => ({ value: density, title: density })),
     dynamicTitle: true,
   },
@@ -36,7 +36,7 @@ export const contrastGlobalType = {
   description: "Contrast",
   toolbar: {
     title: "Contrast",
-    icon: "contrast",
+    icon: "contrast" as const,
     items: contrastModes.map((mode) => ({ value: mode, title: mode })),
     dynamicTitle: true,
   },

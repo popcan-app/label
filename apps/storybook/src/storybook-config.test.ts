@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test"
-
-import config from "./main.ts"
+import config from "../.storybook/main.ts"
 
 describe("storybook config", () => {
   test("collects stories from every package", () => {
@@ -9,5 +8,9 @@ describe("storybook config", () => {
 
   test("loads the docs and a11y addons", () => {
     expect(config.addons).toEqual(expect.arrayContaining(["@storybook/addon-docs", "@storybook/addon-a11y"]))
+  })
+
+  test("sends no telemetry", () => {
+    expect(config.core).toMatchObject({ disableTelemetry: true })
   })
 })

@@ -18,5 +18,5 @@
       "path": "../../packages/storybook-kit"
     }
   ],
-  "include": [".storybook", "src"]
+  "include": [".storybook/*.ts", ".storybook/*.tsx", "src"]
 }

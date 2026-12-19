@@ -368,6 +368,7 @@ function TextboxLeaf({ node }: LeafProps) {
       if (event.key !== "Enter" || event.nativeEvent.isComposing) return
       if (node.multiLine && !(event.ctrlKey || event.metaKey)) return
       event.preventDefault()
+      if (node.disabled) return
       send()
       setDraft(null)
       act(node.id, "commit")
@@ -738,6 +739,7 @@ function DeviceA11yMirror({
     }
     const move = moves[event.key]
     if (!move || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.nativeEvent.isComposing) return
     if (target instanceof HTMLTextAreaElement) return
     if (target instanceof HTMLInputElement && (move === "first" || move === "last")) return
     const index = order.get(id)

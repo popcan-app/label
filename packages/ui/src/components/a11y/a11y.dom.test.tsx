@@ -136,6 +136,31 @@ describe("DeviceA11yMirror keyboard", () => {
     expect(focused()).not.toBe(field)
   })
 
+  test("arrows stay with word composition and a disabled field commits nothing", async () => {
+    const onAct = mock()
+    const windows: MirrorWindow[] = [
+      {
+        id: "w",
+        kind: "app",
+        app: "Notes",
+        nodes: [
+          { id: "title", role: "heading", name: "Note" },
+          { id: "name", role: "textbox", name: "Name" },
+          { id: "locked", role: "textbox", name: "Locked", disabled: true },
+        ],
+      },
+    ]
+    await render(<DeviceA11yMirror windows={windows} onAct={onAct} />)
+    const field = byNode("name")
+    field.focus()
+    await press("ArrowDown", { isComposing: true })
+    expect(focused()).toBe(field)
+    await press("ArrowDown")
+    expect(focused()).toBe(byNode("locked"))
+    await press("Enter")
+    expect(onAct).not.toHaveBeenCalled()
+  })
+
   test("a slider takes arrows, Home and End for its value", async () => {
     const onAct = mock()
     await render(<DeviceA11yMirror windows={sampleSettingsScreen} onAct={onAct} />)
@@ -204,6 +229,8 @@ describe("GridOverlay keyboard", () => {
     expect(onZoom).toHaveBeenLastCalledWith([2, 7])
     await press("Enter", { shiftKey: true })
     expect(onTap).toHaveBeenLastCalledWith([2, 5])
+    await press("&", { shiftKey: true, code: "Digit7" })
+    expect(onTap).toHaveBeenLastCalledWith([2, 7])
   })
 })
 

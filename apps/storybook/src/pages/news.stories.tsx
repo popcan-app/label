@@ -98,6 +98,7 @@ function NewsPage({ initialSelected = "n1", linkOn = true, state = "ready" }: Ne
             />
           )}
           <NewsList
+            headingAs="h2"
             label="News"
             items={items}
             selectedId={current?.id}
@@ -112,7 +113,7 @@ function NewsPage({ initialSelected = "n1", linkOn = true, state = "ready" }: Ne
             emptyDescription={linkOn ? "Pick another filter." : "Turn the link on in Settings to get posts."}
             totalCount={linkOn ? items.length : undefined}
           />
-          <SettingsGroup title="What the popcan.app link brings">
+          <SettingsGroup title="What the popcan.app link brings" headingAs="h2">
             <SettingsRow icon={newsIcon} iconTone="primary" label="News" description="Posts, release notes and tips">
               <Switch aria-label="News from popcan.app" checked={linkOn} disabled={!linkOn} onCheckedChange={fn()} />
             </SettingsRow>

@@ -42,9 +42,12 @@ export function storyFiles(): string[] {
   return patterns.flatMap((pattern) => Array.from(new Bun.Glob(pattern).scanSync({ cwd: root }))).toSorted()
 }
 
-export function axeRules(parameters: A11yParameters, gallery: boolean): RunOptions["rules"] {
+export const pageStories = "apps/storybook/src/pages/"
+
+export function axeRules(parameters: A11yParameters, gallery: boolean, page = false): RunOptions["rules"] {
   const rules: Record<string, { enabled: boolean }> = {}
   for (const id of offEverywhere) rules[id] = { enabled: false }
+  if (page) rules["heading-order"] = { enabled: true }
   if (gallery) for (const id of galleryRules) rules[id] = { enabled: false }
   for (const rule of parameters.config?.rules ?? []) rules[rule.id] = { enabled: rule.enabled ?? true }
   return rules
@@ -91,7 +94,11 @@ export function checkStories(look: LookId, shard: number, shards: number): void 
       try {
         const results = await axe.run(
           { include: [document.body], exclude: [['[data-aria-hidden="true"]']] },
-          { ...parameters.options, rules: axeRules(parameters, gallery), resultTypes: ["violations"] },
+          {
+            ...parameters.options,
+            rules: axeRules(parameters, gallery, file.startsWith(pageStories)),
+            resultTypes: ["violations"],
+          },
         )
         for (const line of describeViolations(results)) failures.push(`${name} ${line}`)
       } catch (error) {

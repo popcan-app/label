@@ -549,6 +549,7 @@ function RouteView({
       <Panel
         as="section"
         title="Where traffic went today"
+        headingAs="h2"
         headingVariant="title"
         action={trafficTotal}
         className="gap-2.5 p-3.5"

@@ -392,20 +392,20 @@ function UsagePage({ initialPeriod = "30", initialGroup = "tasks" }: { initialPe
     >
       <div className="grid max-w-245 min-w-0 gap-2 px-4.5 py-4">
         <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(11.875rem,1fr))] gap-3.5">
-          <WidgetCard title="Spent" icon={zapIcon} accent="agent" tone="solid" tile>
+          <WidgetCard headingAs="h2" title="Spent" icon={zapIcon} accent="agent" tone="solid" tile>
             <WidgetStat variant="tile" value={money(t.cost)} caption={`estimated · ${periodText[period]}`} />
           </WidgetCard>
-          <WidgetCard title="Monthly budget" icon={shieldIcon} accent="primary" tone="tint" tile>
+          <WidgetCard headingAs="h2" title="Monthly budget" icon={shieldIcon} accent="primary" tone="tint" tile>
             <WidgetStat variant="tile" value={`${budgetPercent}%`} caption="$14.82 of $25.00" aside={budgetRing} />
           </WidgetCard>
-          <WidgetCard title="Cache" icon={cacheIcon} accent="ok" tone="tint" tile>
+          <WidgetCard headingAs="h2" title="Cache" icon={cacheIcon} accent="ok" tone="tint" tile>
             <WidgetStat
               variant="tile"
               value={`${t.hit.toFixed(0)}%`}
               caption={`of input read from cache · saved ~${money(t.saved)}`}
             />
           </WidgetCard>
-          <WidgetCard title="Requests" icon={requestsIcon} accent="primary" tone="plain" tile>
+          <WidgetCard headingAs="h2" title="Requests" icon={requestsIcon} accent="primary" tone="plain" tile>
             <WidgetStat
               variant="tile"
               value={count(t.requests)}

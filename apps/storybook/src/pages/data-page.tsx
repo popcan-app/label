@@ -558,6 +558,7 @@ function DataPage({
           {current && view === "schema" ? (
             <div className="min-h-0 flex-1 overflow-y-auto px-4.5 py-4">
               <SchemaCards
+                headingAs="h2"
                 tables={names.map((n) => ({
                   name: n,
                   rowCount: tables[n]?.rows,

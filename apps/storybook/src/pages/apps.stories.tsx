@@ -414,6 +414,7 @@ function Side({ app }: { app: SampleApp }) {
   if (app.state === "needs-you") {
     return (
       <ApprovalCard
+        headingAs="h2"
         title="Confirm this payment?"
         requester="Your agent"
         task="Check in for the flight"

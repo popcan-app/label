@@ -604,6 +604,7 @@ function AliasesTab() {
         <KpiTile label="Blocked this week" value="23" />
       </div>
       <SettingsGroup
+        headingAs="h2"
         title="Aliases"
         action={
           <>
@@ -629,7 +630,7 @@ function AliasesTab() {
           <Empty icon={shieldIcon} title="No aliases match" description="Try a site name." />
         )}
       </SettingsGroup>
-      <SettingsGroup title="Agents and aliases">
+      <SettingsGroup title="Agents and aliases" headingAs="h2">
         <SettingsRow
           label="Make a new alias for every sign-up"
           description="Agents use it instead of your real address"

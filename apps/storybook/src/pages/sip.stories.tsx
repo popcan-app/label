@@ -460,7 +460,7 @@ function CallsTab() {
           callBackLabel={(name) => `Call back ${name}`}
         />
       </div>
-      <SettingsGroup title="Calls">
+      <SettingsGroup title="Calls" headingAs="h2">
         <SettingsRow
           label="Agent answers unknown numbers"
           description="It asks who is calling and leaves you a summary"

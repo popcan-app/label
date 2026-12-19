@@ -248,6 +248,7 @@ function PeopleTab({ initialPerson }: { initialPerson: string }) {
         </div>
         <div className="min-h-0 overflow-y-auto">
           <ContactList
+            headingAs="h2"
             label="Contacts"
             contacts={contacts}
             selectedId={selected}
@@ -329,7 +330,7 @@ function CallsTab() {
           emptyDescription="Nothing matches this filter."
         />
       </div>
-      <SettingsGroup title="Screening">
+      <SettingsGroup title="Screening" headingAs="h2">
         <SettingsRow
           label="Let agents answer unknown numbers"
           description="They ask who is calling and leave a summary in Inbox"

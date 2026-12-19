@@ -365,6 +365,7 @@ function ConnectionsView({ signing: initialSigning = false }: { signing?: boolea
             const status = b.status === "signin" && signing ? "signing" : b.status
             return (
               <BackendCard
+                headingAs="h2"
                 key={b.id}
                 name={b.name}
                 via={b.via}
@@ -406,6 +407,7 @@ function ConnectionsView({ signing: initialSigning = false }: { signing?: boolea
           })}
         </div>
         <TokenList
+          headingAs="h2"
           className="mt-2"
           layout="table"
           title="MCP clients"

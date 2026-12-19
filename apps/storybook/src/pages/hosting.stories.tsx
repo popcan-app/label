@@ -80,6 +80,7 @@ function HostingPage({ linkOn = true }: { linkOn?: boolean }) {
         )}
         {providers.map((p) => (
           <ProviderCard
+            headingAs="h2"
             key={p.id}
             name={p.name}
             logo={LOGOS[p.id]}

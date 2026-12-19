@@ -2,7 +2,7 @@ import { Camera, CircleAlert, CircleCheck, QrCode, ScanText } from "lucide-react
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
-import { checkFiles, type RejectReason } from "../data-display/files"
+import type { RejectReason } from "../data-display/files"
 
 export const captureModes = ["document", "qr", "photo"] as const
 
@@ -13,7 +13,7 @@ export interface CaptureLabels {
   titles: Record<CaptureMode, string>
   descriptions: Record<CaptureMode, string>
   buttons: Record<CaptureMode, string>
-  again: string
+  again: Record<CaptureMode, string>
   sending: string
   done: string
   failed: string
@@ -29,7 +29,7 @@ export const captureLabels: CaptureLabels = {
     photo: "Use the camera or pick a picture.",
   },
   buttons: { document: "Scan", qr: "Scan code", photo: "Take photo" },
-  again: "Scan again",
+  again: { document: "Scan again", qr: "Scan again", photo: "Take another" },
   sending: "Sending the picture…",
   done: "Saved",
   failed: "Could not send the picture",
@@ -38,6 +38,15 @@ export const captureLabels: CaptureLabels = {
 }
 
 export const defaultCaptureMaxSize = 20 * 1024 * 1024
+
+const pictureNames = /\.(?:jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?)$/i
+
+export function captureRefusal(file: File, maxSize = defaultCaptureMaxSize): RejectReason | undefined {
+  const type = file.type.toLowerCase().split(";")[0]?.trim() ?? ""
+  const picture = type === "" ? pictureNames.test(file.name) : type.startsWith("image/") && type !== "image/svg+xml"
+  if (!picture) return "type"
+  return file.size > maxSize ? "size" : undefined
+}
 
 export interface CaptureProps extends Omit<ComponentProps<"section">, "title"> {
   mode: CaptureMode
@@ -82,10 +91,9 @@ function Capture({
   const take = (list: FileList | null) => {
     const file = list?.[0]
     if (!file || off) return
-    const { accepted, rejected } = checkFiles([file], { accept: "image/*", maxSize, maxFiles: 1 })
-    const [first] = accepted
-    setRefused(rejected[0]?.reason)
-    if (first) onPicture(first)
+    const reason = captureRefusal(file, maxSize)
+    setRefused(reason)
+    if (reason === undefined) onPicture(file)
   }
 
   const note: ReactNode =
@@ -126,7 +134,7 @@ function Capture({
         {description ?? labels.descriptions[mode]}
       </p>
       <Button className="mt-1 max-w-full" disabled={off} onClick={() => input.current?.click()}>
-        <span className="truncate">{status === "done" ? labels.again : labels.buttons[mode]}</span>
+        <span className="truncate">{status === "done" ? labels.again[mode] : labels.buttons[mode]}</span>
       </Button>
       <input
         ref={input}

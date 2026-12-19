@@ -368,6 +368,10 @@ function drawShape(ctx: Ctx, obj: Dict, path: string): FaceDrawShape | undefined
   put(out, "fill", oneOf(ctx, obj, "fill", path, faceTones))
   put(out, "stroke", oneOf(ctx, obj, "stroke", path, faceTones))
   put(out, "width", num(ctx, obj, "width", path, { min: 0.5, max: maxDrawWidth }))
+  for (const key of ["fill", "stroke", "width"] as const) {
+    const given = get(obj, key)
+    if (given !== undefined && given !== null && out[key] === undefined) return undefined
+  }
   if (out.fill === undefined && out.stroke === undefined) out.fill = "accent"
   return out
 }

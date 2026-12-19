@@ -310,6 +310,9 @@ describe("widget.schema.json", () => {
     expect(((drawing?.properties ?? {}) as Record<string, Schema>).shapes?.maxItems).toBe(maxDrawShapes)
     expect(face("faceDrawShape").d?.maxLength).toBe(maxDrawChars)
     expect(face("faceDrawShape").width?.maximum).toBe(maxDrawWidth)
+    const d = new RegExp(String(face("faceDrawShape").d?.pattern), "u")
+    expect(d.test("M0,0\tL1\n1\r2\f3 4")).toBe(true)
+    for (const sep of ["\u00a0", "\ufeff", "\u2028", "\v"]) expect(d.test(`M0${sep}0`)).toBe(false)
     expect(enumOf("faceIcon").filter((name) => String(name).startsWith("ms:"))).toEqual([...materialIcons])
   })
 

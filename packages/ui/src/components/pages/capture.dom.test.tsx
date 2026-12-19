@@ -49,6 +49,30 @@ describe("Capture", () => {
     expect(status()).toBe("")
   })
 
+  test("refuses SVG, which can carry script, under any spelling", async () => {
+    const onPicture = mock((file: File) => file.name)
+    mounted = await mount(<Capture mode="photo" onPicture={onPicture} />)
+    for (const type of ["image/svg+xml", "IMAGE/SVG+XML", "image/svg+xml; charset=utf-8"]) {
+      await pick(new File(["<svg onload='alert(1)'/>"], "a.svg", { type }))
+      expect(onPicture).not.toHaveBeenCalled()
+      expect(status()).toBe(captureLabels.notPicture)
+    }
+    await pick(new File(["<svg/>"], "a.svg", { type: "" }))
+    expect(onPicture).not.toHaveBeenCalled()
+  })
+
+  test("takes a photo whose browser gave no type when its name says picture", async () => {
+    const onPicture = mock((file: File) => file.name)
+    mounted = await mount(<Capture mode="photo" onPicture={onPicture} />)
+    const heic = new File([new Uint8Array(16)], "IMG_0001.HEIC", { type: "" })
+    await pick(heic)
+    expect(onPicture).toHaveBeenCalledTimes(1)
+    expect(onPicture.mock.calls[0]?.[0]).toBe(heic)
+    await pick(new File([new Uint8Array(16)], "notes.txt", { type: "" }))
+    expect(onPicture).toHaveBeenCalledTimes(1)
+    expect(status()).toBe(captureLabels.notPicture)
+  })
+
   test("takes nothing while sending or disabled", async () => {
     const onPicture = mock((file: File) => file.name)
     mounted = await mount(<Capture mode="photo" status="sending" onPicture={onPicture} />)
@@ -61,6 +85,12 @@ describe("Capture", () => {
   test("shows the result only once it is done", async () => {
     mounted = await mount(<Capture mode="qr" status="done" result="Code 42" onPicture={() => {}} />)
     expect(document.querySelector('[data-slot="capture-result"]')?.textContent).toBe("Code 42")
-    expect(document.querySelector("button")?.textContent).toBe(captureLabels.again)
+    expect(document.querySelector("button")?.textContent).toBe(captureLabels.again.qr)
+  })
+
+  test("the button after a photo asks for another photo, not a scan", async () => {
+    mounted = await mount(<Capture mode="photo" status="done" onPicture={() => {}} />)
+    expect(document.querySelector("button")?.textContent).toBe(captureLabels.again.photo)
+    expect(captureLabels.again.photo).not.toMatch(/scan/i)
   })
 })

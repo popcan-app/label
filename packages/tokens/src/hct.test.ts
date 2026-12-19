@@ -59,6 +59,16 @@ describe("Material 3 roles", () => {
     expect(low(schemes)).toEqual([])
   })
 
+  test("a role is never moved as text after it served as a ground", () => {
+    const grounds = new Set<string>()
+    const late: string[] = []
+    for (const [text, ground] of m3Pairs) {
+      if (grounds.has(text)) late.push(text)
+      grounds.add(ground)
+    }
+    expect(late).toEqual([])
+  })
+
   test("any brand colour gives pairs that read at 4.5:1", () => {
     const steps = [0, 48, 96, 144, 192, 255]
     const bad: string[] = []

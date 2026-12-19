@@ -8,7 +8,7 @@ import { faceIconPath, materialIcons } from "./icons"
 import { faceInput } from "./input"
 import type { FaceDrawNode, FaceIconNode } from "./nodes"
 import { faceIcons } from "./parse"
-import { cleanPath, formatPath, parsePath, transformPath } from "./path"
+import { absolutePath, cleanPath, formatPath, parsePath, transformPath, type PathCommand } from "./path"
 import { faceDrawGrid, maxDrawChars, maxDrawShapes, type FaceIconName } from "./schema"
 
 const platforms = Object.keys(facePlatforms) as FacePlatform[]
@@ -88,11 +88,50 @@ describe("draw picture", () => {
     }
   })
 
-  test("colours are tone names only", () => {
-    const out = parseWidget(card({ kind: "draw", shapes: [{ d: leaf.d, fill: "crimson", stroke: "var(--x)" }] }))
-    if (!out.ok) throw new Error("not read")
-    expect(out.value.face?.picture).toEqual({ kind: "draw", shapes: [{ d: leaf.d, fill: "accent" }] })
-    expect(out.errors.map((e) => e.code)).toEqual(["enum", "enum"])
+  test("a bad colour or width drops the whole drawing, like a bad path", () => {
+    const bad: Record<string, unknown>[] = [
+      { fill: "crimson" },
+      { stroke: "var(--x)" },
+      { fill: "accent", stroke: "white" },
+      { stroke: "ink", width: 100 },
+      { stroke: "ink", width: 0.1 },
+      { stroke: "ink", width: "12" },
+      { fill: 3 },
+    ]
+    for (const extra of bad) {
+      const out = parseWidget(card({ kind: "draw", shapes: [leaf, { d: leaf.d, ...extra }] }))
+      if (!out.ok) throw new Error("not read")
+      expect(out.value.face?.picture, JSON.stringify(extra)).toBeUndefined()
+      expect(out.errors.length, JSON.stringify(extra)).toBeGreaterThan(0)
+    }
+    const fine = parseWidget(card({ kind: "draw", shapes: [{ d: leaf.d, stroke: "ink", width: 32, fill: null }] }))
+    expect(fine.ok && fine.value.face?.picture).toEqual({
+      kind: "draw",
+      shapes: [{ d: leaf.d, stroke: "ink", width: 32 }],
+    })
+  })
+
+  test("each shape caps its raw text, the total caps the cleaned paths", () => {
+    const padded = `M0 0${" ".repeat(maxDrawChars - 10)}L1 1`
+    expect(padded.length).toBeLessThanOrEqual(maxDrawChars)
+    const two = parseWidget(card({ kind: "draw", shapes: [{ d: padded }, { d: padded }] }))
+    expect(two.ok && two.value.face?.picture).toEqual({
+      kind: "draw",
+      shapes: [
+        { d: "M0 0L1 1", fill: "accent" },
+        { d: "M0 0L1 1", fill: "accent" },
+      ],
+    })
+    const short = `M1e4 1e4${" L1e4 1e4".repeat(400)}`
+    expect(short.length).toBeLessThanOrEqual(maxDrawChars)
+    const grown = parseWidget(card({ kind: "draw", shapes: [{ d: short }] }))
+    expect(grown.ok && grown.value.face?.picture).toBeUndefined()
+    expect(grown.ok && grown.errors).toContainEqual({ path: "face.picture.shapes", code: "too_long" })
+  })
+
+  test("separators are ASCII whitespace and commas only", () => {
+    expect(cleanPath("M0,0\tL1\n1\r2\f3")).toBe("M0 0L1 1 2 3")
+    for (const sep of ["\u00a0", "\ufeff", "\u2028", "\u3000", "\v"]) expect(cleanPath(`M0${sep}0`)).toBeUndefined()
   })
 
   test("fits every platform frame and draws on the 256 grid in palette roles", () => {
@@ -132,12 +171,27 @@ describe("Material Symbols", () => {
   })
 
   test("every outline reads as a path inside the 256 grid", () => {
+    const outside: string[] = []
     for (const name of materialIcons) {
       const cmds = parsePath(faceIconPath(name), { chars: 100_000, commands: 100_000 })
       if (!cmds) throw new Error(name)
-      const abs = cmds.filter((c) => c.c === "M" || c.c === "L" || c.c === "C" || c.c === "Q" || c.c === "T")
-      for (const { v } of abs) for (const x of v) expect(x >= -1 && x <= 257, name).toBe(true)
+      if (cmds[0]?.c !== "M") outside.push(`${name} starts with ${cmds[0]?.c}`)
+      const [x0, y0, x1, y1] = bounds(cmds)
+      if (x0 < -1 || y0 < -1 || x1 > 257 || y1 > 257)
+        outside.push(`${name} ${[x0, y0, x1, y1].map(Math.round).join(",")}`)
+      if (x1 - x0 < 64 && y1 - y0 < 64) outside.push(`${name} too small`)
     }
+    expect(outside).toEqual([])
+  })
+
+  test("outlines are whole numbers and stay small enough for 1 MiB cards", () => {
+    let total = 0
+    for (const name of materialIcons) {
+      const d = faceIconPath(name)
+      total += d.length
+      expect(d, name).not.toMatch(/\./)
+    }
+    expect(total).toBeLessThanOrEqual(100_000)
   })
 
   test("an unknown or inherited name has no outline", () => {
@@ -174,6 +228,96 @@ describe("Material Symbols", () => {
     expect(out.ok && out.errors).toEqual([])
   })
 })
+
+function bounds(cmds: readonly PathCommand[]): [number, number, number, number] {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
+  const add = (x: number, y: number) => {
+    x0 = Math.min(x0, x)
+    y0 = Math.min(y0, y)
+    x1 = Math.max(x1, x)
+    y1 = Math.max(y1, y)
+  }
+  let [cx, cy, sx, sy] = [0, 0, 0, 0]
+  cmds.forEach(({ c, v }, n) => {
+    const rel = c !== c.toUpperCase() && n > 0
+    const ox = rel ? cx : 0
+    const oy = rel ? cy : 0
+    switch (c.toLowerCase()) {
+      case "z":
+        ;[cx, cy] = [sx, sy]
+        return
+      case "h":
+        cx = ox + (v[0] ?? 0)
+        break
+      case "v":
+        cy = oy + (v[0] ?? 0)
+        break
+      case "a": {
+        const [rx0 = 0, ry0 = 0, turn = 0, large = 0, sweep = 0, ex = 0, ey = 0] = v
+        const [x2, y2] = [ox + ex, oy + ey]
+        for (const [px, py] of arcPoints(cx, cy, rx0, ry0, turn, large, sweep, x2, y2)) add(px, py)
+        ;[cx, cy] = [x2, y2]
+        break
+      }
+      default:
+        for (let k = 0; k + 1 < v.length; k += 2) add(ox + (v[k] ?? 0), oy + (v[k + 1] ?? 0))
+        cx = ox + (v[v.length - 2] ?? 0)
+        cy = oy + (v[v.length - 1] ?? 0)
+    }
+    add(cx, cy)
+    if (c.toLowerCase() === "m") [sx, sy] = [cx, cy]
+  })
+  return [x0, y0, x1, y1]
+}
+
+function boxOf(d: string) {
+  const cmds = parsePath(d)
+  if (!cmds) throw new Error(d)
+  return bounds(cmds).map((x) => Math.round(x))
+}
+
+function angle(ux: number, uy: number, vx: number, vy: number) {
+  return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+}
+
+function arcPoints(
+  x1: number,
+  y1: number,
+  rx: number,
+  ry: number,
+  turn: number,
+  large: number,
+  sweep: number,
+  x2: number,
+  y2: number,
+): [number, number][] {
+  if (rx === 0 || ry === 0 || (x1 === x2 && y1 === y2)) return [[x2, y2]]
+  const phi = (turn * Math.PI) / 180
+  const [cos, sin] = [Math.cos(phi), Math.sin(phi)]
+  const dx = (x1 - x2) / 2
+  const dy = (y1 - y2) / 2
+  const xp = cos * dx + sin * dy
+  const yp = -sin * dx + cos * dy
+  let [ax, ay] = [Math.abs(rx), Math.abs(ry)]
+  const grow = (xp * xp) / (ax * ax) + (yp * yp) / (ay * ay)
+  if (grow > 1) [ax, ay] = [ax * Math.sqrt(grow), ay * Math.sqrt(grow)]
+  const num = ax * ax * ay * ay - ax * ax * yp * yp - ay * ay * xp * xp
+  const den = ax * ax * yp * yp + ay * ay * xp * xp
+  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, num / den))
+  const cxp = (k * ax * yp) / ay
+  const cyp = (-k * ay * xp) / ax
+  const ccx = cos * cxp - sin * cyp + (x1 + x2) / 2
+  const ccy = sin * cxp + cos * cyp + (y1 + y2) / 2
+  const t1 = angle(1, 0, (xp - cxp) / ax, (yp - cyp) / ay)
+  let dt = angle((xp - cxp) / ax, (yp - cyp) / ay, (-xp - cxp) / ax, (-yp - cyp) / ay)
+  if (!sweep && dt > 0) dt -= 2 * Math.PI
+  if (sweep && dt < 0) dt += 2 * Math.PI
+  return Array.from({ length: 65 }, (_, i) => {
+    const t = t1 + (dt * i) / 64
+    const [ex, ey] = [ax * Math.cos(t), ay * Math.sin(t)]
+    return [cos * ex - sin * ey + ccx, sin * ex + cos * ey + ccy]
+  })
+}
 
 function random(seed: number) {
   let s = seed >>> 0
@@ -219,6 +363,30 @@ describe("path parser fuzz", () => {
     for (const bad of [undefined, null, 5, {}, []] as unknown[]) expect(parsePath(bad as string)).toBeUndefined()
     expect(parsePath("M0 0".padEnd(5000, " "))).toBeUndefined()
     expect(parsePath(`M0 0${"L1 1".repeat(600)}`, { commands: 100 })).toBeUndefined()
+  })
+
+  test("a leading relative move is absolute, as in SVG, and is moved", () => {
+    const cmds = parsePath("m480-480 10 10zm20 0l5 5")
+    if (!cmds) throw new Error("not read")
+    expect(formatPath(transformPath(cmds, 256 / 960, 0, 256), 1)).toBe("M128 128l2.7 2.7zm5.3 0l1.3 1.3")
+    expect(bounds(transformPath(cmds, 256 / 960, 0, 256)).map((x) => Math.round(x * 10) / 10)).toEqual([
+      128, 128, 134.7, 130.7,
+    ])
+  })
+
+  test("bounds follow relative points, subpaths and arcs", () => {
+    expect(boxOf("m10 10h20v20h-20z")).toEqual([10, 10, 30, 30])
+    expect(boxOf("M10 10l5 5zm-5 0l1 1")).toEqual([5, 10, 15, 15])
+    expect(boxOf("M0 50a50 50 0 0 1 100 0")).toEqual([0, 0, 100, 50])
+    expect(boxOf("M0 0c0 10 10 10 10 0s10-10 10 0q5 5 10 0t10 0")).toEqual([0, -10, 40, 10])
+  })
+
+  test("absolute form follows relative points and subpaths", () => {
+    const cmds = parsePath("m10 10h5v5l-5 5zm2 2c1 1 2 2 3 3s1 1 2 2q1 1 2 2t1 1a1 1 0 0 1 2 2")
+    if (!cmds) throw new Error("not read")
+    expect(formatPath(absolutePath(cmds))).toBe(
+      "M10 10H15V15L10 20ZM12 12C13 13 14 14 15 15S16 16 17 17Q18 18 19 19T20 20A1 1 0 0 1 22 22",
+    )
   })
 
   test("transform scales and moves absolute points only", () => {

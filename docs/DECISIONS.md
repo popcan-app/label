@@ -810,3 +810,29 @@ Corrects the "chat kit" entry above after review; the maintainer may revisit.
   `package.json` (the kit's manifest declares `@codemirror/lang-sql`, `@codemirror/legacy-modes` and now
   `@lezer/common`); it needs the `bun.lock` refresh, the licence report that `cards.build.ts` checks, and its
   third-party list. `@lezer/common` is now declared, it was imported without being listed.
+
+## 2026-12-20: draw and capture checks after review
+
+Corrects the "draw pictures, Material Symbols, HCT roles and the capture block" entry above after review; decided by
+the agent, the maintainer may revisit.
+
+- **A leading relative move is absolute.** SVG reads a path's first `m` as absolute; `transformPath` now does too,
+  so 26 Material Symbols that start with `m` were drawn off the grid and are regenerated. The icon test follows
+  every point, relative ones included, and checks each outline stays inside the 256 grid.
+- **Material outlines are whole numbers.** With the icons, popcan's widget-preview card measured 1 095 515 bytes,
+  over its 1 MiB cap. The generator now rounds every absolute point to the 256 grid and writes each command in its
+  shorter form, relative or absolute: 97 KB instead of 164 KB, at most half a grid unit from upstream (the old
+  1-decimal relative paths drifted up to 1.2), and the card measures 1 028 610 bytes. A test keeps the outlines
+  under 100 000 characters.
+- **A bad colour or width drops the drawing.** That entry says anything unreadable drops the whole drawing;
+  the parser only dropped a bad `fill`, `stroke` or `width` and kept the shape. It now drops the drawing, so a
+  stroked line never turns into an invisible filled one.
+- **Where the 4096 characters are counted.** Each shape's raw `d` is at most 4096 characters (schema `maxLength`);
+  the cleaned paths together are at most 4096. Separators are commas and ASCII space, tab, line feed, carriage
+  return and form feed only, in the parser and the schema pattern, so a Go mirror reads the same set.
+- **The path reader is a declared SEC-2 place** in `AGENTS.md`, beside Markdown, highlighting and diffs.
+- **Capture refuses SVG and keeps typeless photos.** `image/svg+xml` can carry script and is refused. A file the
+  browser gave no type (HEIC on some desktops) passes when its name ends in a picture extension. Both are hints
+  only; the server sniffs the bytes and refuses SVG. `again` is per mode ("Take another" for photos).
+- **HCT settles a ground before its text.** `primary` is moved against `surface` first, then `onPrimary` against
+  it, so no later step can undo an earlier pair.

@@ -52,15 +52,18 @@ kit decides the rest. Types are in `face/schema.ts`, the parser in `face/parse.t
   on half of the card), `map` (OpenStreetMap lines as latitude and longitude) or `draw` (the agent's own drawing,
   placed like an icon).
 - Icons are Phosphor names (`check`, `map-pin`) or Material Symbols with the `ms:` prefix (`ms:document_scanner`,
-  about 290 of them, rounded and filled, in `face/material-icons.ts`). Both are paths on a 256 grid and work wherever a
+  about 290 of them, rounded and filled, in `face/material-icons.ts` as whole numbers to keep cards under 1 MiB). Both are paths on a 256 grid and work wherever a
   face takes an icon: the picture, rows, buttons, steps and map markers. `scripts/material-icons.ts` writes the file
   from the `@material-symbols/svg-400` package and the names in `scripts/material-icons.txt`.
 - A `draw` picture is `shapes` (1 to `maxDrawShapes`, 16) of `{d, fill?, stroke?, width?}` and an optional `label`.
-  `d` is SVG path data on the 256 grid, at most `maxDrawChars` (4096) characters across all shapes; `fill` and
-  `stroke` are face tones (`accent`, `mid`, `soft`, `ink`, `pill`), never colours; `width` is 0.5 to 32. A shape with
-  neither colour is filled `accent`. `face/path.ts` reads the path (only the path commands and numbers, the first
-  one a move, at most 10,000 in size) and writes it back in one canonical form. Too many shapes, too much path data
-  or any unreadable shape drops the whole drawing, never a part of it.
+  `d` is SVG path data on the 256 grid: each raw `d` is at most `maxDrawChars` (4096) characters, and the cleaned
+  paths together are at most 4096 too (cleaning may grow `1e4` into `10000` or drop padding). `fill` and `stroke`
+  are face tones (`accent`, `mid`, `soft`, `ink`, `pill`), never colours; `width` is 0.5 to 32 (a stroke without
+  one is 12 wide). A shape with neither colour is filled `accent`. `face/path.ts` reads the path (only the path
+  commands and numbers, the first one a move, at most 10,000 in size, separated by commas and ASCII space, tab,
+  line feed, carriage return or form feed) and writes it back in one canonical form. Too many shapes, too much path
+  data, an unreadable path, a colour that is not a tone or a width out of range drops the whole drawing, never a
+  part of it.
 - `rows` (at most 12) and `buttons` (at most 2), `code` for a card that turns into a code, and `s`, `m`, `l` with other
   words, rows or buttons for one size; `show` there picks what the size is about.
 - `layout` is `plain`, `scene`, `split`, `side`, `stack`, `tiles` or `code`. Without it the kit picks one per size.

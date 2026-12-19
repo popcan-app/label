@@ -5,7 +5,7 @@ export interface PathCommand {
 
 const arity: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 }
 const numberRe = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y
-const space = /[\s,]/
+const space = /[ \t\n\r\f,]/
 
 export const maxPathNumber = 10_000
 
@@ -93,7 +93,8 @@ export function formatPath(cmds: readonly PathCommand[], digits = 2): string {
 }
 
 export function transformPath(cmds: readonly PathCommand[], scale: number, dx: number, dy: number): PathCommand[] {
-  return cmds.map(({ c, v }) => {
+  return cmds.map(({ c: raw, v }, n) => {
+    const c = n === 0 && raw === "m" ? "M" : raw
     const abs = c !== c.toLowerCase()
     const lower = c.toLowerCase()
     const at = (x: number, shift: number) => x * scale + (abs ? shift : 0)
@@ -104,6 +105,33 @@ export function transformPath(cmds: readonly PathCommand[], scale: number, dx: n
       return { c, v: [rx * scale, ry * scale, turn, large, sweep, at(x, dx), at(y, dy)] }
     }
     return { c, v: v.map((x, k) => at(x, k % 2 === 0 ? dx : dy)) }
+  })
+}
+
+export function absolutePath(cmds: readonly PathCommand[]): PathCommand[] {
+  let [cx, cy, sx, sy] = [0, 0, 0, 0]
+  return cmds.map(({ c, v }, n) => {
+    const up = c.toUpperCase()
+    const ox = c !== up && n > 0 ? cx : 0
+    const oy = c !== up && n > 0 ? cy : 0
+    if (up === "Z") {
+      ;[cx, cy] = [sx, sy]
+      return { c: up, v: [] }
+    }
+    if (up === "H") {
+      cx = ox + (v[0] ?? 0)
+      return { c: up, v: [cx] }
+    }
+    if (up === "V") {
+      cy = oy + (v[0] ?? 0)
+      return { c: up, v: [cy] }
+    }
+    const out =
+      up === "A" ? [...v.slice(0, 5), ox + (v[5] ?? 0), oy + (v[6] ?? 0)] : v.map((x, k) => x + (k % 2 === 0 ? ox : oy))
+    cx = out[out.length - 2] ?? cx
+    cy = out[out.length - 1] ?? cy
+    if (up === "M") [sx, sy] = [cx, cy]
+    return { c: up, v: out }
   })
 }
 

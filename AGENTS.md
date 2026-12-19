@@ -103,8 +103,9 @@ Agent and model output is parsed only in these declared places, with caps, into 
 HTML: `components/agent/markdown/markdown.ts` (Markdown, 200 000 characters, depth 6, links http/https only),
 `components/data-display/highlight.ts` (code, 100 000 characters, no line over 1000, 50 ms of parsing, Lezer
 parsers; plain text when unknown or over any cap) and `components/data-display/diff.ts` (line and word diffs, token,
-pair and total-work caps; unknown line kinds are skipped). Each has a seeded fuzz test, and the hostile inputs (one
-long line, deep nesting, dense word pairs) have timing tests.
+pair and total-work caps; unknown line kinds are skipped) and `components/widgets/face/path.ts` (SVG path data of
+`draw` pictures, 4096 characters, path commands and numbers only, written back in one canonical form). Each has a
+seeded fuzz test, and the hostile inputs (one long line, deep nesting, dense word pairs) have timing tests.
 
 ## Stories
 

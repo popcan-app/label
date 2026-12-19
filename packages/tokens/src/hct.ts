@@ -251,8 +251,9 @@ export const m3Roles = [
 export type M3Role = (typeof m3Roles)[number]
 export type M3Scheme = Record<M3Role, string>
 
-/** Each text role and the ground it sits on; every pair reads at 4.5:1 at least. */
+/** Each text role and the ground it sits on; every pair reads at 4.5:1 at least. A ground is settled before its text. */
 export const m3Pairs = [
+  ["primary", "surface"],
   ["onPrimary", "primary"],
   ["onPrimaryContainer", "primaryContainer"],
   ["onSecondary", "secondary"],
@@ -262,7 +263,6 @@ export const m3Pairs = [
   ["onSurface", "surface"],
   ["onSurfaceVariant", "surface"],
   ["onSurfaceVariant", "surfaceVariant"],
-  ["primary", "surface"],
   ["inverseOnSurface", "inverseSurface"],
   ["inversePrimary", "inverseSurface"],
 ] as const satisfies readonly (readonly [M3Role, M3Role])[]

@@ -780,3 +780,33 @@ Decided by the agent for the widgets and pages rework (plan D-2, D-8, D-9); the 
   `capture="environment"` (no live camera: the panel is often plain HTTP on a LAN, where browsers give no camera
   stream) and refuses anything that is not an image or is over 20 MiB before `onPicture`. Uploading, decoding codes
   and running the action stay with the panel and the server.
+
+## 2026-12-20: chat kit review fixes
+
+Corrects the "chat kit" entry above after review; the maintainer may revisit.
+
+- **The highlight caps did not make hostile code cheap, now they do.** Stream modes cost more than linear time per
+  line (one 100 000-character YAML line took 6 to 12 s), so the length cap alone was not enough. `highlightCode` now
+  gives plain text when any line is longer than `maxLineLength` (default 1000) instead of clipping it after parsing,
+  and it parses incrementally with a time budget (`maxMs`, default 50) and gives plain text when the budget runs out.
+  The `clipped` field is gone. `CodeHighlight` keeps the line cap too.
+- **Word marks have a total budget and survive re-renders.** `wordMarks` stops at `maxCells` (default 2 000 000
+  token cells, `(old tokens + 1) × (new tokens + 1)` per pair) on top of 500 pairs, so 500 dense pairs take tens of milliseconds, not
+  seconds. `DiffView` keeps the previous lines when a new array holds the same lines, so a caller that builds the
+  array on every render does not redo the marks.
+- **Unknown line kinds are skipped.** `splitRows` used to loop forever on a `kind` other than `context`, `remove` or
+  `add`; it and `DiffView` now drop such lines, since diffs built from server JSON are not type-checked.
+- **The layout switch works without a controlled mode.** `DiffView` takes `defaultMode` and keeps its own mode when
+  `mode` is not given; `onModeChange` alone shows a working switch.
+- **Chat code blocks are fully translatable and show the copied state.** `MarkdownView` takes `copyLabel`,
+  `copiedLabel`, `moreLines` and `copiedCode` (the block whose text equals it shows "Copied"); `ChatThread` passes them
+  as `copyCodeLabel`, `copiedCodeLabel`, `codeMoreLines` and `copiedCode`, and takes `headingAs` for agent headings.
+  `headingAs` is `h2`–`h4` like every other kit heading. New labels: `markdownViewLabels.copyLabel`, `copiedLabel`,
+  `moreLines`; `chatThreadLabels.copyCodeLabel`, `copiedCodeLabel`, `codeMoreLines`.
+- **Diffs are not syntax-highlighted.** D-16 of the rework plan implied it; `DiffView` draws word marks only, and
+  highlighting stays in `CodeBlock`, `CodeHighlight` and Markdown code blocks.
+- **Notes for the panel.** The panel's own Markdown view draws `#`/`##` as `h2`; the kit default is `h3`, so the
+  switch to the kit passes `headingAs="h2"` where the panel did. The panel needs no new entries in its own
+  `package.json` (the kit's manifest declares `@codemirror/lang-sql`, `@codemirror/legacy-modes` and now
+  `@lezer/common`); it needs the `bun.lock` refresh, the licence report that `cards.build.ts` checks, and its
+  third-party list. `@lezer/common` is now declared, it was imported without being listed.

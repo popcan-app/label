@@ -33,6 +33,21 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const CodeCopied: Story = {
+  args: {
+    copiedCode: [
+      'export const forecast = source({ every: "30m" }, async ({ config }) => {',
+      "  const r = await fetch(`https://api.example.com/v1?lat=${config.lat}`)",
+      "  return { temp: Math.round((await r.json()).temp) }",
+      "})",
+    ].join("\n"),
+  },
+}
+
+export const HeadingsFromH2: Story = {
+  args: { headingAs: "h2" },
+}
+
 export const Languages: Story = {
   parameters: repeatedLandmarks,
   args: {

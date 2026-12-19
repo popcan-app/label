@@ -1,6 +1,7 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
+import { fn } from "storybook/test"
 import { diffLines } from "./diff"
 import { DiffView, type DiffViewMode } from "./diff-view"
 
@@ -32,6 +33,10 @@ function LayoutSwitch(args: Story["args"]) {
 
 export const LayoutSwitchFlow: Story = {
   render: (args) => <LayoutSwitch {...args} />,
+}
+
+export const LayoutSwitchUncontrolled: Story = {
+  args: { defaultMode: "split", onModeChange: fn() },
 }
 
 export const WithoutWordMarks: Story = {

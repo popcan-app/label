@@ -114,6 +114,25 @@ describe("ChatThread", () => {
     expect(markup).toContain('data-tone="keyword"')
   })
 
+  test("agent headings follow the page and code blocks take the thread's labels", () => {
+    const markup = html(
+      <ChatThread
+        messages={[{ id: "a", role: "agent", text: "# Plan\n\n### Step\n\n```ts\nconst a = 1\n```" }]}
+        headingAs="h2"
+        onCopyCode={() => {}}
+        copiedCode="const a = 1"
+        copyCodeLabel="Take a copy"
+        copiedCodeLabel="Taken"
+        codeMoreLines={(count) => `${count} hidden`}
+      />,
+    )
+    expect(markup).toContain("<h2")
+    expect(markup).toContain("<h3")
+    expect(markup).toContain('aria-label="Taken"')
+    expect(markup).toContain('data-state="copied"')
+    expect(markup).not.toContain('aria-label="Copied"')
+  })
+
   test("without markdown, agent text stays text: only bold is shown, no links, code or injection", () => {
     const markup = html(<ChatThread messages={thread} markdown={false} />)
     expect(markup).toContain('<strong class="font-semibold">bold</strong>')

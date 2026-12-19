@@ -62,7 +62,6 @@ function CodeHighlight({ code, language, maxLength, className, ...props }: CodeH
       highlightCode(code, language, {
         maxLength,
         maxLines: Number.POSITIVE_INFINITY,
-        maxLineLength: Number.POSITIVE_INFINITY,
       }),
     [code, language, maxLength],
   )

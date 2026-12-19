@@ -101,8 +101,10 @@ Done means `make check` is green.
 
 Agent and model output is parsed only in these declared places, with caps, into React elements; nothing becomes
 HTML: `components/agent/markdown/markdown.ts` (Markdown, 200 000 characters, depth 6, links http/https only),
-`components/data-display/highlight.ts` (code, 100 000 characters, Lezer parsers, plain text when unknown or over the
-cap) and `components/data-display/diff.ts` (line and word diffs, token and pair caps). Each has a seeded fuzz test.
+`components/data-display/highlight.ts` (code, 100 000 characters, no line over 1000, 50 ms of parsing, Lezer
+parsers; plain text when unknown or over any cap) and `components/data-display/diff.ts` (line and word diffs, token,
+pair and total-work caps; unknown line kinds are skipped). Each has a seeded fuzz test, and the hostile inputs (one
+long line, deep nesting, dense word pairs) have timing tests.
 
 ## Stories
 

@@ -82,6 +82,7 @@ export {
 export {
   MarkdownView,
   markdownViewLabels,
+  type MarkdownHeading,
   type MarkdownViewLabels,
   type MarkdownViewProps,
 } from "./markdown/markdown-view"

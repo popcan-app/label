@@ -5,27 +5,37 @@ import { parseMarkdown, type Block, type Inline } from "./markdown"
 
 export interface MarkdownViewLabels {
   codeLabel: string
+  copyLabel: string
+  copiedLabel: string
+  moreLines: (count: number) => string
 }
 
 export const markdownViewLabels: MarkdownViewLabels = {
   codeLabel: "Code",
+  copyLabel: "Copy",
+  copiedLabel: "Copied",
+  moreLines: (count) => (count === 1 ? "1 more line" : `${count} more lines`),
 }
 
-type HeadingTag = "h2" | "h3" | "h4" | "h5"
+export type MarkdownHeading = "h2" | "h3" | "h4"
 
-const deeper: Record<HeadingTag, HeadingTag> = { h2: "h3", h3: "h4", h4: "h5", h5: "h5" }
+const deeper = { h2: "h3", h3: "h4", h4: "h5" } as const
 
 export interface MarkdownViewProps extends Omit<ComponentProps<"div">, "children"> {
   text: string
-  headingAs?: HeadingTag
+  headingAs?: MarkdownHeading
   codeLabel?: string
   onCopyCode?: (code: string) => void
+  copiedCode?: string
+  copyLabel?: string
+  copiedLabel?: string
+  moreLines?: (count: number) => string
 }
 
-interface DrawOptions {
-  headingAs: HeadingTag
-  codeLabel: string
+interface DrawOptions extends MarkdownViewLabels {
+  headingAs: MarkdownHeading
   onCopyCode?: (code: string) => void
+  copiedCode?: string
 }
 
 function inline(nodes: readonly Inline[]): ReactNode {
@@ -89,6 +99,10 @@ function drawn(blocks: readonly Block[], options: DrawOptions): ReactNode {
             label={options.codeLabel}
             maxHeight="lg"
             onCopy={options.onCopyCode}
+            copied={options.copiedCode !== undefined && options.copiedCode === b.text}
+            copyLabel={options.copyLabel}
+            copiedLabel={options.copiedLabel}
+            moreLines={options.moreLines}
           />
         )
       case "quote":
@@ -124,6 +138,10 @@ function MarkdownView({
   headingAs = "h3",
   codeLabel = markdownViewLabels.codeLabel,
   onCopyCode,
+  copiedCode,
+  copyLabel = markdownViewLabels.copyLabel,
+  copiedLabel = markdownViewLabels.copiedLabel,
+  moreLines = markdownViewLabels.moreLines,
   className,
   ...props
 }: MarkdownViewProps) {
@@ -134,7 +152,7 @@ function MarkdownView({
       className={cn("grid max-w-prose min-w-0 gap-2 text-sm [overflow-wrap:anywhere]", className)}
       {...props}
     >
-      {drawn(blocks, { headingAs, codeLabel, onCopyCode })}
+      {drawn(blocks, { headingAs, codeLabel, onCopyCode, copiedCode, copyLabel, copiedLabel, moreLines })}
     </div>
   )
 }

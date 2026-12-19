@@ -63,10 +63,45 @@ describe("highlightCode", () => {
     const result = highlightCode("a\r\nb\rc\n\nd\n", "ts", { maxLines: 3, maxLineLength: 1 })
     expect(result && text(result.lines)).toEqual(["a", "b", "c"])
     expect(result?.hidden).toBe(2)
-    const long = highlightCode("const abc = 1", "ts", { maxLineLength: 4 })
-    expect(long && text(long.lines)).toEqual(["cons"])
-    expect(long?.clipped).toBe(true)
     expect(highlightCode("", "ts")?.lines).toEqual([[{ text: "" }]])
+  })
+
+  test("a line longer than the cap leaves the whole block plain, even past the shown lines", () => {
+    expect(highlightCode("const abc = 1", "ts", { maxLineLength: 4 })).toBeUndefined()
+    expect(highlightCode("a\nb\nccccc", "ts", { maxLines: 1, maxLineLength: 4 })).toBeUndefined()
+    expect(highlightCode("abcd\r\nabcd", "ts", { maxLineLength: 4 })).toBeDefined()
+  })
+
+  test("gives up and stays plain when parsing runs past its time budget", () => {
+    let now = 0
+    const clock = () => (now += 30)
+    expect(highlightCode("const a = 1\n".repeat(400), "ts", { maxMs: 50, now: clock })).toBeUndefined()
+    expect(highlightCode("const a = 1", "ts", { maxMs: 50, now: () => 0 })).toBeDefined()
+  })
+
+  test("hostile long lines and deep nesting stay fast in every language", () => {
+    const hostile = [
+      "- ".repeat(49_999),
+      "a".repeat(99_999),
+      "[".repeat(99_999),
+      "<a ".repeat(33_000),
+      ("- ".repeat(499) + "\n").repeat(200),
+      ("$(".repeat(499) + "\n").repeat(200),
+      "[\n".repeat(49_999),
+      "{\n".repeat(49_999),
+    ]
+    for (const language of highlightLanguages) {
+      for (const code of hostile) {
+        const start = performance.now()
+        highlightCode(code, language)
+        const spent = performance.now() - start
+        expect({ language, head: code.slice(0, 4), slow: spent > 400 }).toEqual({
+          language,
+          head: code.slice(0, 4),
+          slow: false,
+        })
+      }
+    }
   })
 
   test("random input never throws and keeps every character", () => {

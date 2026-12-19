@@ -113,9 +113,111 @@ describe("diffWords", () => {
       const before = word()
       const after = word()
       const words = diffWords(before, after, { minShared: 0 })
-      for (const range of words?.removed ?? []) expect(range.end).toBeLessThanOrEqual(before.length)
-      for (const range of words?.added ?? []) expect(range.end).toBeLessThanOrEqual(after.length)
+      if (!words) continue
+      expectRanges(before, words.removed)
+      expectRanges(after, words.added)
+      expect(unmarked(before, words.removed)).toBe(unmarked(after, words.added))
     }
+  })
+})
+
+function expectRanges(text: string, ranges: readonly { start: number; end: number }[]) {
+  let at = 0
+  for (const range of ranges) {
+    expect(range.start).toBeGreaterThanOrEqual(at)
+    expect(range.end).toBeGreaterThan(range.start)
+    expect(range.end).toBeLessThanOrEqual(text.length)
+    at = range.end + 1
+  }
+}
+
+function unmarked(text: string, ranges: readonly { start: number; end: number }[]) {
+  let out = ""
+  let at = 0
+  for (const range of ranges) {
+    out += text.slice(at, range.start)
+    at = range.end
+  }
+  return out + text.slice(at)
+}
+
+function seeded(seed: number) {
+  let state = seed
+  return () => {
+    state = (state * 16807) % 2147483647
+    return state / 2147483647
+  }
+}
+
+function randomLines(next: () => number, count: number, kinds: readonly string[]): DiffLine[] {
+  const alphabet = "ab c.=1"
+  return Array.from({ length: count }, () => {
+    let text = ""
+    for (let i = Math.floor(next() * 12); i > 0; i--) text += alphabet[Math.floor(next() * alphabet.length)] ?? ""
+    return { kind: kinds[Math.floor(next() * kinds.length)] as DiffLine["kind"], text }
+  })
+}
+
+describe("wordMarks and splitRows on random input", () => {
+  test("marks sit only on changed lines and inside their text", () => {
+    const next = seeded(23)
+    for (let run = 0; run < 300; run++) {
+      const lines = randomLines(next, Math.floor(next() * 14), ["context", "remove", "add"])
+      for (const [index, ranges] of wordMarks(lines, { minShared: 0 })) {
+        const line = lines[index]
+        expect(line?.kind === "remove" || line?.kind === "add").toBe(true)
+        expectRanges(line?.text ?? "", ranges)
+      }
+    }
+  })
+
+  test("split rows keep every line once per side, in order, and skip unknown kinds", () => {
+    const next = seeded(29)
+    for (let run = 0; run < 300; run++) {
+      const lines = randomLines(next, Math.floor(next() * 14), ["context", "remove", "add", "hunk"])
+      const rows = splitRows(lines)
+      const left = rows.flatMap((row) => (row.left ? [row.left.index] : []))
+      const right = rows.flatMap((row) => (row.right ? [row.right.index] : []))
+      const known = (kinds: readonly string[]) =>
+        lines.flatMap((line, index) => (kinds.includes(line.kind) ? [index] : []))
+      expect(left).toEqual(known(["context", "remove"]))
+      expect(right).toEqual(known(["context", "add"]))
+      for (const row of rows) {
+        expect(row.left?.line.kind === "add").toBe(false)
+        expect(row.right?.line.kind === "remove").toBe(false)
+      }
+    }
+  })
+
+  test("a line of an unknown kind does not hang the split", () => {
+    const lines = [
+      { kind: "hunk", text: "@@" },
+      { kind: "context", text: "a", oldNumber: 1, newNumber: 1 },
+    ] as unknown as DiffLine[]
+    expect(splitRows(lines).map((row) => [row.left?.index, row.right?.index])).toEqual([[1, 1]])
+  })
+})
+
+const dense = (seed: number) => Array.from({ length: 199 }, (_, i) => String((i * seed) % 97)).join(",")
+
+describe("wordMarks budget", () => {
+  test("hostile pairs stop at the total budget and stay fast", () => {
+    const lines: DiffLine[] = []
+    for (let pair = 0; pair < 500; pair++) lines.push({ kind: "remove", text: dense(3 + pair) })
+    for (let pair = 0; pair < 500; pair++) lines.push({ kind: "add", text: dense(5 + pair) })
+    const start = performance.now()
+    const marks = wordMarks(lines, { minShared: 0 })
+    expect(performance.now() - start).toBeLessThan(500)
+    expect(marks.size).toBeGreaterThan(0)
+    expect(marks.size).toBeLessThan(1000)
+  })
+
+  test("the budget counts token cells, so small pairs all get marks", () => {
+    const lines: DiffLine[] = []
+    for (let pair = 0; pair < 200; pair++) lines.push({ kind: "remove", text: `let a${pair} = 1` })
+    for (let pair = 0; pair < 200; pair++) lines.push({ kind: "add", text: `let a${pair} = 2` })
+    expect(wordMarks(lines).size).toBe(400)
+    expect(wordMarks(lines, { maxCells: 0 }).size).toBe(0)
   })
 })
 

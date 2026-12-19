@@ -87,6 +87,32 @@ export const MarkdownReply: Story = {
   },
 }
 
+export const MarkdownHeadingsAndCopiedCode: Story = {
+  args: {
+    messages: [
+      { id: "1", role: "you", text: "How do I restart the widget?" },
+      {
+        id: "2",
+        role: "agent",
+        text: [
+          "## Restart",
+          "",
+          "### From the panel",
+          "",
+          "Run this once:",
+          "",
+          "```sh",
+          "popcan widgets restart weather",
+          "```",
+        ].join("\n"),
+      },
+    ],
+    headingAs: "h2",
+    onCopyCode: fn(),
+    copiedCode: "popcan widgets restart weather",
+  },
+}
+
 export const PlainText: Story = { args: { markdown: false } }
 
 export const WithNoticesAndErrors: Story = {

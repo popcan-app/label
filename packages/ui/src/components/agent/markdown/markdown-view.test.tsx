@@ -54,3 +54,26 @@ test("an unknown language stays plain text", () => {
   expect(html).not.toMatch(/<span data-tone=/)
   expect(html).toContain("++[&gt;+&lt;-]")
 })
+
+test("code blocks take every label and show which one was copied", () => {
+  const text = "```ts\nconst a = 1\n```\n\n```\nb\n```"
+  const html = renderToStaticMarkup(
+    <MarkdownView
+      text={text}
+      onCopyCode={() => {}}
+      copiedCode="const a = 1"
+      copyLabel="Take a copy"
+      copiedLabel="Taken"
+      moreLines={(count) => `${count} hidden`}
+    />,
+  )
+  expect(html.match(/data-state="copied"/g)?.length).toBe(1)
+  expect(html.match(/data-state="idle"/g)?.length).toBe(1)
+  expect(html).toContain('aria-label="Taken"')
+  expect(html).toContain('aria-label="Take a copy"')
+  expect(html).not.toContain(">Copy<")
+  const long = renderToStaticMarkup(
+    <MarkdownView text={"```\n" + "x\n".repeat(2003) + "```"} moreLines={(count) => `${count} hidden`} />,
+  )
+  expect(long).toContain("3 hidden")
+})

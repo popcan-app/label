@@ -129,15 +129,13 @@ function changedRanges(tokens: readonly string[], kept: readonly boolean[]): Wor
   return ranges
 }
 
-export function diffWords(
+function compareTokens(
   before: string,
   after: string,
-  { maxTokens = 400, minShared = 0.3 }: WordDiffLimits = {},
+  a: readonly string[],
+  b: readonly string[],
+  minShared: number,
 ): { removed: WordRange[]; added: WordRange[] } | undefined {
-  if (before === after) return { removed: [], added: [] }
-  const a = wordTokens(before, maxTokens)
-  const b = wordTokens(after, maxTokens)
-  if (!a || !b || a.length === 0 || b.length === 0) return undefined
   const table = lcsTable(a, b)
   const width = b.length + 1
   const keptA = Array.from({ length: a.length }, () => false)
@@ -160,12 +158,30 @@ export function diffWords(
   return { removed: changedRanges(a, keptA), added: changedRanges(b, keptB) }
 }
 
+export function diffWords(
+  before: string,
+  after: string,
+  { maxTokens = 400, minShared = 0.3 }: WordDiffLimits = {},
+): { removed: WordRange[]; added: WordRange[] } | undefined {
+  if (before === after) return { removed: [], added: [] }
+  const a = wordTokens(before, maxTokens)
+  const b = wordTokens(after, maxTokens)
+  if (!a || !b || a.length === 0 || b.length === 0) return undefined
+  return compareTokens(before, after, a, b, minShared)
+}
+
+export interface WordMarkLimits extends WordDiffLimits {
+  maxPairs?: number
+  maxCells?: number
+}
+
 export function wordMarks(
   lines: readonly DiffLine[],
-  { maxPairs = 500, ...limits }: WordDiffLimits & { maxPairs?: number } = {},
+  { maxPairs = 500, maxCells = 2_000_000, maxTokens = 400, minShared = 0.3 }: WordMarkLimits = {},
 ): Map<number, WordRange[]> {
   const marks = new Map<number, WordRange[]>()
   let pairs = 0
+  let cells = 0
   let index = 0
   while (index < lines.length && pairs < maxPairs) {
     if (lines[index]?.kind !== "remove") {
@@ -179,9 +195,15 @@ export function wordMarks(
     const count = Math.min(addStart - removeStart, index - addStart)
     for (let offset = 0; offset < count && pairs < maxPairs; offset += 1) {
       pairs += 1
-      const removed = lines[removeStart + offset]
-      const added = lines[addStart + offset]
-      const words = removed && added ? diffWords(removed.text, added.text, limits) : undefined
+      const before = lines[removeStart + offset]?.text ?? ""
+      const after = lines[addStart + offset]?.text ?? ""
+      if (before === after) continue
+      const a = wordTokens(before, maxTokens)
+      const b = wordTokens(after, maxTokens)
+      if (!a || !b || a.length === 0 || b.length === 0) continue
+      cells += (a.length + 1) * (b.length + 1)
+      if (cells > maxCells) return marks
+      const words = compareTokens(before, after, a, b, minShared)
       if (!words) continue
       if (words.removed.length > 0) marks.set(removeStart + offset, words.removed)
       if (words.added.length > 0) marks.set(addStart + offset, words.added)
@@ -221,6 +243,10 @@ export function splitRows(lines: readonly DiffLine[]): SplitRow[] {
     }
     const removed = run("remove")
     const added = run("add")
+    if (removed.length === 0 && added.length === 0) {
+      index += 1
+      continue
+    }
     for (let row = 0; row < Math.max(removed.length, added.length); row += 1) {
       rows.push({ left: removed[row], right: added[row] })
     }

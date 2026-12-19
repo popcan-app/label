@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { capItems } from "../activity/activity-format"
 import { isAtBottom, shortenText, strongSpans } from "./agent-format"
-import { MarkdownView } from "./markdown/markdown-view"
+import { MarkdownView, type MarkdownHeading } from "./markdown/markdown-view"
 import { ToolCall, type ToolCallData } from "./tool-call"
 
 export type ChatRole = "you" | "agent" | "tool" | "notice" | "error"
@@ -25,6 +25,9 @@ export interface ChatThreadLabels {
   youLabel: string
   clippedLabel: string
   codeLabel: string
+  copyCodeLabel: string
+  copiedCodeLabel: string
+  codeMoreLines: (count: number) => string
 }
 
 export const chatThreadLabels: ChatThreadLabels = {
@@ -35,6 +38,9 @@ export const chatThreadLabels: ChatThreadLabels = {
   youLabel: "You",
   clippedLabel: "message shortened",
   codeLabel: "Code",
+  copyCodeLabel: "Copy",
+  copiedCodeLabel: "Copied",
+  codeMoreLines: (count) => (count === 1 ? "1 more line" : `${count} more lines`),
 }
 
 export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children"> {
@@ -53,8 +59,23 @@ export interface ChatThreadProps extends Omit<ComponentProps<"div">, "children">
   empty?: ReactNode
   clippedLabel?: string
   markdown?: boolean
+  headingAs?: MarkdownHeading
   codeLabel?: string
   onCopyCode?: (code: string) => void
+  copiedCode?: string
+  copyCodeLabel?: string
+  copiedCodeLabel?: string
+  codeMoreLines?: (count: number) => string
+}
+
+interface AgentCode {
+  headingAs: MarkdownHeading
+  codeLabel: string
+  onCopyCode?: (code: string) => void
+  copiedCode?: string
+  copyCodeLabel: string
+  copiedCodeLabel: string
+  codeMoreLines: (count: number) => string
 }
 
 interface MessageTextProps {
@@ -92,15 +113,24 @@ interface AgentTextProps {
   text: string
   max: number
   clippedLabel: string
-  codeLabel: string
-  onCopyCode?: (code: string) => void
+  code: AgentCode
 }
 
-function AgentMarkdown({ text, max, clippedLabel, codeLabel, onCopyCode }: AgentTextProps) {
+function AgentMarkdown({ text, max, clippedLabel, code }: AgentTextProps) {
   const { text: shown, clipped } = shortenText(text, max)
   return (
     <div className="grid min-w-0 gap-1">
-      <MarkdownView text={shown} codeLabel={codeLabel} onCopyCode={onCopyCode} className="max-w-none" />
+      <MarkdownView
+        text={shown}
+        headingAs={code.headingAs}
+        codeLabel={code.codeLabel}
+        onCopyCode={code.onCopyCode}
+        copiedCode={code.copiedCode}
+        copyLabel={code.copyCodeLabel}
+        copiedLabel={code.copiedCodeLabel}
+        moreLines={code.codeMoreLines}
+        className="max-w-none"
+      />
       {clipped && (
         <span data-slot="chat-message-clipped" className="text-xs text-muted-foreground">
           {"… "}
@@ -131,11 +161,10 @@ interface RowProps {
   agentLabel: string
   youLabel: string
   markdown: boolean
-  codeLabel: string
-  onCopyCode?: (code: string) => void
+  code: AgentCode
 }
 
-function MessageRow({ message, max, clippedLabel, agentLabel, youLabel, markdown, codeLabel, onCopyCode }: RowProps) {
+function MessageRow({ message, max, clippedLabel, agentLabel, youLabel, markdown, code }: RowProps) {
   const text = message.text ?? ""
   const time = message.time && (
     <span className="text-2xs text-muted-foreground tabular-nums" dir="auto">
@@ -192,13 +221,7 @@ function MessageRow({ message, max, clippedLabel, agentLabel, youLabel, markdown
         <span className="sr-only">{agentLabel}: </span>
         {markdown ? (
           <div dir="auto" className="min-w-0 text-sm leading-normal [overflow-wrap:anywhere]">
-            <AgentMarkdown
-              text={text}
-              max={max}
-              clippedLabel={clippedLabel}
-              codeLabel={codeLabel}
-              onCopyCode={onCopyCode}
-            />
+            <AgentMarkdown text={text} max={max} clippedLabel={clippedLabel} code={code} />
           </div>
         ) : (
           <div dir="auto" className={cn(bubble, "leading-normal")}>
@@ -227,8 +250,13 @@ function ChatThread({
   empty,
   clippedLabel = chatThreadLabels.clippedLabel,
   markdown = true,
+  headingAs = "h3",
   codeLabel = chatThreadLabels.codeLabel,
   onCopyCode,
+  copiedCode,
+  copyCodeLabel = chatThreadLabels.copyCodeLabel,
+  copiedCodeLabel = chatThreadLabels.copiedCodeLabel,
+  codeMoreLines = chatThreadLabels.codeMoreLines,
   className,
   onScroll,
   ...props
@@ -249,6 +277,7 @@ function ChatThread({
   }
 
   const showEarlier = Boolean(onLoadEarlier) && (hasEarlier || hidden > 0)
+  const code = { headingAs, codeLabel, onCopyCode, copiedCode, copyCodeLabel, copiedCodeLabel, codeMoreLines }
 
   return (
     <div
@@ -290,8 +319,7 @@ function ChatThread({
                 agentLabel={agentLabel}
                 youLabel={youLabel}
                 markdown={markdown}
-                codeLabel={codeLabel}
-                onCopyCode={onCopyCode}
+                code={code}
               />
             ))}
           </div>

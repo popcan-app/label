@@ -7,7 +7,7 @@ import { go } from "@codemirror/legacy-modes/mode/go"
 import { python } from "@codemirror/legacy-modes/mode/python"
 import { shell } from "@codemirror/legacy-modes/mode/shell"
 import { yaml } from "@codemirror/legacy-modes/mode/yaml"
-import type { Parser } from "@lezer/common"
+import type { Parser, Tree } from "@lezer/common"
 import { highlightTree, tagHighlighter, tags } from "@lezer/highlight"
 
 export type HighlightLanguage =
@@ -33,13 +33,14 @@ export interface HighlightToken {
 export interface HighlightedLines {
   lines: HighlightToken[][]
   hidden: number
-  clipped: boolean
 }
 
 export interface HighlightLimits {
   maxLength?: number
   maxLines?: number
   maxLineLength?: number
+  maxMs?: number
+  now?: () => number
 }
 
 const aliases: Record<string, HighlightLanguage> = {
@@ -141,16 +142,46 @@ function lineTokens(code: string, toneAt: Uint8Array, start: number, stop: numbe
   return tokens.length > 0 ? tokens : [{ text: "" }]
 }
 
+function longestLine(code: string): number {
+  let longest = 0
+  let start = 0
+  for (let index = 0; index <= code.length; index += 1) {
+    const char = code[index]
+    if (index < code.length && char !== "\n" && char !== "\r") continue
+    longest = Math.max(longest, index - start)
+    start = index + 1
+  }
+  return longest
+}
+
+function parseWithin(parser: Parser, code: string, deadline: number, now: () => number): Tree | undefined {
+  const parse = parser.startParse(code)
+  for (;;) {
+    const tree = parse.advance()
+    if (tree) return tree
+    if (now() > deadline) return undefined
+  }
+}
+
 export function highlightCode(
   code: string,
   language: string | undefined,
-  { maxLength = 100_000, maxLines = 2000, maxLineLength = 4000 }: HighlightLimits = {},
+  {
+    maxLength = 100_000,
+    maxLines = 2000,
+    maxLineLength = 1000,
+    maxMs = 50,
+    now = () => performance.now(),
+  }: HighlightLimits = {},
 ): HighlightedLines | undefined {
   const resolved = resolveLanguage(language)
   if (!resolved || code.length > whole(maxLength, 0)) return undefined
+  if (longestLine(code) > whole(maxLineLength, 0)) return undefined
+  const deadline = now() + whole(maxMs, 0)
   const toneAt = new Uint8Array(code.length)
   try {
-    const tree = parserOf(resolved).parse(code)
+    const tree = parseWithin(parserOf(resolved), code, deadline, now)
+    if (!tree) return undefined
     highlightTree(tree, highlighter, (from, to, classes) => {
       const tone = Number(classes.split(" ")[0])
       if (tone > 0) toneAt.fill(tone, Math.max(0, from), Math.min(code.length, to))
@@ -158,12 +189,11 @@ export function highlightCode(
   } catch {
     return undefined
   }
+  if (now() > deadline) return undefined
   const limit = whole(maxLines, 0)
-  const width = Math.max(1, whole(maxLineLength, 1))
   const lines: HighlightToken[][] = []
   let hidden = 0
-  let clipped = false
-  if (code.length === 0) return { lines: [[{ text: "" }]], hidden: 0, clipped: false }
+  if (code.length === 0) return { lines: [[{ text: "" }]], hidden: 0 }
   const end = code.endsWith("\r\n")
     ? code.length - 2
     : code.endsWith("\n") || code.endsWith("\r")
@@ -173,15 +203,10 @@ export function highlightCode(
   while (start <= end) {
     let stop = start
     while (stop < end && code[stop] !== "\n" && code[stop] !== "\r") stop += 1
-    if (lines.length < limit) {
-      const cut = stop - start > width
-      if (cut) clipped = true
-      lines.push(lineTokens(code, toneAt, start, cut ? start + width : stop))
-    } else {
-      hidden += 1
-    }
+    if (lines.length < limit) lines.push(lineTokens(code, toneAt, start, stop))
+    else hidden += 1
     if (stop >= end) break
     start = code[stop] === "\r" && code[stop + 1] === "\n" ? stop + 2 : stop + 1
   }
-  return { lines, hidden, clipped }
+  return { lines, hidden }
 }

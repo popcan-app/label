@@ -25,6 +25,7 @@ export {
   type SplitRow,
   type SplitSide,
   type WordDiffLimits,
+  type WordMarkLimits,
   type WordRange,
 } from "./diff"
 export { DiffView, diffViewLabels, type DiffViewLabels, type DiffViewMode, type DiffViewProps } from "./diff-view"

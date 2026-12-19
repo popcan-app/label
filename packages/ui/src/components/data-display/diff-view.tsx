@@ -1,4 +1,5 @@
-import { useMemo, type ComponentProps, type ReactNode } from "react"
+import { useMemo, useState, type ComponentProps, type ReactNode } from "react"
+import { useControllable } from "../../lib/use-controllable"
 import { cn } from "../../lib/utils"
 import { SegmentedControl, SegmentedControlItem } from "../segmented-control"
 import { diffStats, splitRows, wordMarks, type DiffLine, type SplitSide, type WordRange } from "./diff"
@@ -36,6 +37,7 @@ export interface DiffViewProps extends Omit<ComponentProps<"div">, "children" | 
   maxLineLength?: number
   maxHeight?: keyof typeof heights
   mode?: DiffViewMode
+  defaultMode?: DiffViewMode
   onModeChange?: (mode: DiffViewMode) => void
   words?: boolean
   empty?: ReactNode
@@ -170,6 +172,29 @@ function Sign({ line, inset }: { line: DiffLine; inset: boolean }) {
   )
 }
 
+const kinds = new Set<string>(["add", "remove", "context"])
+
+function sameLines(a: readonly DiffLine[], b: readonly DiffLine[]): boolean {
+  if (a.length !== b.length) return false
+  for (let index = 0; index < a.length; index += 1) {
+    const x = a[index]
+    const y = b[index]
+    if (x === y) continue
+    if (x?.kind !== y?.kind || x?.text !== y?.text || x?.oldNumber !== y?.oldNumber || x?.newNumber !== y?.newNumber)
+      return false
+  }
+  return true
+}
+
+function useShownLines(lines: readonly DiffLine[], cap: number): { shown: DiffLine[]; hidden: number } {
+  const known = lines.filter((line) => kinds.has(line.kind))
+  const next = known.slice(0, cap)
+  const [kept, setKept] = useState(next)
+  const same = sameLines(kept, next)
+  if (!same) setKept(next)
+  return { shown: same ? kept : next, hidden: known.length - next.length }
+}
+
 function DiffView({
   lines,
   label,
@@ -179,7 +204,8 @@ function DiffView({
   maxLines = 2000,
   maxLineLength = 4000,
   maxHeight = "none",
-  mode = "unified",
+  mode: modeProp,
+  defaultMode = "unified",
   onModeChange,
   words = true,
   empty = diffViewLabels.empty,
@@ -193,8 +219,8 @@ function DiffView({
   ...props
 }: DiffViewProps) {
   const cap = Math.max(0, Math.floor(Number.isFinite(maxLines) ? maxLines : 0))
-  const shown = useMemo(() => lines.slice(0, cap), [lines, cap])
-  const hidden = lines.length - shown.length
+  const [mode, setMode] = useControllable(modeProp, defaultMode, onModeChange)
+  const { shown, hidden } = useShownLines(lines, cap)
   const width = Math.max(1, Math.floor(Number.isFinite(maxLineLength) ? maxLineLength : 1))
   const stats = diffStats(lines)
   const marks = useMemo(() => (words ? wordMarks(shown) : new Map<number, WordRange[]>()), [shown, words])
@@ -237,7 +263,7 @@ function DiffView({
           <SegmentedControl
             aria-label={modeLabel}
             value={mode}
-            onValueChange={(value) => onModeChange(value === "split" ? "split" : "unified")}
+            onValueChange={(value) => setMode(value === "split" ? "split" : "unified")}
           >
             <SegmentedControlItem value="unified">{unifiedLabel}</SegmentedControlItem>
             <SegmentedControlItem value="split">{splitLabel}</SegmentedControlItem>
@@ -254,7 +280,7 @@ function DiffView({
           </span>
         </span>
       </div>
-      {lines.length === 0 ? (
+      {shown.length === 0 && hidden === 0 ? (
         <p
           data-slot="diff-view-empty"
           className="border-t border-border px-3 py-4 text-center text-sm text-muted-foreground"

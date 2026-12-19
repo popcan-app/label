@@ -27,6 +27,7 @@ import {
   isActionable,
   isLeaf,
   menuItemsOf,
+  mirrorDomId,
   moveCursor,
   rangeStep,
   sameNode,
@@ -124,8 +125,6 @@ function useMirror(): MirrorContextValue {
   if (!value) throw new Error("mirror parts render inside DeviceA11yMirror")
   return value
 }
-
-const domId = (prefix: string, id: string, part: string) => `${prefix}-${id.replace(/[^\w-]/g, "_")}-${part}`
 
 function description(node: MirrorNode, labels: DeviceA11yMirrorLabels, orphanTab: boolean): string | undefined {
   const parts = [
@@ -336,7 +335,7 @@ function TextboxLeaf({ node }: LeafProps) {
   const name = foldedText(node) || node.placeholder || labels.unlabelled
   const shown = node.password ? "" : (node.value ?? "")
   const value = draft ?? shown
-  const errorId = node.invalid && node.error ? domId(idPrefix, node.id, "error") : undefined
+  const errorId = node.invalid && node.error ? mirrorDomId(idPrefix, node.id, "error") : undefined
   const send = () => {
     if (draft !== null && draft !== shown) act(node.id, "setText", { text: draft })
   }
@@ -569,7 +568,7 @@ const MirrorNodeView = memo(
       )
     }
     if (node.role === "pane" && name) {
-      const headingId = domId(idPrefix, node.id, "pane")
+      const headingId = mirrorDomId(idPrefix, node.id, "pane")
       return (
         <section aria-labelledby={headingId} className={overlay ? undefined : "grid min-w-0 justify-items-start gap-2"}>
           <h2 id={headingId} className={overlay ? "sr-only" : "text-base font-semibold"} dir="auto">
@@ -596,7 +595,7 @@ const WindowView = memo(
   function WindowView({ window, first }: { window: MirrorWindow; first: boolean }) {
     const { layout, labels, idPrefix } = useMirror()
     const overlay = layout === "overlay"
-    const headingId = domId(idPrefix, window.id, "window")
+    const headingId = mirrorDomId(idPrefix, window.id, "window")
     const title = labels.window(window.app ?? "", window.title ?? "") || labels.windowKinds[window.kind]
     const Heading = window.kind === "app" && first ? "h1" : "h2"
     return (

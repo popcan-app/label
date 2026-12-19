@@ -1,6 +1,7 @@
 import { click, focused, mount, press, settle, typeInto, type Mounted } from "@popcan/storybook-kit/dom"
 import { sampleChatScreen, sampleSettingsScreen } from "@popcan/storybook-kit"
 import { afterEach, describe, expect, mock, test } from "bun:test"
+import { act as actReact } from "react"
 import { DeviceA11yMirror } from "./device-a11y-mirror"
 import { GridOverlay } from "./grid-overlay"
 import type { MirrorNode, MirrorWindow } from "./mirror"
@@ -231,6 +232,58 @@ describe("GridOverlay keyboard", () => {
     expect(onTap).toHaveBeenLastCalledWith([2, 5])
     await press("&", { shiftKey: true, code: "Digit7" })
     expect(onTap).toHaveBeenLastCalledWith([2, 7])
+  })
+})
+
+describe("GridOverlay beyond nine squares", () => {
+  test("two digits pick at once, one digit waits for Enter or the delay", async () => {
+    const onZoom = mock()
+    const onTap = mock()
+    await render(<GridOverlay rows={4} columns={4} entryDelay={30} onZoom={onZoom} onTap={onTap} />)
+    document.querySelector<HTMLElement>('[data-cell="1"]')?.focus()
+    await press("1")
+    expect(onZoom).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-slot="grid-overlay-typed"]')?.textContent).toBe("1")
+    expect(document.querySelectorAll("[data-typed]")).toHaveLength(8)
+    await press("2")
+    expect(onZoom).toHaveBeenLastCalledWith([12])
+    await press("3")
+    expect(onZoom).toHaveBeenLastCalledWith([3])
+    await press("1")
+    await press("Enter")
+    expect(onZoom).toHaveBeenLastCalledWith([1])
+    expect(onZoom).toHaveBeenCalledTimes(3)
+    await press("1")
+    await actReact(() => new Promise((resolve) => setTimeout(resolve, 60)))
+    expect(onZoom).toHaveBeenCalledTimes(4)
+    expect(onZoom).toHaveBeenLastCalledWith([1])
+    await press("!", { shiftKey: true, code: "Digit1" })
+    await press("4")
+    expect(onTap).toHaveBeenLastCalledWith([14])
+    await press("1")
+    await press("9")
+    await press("0")
+    expect(onZoom).toHaveBeenCalledTimes(4)
+    expect(onTap).toHaveBeenCalledTimes(1)
+    await press("1")
+    await press("Backspace")
+    expect(document.querySelector('[data-slot="grid-overlay-typed"]')).toBeNull()
+    expect(onZoom).toHaveBeenCalledTimes(4)
+  })
+
+  test("Backspace and the back button show larger squares", async () => {
+    const onZoom = mock()
+    const view = await render(<GridOverlay entryDelay={30} onZoom={onZoom} onTap={() => {}} />)
+    expect(document.querySelector('[data-slot="grid-overlay-back"]')).toBeNull()
+    await view.rerender(<GridOverlay path={[2, 5]} entryDelay={30} onZoom={onZoom} onTap={() => {}} />)
+    document.querySelector<HTMLElement>('[data-cell="5"]')?.focus()
+    await press("Backspace")
+    expect(onZoom).toHaveBeenLastCalledWith([2])
+    const back = document.querySelector<HTMLElement>('[data-slot="grid-overlay-back"]')
+    expect(back?.textContent).toBe("Larger squares")
+    if (back) await click(back)
+    expect(onZoom).toHaveBeenCalledTimes(2)
+    expect(onZoom).toHaveBeenLastCalledWith([2])
   })
 })
 

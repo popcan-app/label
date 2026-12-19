@@ -36,7 +36,7 @@ describe("AppWindow", () => {
         <p>content</p>
       </AppWindow>,
     )
-    expect(markup).toContain('<aside data-slot="app-window-sidebar" aria-label="Sidebar"')
+    expect(markup).toMatch(/<aside id="[^"]+" data-slot="app-window-sidebar" aria-label="Sidebar"/)
     expect(markup).toContain('aria-label="Inspector"')
     expect(markup).toContain("<main")
     expect(markup).toContain("<h1")
@@ -60,6 +60,35 @@ describe("AppWindow", () => {
     expect(inspector).toBeGreaterThan(bar)
     expect(footer).toBeGreaterThan(inspector)
     expect(markup).toContain("text-sm")
+  })
+
+  test("starts with a skip link to the main region", () => {
+    const markup = html(
+      <AppWindow sidebar={side} toolbar={toolbar}>
+        <p>content</p>
+      </AppWindow>,
+    )
+    const link = /<a data-slot="app-window-skip" href="#([^"]+)"[^>]*>Skip to content<\/a>/.exec(markup)
+    expect(link).not.toBeNull()
+    expect(markup.indexOf("app-window-skip")).toBeLessThan(markup.indexOf("app-window-sidebar"))
+    expect(markup).toContain(`<main id="${link?.[1] ?? ""}" tabindex="-1"`)
+    expect(markup).toContain("focus:not-sr-only")
+  })
+
+  test("sizes panels in rem and folds them behind toggles in a narrow window", () => {
+    const markup = html(
+      <AppWindow sidebar={side} sidebarSize={{ width: 240 }} inspector={inspect}>
+        <p>content</p>
+      </AppWindow>,
+    )
+    expect(markup).toContain("--app-window-panel:15rem")
+    expect(markup).toContain("--app-window-panel:18.75rem")
+    expect(markup).toContain("@container/app-window")
+    expect(markup).toContain("@max-2xl/app-window:hidden @max-2xl/app-window:w-auto @max-2xl/app-window:data-open:flex")
+    const toggles = [...markup.matchAll(/aria-expanded="false" aria-controls="([^"]+)"/g)].map((m) => m[1])
+    expect(toggles).toHaveLength(2)
+    for (const id of toggles) expect(markup).toContain(`<aside id="${id}"`)
+    expect(markup).toMatch(/data-slot="app-window-panels" class="[^"]* hidden @max-2xl\/app-window:flex"/)
   })
 })
 

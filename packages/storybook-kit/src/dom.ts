@@ -47,7 +47,12 @@ export async function press(key: string, options: KeyOptions = {}, target?: Elem
     const down = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options })
     element.dispatchEvent(down)
     element.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true, cancelable: true, ...options }))
+    await tick()
   })
+}
+
+function tick(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0))
 }
 
 export async function click(element: Element): Promise<void> {
@@ -59,12 +64,22 @@ export async function click(element: Element): Promise<void> {
     element.dispatchEvent(new PointerEvent("pointerup", init))
     element.dispatchEvent(new MouseEvent("mouseup", init))
     element.dispatchEvent(new MouseEvent("click", init))
+    await tick()
+  })
+}
+
+export async function typeInto(input: HTMLInputElement | HTMLTextAreaElement, text: string): Promise<void> {
+  await act(async () => {
+    Reflect.set(Object.getPrototypeOf(input) as object, "value", text, input)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+    await tick()
   })
 }
 
 export async function settle(): Promise<void> {
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await tick()
+    await tick()
   })
 }
 

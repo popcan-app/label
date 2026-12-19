@@ -585,3 +585,10 @@ stays public.
   option. A copy button in `ContactCard` sits inside its `dd`. The command palette hides an empty listbox and
   announces the empty text outside it. `FileTabs` without a panel drops `aria-controls`. Unlabelled table headers got
   hidden names.
+- **Keyboard behaviour is tested in a DOM.** `keyboard.dom.test.tsx` drives Dialog, Select, Tabs, Splitter, SourceList
+  and CommandPalette with key events: roles and names, arrows, Home and End, disabled items skipped, Escape, and focus
+  back where it was. The first run found that a dialog opened without a Radix trigger (the command palette from ⌘K, a
+  controlled dialog or sheet) dropped focus on the body when it closed. `useReturnFocus` remembers what had focus when
+  the overlay opened and returns there; it steps aside when that element is gone.
+- **Enter resets a splitter.** Double click already restored the default width; Enter does the same from the keyboard
+  when a `resetValue` is given.

@@ -2,6 +2,7 @@ import { X } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import type { ComponentProps, ReactNode } from "react"
 import { dialogActions, dialogTitle, scrim } from "../lib/overlay"
+import { useReturnFocus } from "../lib/return-focus"
 import { cn } from "../lib/utils"
 import { IconButton } from "./button"
 
@@ -51,8 +52,11 @@ function SheetContent({
   hideClose = false,
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: SheetContentProps) {
+  const returnFocus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus })
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay data-slot="sheet-overlay" className={scrim} />
@@ -61,6 +65,7 @@ function SheetContent({
         data-side={side}
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(sheetBox, sheetSides[side], className)}
+        {...returnFocus}
         {...props}
       >
         {side === "bottom" && (

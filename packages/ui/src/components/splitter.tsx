@@ -63,6 +63,9 @@ function Splitter({
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault()
       onValueChange(event.key === "Home" ? min : max)
+    } else if (event.key === "Enter" && resetValue !== undefined) {
+      event.preventDefault()
+      onValueChange(clampSize(resetValue, min, max))
     }
   }
 

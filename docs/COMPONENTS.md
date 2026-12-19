@@ -42,7 +42,7 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Piece                                                                                                                                              | Status |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | AppWindow layout: sidebar, main, inspector, status bar                                                                                             | ✅     |
-| Splitter (drag and arrow keys, sizes as props)                                                                                                     | ✅     |
+| Splitter (drag, arrow keys, Home/End, Enter or double click resets, sizes as props)                                                                | ✅     |
 | Sidebar: brand header, SourceList (groups, rows in three sizes, toned icon tiles, dot, pill and plain counts, selection, keyboard), footer actions | ✅     |
 | Toolbar: title block, tabs, search trigger, icon actions                                                                                           | ✅     |
 | Inspector: Group, KeyValueRow, SwitchRow, SegmentedRow                                                                                             | ✅     |

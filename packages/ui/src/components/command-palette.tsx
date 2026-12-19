@@ -2,6 +2,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react"
 import { filterCommands, maxQueryLength, type Command, type CommandGroup } from "../lib/match"
 import { dialogBox, menuLabel, scrim } from "../lib/overlay"
+import { useReturnFocus } from "../lib/return-focus"
 import { cn } from "../lib/utils"
 import { Kbd } from "./kbd"
 
@@ -180,6 +181,7 @@ function CommandPalette({
   limit = 50,
   className,
 }: CommandPaletteProps) {
+  const returnFocus = useReturnFocus()
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -187,6 +189,7 @@ function CommandPalette({
         <DialogPrimitive.Content
           data-slot="command-palette"
           aria-describedby={undefined}
+          {...returnFocus}
           className={cn(
             dialogBox,
             "mt-[14dvh] mb-auto max-w-140 rounded-2xl bg-popover/90 inset-ring-border/80 backdrop-blur-glass backdrop-saturate-150",

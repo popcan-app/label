@@ -91,6 +91,31 @@ describe("StorageBar", () => {
     expect(html).toContain('data-slot="storage-bar-free"')
   })
 
+  test("a full bar adds no gaps to the widths, so the last tiny segment is not clipped", () => {
+    const html = renderToStaticMarkup(
+      <StorageBar
+        label="Disk"
+        total={100}
+        format={plain}
+        segments={[
+          { id: "a", label: "A", bytes: 60 },
+          { id: "b", label: "B", bytes: 39.9 },
+          { id: "c", label: "C", bytes: 0.1 },
+        ]}
+      />,
+    )
+    const track = html.match(/data-slot="storage-bar-track"[^>]*class="([^"]*)"/)?.[1] ?? ""
+    expect(track).not.toMatch(/(^|\s)gap-/)
+    const segments = [
+      ...html.matchAll(/<span data-slot="storage-bar-segment" class="([^"]*)" style="width:([\d.]+)%"/g),
+    ]
+    expect(segments).toHaveLength(3)
+    expect(sum(segments.map((m) => Number(m[2])))).toBeCloseTo(100)
+    expect(segments[0]?.[1]).not.toContain("border-s")
+    expect(segments[1]?.[1]).toContain("border-s")
+    expect(segments[2]?.[1]).toContain("border-s")
+  })
+
   test("over the total shows no free row", () => {
     const html = renderToStaticMarkup(
       <StorageBar label="Disk" total={10} format={plain} segments={[{ id: "a", label: "A", bytes: 20 }]} />,

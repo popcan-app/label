@@ -46,7 +46,7 @@ function articleOf(item: NewsItem): { blocks: readonly NewsBlock[] } {
 
 const newsIcon = <Newspaper />
 const trophyIcon = <Trophy />
-const relayIcon = <Globe />
+const addressIcon = <Globe />
 
 interface NewsPageProps {
   initialSelected?: string
@@ -92,7 +92,7 @@ function NewsPage({ initialSelected = "n1", linkOn = true, state = "ready" }: Ne
           {!linkOn && (
             <IntegrationOffNotice
               title="The popcan.app link is off"
-              description="News, achievements and the relay come from popcan.app. Nothing is fetched while the link is off."
+              description="News, achievements and the address under cans.page come from popcan.app. Nothing is fetched while the link is off."
               actionLabel="Open Settings"
               onOpenSettings={fn()}
             />
@@ -126,12 +126,12 @@ function NewsPage({ initialSelected = "n1", linkOn = true, state = "ready" }: Ne
               <Switch aria-label="Achievements" checked={linkOn} disabled={!linkOn} onCheckedChange={fn()} />
             </SettingsRow>
             <SettingsRow
-              icon={relayIcon}
+              icon={addressIcon}
               iconTone="ok"
-              label="Relay with DDNS"
-              description={linkOn ? "Reach the panel at home-7f3a.relay.popcan.app" : "Off"}
+              label="Address under cans.page"
+              description={linkOn ? "Reach the panel at home-7f3a.cans.page" : "Off"}
             >
-              <Switch aria-label="Relay with DDNS" checked={false} disabled={!linkOn} onCheckedChange={fn()} />
+              <Switch aria-label="Address under cans.page" checked={false} disabled={!linkOn} onCheckedChange={fn()} />
             </SettingsRow>
           </SettingsGroup>
         </div>

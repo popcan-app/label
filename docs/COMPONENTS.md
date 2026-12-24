@@ -156,8 +156,6 @@ HTML mail stays out by design: MessageView renders plain text only, and no compo
 | StageControls (glass dock): Back, Home, Recents, Sound, More (volume, power, rotate, keyboard mode, clipboard, screenshot, fullscreen) | ✅     |
 | DeviceThumb (phone, tablet), DeviceStatePill (Asleep, Waking up, Online, Going to sleep, Failed)                                       | ✅     |
 | AppIcon, LauncherGrid (sections, running task chips, tile menu), LauncherEditor                                                        | ✅     |
-| Device inspector: mode, idle timeout, screen off, economy, control You/Agent, keyboard mode (`KeyboardMode`), retry note               | ✅     |
-| NewDeviceForm (name, mode, system version, economy)                                                                                    | ✅     |
 | CameraInputCard (test card, no picture, file, live browser camera; front/back; active, idle, error, permission denied)                 | ✅     |
 
 Device tabs: Apps (install by drop with progress; launch, stop, uninstall), Snapshots (take with label, upload,

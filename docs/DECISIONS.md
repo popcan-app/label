@@ -836,3 +836,10 @@ the agent, the maintainer may revisit.
   only; the server sniffs the bytes and refuses SVG. `again` is per mode ("Take another" for photos).
 - **HCT settles a ground before its text.** `primary` is moved against `surface` first, then `onPrimary` against
   it, so no later step can undo an earlier pair.
+
+## 2026-12-25: no device forms
+
+- **`DeviceInspector` and `NewDeviceForm` are gone** with their directory `device-forms/`, their texts and the modes
+  `eco`, `always-on` and `on-demand`. Popcan runs one phone that stays on, no page of the panel or the portal used
+  them, and their strings were translated for nobody. The entries of 2026-12-04 and 2026-12-05 about them are history.
+- **The News page names the address under cans.page**, as the panel does; there is no relay.

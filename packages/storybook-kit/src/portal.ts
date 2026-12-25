@@ -69,7 +69,7 @@ export const sampleNewsArticle = {
         "A nightly run on a typical phone is about a third smaller",
       ],
     },
-    { type: "code", text: "docker compose pull\ndocker compose up -d" },
+    { type: "code", text: "popcan-server" },
     {
       type: "note",
       tone: "warn",

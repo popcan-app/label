@@ -67,8 +67,9 @@ function HostingPage({ linkOn = true }: { linkOn?: boolean }) {
       <div className="grid max-w-220 min-w-0 content-start gap-4 px-5.5 pt-4 pb-8">
         {linkOn ? (
           <Callout tone="info" icon={infoIcon} title="What a server needs">
-            Any Linux machine with Docker and KVM. 4 CPU cores and 8 GB of memory run two devices; add 4 GB for each
-            more. Links go through popcan.app/r/ so the provider can thank the project; nothing about you is sent.
+            A machine of its own with Alpine 3.25; Popcan sets up the rest. 2 CPU cores, 4 GB of memory and 20 GB of
+            disk run one phone well. Links go through popcan.app/r/ so the provider can thank the project; nothing about
+            you is sent.
           </Callout>
         ) : (
           <IntegrationOffNotice

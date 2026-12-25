@@ -230,3 +230,30 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+const limitNote = (
+  <p>
+    At most €30.00, from the saved card.{" "}
+    <strong className="font-medium text-danger">A payment cannot be undone.</strong>
+  </p>
+)
+const payAnswers = <NeedsYouAction>Pay</NeedsYouAction>
+
+export const StripWithNote: Story = {
+  decorators: wide,
+  render: () => (
+    <NeedsYouStrip count={2}>
+      <NeedsYouRow
+        media={market}
+        title="Pay €24.90 to Greenleaf Market?"
+        detail="Built-in agent"
+        time="14:12"
+        note={limitNote}
+        onOpen={fn()}
+        actions={payAnswers}
+      />
+      <NeedsYouRow media={shop} title={text.long} note={`${text.long} ${text.unbroken}`} actions={payAnswers} />
+      <NeedsYouRow media={bank} title="Pay €9.00 to Bankly?" note={limitNote} actions={payAnswers} done="Paid" />
+    </NeedsYouStrip>
+  ),
+}

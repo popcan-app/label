@@ -191,3 +191,24 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+export const Line: Story = {
+  args: { variant: "line", placeholder: "Message the agent", onAttach: fn() },
+  render: (args) => (
+    <div className="grid gap-4">
+      <ChatComposer {...args} />
+      <ChatComposer {...args} defaultValue="Tell me when it is done" />
+      <ChatComposer {...args} busyReason="The phone is off" />
+      <ChatComposer {...args} running onStop={fn()} />
+    </div>
+  ),
+}
+
+export const LineLooks: Story = {
+  args: { variant: "line", defaultValue: "Where are my parcels" },
+  render: (args) => (
+    <LookGrid>
+      <ChatComposer {...args} />
+    </LookGrid>
+  ),
+}

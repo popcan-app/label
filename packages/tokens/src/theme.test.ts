@@ -113,6 +113,9 @@ describe("accessibility preferences", () => {
     expect(13 * 1.23077).toBeCloseTo(16, 2)
     expect(base).toMatch(/min-block-size: 44px !important;/)
     expect(base).toMatch(/\[data-density="large"\] :where\(\[data-slot="splitter"\]\)::before \{\s*inset-inline: -12px/)
+    expect(base).toMatch(
+      /\[data-slot="splitter"\]\[aria-orientation="horizontal"\]\)::before \{\s*inset-inline: 0 !important;\s*inset-block: -12px/,
+    )
     expect(theme).toContain('@custom-variant large (&:where([data-density="large"], [data-density="large"] *));')
   })
 

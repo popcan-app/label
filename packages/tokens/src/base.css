@@ -138,6 +138,11 @@
     inset-inline: -12px !important;
   }
 
+  [data-density="large"] :where([data-slot="splitter"][aria-orientation="horizontal"])::before {
+    inset-inline: 0 !important;
+    inset-block: -12px !important;
+  }
+
   @media (prefers-reduced-transparency: reduce) {
     :root:not([data-transparency="auto"]) :where(.backdrop-blur-glass, .bg-glass) {
       background-color: var(--surface) !important;

@@ -27,6 +27,8 @@ const pairs: [string, string][] = [
   ["agent", "agent-soft"],
   ["ok", "surface"],
   ["warn", "surface"],
+  ["warn", "background"],
+  ["danger", "background"],
   ["danger", "surface"],
   ["danger-foreground", "danger"],
   ["stage-foreground", "stage"],

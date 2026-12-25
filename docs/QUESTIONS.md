@@ -12,7 +12,7 @@ Open questions for the maintainer, each with a recommended answer.
 3. **Where the other sections go.** The earlier panel's sidebar also lists Tasks, Skills, Wallet, Schedules, Agent
    activity, the built-in agent, Inbox, Storage, Settings, Achievements and Support. **Recommended:** a short
    "Library" group in the sidebar above the devices (Tasks, Skills, Wallet, Schedules, Inbox, Storage) with counts,
-   Settings and Appearance in the sidebar footer, Achievements and Support reached from the Activity zone and the
+   Settings and Appearance in the sidebar footer, Achievements and Support reached from the
    command palette.
 4. **Confirmations.** The earlier panel confirmed inline (`role="alertdialog"` inside the card). **Recommended:** keep
    inline confirms for reversible or local actions, and a dialog (a sheet on phones) for destructive ones and
@@ -20,14 +20,14 @@ Open questions for the maintainer, each with a recommended answer.
 5. **Typeface.** Geist is the default after the demo comparison with Inter, IBM Plex Sans and Onest. **Recommended:**
    keep Geist.
 6. **English defaults for product copy.** AGENTS.md allows English defaults only for generic labels, but the launcher,
-   device stage and AppearancePanel ship English defaults for product text ("Sleep when
-   idle", "N more working", "You are in control") through overridable `text`/`labels` objects. **Recommended:** keep
+   device stage and AppearancePanel ship English defaults for product text ("You are
+   in control") through overridable `text`/`labels` objects. **Recommended:** keep
    the defaults while Popcan is English-only (call sites stay small) and make the text objects required when
    localisation starts.
 7. **Stage and sidebar tokens.** There is no device-bezel colour darker than `--stage`, no `stage-muted-foreground`
    and no frosted sticky-header utility, so components use opacity modifiers. **Recommended:** add `--stage-bezel`,
    `--stage-muted-foreground` and a `bg-sidebar-glass` utility to `@popcan/tokens` in both themes, then switch the
-   device and activity components to them.
+   device components to them.
 8. **Disabled controls that explain why.** A disabled button cannot take focus, so keyboard users never reach the
    reason in its title. **Recommended:** give `Button`/`IconButton` an `aria-disabled` mode (focusable, click
    guarded, no press motion) and use it in `StageControls` and wherever a reason is shown.

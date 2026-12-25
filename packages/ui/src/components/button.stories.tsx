@@ -11,7 +11,18 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary", "flat", "brand", "agent", "danger", "ghost", "quiet", "danger-ghost"],
+      options: [
+        "primary",
+        "secondary",
+        "flat",
+        "neutral",
+        "brand",
+        "agent",
+        "danger",
+        "ghost",
+        "quiet",
+        "danger-ghost",
+      ],
     },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     tilt: { control: { type: "range", min: 0, max: 12, step: 0.5 } },
@@ -51,6 +62,30 @@ export const Variants: Story = {
         Stop
       </Button>
     </Row>
+  ),
+}
+
+export const Neutral: Story = {
+  args: { variant: "neutral", children: "Start" },
+  render: (args) => (
+    <Stack>
+      <Row>
+        <Button {...args} size="sm" />
+        <Button {...args} />
+        <Button {...args} size="lg" />
+        <Button {...args} disabled />
+        <Button {...args} loading />
+      </Row>
+      <Narrow>
+        <Button {...args}>{text.long}</Button>
+      </Narrow>
+      <div dir="rtl">
+        <Button {...args}>ابدأ</Button>
+      </div>
+      <LookGrid>
+        <Button {...args} />
+      </LookGrid>
+    </Stack>
   ),
 }
 

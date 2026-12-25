@@ -130,6 +130,13 @@ describe("Button looks", () => {
     expect(html(<Button>Open</Button>)).toContain("shadow-raise")
   })
 
+  test("neutral is filled with the text colour of the look, without a shadow", () => {
+    const neutral = html(<Button variant="neutral">Start</Button>)
+    expect(neutral).toContain("bg-foreground text-background")
+    expect(neutral).not.toContain("shadow-raise")
+    expect(neutral).toContain("--lift:0")
+  })
+
   test("small buttons and small icon buttons round at 6px", () => {
     expect(html(<Button size="sm">Revoke</Button>)).toContain("rounded-sm-plus")
     expect(

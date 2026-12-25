@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test"
+import { appInks, appPaints, cardPaint } from "@popcan/tokens/app-paint"
+import { contrast } from "@popcan/tokens/contrast"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { appColors, appInk, paintInk } from "../launcher/tint"
 import { ActionForm } from "./action-form"
 import type { ActionField } from "./action-form-values"
 import { DevicePicker, type PickableDevice } from "./device-picker"
@@ -199,7 +202,38 @@ describe("WidgetCode", () => {
   })
 })
 
+function tileOf(markup: string, ground: string): string {
+  const [, over = "", share = "0"] = /place-items-center[^"]* bg-(stage|paper)\/(\d+)/.exec(markup) ?? []
+  const top = over === "stage" ? 0x1c : 0xff
+  const mixed = [1, 3, 5].map((at) => {
+    const under = Number.parseInt(ground.slice(at, at + 2), 16)
+    return Math.round(under + ((top - under) * Number(share)) / 100)
+      .toString(16)
+      .padStart(2, "0")
+  })
+  return over ? `#${mixed.join("")}` : "none"
+}
+
 describe("WalletFace", () => {
+  test("the first letter in the logo tile reaches 4.5:1 on every card colour", () => {
+    const bad = appColors.filter(
+      (color) =>
+        !(
+          contrast(tileOf(html(<WalletFace name="G" color={color} />), appPaints[color]), appInks[appInk(color)]) >= 4.5
+        ),
+    )
+    expect(bad).toEqual([])
+    const steps = ["00", "33", "66", "99", "cc", "ff"]
+    const paints = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)))
+    const unread = paints.filter((paint) => {
+      const ink = paintInk(paint)
+      const tile = tileOf(html(<WalletFace name="G" paint={paint} />), cardPaint(paint, ink).ground)
+      return !(contrast(tile, appInks[ink]) >= 4.5)
+    })
+    expect(unread).toEqual([])
+    expect(html(<WalletFace name="G" tone="agent" />)).toMatch(/place-items-center[^"]* bg-\(--wf\)/)
+  })
+
   test("masks the number and names it for screen readers", () => {
     const markup = html(<WalletFace name="Greenleaf" number="GL 4400 1234 5678" tone="agent" />)
     expect(markup).toContain('data-slot="wallet-face"')

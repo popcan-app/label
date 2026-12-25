@@ -860,3 +860,5 @@ the agent, the maintainer may revisit.
   it, and solid in the stack.
 - **`ChatThread` draws a row again only for another message object** or other labels. Whoever passes messages keeps
   the objects of those that did not change. `onCopyCode` may be a new function each time.
+- **The logo tile of a wallet card is darker than a card with white text** and lighter than one with dark text, so its
+  first letter reaches 4.5:1 too. On a themed card it is the tone itself, which the looks are tested for.

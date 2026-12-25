@@ -83,6 +83,8 @@ describe("PastDeck", () => {
     const markup = html(<PastDeck events={today} stackSize={2} {...time} />)
     expect(markup).toContain('data-state="closed"')
     expect(count(markup, 'data-slot="past-deck-card"')).toBe(2)
+    expect(count(markup, "opacity-100")).toBe(2)
+    expect(markup).not.toContain("opacity-60")
     expect(markup).toContain('aria-expanded="false"')
     expect(markup).toContain("3 earlier today")
     expect(markup).toContain("Pick up dry cleaning")

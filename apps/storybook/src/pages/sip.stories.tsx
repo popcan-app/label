@@ -497,17 +497,9 @@ const services = [
   { name: "SIP account", detail: "Any provider or your own Asterisk", sip: true },
 ] as const
 
-const FORWARD_OPTIONS = [
-  { value: "phone", label: "Phone 6.1″" },
-  { value: "agent", label: "Built-in agent" },
-  { value: "sip", label: "alex@sip.example" },
-]
-
 function UsLineSettings() {
   const [value, setValue] = useState<LineSettingsValue>({
     label: "US number",
-    forwarding: true,
-    forwardTo: "phone",
     voicemail: true,
     sms: true,
   })
@@ -517,7 +509,6 @@ function UsLineSettings() {
       number="+1 555 0101"
       value={value}
       onChange={setValue}
-      forwardOptions={FORWARD_OPTIONS}
       labelError={value.label.trim() === "" ? "Give the line a name" : undefined}
     />
   )

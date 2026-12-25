@@ -163,20 +163,13 @@ describe("AliasCard", () => {
 })
 
 describe("LineSettings", () => {
-  const value: LineSettingsValue = { label: "US", forwarding: true, forwardTo: "a", voicemail: true, sms: true }
+  const value: LineSettingsValue = { label: "US", voicemail: true, sms: true }
 
   test("shows every control for a full line", () => {
-    const markup = html(
-      <LineSettings
-        number="+1 555 0101"
-        value={value}
-        onChange={noop}
-        forwardOptions={[{ value: "a", label: "Phone" }]}
-      />,
-    )
+    const markup = html(<LineSettings number="+1 555 0101" value={value} onChange={noop} />)
     expect(markup).toContain('data-slot="line-settings"')
-    expect(markup.match(/role="switch"/g)?.length).toBe(3)
-    expect(markup).toContain('aria-label="Forward to"')
+    expect(markup.match(/role="switch"/g)?.length).toBe(2)
+    expect(markup).not.toContain("Forward")
     expect(markup).toContain('value="US"')
   })
 
@@ -186,16 +179,14 @@ describe("LineSettings", () => {
         number="+1"
         value={value}
         onChange={noop}
-        forwardOptions={[]}
         voiceAvailable={false}
         smsAvailable={false}
         labelError="Give the line a name"
       />,
     )
-    expect(markup.match(/role="switch"[^>]*disabled=""/g)?.length).toBe(3)
+    expect(markup.match(/role="switch"[^>]*disabled=""/g)?.length).toBe(2)
     expect(markup).toContain("This line has no voice")
     expect(markup).toContain("This line has no SMS")
-    expect(markup).not.toContain('aria-label="Forward to"')
     expect(markup).toContain('aria-invalid="true"')
     expect(markup).toContain("Give the line a name")
   })

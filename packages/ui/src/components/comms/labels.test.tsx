@@ -112,14 +112,9 @@ describe("comms labels", () => {
     )
     expect(
       html(
-        <LineSettings
-          number="+1 555 0100"
-          value={{ label: "Main", forwarding: false, forwardTo: "", voicemail: false, sms: false }}
-          onChange={noop}
-          forwardOptions={[]}
-        />,
+        <LineSettings number="+1 555 0100" value={{ label: "Main", voicemail: false, sms: false }} onChange={noop} />,
       ),
-    ).toContain(lineSettingsLabels.forwarding)
+    ).toContain(lineSettingsLabels.voicemail)
     expect(html(<LoadMore hasMore onLoadMore={noop} />)).toContain(loadMoreLabels.label)
     expect(
       html(

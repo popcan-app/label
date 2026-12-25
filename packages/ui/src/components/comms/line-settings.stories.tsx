@@ -6,22 +6,14 @@ import { LineSettings, type LineSettingsValue } from "./line-settings"
 
 const value: LineSettingsValue = {
   label: "US number",
-  forwarding: true,
-  forwardTo: "phone",
   voicemail: true,
   sms: true,
 }
 
-const forwardOptions = [
-  { value: "phone", label: "Phone 6.1″" },
-  { value: "agent", label: "Built-in agent" },
-  { value: "uk", label: "+44 7700 900456" },
-]
-
 const meta = {
   title: "Components/Comms/LineSettings",
   component: LineSettings,
-  args: { title: "US number", number: "+1 555 0101", value, forwardOptions, onChange: fn() },
+  args: { title: "US number", number: "+1 555 0101", value, onChange: fn() },
   decorators: [(Story) => <div className="max-w-xl">{Story()}</div>],
 } satisfies Meta<typeof LineSettings>
 
@@ -36,7 +28,6 @@ function Demo() {
       number="+1 555 0101"
       value={state}
       onChange={setState}
-      forwardOptions={forwardOptions}
       labelError={state.label.trim() === "" ? "Give the line a name" : undefined}
     />
   )
@@ -46,7 +37,7 @@ export const Default: Story = {}
 
 export const Interactive: Story = { render: () => <Demo /> }
 
-export const SmsOnly: Story = { args: { voiceAvailable: false, value: { ...value, forwarding: false } } }
+export const SmsOnly: Story = { args: { voiceAvailable: false } }
 
 export const VoiceOnly: Story = { args: { smsAvailable: false, number: "alex@sip.example" } }
 

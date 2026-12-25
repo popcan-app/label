@@ -887,3 +887,23 @@ the agent, the maintainer may revisit.
 - **A task's state is never colour alone**: a turning mark, a dot and a warning sign, each with a text for screen
   readers and as a tooltip, and written out in the `detailed` row.
 - **Below 64rem the inspector goes under the content**, in the same scroll, without a toggle.
+
+## 2026-12-25: the pieces of the quiet Home
+
+- **Everything is added.** `ChatComposer` got a variant, `WidgetCard` the prop `flat`, `Button` the variant `neutral`;
+  what is there looks as before, because the panel still runs on it. `Pages/Overview` stays until the panel moves and
+  the new page is `Pages/Quiet home`, in a directory of its own without the old shell.
+- **A request is never cut.** The title of a `NeedsYouRow` wraps in full, unlike the prototype: somebody presses Allow
+  on what it says. Only the line with the agent truncates.
+- **An answered row keeps its height.** The outcome takes the line of the detail, and the actions and an open question
+  stay as an inert, invisible place. The host removes answered rows when the list is next opened, not under the pointer.
+- **A flat card has one ink.** Muted text, titles and lines all use it, since faded text would not reach 4.5:1 on every
+  colour. Own colours go through `cardPaint`. Icons of the header and the maker are left out; the maker is still read.
+  A stacked chart, whose series need several colours, sits on a surface inside the card.
+- **`widgetAccentColors`** gives widgets that were saved with an accent their flat colour. A widget with a face keeps
+  its own palette.
+- **The mosaic counts its own width**, not that of the window: 1 column, 2 from 20rem, 4 from 48rem, so larger text means
+  fewer columns. Rows are at least 124px, as in the prototype, and grow. Gaps are filled (`dense`), so a small card
+  may be seen before a wide one that comes first; the cards do not depend on each other's order.
+- **Arrange has buttons, not only dragging.** Earlier, Later and Remove work with one press and from the keyboard. Cards
+  are inert meanwhile. All cards in a mosaic share the corner of the face cards.

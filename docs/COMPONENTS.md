@@ -25,6 +25,7 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Piece                                                    | Status | Used for                                       |
 | -------------------------------------------------------- | ------ | ---------------------------------------------- |
 | Button (flat and danger-ghost row actions), IconButton   | ✅     | every action; icon-only needs `label`          |
+| Button `neutral`, filled with the text colour            | ✅     | the main action of a quiet page                |
 | Field (label, description, error), Input, Textarea       | ✅     | every form                                     |
 | Switch, Checkbox, RadioGroup (default, row, card)        | ✅     | device settings, consent, tokens, app blocks   |
 | SegmentedControl (sliding indicator)                     | ✅     | device mode, traffic mode, filters             |
@@ -98,6 +99,7 @@ sections go is still open (`docs/QUESTIONS.md`).
 | OwnerPromptCard, inbox helpers (`countdown`, `formatClock`, `displayText`)                                                       | ✅     |
 | ScheduleEditor interval window (between two times on chosen days) and "on event" kind                                            | ✅     |
 | Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`                         | ✅     |
+| NeedsYouStrip, NeedsYouRow, NeedsYouAction: hairline rows answered in place                                                      | ✅     |
 | PersonaView, CardView, EntryTypePicker, RiskAcceptDialog (vault); the `note` vault kind                                          | ✅     |
 | CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)                                | ✅     |
 | DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)                              | ✅     |
@@ -204,6 +206,7 @@ itself is one small page. `Pages/Apps` draws every screen from the pieces below 
 | AgentStatusStrip (on/off, backend sign-in, container, queue, usage), Stop with confirm                       | ✅     |
 | TaskRow and status pill; TaskDetail facts grid; HostList (allow)                                             | ✅     |
 | AgentChat (messages, composer, device select, busy reasons)                                                  | ✅     |
+| ChatComposer `variant="borderless"` and ComposerPicker, for Home                                             | ✅     |
 | MarkdownView and `parseMarkdown` (agent Markdown as React elements, highlighted code blocks) in ChatThread   | ✅     |
 | ApprovalCard (allow, deny, expiry), OwnerPromptCard (choose, confirm, input)                                 | ✅     |
 | Tasks: list with filters, notes (pin, clear, restore), observations with DiffView, runs table                | ✅     |
@@ -218,6 +221,10 @@ WidgetCard with blocks (text, stat, progress, tier, list, line/bar/spark chart, 
 button, row, divider, updated), WidgetChart, WidgetCode, WalletFace, DevicePicker, ActionForm, WidgetFace (palettes,
 figures, scenes, art, photos on glass, maps, `draw` pictures, Phosphor and Material Symbols (`ms:`) icons and the
 interactive blocks). ✅
+
+Home in the quiet look: WidgetCard `flat` (one colour per card, no gradient, no lone icons, text at 4.5:1 through
+`cardPaint`) with WidgetPicture, and WidgetMosaic with its Arrange state. Wallet cards keep their gradient.
+`Pages/Quiet home` puts them together; `Pages/Overview` stays until the panel moves. ✅
 
 Page blocks (`components/pages/`): `Capture`, the camera or file input of a skill page (`document`, `qr`, `photo`);
 the panel uploads the picture and runs the page's action. ✅

@@ -1,7 +1,7 @@
 # label
 
 The Popcan UI kit: design tokens, dumb React components and the Storybook that shows them. Popcan
-([popcan.app](https://popcan.app)) runs Android apps on phones that live on your own server; its web panel consumes this kit.
+([popcan.app](https://popcan.app)) is a virtual phone on your own server that runs Android apps; its web panel consumes this kit.
 
 Status: the redesign has started (2026-12-04). The seven looks, the Tailwind theme, corners, fonts, the press motion
 and `Button` are in place; [docs/COMPONENTS.md](docs/COMPONENTS.md) lists everything the kit has to show and the
@@ -50,3 +50,7 @@ governs. Versions published under Apache-2.0 before 2026-12-09 stay available un
 
 Third-party parts keep their own licences; their notices are in [NOTICE](NOTICE). Contributions from outside need the
 agreement in [CLA.md](CLA.md); [CONTRIBUTING.md](CONTRIBUTING.md) says how.
+
+## Trademarks
+
+Popcan is an independent product. It is not affiliated with, endorsed by or sponsored by the companies named here. Android, Chromium, Gemini, Google and Google Play are trademarks of Google LLC. Claude and Claude Code are trademarks of Anthropic, PBC. OpenAI, ChatGPT and Codex are trademarks of OpenAI. GitHub and GitHub Copilot are trademarks of GitHub, Inc. Docker is a trademark of Docker, Inc. "WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld. Other names belong to their owners.

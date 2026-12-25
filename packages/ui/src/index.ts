@@ -132,6 +132,7 @@ export {
   SegmentedRow,
   SwitchRow,
   type InspectorGroupProps,
+  type KeyValueListProps,
   type KeyValueRowProps,
   type SegmentedRowProps,
   type SwitchRowProps,

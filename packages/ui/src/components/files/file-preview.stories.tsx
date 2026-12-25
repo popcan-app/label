@@ -183,3 +183,7 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+export const PlainRows: Story = { args: { rows: "plain" } }
+
+export const PlainRowsUnderATitle: Story = { args: { rows: "plain", hideHeader: true } }

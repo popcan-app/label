@@ -88,10 +88,12 @@ What the screens approved on 2026-12-25 share. A piece that one page alone draws
 | `ChatComposer` `variant="line"`: one line for narrow panels                                                                                         | ✅     |
 | `FilePreview` `rows="plain"` and `hideHeader`, `KeyValueList` `look="plain"`                                                                        | ✅     |
 
-One rule for narrow screens, in `base.css` of the tokens: below 48rem every button, field, tab, row and menu item of
-the kit is at least 44px high. A page adds no `max-md:min-h-11` of its own. `SegmentedControl` with more than three
+One rule for narrow screens, in `base.css` of the tokens: below 48rem the buttons, one-line fields, tabs, list
+rows and menu items named there are at least 44px high. A small control of one piece (breadcrumbs, the chips of a table,
+the tabs of an editor) is not in the list. A page adds no `max-md:min-h-11` of its own. `SegmentedControl` with more than three
 items becomes a list button there (`fold="never"` keeps the row). `AppShell` without `bar` shows one top line, that of
-`PageHeader`, which takes the menu button and, on top pages, `inbox`.
+`PageHeader`, which takes the menu button and, on top pages, `inbox`; a page may put its `PageHeader` into `header`
+through a portal, and every page then needs one. `children` that do not fit beside the title go to a second line.
 
 Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
 canvas: Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and

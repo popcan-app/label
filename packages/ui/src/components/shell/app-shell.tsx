@@ -47,7 +47,7 @@ export interface AppShellProps extends Omit<ComponentProps<"div">, "children">, 
   sidebar: ReactNode
   sidebarWidth?: number
   onSidebarWidthChange?: (width: number) => void
-  /** The line on top of a narrow screen. Without it a `PageHeader` in `header` carries the menu button. */
+  /** The line on top of a narrow screen. Without it the `PageHeader` carries the menu button, in `header` itself or put there by a page through a portal. */
   bar?: ReactNode
   banner?: ReactNode
   header?: ReactNode
@@ -247,33 +247,35 @@ function AppShell({
             <div data-slot="app-shell-banner" role="status" aria-live="polite" className="min-w-0 shrink-0">
               {banner}
             </div>
-            <main data-slot="app-shell-main" className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <ShellMenuContext value={oneLine ? menu : null}>{header}</ShellMenuContext>
-              <div
-                className={cn(
-                  "flex min-h-0 min-w-0 flex-1",
-                  inspector && "@max-5xl/app-shell:flex-col @max-5xl/app-shell:overflow-y-auto",
-                )}
-              >
+            <ShellMenuContext value={oneLine ? menu : null}>
+              <main data-slot="app-shell-main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {header}
                 <div
-                  ref={contentRef}
-                  id={contentId}
-                  data-slot="app-shell-content"
-                  tabIndex={-1}
                   className={cn(
-                    "min-h-0 min-w-0 flex-1 overflow-auto outline-hidden [scrollbar-width:thin]",
-                    inspector && "@max-5xl/app-shell:flex-none @max-5xl/app-shell:overflow-visible",
+                    "flex min-h-0 min-w-0 flex-1",
+                    inspector && "@max-5xl/app-shell:flex-col @max-5xl/app-shell:overflow-y-auto",
                   )}
                 >
-                  {children}
+                  <div
+                    ref={contentRef}
+                    id={contentId}
+                    data-slot="app-shell-content"
+                    tabIndex={-1}
+                    className={cn(
+                      "min-h-0 min-w-0 flex-1 overflow-auto outline-hidden [scrollbar-width:thin]",
+                      inspector && "@max-5xl/app-shell:flex-none @max-5xl/app-shell:overflow-visible",
+                    )}
+                  >
+                    {children}
+                  </div>
+                  {inspector && (
+                    <Inspector label={inspectorLabel} size={inspectorSize} resizeLabel={resizeLabel}>
+                      {inspector}
+                    </Inspector>
+                  )}
                 </div>
-                {inspector && (
-                  <Inspector label={inspectorLabel} size={inspectorSize} resizeLabel={resizeLabel}>
-                    {inspector}
-                  </Inspector>
-                )}
-              </div>
-            </main>
+              </main>
+            </ShellMenuContext>
           </div>
         </div>
         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>

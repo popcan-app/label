@@ -183,8 +183,7 @@ function PageHeader({
       data-slot="page-header"
       className={cn(
         "flex min-h-13 min-w-0 shrink-0 flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-border px-5 py-1.5 @max-3xl/app-shell:px-4",
-        menu &&
-          "@max-3xl/app-shell:flex-nowrap @max-3xl/app-shell:gap-x-1 @max-3xl/app-shell:py-1 @max-3xl/app-shell:pe-2",
+        menu && "@max-3xl/app-shell:gap-x-1 @max-3xl/app-shell:py-1 @max-3xl/app-shell:pe-2",
         className,
       )}
       {...props}
@@ -194,7 +193,7 @@ function PageHeader({
         data-slot="page-header-line"
         className={cn(
           "relative flex min-h-9 min-w-0 flex-[1_1_16rem] items-center gap-x-5",
-          menu && "@max-3xl/app-shell:flex-[1_1_0%]",
+          menu && "@max-3xl/app-shell:flex-[1_1_9rem]",
         )}
       >
         {top && (
@@ -290,14 +289,14 @@ function PageHeader({
           </div>
         )}
       </div>
-      {children && (
-        <div data-slot="page-header-extra" className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
-          {children}
-        </div>
-      )}
       {top && inbox && (
         <div data-slot="page-header-inbox" className="hidden shrink-0 @max-3xl/app-shell:flex">
           {inbox}
+        </div>
+      )}
+      {children && (
+        <div data-slot="page-header-extra" className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
+          {children}
         </div>
       )}
     </header>

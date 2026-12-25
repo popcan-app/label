@@ -68,6 +68,8 @@ describe("NeedsYouStrip", () => {
     await page.rerender(<NeedsYouStrip count={0} />)
     expect(slot("needs-you-strip-title").textContent).toBe(needsYouStripLabels.title(0))
     expect(section.querySelector("ul")).toBeNull()
+    await page.rerender(<NeedsYouStrip count={0}>{false}</NeedsYouStrip>)
+    expect(section.querySelector("ul")).toBeNull()
     expect([0, 1, 5].map(needsYouStripLabels.title)).toEqual([
       "Nothing needs you",
       "1 thing needs you",
@@ -111,6 +113,7 @@ describe("NeedsYouRow", () => {
     const status = slot("needs-you-row-done")
     expect(status.getAttribute("role")).toBe("status")
     expect(status.textContent).toBe("")
+    expect(status.className).not.toContain("empty:hidden")
     expect(slot("needs-you-row-detail").textContent).toBe("Agent·14:12")
     const group = slot("needs-you-row-actions")
     expect(document.getElementById(group.getAttribute("aria-labelledby") ?? "")?.textContent).toBe("Pay?")

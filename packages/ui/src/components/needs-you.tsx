@@ -174,7 +174,7 @@ function NeedsYouStrip({
         />
         <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
       </Heading>
-      {Children.count(children) > 0 && <ul className="min-w-0">{children}</ul>}
+      {Children.toArray(children).length > 0 && <ul className="min-w-0">{children}</ul>}
     </section>
   )
 }
@@ -269,7 +269,7 @@ function NeedsYouRow({
               {media}
             </span>
           )}
-          <div className="grid min-w-0 flex-1 leading-tight">
+          <div className="relative grid min-w-0 flex-1 leading-tight">
             <p
               id={`${base}-title`}
               data-slot="needs-you-row-title"
@@ -297,7 +297,7 @@ function NeedsYouRow({
               role="status"
               tabIndex={-1}
               data-slot="needs-you-row-done"
-              className="flex min-h-4.25 min-w-0 items-center gap-1 text-xs text-foreground outline-hidden empty:hidden"
+              className="flex min-h-4.25 min-w-0 items-center gap-1 text-xs text-foreground outline-hidden empty:sr-only"
             >
               {isDone && (
                 <>

@@ -1,4 +1,4 @@
-import { useId, useMemo, type ComponentProps, type KeyboardEvent, type ReactNode } from "react"
+import { useEffect, useId, useMemo, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from "react"
 import { cn } from "../../lib/utils"
 import { Button } from "../button"
 import { previewText } from "../comms/comms-format"
@@ -124,6 +124,19 @@ function ScreenList({
   ...props
 }: ScreenListProps) {
   const states = { ...screenListLabels.states, ...labels?.states }
+  const chosenIndex = screens.findIndex((screen) => screen.id === value)
+  const groupRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const row = groupRef.current?.querySelector("ul")
+    const chosen = row?.children[chosenIndex]
+    if (!row || !chosen) return
+    const box = row.getBoundingClientRect()
+    const item = chosen.getBoundingClientRect()
+    if (item.left < box.left) row.scrollLeft += item.left - box.left
+    else if (item.right > box.right) row.scrollLeft += item.right - box.right
+  }, [chosenIndex])
+
   return (
     <SourceList
       {...props}
@@ -135,7 +148,7 @@ function ScreenList({
         if (!event.defaultPrevented) moveAcross(event)
       }}
     >
-      <SourceListGroup className={rowByMode[mode]}>
+      <SourceListGroup ref={groupRef} className={rowByMode[mode]}>
         {screens.map((screen) => (
           <ScreenListItem
             key={screen.id}
@@ -269,9 +282,9 @@ export interface PhoneScreensProps extends ComponentProps<"div"> {
 }
 
 const gridByMode: Record<PhoneScreensMode, string> = {
-  auto: "lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:grid-rows-[auto_1fr]",
+  auto: "lg:grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)] lg:grid-rows-[auto_1fr]",
   narrow: "",
-  wide: "grid-cols-[minmax(0,1fr)_minmax(0,21rem)] grid-rows-[auto_1fr]",
+  wide: "grid-cols-[minmax(0,1fr)_minmax(0,22.5rem)] grid-rows-[auto_1fr]",
 }
 
 const previewByMode: Record<PhoneScreensMode, string> = {

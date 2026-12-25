@@ -1,5 +1,5 @@
 import { click, focused, mount, press, type Mounted } from "@popcan/storybook-kit/dom"
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, spyOn, test } from "bun:test"
 import { useState } from "react"
 import { ScreenList, ScreenPreview, ScreenRequest, type PhoneScreenItem } from "./phone-screens"
 
@@ -46,6 +46,19 @@ describe("ScreenList", () => {
     await mounted.rerender(<List dir="rtl" />)
     await press("ArrowRight")
     expect(focused()).toBe(items()[0]!)
+  })
+
+  test("a row scrolls to the chosen screen when that lies outside it", async () => {
+    const rects = spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.tagName === "UL") return new DOMRect(0, 0, 300, 50)
+      return new DOMRect(this.querySelector("[aria-current]") ? 700 : 0, 0, 200, 50)
+    })
+    try {
+      mounted = await mount(<ScreenList mode="narrow" screens={screens} value="bank" onValueChange={() => {}} />)
+      expect(document.querySelector("ul")!.scrollLeft).toBe(600)
+    } finally {
+      rects.mockRestore()
+    }
   })
 })
 

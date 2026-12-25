@@ -9,8 +9,6 @@ import {
   bottomPanelLabels,
   CodeEditor,
   codeEditorLabels,
-  CodeView,
-  codeViewLabels,
   CommitList,
   commitListLabels,
   developFrameLabels,
@@ -30,10 +28,6 @@ import {
   runListLabels,
   RunResultPill,
   runResultPillLabels,
-  SkillDetail,
-  skillDetailLabels,
-  SkillList,
-  skillListLabels,
   SkillReview,
   skillReviewLabels,
 } from "./index"
@@ -45,7 +39,6 @@ const consts: Record<string, unknown> = {
   artifactListLabels,
   bottomPanelLabels,
   codeEditorLabels,
-  codeViewLabels,
   commitListLabels,
   developFrameLabels,
   editorTabsLabels,
@@ -56,8 +49,6 @@ const consts: Record<string, unknown> = {
   problemListLabels,
   runListLabels,
   runResultPillLabels,
-  skillDetailLabels,
-  skillListLabels,
   skillReviewLabels,
 }
 
@@ -90,7 +81,6 @@ describe("skills labels", () => {
       bottomPanelLabels.tabLabels.runs,
     )
     expect(html(<CodeEditor ariaLabel="Source" value="" onChange={noop} />)).toContain(codeEditorLabels.escapeHint)
-    expect(html(<CodeView label="Code" value={"a\nb\nc"} maxLines={1} />)).toContain(codeViewLabels.moreLines(2))
     expect(html(<CommitList label="H" commits={[]} />)).toContain(commitListLabels.emptyTitle)
     expect(html(<EditorTabs label="Open" tabs={[{ id: "a", label: "a.ts" }]} onClose={noop} />)).toContain(
       editorTabsLabels.closeLabel("a.ts"),
@@ -112,10 +102,6 @@ describe("skills labels", () => {
     expect(html(<ProblemList label="Problems" problems={[]} />)).toContain(problemListLabels.emptyTitle)
     expect(html(<RunList label="Runs" runs={[]} />)).toContain(runListLabels.emptyTitle)
     expect(html(<RunResultPill result="ok" />)).toContain(runResultPillLabels.resultLabels.ok)
-    expect(html(<SkillDetail name="Skill" entry="main.ts" capabilities={[]} params={[]} runs={[]} />)).toContain(
-      skillDetailLabels.noParams,
-    )
-    expect(html(<SkillList label="S" skills={[]} />)).toContain(skillListLabels.emptyTitle)
     expect(html(<SkillReview title="Change" file="main.ts" lines={[]} onApprove={noop} onReject={noop} />)).toContain(
       skillReviewLabels.approve,
     )

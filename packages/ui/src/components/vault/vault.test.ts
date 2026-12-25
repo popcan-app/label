@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { clipText, maskText, otpCountdown, ringDash, splitOtp, visibleCount } from "./vault"
+import { clipText, maskText, otpCountdown, ringDash, splitOtp } from "./vault"
 
 describe("otpCountdown", () => {
   const issuedAt = 1_764_000_000_000
@@ -100,27 +100,4 @@ describe("clipText", () => {
     expect(clipText("abc", Number.NaN)).toEqual({ text: "", clipped: true })
     expect(clipText("", 0)).toEqual({ text: "", clipped: false })
   })
-})
-
-describe("visibleCount", () => {
-  const cases: [
-    string,
-    number,
-    { maxItems: number; expanded: boolean; cap: number },
-    { shown: number; hidden: number },
-  ][] = [
-    ["fits", 3, { maxItems: 5, expanded: false, cap: 200 }, { shown: 3, hidden: 0 }],
-    ["collapsed", 10, { maxItems: 5, expanded: false, cap: 200 }, { shown: 5, hidden: 5 }],
-    ["expanded", 10, { maxItems: 5, expanded: true, cap: 200 }, { shown: 10, hidden: 0 }],
-    ["expanded past the cap", 500, { maxItems: 5, expanded: true, cap: 200 }, { shown: 200, hidden: 300 }],
-    ["maxItems above the cap", 500, { maxItems: 1000, expanded: false, cap: 200 }, { shown: 200, hidden: 300 }],
-    ["zero items", 0, { maxItems: 5, expanded: false, cap: 200 }, { shown: 0, hidden: 0 }],
-    ["negative maxItems", 4, { maxItems: -1, expanded: false, cap: 200 }, { shown: 0, hidden: 4 }],
-    ["NaN maxItems", 4, { maxItems: Number.NaN, expanded: false, cap: 200 }, { shown: 0, hidden: 4 }],
-  ]
-  for (const [name, total, options, want] of cases) {
-    test(name, () => {
-      expect(visibleCount(total, options)).toEqual(want)
-    })
-  }
 })

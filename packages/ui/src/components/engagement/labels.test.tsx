@@ -12,7 +12,6 @@ describe("engagement label consts", () => {
     expect(Object.keys(consts).toSorted()).toEqual([
       "achievementCanLabels",
       "achievementCardLabels",
-      "goalMeterLabels",
       "levelCardLabels",
       "spendBreakdownLabels",
       "supportAmountsLabels",
@@ -39,11 +38,6 @@ describe("engagement label consts", () => {
       "AchievementCard",
       <area.AchievementCard key="a" name="First boot" tier="silver" unlocked={false} />,
       [area.achievementCardLabels.locked, area.achievementCardLabels.tiers.silver],
-    ],
-    [
-      "GoalMeter",
-      <area.GoalMeter key="g" title="Server" current={3} goal={10} format={euros} />,
-      [area.goalMeterLabels.valueText("€3", "€10")],
     ],
     [
       "LevelCard",

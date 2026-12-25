@@ -7,7 +7,7 @@ import { Button } from "../button"
 import { DeviceStage } from "../device/device-stage"
 import { BottomPanel, OutputLog, ProblemList, type BottomPanelTab } from "./bottom-panel"
 import type { CodeProblem } from "./code-model"
-import { CodeView } from "./code-view"
+import { CodeEditor } from "./code-editor"
 import { DevelopFrame, DevelopSide, type DevelopFrameMode, type DevelopPart } from "./develop-frame"
 import { EditorTabs } from "./editor-tabs"
 import { GitPanel } from "./git-panel"
@@ -95,7 +95,7 @@ function Whole({
           onClose={fn()}
           actions={runAction}
         />
-        <CodeView label="Source" value={source} className="min-h-0 flex-1" />
+        <CodeEditor ariaLabel="Source" value={source} className="min-h-0 flex-1" />
       </>
     ),
     [file],

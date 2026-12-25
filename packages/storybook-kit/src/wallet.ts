@@ -7,7 +7,6 @@ import type {
   PromoCode,
   ReceiptLine,
   StepTrackStep,
-  SubscriptionPeriod,
   TicketField,
 } from "@popcan/ui"
 
@@ -246,27 +245,6 @@ export const sampleWalletOffers: Readonly<Record<string, readonly SampleOffer[]>
   parcelo: [],
 }
 
-export interface SampleCardHistoryRow {
-  id: string
-  kind: string
-  what: string
-  amount: string
-  when: string
-  spent?: boolean
-}
-
-export const sampleWalletHistory: Readonly<Record<string, readonly SampleCardHistoryRow[]>> = {
-  greenleaf: [
-    { id: "h1", kind: "Earned", what: "Weekly shop · Main St", amount: "+1,120", when: "Dec 3" },
-    { id: "h2", kind: "Promo", what: "Double points on dairy", amount: "+200", when: "Today" },
-    { id: "h3", kind: "Spent", what: "Coffee voucher", amount: "−500", when: "Nov 29", spent: true },
-    { id: "h4", kind: "Earned", what: "Online order", amount: "+340", when: "Nov 26" },
-  ],
-  bean: [{ id: "h5", kind: "Stamp", what: "Flat white", amount: "+1", when: "Yesterday" }],
-  bankly: [{ id: "h6", kind: "Cashback", what: "Greenleaf Market", amount: "+€2.10", when: "Dec 3" }],
-  parcelo: [{ id: "h7", kind: "Credit", what: "Late delivery refund", amount: "+€2.20", when: "Dec 2" }],
-}
-
 export const samplePromoCodes: readonly PromoCode[] = [
   {
     code: "BREAD20",
@@ -497,69 +475,6 @@ export const sampleTickets: readonly SampleTicket[] = [
       { label: "Gate", value: "B12" },
       { label: "Seat", value: "14C" },
     ],
-  },
-]
-
-export interface SampleSubscription {
-  id: string
-  name: string
-  appName: string
-  color: AppColor
-  price: number
-  period: SubscriptionPeriod
-  next: string
-  daysLeft: number
-  trial?: boolean
-  idleDays?: number
-  usage: string
-}
-
-export const sampleSubscriptions: readonly SampleSubscription[] = [
-  {
-    id: "s1",
-    name: "CloudNotes Pro",
-    appName: "CloudNotes",
-    color: "sky",
-    price: 4.99,
-    period: "month",
-    next: "Sat 6 Dec",
-    daysLeft: 2,
-    trial: true,
-    usage: "Used yesterday",
-  },
-  {
-    id: "s2",
-    name: "StreamBox Standard",
-    appName: "StreamBox",
-    color: "red",
-    price: 9.99,
-    period: "month",
-    next: "Fri 12 Dec",
-    daysLeft: 8,
-    usage: "Used 3 days ago",
-  },
-  {
-    id: "s3",
-    name: "Newsly Digital",
-    appName: "Newsly",
-    color: "charcoal",
-    price: 6,
-    period: "month",
-    next: "Mon 15 Dec",
-    daysLeft: 11,
-    idleDays: 41,
-    usage: "Not opened for 41 days",
-  },
-  {
-    id: "s4",
-    name: "FitTrail Pro",
-    appName: "FitTrail",
-    color: "pink",
-    price: 29.99,
-    period: "year",
-    next: "Mar 3, 2027",
-    daysLeft: 89,
-    usage: "Used today",
   },
 ]
 

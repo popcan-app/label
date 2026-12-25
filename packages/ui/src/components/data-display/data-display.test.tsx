@@ -8,7 +8,6 @@ import { DataTable, type DataTableColumn } from "./data-table"
 import { diffLines } from "./diff"
 import { DiffView } from "./diff-view"
 import { DropZone } from "./drop-zone"
-import { HeadersViewer } from "./headers-viewer"
 import { JsonViewer } from "./json-viewer"
 import { KeyValueGrid } from "./key-value-grid"
 
@@ -361,29 +360,6 @@ describe("JsonViewer", () => {
 
   test("escapes hostile keys and strings", () => {
     expectEscaped(html(<JsonViewer label="x" value={{ [hostile]: hostile }} />))
-  })
-})
-
-describe("HeadersViewer", () => {
-  const headers = [
-    { name: "content-type", value: "text/html" },
-    { name: "Authorization", value: "Bearer abc" },
-    { name: "accept", value: hostile },
-  ]
-
-  test("sorts, hides sensitive values and escapes", () => {
-    const markup = html(<HeadersViewer headers={headers} />)
-    expect(markup.indexOf("accept")).toBeLessThan(markup.indexOf("Authorization"))
-    expect(markup.indexOf("Authorization")).toBeLessThan(markup.indexOf("content-type"))
-    expect(markup).not.toContain("Bearer abc")
-    expect(markup).toContain("Hidden")
-    expectEscaped(markup)
-  })
-
-  test("reveal, cap and empty", () => {
-    expect(html(<HeadersViewer headers={headers} revealSensitive />)).toContain("Bearer abc")
-    expect(html(<HeadersViewer headers={headers} maxItems={1} />)).toContain("2 more headers")
-    expect(html(<HeadersViewer headers={[]} />)).toContain("No headers")
   })
 })
 

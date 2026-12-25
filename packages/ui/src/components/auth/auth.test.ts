@@ -1,15 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  isPhraseLength,
-  phraseItems,
-  phraseWordCount,
-  publicIdGroups,
-  stepStates,
-  variableNameProblem,
-  variableProblems,
-  type StepState,
-  type VariableProblem,
-} from "./auth"
+import { isPhraseLength, phraseItems, phraseWordCount, publicIdGroups, stepStates, type StepState } from "./auth"
 
 const words12 = [
   "ample",
@@ -110,37 +100,5 @@ describe("publicIdGroups", () => {
 
   test("caps the length", () => {
     expect(publicIdGroups("a".repeat(1000)).join("").length).toBe(64)
-  })
-})
-
-describe("variables", () => {
-  const names: [string, VariableProblem | null][] = [
-    ["API_KEY", null],
-    ["_PRIVATE", null],
-    ["A1", null],
-    ["", "empty"],
-    ["1A", "invalid"],
-    ["api_key", "invalid"],
-    ["A-B", "invalid"],
-    ["A B", "invalid"],
-    ["\u202EAB", "invalid"],
-    ["A".repeat(65), "invalid"],
-  ]
-  test.each(names)("%j", (name, expected) => {
-    expect(variableNameProblem(name)).toBe(expected)
-  })
-
-  test("flags duplicates on every entry with the name", () => {
-    const problems = variableProblems([
-      { id: "1", name: "HOST", value: "a" },
-      { id: "2", name: "HOST", value: "b" },
-      { id: "3", name: "PORT", value: "1" },
-      { id: "4", name: "", value: "" },
-    ])
-    expect([...problems.entries()]).toEqual([
-      ["1", "duplicate"],
-      ["2", "duplicate"],
-      ["4", "empty"],
-    ])
   })
 })

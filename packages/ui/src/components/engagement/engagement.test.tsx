@@ -3,7 +3,6 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AchievementCard } from "./achievement-card"
 import { formatMinor } from "./engagement-format"
-import { GoalMeter } from "./goal-meter"
 import { LevelRing } from "./level-ring"
 import { capacityWidths, SpendBreakdown } from "./spend-breakdown"
 import { selectionAmount, SupportAmounts } from "./support-amounts"
@@ -288,34 +287,6 @@ describe("SpendBreakdown", () => {
   })
 })
 
-describe("GoalMeter", () => {
-  test("shows current of goal and percent", () => {
-    const markup = html(<GoalMeter title="Tablet image" current={41_200} goal={60_000} format={formatMinor} />)
-    expect(markup).toContain('data-state="open"')
-    const titleId = markup.match(/<h3 id="([^"]+)"/)?.[1]
-    expect(titleId).toBeTruthy()
-    expect(markup).toContain(`aria-labelledby="${titleId}"`)
-    expect(markup).toContain("€412 of €600")
-    expect(markup).toContain("68%")
-    expect(markup).toContain('role="meter"')
-  })
-
-  test("reached says so in text", () => {
-    const markup = html(
-      <GoalMeter title="Goal" current={70_000} goal={60_000} format={formatMinor} reachedText="Goal reached" />,
-    )
-    expect(markup).toContain('data-state="reached"')
-    expect(markup).toContain("Goal reached")
-    expect(markup).toContain('data-tone="ok"')
-  })
-
-  test("zero goal stays open at 0%", () => {
-    const markup = html(<GoalMeter title="Goal" current={5} goal={0} format={formatMinor} />)
-    expect(markup).toContain('data-state="open"')
-    expect(markup).toContain("0%")
-  })
-})
-
 describe("Hostile text", () => {
   test("is escaped everywhere", () => {
     const markup = html(
@@ -335,7 +306,6 @@ describe("Hostile text", () => {
           label={hostile}
           format={money}
         />
-        <GoalMeter title={hostile} current={1} goal={2} format={money} meta={hostile} />
       </>,
     )
     expect(markup).not.toContain("<img")

@@ -8,7 +8,6 @@ import { AppHistory, groupHistory, type AppHistoryEntry } from "./app-history"
 import { AppList, AppListItem, AppListLink, AppListSkeleton } from "./app-list"
 import { appStates, groupApps, percentOf, type AppState } from "./app-state"
 import { AppSkillCard, AppTaskCard } from "./app-task"
-import { AddAppTile, AppTile } from "./app-tile"
 import { AppUpdateAction, AppUpdateCard, AppUpdatePolicy, AppUpdateRow, type AppUpdateStatus } from "./app-update"
 import { LinkRow } from "./link-row"
 import { AgentPointer, LiveScreen, liveScreenAction } from "./live-screen"
@@ -50,8 +49,6 @@ describe("app list", () => {
     expect(row).toContain("You are using it")
     const card = html(<AppCard name="Attic" state="you" line="Secret chat line" href="#a" />)
     expect(card).not.toContain("Secret chat line")
-    const tile = html(<AppTile name="Attic" state="you" line="Secret chat line" onClick={noop} />)
-    expect(tile).not.toContain("Secret chat line")
   })
 
   test("progress takes the place of the line and of the update mark", () => {
@@ -97,14 +94,6 @@ describe("board and tiles", () => {
     const bad = html(<AppCard name="Parcelo" state="ready" paint="red;background:url(//x)" href="#p" />)
     expect(bad).not.toContain("url(")
     expect(bad).toContain("--app-ground:#")
-    expect(html(<AppTile name="Parcelo" state="ready" paint="url(//x)" onClick={noop} />)).not.toContain("url(")
-  })
-
-  test("a tile shows installing progress in words", () => {
-    expect(html(<AppTile name="Weatherly" state="installing" progress={0.3} onClick={noop} />)).toContain(
-      "Installing, 30%",
-    )
-    expect(html(<AddAppTile href="#i" />)).toContain("Install an app")
   })
 })
 
@@ -272,7 +261,7 @@ test("hostile names are plain text everywhere", () => {
     <>
       <AppListItem name={hostile} state="ready" line={hostile} onClick={noop} />
       <AppCard name={hostile} state="agent" line={hostile} href="#x" />
-      <AppTile name={hostile} state="agent" line={hostile} onClick={noop} />
+
       <AppHeader title={hostile} />
       <AppHistory entries={[{ id: "1", day: hostile, actor: "app", title: hostile, detail: hostile }]} />
       <AppUpdateRow name={hostile} version={hostile} notes={hostile} status={{ kind: "failed", reason: hostile }} />

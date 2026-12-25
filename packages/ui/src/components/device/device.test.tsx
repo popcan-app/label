@@ -2,11 +2,9 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { DeviceStage } from "./device-stage"
-import { DeviceStatePill } from "./device-state-pill"
-import { DeviceThumb } from "./device-thumb"
 import { StageBadge } from "./stage-badge"
 import { StageControls } from "./stage-controls"
-import { isKeyboardMode, keyboardModeLabels, keyboardModes, stageControlsLabels } from "./stage-controls-state"
+import { keyboardModeLabels, stageControlsLabels } from "./stage-controls-state"
 import { StageOverlay, type StageOverlayState } from "./stage-overlay"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -150,12 +148,7 @@ describe("StageBadge", () => {
 
 describe("keyboard modes", () => {
   test("one vocabulary for the dock and the inspector", () => {
-    expect(keyboardModes).toEqual(["device", "passthrough"])
     expect(keyboardModeLabels.passthrough).toBe(stageControlsLabels.keyboard)
-    expect(isKeyboardMode("passthrough")).toBe(true)
-    expect(isKeyboardMode("device")).toBe(true)
-    expect(isKeyboardMode("hardware")).toBe(false)
-    expect(isKeyboardMode("")).toBe(false)
   })
 })
 
@@ -198,37 +191,6 @@ describe("StageControls", () => {
   })
 })
 
-describe("DeviceThumb", () => {
-  test("labelled thumbs are images named with their state", () => {
-    const markup = html(<DeviceThumb label="Phone" state="asleep" src="blob:shot" />)
-    expect(markup).toContain('role="img" aria-label="Phone, Asleep"')
-    expect(markup).not.toContain("<img")
-  })
-
-  test("online thumbs show the screenshot, decorative ones are hidden", () => {
-    const markup = html(<DeviceThumb kind="tablet" src="blob:shot" />)
-    expect(markup).toContain('<img src="blob:shot" alt=""')
-    expect(markup).toContain('aria-hidden="true"')
-    expect(markup).toContain("aspect-4/3")
-  })
-})
-
-describe("DeviceStatePill", () => {
-  test.each([
-    ["asleep", "Asleep", false],
-    ["waking", "Waking up", true],
-    ["online", "Online", false],
-    ["sleeping", "Going to sleep", true],
-    ["failed", "Failed", false],
-  ] as const)("%s", (state, label, moving) => {
-    const markup = html(<DeviceStatePill state={state} />)
-    expect(markup).toContain(`data-slot="device-state-pill" data-state="${state}"`)
-    expect(markup).toContain(`>${label}</span>`)
-    expect(markup).toContain('data-slot="status-dot"')
-    expect(markup.includes("animate-pulse")).toBe(moving)
-  })
-})
-
 describe("Hostile text", () => {
   test("is escaped everywhere", () => {
     const markup = html(
@@ -237,8 +199,6 @@ describe("Hostile text", () => {
         <StageOverlay state="failed" title={hostile} error={hostile} description={hostile} />
         <StageBadge driver="agent" agent={hostile} />
         <StageControls labels={{ back: hostile }} disabledReason={hostile} />
-        <DeviceThumb label={hostile} />
-        <DeviceStatePill state="online" label={hostile} />
       </>,
     )
     expect(markup).not.toContain("<img")

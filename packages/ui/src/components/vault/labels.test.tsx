@@ -2,34 +2,13 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
-import {
-  actorLabels,
-  BindingChips,
-  bindingChipsLabels,
-  CardView,
-  cardViewLabels,
-  ChangeHistory,
-  changeHistoryLabels,
-  OtpCode,
-  otpCodeLabels,
-  PersonaView,
-  personaViewLabels,
-  riskAcceptDialogLabels,
-  SecretValue,
-  secretValueLabels,
-  vaultKindLabels,
-} from "./index"
+import { actorLabels, OtpCode, otpCodeLabels, SecretValue, secretValueLabels, vaultKindLabels } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 
 const consts: Record<string, unknown> = {
   actorLabels,
-  bindingChipsLabels,
-  cardViewLabels,
-  changeHistoryLabels,
   otpCodeLabels,
-  personaViewLabels,
-  riskAcceptDialogLabels,
   secretValueLabels,
   vaultKindLabels,
 }
@@ -58,15 +37,9 @@ describe("vault labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(html(<BindingChips items={[]} label="Bound to" />)).toContain(bindingChipsLabels.empty)
-    expect(html(<ChangeHistory items={[]} />)).toContain(changeHistoryLabels.emptyLabel)
     expect(html(<OtpCode code="123456" now={0} issuedAt={0} />)).toContain(`aria-label="${otpCodeLabels.label}"`)
     expect(html(<SecretValue value="example-value" label="Password" />)).toContain(
       `aria-label="${secretValueLabels.revealLabel}"`,
-    )
-    expect(html(<CardView name="Card" brand="Debit" number="4242424242424242" />)).toContain(cardViewLabels.number)
-    expect(html(<PersonaView persona={{ name: "", emails: [], phones: [], addresses: [] }} />)).toContain(
-      personaViewLabels.empty,
     )
   })
 })

@@ -1,12 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  checkHostname,
-  checkHostPattern,
-  checkIpAddress,
-  checkNewRule,
-  matchesHostPattern,
-  type RuleCheck,
-} from "./rules"
+import { checkHostname, checkHostPattern, checkIpAddress, matchesHostPattern, type RuleCheck } from "./rules"
 
 const code = (check: RuleCheck) => (check.ok ? check.value : `!${check.code}`)
 
@@ -113,15 +106,5 @@ describe("checkIpAddress", () => {
     ["1".repeat(100_000), "!tooLong"],
   ])("%p → %p", (input, expected) => {
     expect(code(checkIpAddress(input))).toBe(expected)
-  })
-})
-
-describe("checkNewRule", () => {
-  test("passes failures through and rejects duplicates and full lists", () => {
-    expect(code(checkNewRule(checkHostPattern(""), ["example.com"]))).toBe("!empty")
-    expect(code(checkNewRule(checkHostPattern("Example.com"), ["example.com"]))).toBe("!duplicate")
-    expect(code(checkNewRule(checkHostPattern("example.org"), ["EXAMPLE.ORG"]))).toBe("!duplicate")
-    expect(code(checkNewRule(checkHostPattern("example.net"), ["a.example", "b.example"], 2))).toBe("!limit")
-    expect(code(checkNewRule(checkHostPattern("*.example.net"), ["example.net"], 5))).toBe("*.example.net")
   })
 })

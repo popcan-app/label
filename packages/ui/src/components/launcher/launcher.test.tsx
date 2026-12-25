@@ -4,14 +4,11 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AppIcon } from "./app-icon"
 import { appColors, appInk } from "./tint"
-import { LauncherEditor } from "./launcher-editor"
 import { LauncherGrid } from "./launcher-grid"
 import type { LauncherSection } from "./launcher-order"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
-const buttonFor = (markup: string, label: string) =>
-  (markup.match(/<button[^>]*>/g) ?? []).find((tag) => tag.includes(`aria-label="${label}"`)) ?? ""
 const hostile = "<img src=x onerror=alert(1)><script>alert(2)</script>"
 
 const sections: LauncherSection[] = [
@@ -165,45 +162,5 @@ describe("LauncherGrid", () => {
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("<script")
     expect(markup).toContain('dir="auto"')
-  })
-})
-
-describe("LauncherEditor", () => {
-  test("names every control and disables moves at the edges", () => {
-    const markup = html(<LauncherEditor label="Arrange" value={sections} onChange={noop} />)
-    expect(markup).toMatch(
-      /^<div data-slot="launcher-editor" role="group" aria-label="Arrange" aria-describedby="[^"]+"/,
-    )
-    expect(markup).toContain('aria-label="Move Parcelo up"')
-    expect(markup).toContain('aria-label="Move Notes down"')
-    expect(buttonFor(markup, "Move Parcelo up")).toContain('disabled=""')
-    expect(buttonFor(markup, "Move Notes down")).toContain('disabled=""')
-    expect(buttonFor(markup, "Move Bankly up")).not.toContain('disabled=""')
-    expect(buttonFor(markup, "Move Notes up")).not.toContain('disabled=""')
-    expect(markup).toContain('aria-label="Show Ghost"')
-    expect(markup).toContain('aria-label="Hide Parcelo"')
-    expect(markup).toContain('data-slot="launcher-editor-hidden"')
-    expect(markup).toContain('aria-live="polite"')
-  })
-
-  test("shows empty sections and caps rows", () => {
-    const markup = html(
-      <LauncherEditor
-        label="Arrange"
-        value={[...sections, { id: "e", title: "Work", apps: [] }]}
-        maxItems={2}
-        onChange={noop}
-      />,
-    )
-    expect(markup).toContain("Empty")
-    expect(markup.match(/data-slot="launcher-editor-item"/g)?.length).toBe(2)
-    expect(markup).toContain("2 more not shown")
-  })
-
-  test("disabled editor disables every control", () => {
-    const markup = html(<LauncherEditor label="Arrange" value={sections} onChange={noop} disabled />)
-    const buttons = markup.match(/<button[^>]*>/g) ?? []
-    expect(buttons.length).toBe(12)
-    expect(buttons.every((b) => b.includes('disabled=""'))).toBe(true)
   })
 })

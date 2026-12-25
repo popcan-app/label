@@ -1,74 +1,24 @@
 import { describe, expect, test } from "bun:test"
-import { tokenListLabels } from "./token-list"
 import {
   capabilitiesOf,
-  checkNewToken,
   checkPassword,
   formatAgo,
   formatDay,
-  formatExpiry,
   formatMoney,
   groupCapabilities,
   groupState,
   hasProblems,
   isExpired,
   parseBudget,
-  parseSecretRef,
   riskyOf,
-  secretRefLimits,
   toggleGroup,
   toggleId,
   type BudgetParse,
   type CapabilityDef,
   type PasswordProblems,
   type PasswordValues,
+  type RelativeText,
 } from "./settings"
-
-describe("parseSecretRef", () => {
-  const cases: [string, ReturnType<typeof parseSecretRef>][] = [
-    ["env:OPENAI_KEY", { ok: true, kind: "env", target: "OPENAI_KEY" }],
-    ["  env:_KEY1  ", { ok: true, kind: "env", target: "_KEY1" }],
-    ["env:a", { ok: true, kind: "env", target: "a" }],
-    ["file:/run/secrets/provider", { ok: true, kind: "file", target: "/run/secrets/provider" }],
-    ["file:/etc/popcan/key with space", { ok: true, kind: "file", target: "/etc/popcan/key with space" }],
-    ["", { ok: false, error: "empty" }],
-    ["   ", { ok: false, error: "empty" }],
-    ["sk-live-0123456789abcdef", { ok: false, error: "no-scheme" }],
-    [":KEY", { ok: false, error: "no-scheme" }],
-    ["ENV:KEY", { ok: false, error: "unknown-scheme" }],
-    ["vault:key", { ok: false, error: "unknown-scheme" }],
-    ["https://example.com/key", { ok: false, error: "unknown-scheme" }],
-    ["env:", { ok: false, error: "env-name" }],
-    ["env:1KEY", { ok: false, error: "env-name" }],
-    ["env:KEY-NAME", { ok: false, error: "env-name" }],
-    ["env:KEY NAME", { ok: false, error: "env-name" }],
-    ["env:$(rm -rf /)", { ok: false, error: "env-name" }],
-    ["env:КЛЮЧ", { ok: false, error: "env-name" }],
-    ["file:", { ok: false, error: "file-path" }],
-    ["file:/", { ok: false, error: "file-path" }],
-    ["file:relative/key", { ok: false, error: "file-path" }],
-    ["file:/run/secrets/", { ok: false, error: "file-path" }],
-    ["file:/run/../etc/shadow", { ok: false, error: "file-traversal" }],
-    ["file:/..", { ok: false, error: "file-traversal" }],
-    ["env:KEY\u0000", { ok: false, error: "control" }],
-    ["env:KEY‮", { ok: false, error: "control" }],
-    ["file:/run/​key", { ok: false, error: "control" }],
-    ["env:KEY\nfile:/x", { ok: false, error: "control" }],
-    ["<script>alert(1)</script>", { ok: false, error: "no-scheme" }],
-  ]
-  test.each(cases)("%p", (input, expected) => {
-    expect(parseSecretRef(input)).toEqual(expected)
-  })
-
-  test("caps length before scanning", () => {
-    expect(parseSecretRef(`file:/${"a".repeat(secretRefLimits.maxLength)}`)).toEqual({ ok: false, error: "too-long" })
-    expect(parseSecretRef(`env:${"A".repeat(secretRefLimits.envNameMaxLength + 1)}`)).toEqual({
-      ok: false,
-      error: "env-name",
-    })
-    expect(parseSecretRef(" ".repeat(5_000_000))).toEqual({ ok: false, error: "too-long" })
-  })
-})
 
 const catalog: CapabilityDef[] = [
   { id: "screen", label: "See screens", group: "devices" },
@@ -131,6 +81,19 @@ describe("capabilitiesOf", () => {
   })
 })
 
+const relativeText: RelativeText = {
+  never: "Never",
+  justNow: "Just now",
+  minutesAgo: (count) => `${count} min ago`,
+  hoursAgo: (count) => `${count} h ago`,
+  daysAgo: (count) => `${count} d ago`,
+  noExpiry: "Never expires",
+  expired: "Expired",
+  expiresInMinutes: (count) => `Expires in ${count} min`,
+  expiresInHours: (count) => `Expires in ${count} h`,
+  expiresInDays: (count) => `Expires in ${count} d`,
+}
+
 describe("relative time", () => {
   const now = 1_800_000_000_000
   test.each([
@@ -144,19 +107,7 @@ describe("relative time", () => {
     [now - 3 * 3_600_000, "3 h ago"],
     [now - 2 * 86_400_000 - 1, "2 d ago"],
   ])("formatAgo(%p)", (then, expected) => {
-    expect(formatAgo(then, now, tokenListLabels.relativeText)).toBe(expected)
-  })
-
-  test.each([
-    [null, "Never expires"],
-    [Number.POSITIVE_INFINITY, "Never expires"],
-    [now, "Expired"],
-    [now - 1, "Expired"],
-    [now + 1, "Expires in 1 min"],
-    [now + 90 * 60_000, "Expires in 2 h"],
-    [now + 21 * 86_400_000, "Expires in 21 d"],
-  ])("formatExpiry(%p)", (at, expected) => {
-    expect(formatExpiry(at, now, tokenListLabels.relativeText)).toBe(expected)
+    expect(formatAgo(then, now, relativeText)).toBe(expected)
   })
 
   test("isExpired", () => {
@@ -246,23 +197,5 @@ describe("checkPassword", () => {
 
   test("current may be skipped", () => {
     expect(checkPassword({ ...ok, current: "" }, { requireCurrent: false })).toEqual({})
-  })
-})
-
-describe("checkNewToken", () => {
-  const good = { name: "home-automation", capabilities: ["screen"], scope: { mode: "all" as const }, expiry: "30" }
-  test("good values pass", () => {
-    expect(checkNewToken(good)).toEqual({})
-  })
-  test("reports every problem at once", () => {
-    expect(checkNewToken({ name: "   ", capabilities: [], scope: { mode: "some", ids: [] }, expiry: "" })).toEqual({
-      name: "required",
-      capabilities: "none",
-      scope: "none",
-    })
-  })
-  test("long names", () => {
-    expect(checkNewToken({ ...good, name: "n".repeat(65) })).toEqual({ name: "long" })
-    expect(checkNewToken({ ...good, name: "n".repeat(10) }, 8)).toEqual({ name: "long" })
   })
 })

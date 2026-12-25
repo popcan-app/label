@@ -4,16 +4,12 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { ArtifactList } from "./artifact-list"
 import { BottomPanel, OutputLog, ProblemList } from "./bottom-panel"
 import type { CodeProblem } from "./code-model"
-import { CodeView } from "./code-view"
 import { CommitList } from "./commit-list"
 import { EditorTabs } from "./editor-tabs"
 import { FileTree } from "./file-tree"
 import type { FileTreeNode } from "./file-tree-model"
 import { GitPanel } from "./git-panel"
 import { RunList, RunResultPill, type RunSummary } from "./run-list"
-import { SkillDetail } from "./skill-detail"
-import { SkillList } from "./skill-list"
-
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
 const hostile = "<img src=x onerror=alert(1)>‮gnp.exe<script>alert(1)</script>"
@@ -129,35 +125,6 @@ describe("EditorTabs", () => {
   })
 })
 
-describe("CodeView", () => {
-  test("read-only text is a focusable region with line numbers, current line and marks", () => {
-    const markup = html(
-      <CodeView label="Source of a.ts" value={"one\ntwo\nthree"} currentLine={2} problems={problems} />,
-    )
-    expect(markup).toContain('role="region" aria-label="Source of a.ts"')
-    expect(markup).toContain('tabindex="0"')
-    expect(markup).toContain("1\n2\n3")
-    expect(markup).toContain('data-slot="code-view-current-line"')
-    expect(count(markup, /data-slot="code-view-mark"/g)).toBe(2)
-    expect(markup).toContain('data-severity="error"')
-    expect(markup).toContain("Line 2, error: Cannot find name")
-    expect(markup).not.toContain("<textarea")
-  })
-
-  test("editable code is a labelled textarea", () => {
-    const markup = html(<CodeView label="Source" value="let a = 1" onValueChange={noop} />)
-    expect(markup).toContain('<textarea data-slot="code-view-input" aria-label="Source"')
-    expect(markup).toContain('wrap="off"')
-    expect(markup).not.toContain('role="region"')
-  })
-
-  test("caps read-only lines and ignores a current line outside the text", () => {
-    const markup = html(<CodeView label="Log" value={"a\nb\nc\nd"} maxLines={2} currentLine={99} />)
-    expect(markup).toContain("2 more lines not shown")
-    expect(markup).not.toContain("code-view-current-line")
-  })
-})
-
 describe("BottomPanel", () => {
   test("is a labelled section with three tabs and a problem count", () => {
     const markup = html(
@@ -269,51 +236,6 @@ describe("GitPanel and CommitList", () => {
   })
 })
 
-describe("SkillList and SkillDetail", () => {
-  test("list marks the selected skill and shows load, error and empty states", () => {
-    const markup = html(
-      <SkillList
-        label="Skills"
-        skills={[
-          { id: "a", name: "Activate promos", folder: "greenleaf", lastRun: "ok" },
-          { id: "b", name: "Track parcels", folder: "parcelo" },
-        ]}
-        selectedId="a"
-        onSelect={noop}
-      />,
-    )
-    expect(count(markup, /aria-current="true"/g)).toBe(1)
-    expect(markup).toContain("Succeeded")
-    expect(html(<SkillList label="S" skills={[]} loading />)).toContain('aria-busy="true"')
-    expect(html(<SkillList label="S" skills={[]} error="Could not read the skills" />)).toContain("Could not read")
-    expect(html(<SkillList label="S" skills={[]} />)).toContain("No skills yet")
-  })
-
-  test("detail shows risky capabilities with text, params, output with a barcode slot and runs", () => {
-    const markup = html(
-      <SkillDetail
-        name="Greenleaf: activate promos"
-        entry="greenleaf/activate-promos.ts"
-        capabilities={[
-          { id: "tap", label: "Tap and type" },
-          { id: "vault", label: "Reads the vault", risky: true },
-        ]}
-        params={[{ name: "maxPromos", type: "number", defaultValue: "20", required: true }]}
-        output={{ text: '{ "done": 6 }', barcode: <svg data-testid="barcode" />, caption: "4006381333931" }}
-        runs={runs}
-      />,
-    )
-    expect(markup).toMatch(/<article data-slot="skill-detail" aria-labelledby="[^"]+"/)
-    expect(markup.indexOf("Reads the vault")).toBeLessThan(markup.indexOf("Tap and type"))
-    expect(markup).toContain("· risky")
-    expect(markup).toContain('<th scope="row"')
-    expect(markup).toContain("maxPromos")
-    expect(markup).toContain('data-testid="barcode"')
-    expect(markup).toContain("4006381333931")
-    expect(markup).toContain("#41")
-  })
-})
-
 describe("Hostile text", () => {
   test("is escaped everywhere", () => {
     const markup = html(
@@ -324,12 +246,7 @@ describe("Hostile text", () => {
           defaultExpanded={[hostile]}
         />
         <EditorTabs label={hostile} tabs={[{ id: "a", label: hostile, dirty: true }]} onClose={noop} />
-        <CodeView
-          label={hostile}
-          value={hostile}
-          problems={[{ id: "p", line: 1, severity: "error", message: hostile }]}
-        />
-        <CodeView label={hostile} value={hostile} onValueChange={noop} />
+
         <OutputLog label={hostile} lines={[{ id: "1", text: hostile, time: hostile }]} />
         <ProblemList
           label={hostile}
@@ -348,16 +265,6 @@ describe("Hostile text", () => {
         <CommitList
           label={hostile}
           commits={[{ hash: hostile, message: hostile, author: hostile, timeText: hostile }]}
-        />
-        <SkillList label={hostile} skills={[{ id: "a", name: hostile, description: hostile }]} />
-        <SkillDetail
-          name={hostile}
-          description={hostile}
-          entry={hostile}
-          capabilities={[{ id: "c", label: hostile, risky: true }]}
-          params={[{ name: hostile, type: hostile, description: hostile }]}
-          output={{ text: hostile }}
-          runs={[{ ...runs[0], id: "h", label: hostile, device: hostile } as RunSummary]}
         />
       </>,
     )
@@ -400,27 +307,11 @@ describe("Review regressions", () => {
     expect(markup).toMatch(/class="[^"]*truncate[^"]*"[^>]*title="a+:3"/)
   })
 
-  test("params beyond the cap are counted", () => {
-    const params = Array.from({ length: 5 }, (_, index) => ({ name: `p${index}`, type: "string" }))
-    const markup = html(<SkillDetail name="S" entry="s.ts" capabilities={[]} params={params} runs={[]} maxParams={2} />)
-    expect(count(markup, /data-slot="skill-param"/g)).toBe(2)
-    expect(markup).toContain("3 more parameters")
-  })
-
   test("run result pill passes native props through", () => {
     const markup = html(<RunResultPill result="running" className="extra" id="r1" />)
     expect(markup).toContain('data-slot="run-result"')
     expect(markup).toContain('id="r1"')
     expect(markup).toMatch(/class="[^"]*extra/)
     expect(markup).toContain("Running")
-  })
-
-  test("code keeps left-to-right layout inside right-to-left pages", () => {
-    const markup = html(
-      <div dir="rtl">
-        <CodeView label="Code" value="a" />
-      </div>,
-    )
-    expect(markup).toMatch(/data-slot="code-view-scroll"[^>]*><div dir="ltr"/)
   })
 })

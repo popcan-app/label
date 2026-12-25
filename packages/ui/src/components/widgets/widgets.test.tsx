@@ -7,7 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { appColors, appInk, paintInk } from "../launcher/tint"
 import { ActionForm } from "./action-form"
 import type { ActionField } from "./action-form-values"
-import { DevicePicker, type PickableDevice } from "./device-picker"
 import { WalletFace, WalletStamps } from "./wallet-face"
 import {
   WidgetButton,
@@ -28,7 +27,6 @@ import { widgetAccentColors, type WidgetColor } from "./flat"
 import { WidgetChart } from "./widget-chart"
 import { WidgetLookMenu } from "./widget-look-menu"
 import { WidgetCode } from "./widget-code"
-import { WidgetDeviceDots, WidgetIconStack, WidgetMiniBars, WidgetSummary } from "./widget-summary"
 import { WidgetCaption, WidgetCta, WidgetGallery, WidgetRing, WidgetShortcuts } from "./widget-tiles"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -325,40 +323,6 @@ describe("WalletFace", () => {
   })
 })
 
-const devices: PickableDevice[] = [
-  { id: "phone", name: "Phone 6.1″", state: "online" },
-  { id: "tab", name: "Tablet 11″", state: "waking", kind: "tablet" },
-  { id: "old", name: "Old phone", state: "failed", disabled: true, disabledReason: "Removed from the server" },
-]
-
-describe("DevicePicker", () => {
-  test("is a labelled radio group with state text, not colour alone", () => {
-    const markup = html(<DevicePicker devices={devices} label="Device" value="phone" onValueChange={noop} />)
-    expect(markup).toContain('role="radiogroup"')
-    expect(markup).toContain('aria-label="Device"')
-    expect(markup.match(/role="radio"/g)?.length).toBe(3)
-    expect(markup.match(/aria-checked="true"/g)?.length).toBe(1)
-    expect(markup).toContain("Online")
-    expect(markup).toContain("Waking up")
-    const reason = /aria-describedby="([^"]+-reason)"/.exec(markup)?.[1]
-    expect(reason).toBeDefined()
-    expect(markup).toContain(`id="${reason}"`)
-    expect(markup).toContain("Removed from the server")
-  })
-
-  test("limit caps the list", () => {
-    const many = Array.from({ length: 30 }, (_, i): PickableDevice => ({ id: `d${i}`, name: `D${i}`, state: "asleep" }))
-    const markup = html(<DevicePicker devices={many} label="Device" limit={5} onShowMore={noop} />)
-    expect(markup.match(/role="radio"/g)?.length).toBe(5)
-    expect(markup).toContain("25 more")
-  })
-
-  test("loading and empty branches", () => {
-    expect(html(<DevicePicker devices={[]} label="Device" loading />)).toContain('aria-busy="true"')
-    expect(html(<DevicePicker devices={[]} label="Device" />)).toContain("No devices yet")
-  })
-})
-
 const fields: ActionField[] = [
   { kind: "text", name: "note", label: "Note", required: true },
   { kind: "number", name: "amount", label: "Amount", unit: "€" },
@@ -458,28 +422,6 @@ describe("tiles", () => {
     expect(html(<WidgetRing value={Number.NaN} label="Steps" />)).toContain("--p:0")
     const caption = html(<WidgetCaption title={hostile} detail={hostile} />)
     expect(caption).not.toContain("<script")
-  })
-})
-
-describe("summary", () => {
-  test("summary is a button and flags a bad caption", () => {
-    const markup = html(<WidgetSummary title="Tasks" value="14" caption="1 failed" captionTone="danger" />)
-    expect(markup).toMatch(/<button data-slot="widget-summary"[^>]*type="button"/)
-    expect(markup).toContain("text-danger")
-  })
-
-  test("mini bars mark the alert bar and cap their count", () => {
-    const markup = html(<WidgetMiniBars values={Array.from({ length: 60 }, (_, i) => i + 1)} alert={2} label="Runs" />)
-    expect(markup.match(/<i /g)?.length).toBe(24)
-    expect(markup.match(/bg-danger/g)?.length).toBe(1)
-    expect(html(<WidgetMiniBars values={[]} label="Runs" />)).not.toContain("<i ")
-  })
-
-  test("device dots name each device and icon stack caps", () => {
-    const dots = html(<WidgetDeviceDots devices={[{ id: "a", label: "Phone, online", icon: "p", on: true }]} />)
-    expect(dots).toContain('aria-label="Phone, online"')
-    const icons = Array.from({ length: 9 }, (_, i) => ({ id: `i${i}`, icon: "x" }))
-    expect(html(<WidgetIconStack icons={icons} max={3} />).match(/<span class/g)?.length).toBe(3)
   })
 })
 

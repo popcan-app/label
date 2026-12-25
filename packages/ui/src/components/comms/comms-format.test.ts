@@ -6,13 +6,11 @@ import {
   initialsOf,
   isAddress,
   nextIndex,
-  parseRecipients,
   plainBody,
   previewText,
   sanitizeDial,
   tintFor,
   avatarTints,
-  waveformBars,
 } from "./comms-format"
 
 describe("plainBody", () => {
@@ -158,23 +156,6 @@ describe("addresses", () => {
   ])("%j valid=%p", (input, expected) => {
     expect(isAddress(input)).toBe(expected)
   })
-
-  test("parseRecipients splits and classifies", () => {
-    expect(parseRecipients("a@example.com, b@example.org;\nnope ,, ")).toEqual({
-      valid: ["a@example.com", "b@example.org"],
-      invalid: ["nope"],
-      overflow: false,
-    })
-    expect(parseRecipients("")).toEqual({ valid: [], invalid: [], overflow: false })
-  })
-
-  test("parseRecipients caps the count and the scan", () => {
-    const many = Array.from({ length: 60 }, (_, i) => `p${i}@example.com`).join(",")
-    const parsed = parseRecipients(many, 50)
-    expect(parsed.valid.length).toBe(50)
-    expect(parsed.overflow).toBe(true)
-    expect(parseRecipients("x".repeat(1_000_000), 2).overflow).toBe(true)
-  })
 })
 
 describe("sanitizeDial", () => {
@@ -186,32 +167,6 @@ describe("sanitizeDial", () => {
     ["", ""],
   ])("%j becomes %j", (input, expected) => {
     expect(sanitizeDial(input)).toBe(expected)
-  })
-})
-
-describe("waveformBars", () => {
-  test("resamples to the bar count and normalizes", () => {
-    const bars = waveformBars([0, 0.5, 1, 0.5], 4)
-    expect(bars).toHaveLength(4)
-    expect(bars[2]).toBe(1)
-    expect(bars[0]).toBeCloseTo(0.12)
-  })
-
-  test("handles hostile input", () => {
-    expect(waveformBars([], 8)).toEqual(Array.from({ length: 8 }, () => 0.12))
-    expect(waveformBars([Number.NaN, -1, Number.POSITIVE_INFINITY], 3)).toEqual([0.12, 0.12, 0.12])
-    expect(waveformBars([1], 1000)).toHaveLength(96)
-    expect(waveformBars([1], Number.NaN)).toHaveLength(48)
-    expect(
-      waveformBars(
-        Array.from({ length: 50_000 }, () => 1),
-        10,
-      ).every((h) => h === 1),
-    ).toBe(true)
-  })
-
-  test("stretches short input", () => {
-    expect(waveformBars([0.2, 1], 6)).toHaveLength(6)
   })
 })
 

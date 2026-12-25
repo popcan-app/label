@@ -5,7 +5,6 @@ import * as barrel from "./index"
 import {
   CameraInputCard,
   cameraInputCardLabels,
-  DeviceStatePill,
   deviceStateLabels,
   keyboardModeLabels,
   screenListLabels,
@@ -59,7 +58,6 @@ describe("device labels", () => {
     expect(html(<CameraInputCard mode="test-card" onModeChange={noop} status="idle" />)).toContain(
       cameraInputCardLabels.title,
     )
-    expect(html(<DeviceStatePill state="online" />)).toContain(deviceStateLabels.online)
     expect(html(<StageBadge driver="you" />)).toContain(stageBadgeLabels.you)
     expect(html(<StageBadge driver="agent" />)).toContain(stageBadgeLabels.agent("", stageBadgeLabels.activity))
     expect(html(<StageControls onBack={noop} />)).toContain(`aria-label="${stageControlsLabels.label}"`)

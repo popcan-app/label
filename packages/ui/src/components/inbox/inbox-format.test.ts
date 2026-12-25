@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { countdown, displayText, formatClock, formatCountdown, needsClamp, uniqueBy } from "./inbox-format"
+import { countdown, displayText, formatCountdown, uniqueBy } from "./inbox-format"
 
 const now = Date.UTC(2026, 11, 4, 14, 12, 0)
 
@@ -103,27 +103,4 @@ describe("uniqueBy", () => {
   for (const [name, input, want] of cases) {
     test(name, () => expect(uniqueBy(input, key).map(key)).toEqual(want))
   }
-})
-
-describe("needsClamp", () => {
-  const cases: [string, string, number, boolean][] = [
-    ["short", "hello", 180, false],
-    ["long", "x".repeat(181), 180, true],
-    ["many lines", "a\nb\nc\nd", 180, true],
-    ["two lines", "a\nb", 180, false],
-    ["bad chars falls back", "x".repeat(181), Number.NaN, true],
-    ["empty", "", 180, false],
-  ]
-  for (const [name, input, chars, want] of cases) {
-    test(name, () => expect(needsClamp(input, chars)).toBe(want))
-  }
-})
-
-describe("formatClock", () => {
-  test("defaults to UTC and 24-hour time", () => expect(formatClock(now)).toBe("14:12"))
-  test("honours the time zone", () => expect(formatClock(now, { timeZone: "Asia/Tokyo" })).toBe("23:12"))
-  test("falls back on an unknown time zone", () =>
-    expect(formatClock(now, { timeZone: "Nowhere/Example" })).toBe("14:12"))
-  test("empty for NaN", () => expect(formatClock(Number.NaN)).toBe(""))
-  test("empty for out of range", () => expect(formatClock(9e15)).toBe(""))
 })

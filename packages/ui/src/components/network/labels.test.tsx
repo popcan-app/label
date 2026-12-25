@@ -3,24 +3,12 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
 import {
-  BlockRuleList,
-  blockRuleListLabels,
-  CaptureWindow,
-  captureWindowLabels,
-  DnsRuleList,
-  dnsRuleListLabels,
   DnsStats,
   dnsStatsLabels,
-  FlowDetail,
-  flowDetailLabels,
-  NetworkModeCard,
-  networkModeCardLabels,
   RouteTestForm,
   routeTestFormLabels,
   RoutingRuleEditor,
   routingRuleEditorLabels,
-  TrafficList,
-  trafficListLabels,
   VpnConnectionCard,
   vpnConnectionCardLabels,
 } from "./index"
@@ -29,15 +17,9 @@ const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
 
 const consts: Record<string, unknown> = {
-  blockRuleListLabels,
-  captureWindowLabels,
-  dnsRuleListLabels,
   dnsStatsLabels,
-  flowDetailLabels,
-  networkModeCardLabels,
   routeTestFormLabels,
   routingRuleEditorLabels,
-  trafficListLabels,
   vpnConnectionCardLabels,
 }
 
@@ -65,11 +47,6 @@ describe("network labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(html(<BlockRuleList rules={[]} onAdd={noop} onRemove={noop} />)).toContain(blockRuleListLabels.add)
-    expect(html(<CaptureWindow capturing={false} elapsedMs={0} onStart={noop} onStop={noop} />)).toContain(
-      captureWindowLabels.start,
-    )
-    expect(html(<DnsRuleList rules={[]} onAdd={noop} onRemove={noop} />)).toContain(dnsRuleListLabels.address)
     expect(
       html(
         <DnsStats
@@ -83,12 +60,6 @@ describe("network labels", () => {
         />,
       ),
     ).toContain(dnsStatsLabels.queries)
-    expect(
-      html(<FlowDetail method="GET" host="example.com" path="/" status={200} request={{ headers: [] }} />),
-    ).toContain(flowDetailLabels.request)
-    expect(html(<NetworkModeCard title="Network" value="direct" onValueChange={noop} />)).toContain(
-      networkModeCardLabels.direct.label,
-    )
     expect(
       html(
         <RoutingRuleEditor
@@ -113,7 +84,6 @@ describe("network labels", () => {
     expect(
       html(<RouteTestForm devices={[]} apps={[]} onTest={noop} result={{ rule: null, exit: "Direct" }} />),
     ).toContain(routeTestFormLabels.fallback)
-    expect(html(<TrafficList flows={[]} page={1} onPageChange={noop} />)).toContain(trafficListLabels.emptyTitle)
     expect(
       html(
         <VpnConnectionCard

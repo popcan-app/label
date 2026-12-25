@@ -1,15 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  agentName,
-  badgeText,
-  deviceStateDot,
-  deviceStateLabels,
-  frameRatio,
-  isTransition,
-  screenWidth,
-  type DeviceKind,
-  type DeviceState,
-} from "./device-state"
+import { agentName, badgeText, deviceStateLabels, frameRatio, screenWidth, type DeviceKind } from "./device-state"
 import { disabledReason, labelFor } from "./stage-controls-state"
 import { stageBadgeLabels } from "./stage-badge"
 
@@ -81,18 +71,8 @@ describe("screenWidth", () => {
   })
 })
 
-describe("device states", () => {
-  const states: DeviceState[] = ["asleep", "waking", "online", "sleeping", "failed"]
-
-  test("every state has a label, a dot and a transition flag", () => {
-    expect(states.map((state) => [deviceStateLabels[state], deviceStateDot(state), isTransition(state)])).toEqual([
-      ["Asleep", "off", false],
-      ["Waking up", "ok", true],
-      ["Online", "ok", false],
-      ["Going to sleep", "off", true],
-      ["Failed", "error", false],
-    ])
-  })
+test("every state has a label", () => {
+  expect(Object.values(deviceStateLabels)).toEqual(["Asleep", "Waking up", "Online", "Going to sleep", "Failed"])
 })
 
 describe("agentName", () => {

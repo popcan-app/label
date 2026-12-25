@@ -15,8 +15,6 @@ import {
   diffViewLabels,
   DropZone,
   dropZoneLabels,
-  HeadersViewer,
-  headersViewerLabels,
   JsonViewer,
   jsonViewerLabels,
   textDiffLabels,
@@ -32,7 +30,6 @@ const consts: Record<string, unknown> = {
   dataTableLabels,
   diffViewLabels,
   dropZoneLabels,
-  headersViewerLabels,
   jsonViewerLabels,
   textDiffLabels,
 }
@@ -87,7 +84,6 @@ describe("data-display labels", () => {
     ).toContain(dataTableLabels.selectRowLabel(1))
     expect(html(<DiffView lines={[]} label="Changes" />)).toContain(diffViewLabels.empty)
     expect(html(<DropZone onFiles={noop} />)).toContain(dropZoneLabels.title)
-    expect(html(<HeadersViewer headers={[]} />)).toContain(headersViewerLabels.empty)
     expect(html(<JsonViewer value={[1, 2, 3, 4, 5]} label="Body" maxChildren={2} />)).toContain(
       jsonViewerLabels.omittedLabel(3),
     )

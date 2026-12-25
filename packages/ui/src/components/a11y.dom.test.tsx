@@ -1,7 +1,6 @@
-import { click, mount, settle, type Mounted } from "@popcan/storybook-kit/dom"
+import { mount, type Mounted } from "@popcan/storybook-kit/dom"
 import { afterEach, describe, expect, jest, test } from "bun:test"
 import { act, useEffect } from "react"
-import { AppWindow } from "./app-window"
 import { Announce, LiveAnnouncer, useAnnouncer } from "./live-announcer"
 import { Toast, ToastProvider, ToastViewport } from "./toast"
 
@@ -48,35 +47,6 @@ describe("Toast", () => {
     })
     expect(document.querySelector('[data-slot="toast"]')?.getAttribute("data-persistent")).toBe("true")
     expect(document.querySelector('[data-slot="toast-close"]')?.getAttribute("aria-label")).toBe("Close")
-  })
-})
-
-const sideContent = <p>side</p>
-const inspectContent = <p>inspect</p>
-
-describe("AppWindow", () => {
-  test("a skip link targets the focusable main region and panel toggles expand their panel", async () => {
-    mounted = await mount(
-      <AppWindow sidebar={sideContent} inspector={inspectContent}>
-        <p>content</p>
-      </AppWindow>,
-    )
-    const skip = document.querySelector<HTMLAnchorElement>('[data-slot="app-window-skip"]')
-    const main = document.querySelector("main")
-    expect(skip?.getAttribute("href")).toBe(`#${main?.id ?? "-"}`)
-    expect(main?.tabIndex).toBe(-1)
-    if (!skip) throw new Error("no skip link")
-    await click(skip)
-    expect(document.activeElement).toBe(main)
-    expect(window.location.hash).toBe("")
-    const toggle = document.querySelector<HTMLButtonElement>('[aria-controls$="-sidebar"]')
-    if (!toggle) throw new Error("no sidebar toggle")
-    const aside = document.getElementById(toggle.getAttribute("aria-controls") ?? "")
-    expect(aside?.hasAttribute("data-open")).toBe(false)
-    await click(toggle)
-    await settle()
-    expect(toggle.getAttribute("aria-expanded")).toBe("true")
-    expect(aside?.getAttribute("data-open")).toBe("true")
   })
 })
 

@@ -1,96 +1,19 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactElement, ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { AppWindow } from "./app-window"
 import { PaletteBody } from "./command-palette"
 import { CountBadge } from "./count-badge"
 import { InspectorBox, InspectorGroup, KeyValueList, KeyValueRow } from "./inspector"
 import { Sidebar, SidebarBrand, SidebarButton } from "./sidebar"
 import { SourceList, SourceListGroup, SourceListItem } from "./source-list"
 import { Splitter } from "./splitter"
-import { StatusBar } from "./status-bar"
-import { Toolbar } from "./toolbar"
-
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
-const side = <p>side</p>
-const toolbar = <Toolbar title="Files" />
-const inspect = <p>inspect</p>
-const status = <StatusBar>ready</StatusBar>
 const row = (node: ReactElement) => html(<SourceList label="Rows">{node}</SourceList>)
 const wideIcon = <span className="size-7">G</span>
 const brandHeader = <SidebarBrand logo={<svg />} name="popcan" tagline="Your phones, your server" />
 const dockContent = <p>activity</p>
 const footerButton = <SidebarButton label="Settings" shortcut="⌘," />
-
-describe("AppWindow", () => {
-  test("has landmarks and a splitter only where a panel can resize", () => {
-    const markup = html(
-      <AppWindow
-        sidebar={side}
-        sidebarSize={{ width: 240, onWidthChange: noop }}
-        toolbar={toolbar}
-        inspector={inspect}
-        statusBar={status}
-      >
-        <p>content</p>
-      </AppWindow>,
-    )
-    expect(markup).toMatch(/<aside id="[^"]+" data-slot="app-window-sidebar" aria-label="Sidebar"/)
-    expect(markup).toContain('aria-label="Inspector"')
-    expect(markup).toContain("<main")
-    expect(markup).toContain("<h1")
-    expect(markup).toContain('<footer data-slot="status-bar" aria-label="Status"')
-    expect(markup.match(/role="separator"/g)?.length).toBe(1)
-    expect(markup).toContain('aria-label="Resize sidebar"')
-  })
-
-  test("puts the inspector under the toolbar, inside the main column", () => {
-    const markup = html(
-      <AppWindow sidebar={side} toolbar={toolbar} inspector={inspect} statusBar={status}>
-        <p>content</p>
-      </AppWindow>,
-    )
-    const main = markup.indexOf('data-slot="app-window-main"')
-    const bar = markup.indexOf('data-slot="toolbar"')
-    const inspector = markup.indexOf('data-slot="app-window-inspector"')
-    const footer = markup.indexOf('data-slot="status-bar"')
-    expect(main).toBeGreaterThan(-1)
-    expect(bar).toBeGreaterThan(main)
-    expect(inspector).toBeGreaterThan(bar)
-    expect(footer).toBeGreaterThan(inspector)
-    expect(markup).toContain("text-sm")
-  })
-
-  test("starts with a skip link to the main region", () => {
-    const markup = html(
-      <AppWindow sidebar={side} toolbar={toolbar}>
-        <p>content</p>
-      </AppWindow>,
-    )
-    const link = /<a data-slot="app-window-skip" href="#([^"]+)"[^>]*>Skip to content<\/a>/.exec(markup)
-    expect(link).not.toBeNull()
-    expect(markup.indexOf("app-window-skip")).toBeLessThan(markup.indexOf("app-window-sidebar"))
-    expect(markup).toContain(`<main id="${link?.[1] ?? ""}" tabindex="-1"`)
-    expect(markup).toContain("focus:not-sr-only")
-  })
-
-  test("sizes panels in rem and folds them behind toggles in a narrow window", () => {
-    const markup = html(
-      <AppWindow sidebar={side} sidebarSize={{ width: 240 }} inspector={inspect}>
-        <p>content</p>
-      </AppWindow>,
-    )
-    expect(markup).toContain("--app-window-panel:15rem")
-    expect(markup).toContain("--app-window-panel:18.75rem")
-    expect(markup).toContain("@container/app-window")
-    expect(markup).toContain("@max-2xl/app-window:hidden @max-2xl/app-window:w-auto @max-2xl/app-window:data-open:flex")
-    const toggles = [...markup.matchAll(/aria-expanded="false" aria-controls="([^"]+)"/g)].map((m) => m[1])
-    expect(toggles).toHaveLength(2)
-    for (const id of toggles) expect(markup).toContain(`<aside id="${id}"`)
-    expect(markup).toMatch(/data-slot="app-window-panels" class="[^"]* hidden @max-2xl\/app-window:flex"/)
-  })
-})
 
 describe("Splitter", () => {
   test("exposes a focusable, clamped separator", () => {
@@ -313,7 +236,6 @@ describe("Hostile text", () => {
     const hostile = "<img src=x onerror=alert(1)>"
     const markup = html(
       <>
-        <Toolbar title={hostile} subtitle={hostile} />
         <SidebarBrand logo={null} name={hostile} tagline={hostile} />
         <CountBadge count={1} text={hostile} label={hostile} />
         <SourceList label={hostile}>

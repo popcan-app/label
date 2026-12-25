@@ -3,8 +3,6 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
 import {
-  AgentStatusStrip,
-  agentStatusStripLabels,
   BackendCard,
   backendCardLabels,
   ChatComposer,
@@ -16,12 +14,6 @@ import {
   DeviceCode,
   deviceCodeLabels,
   markdownViewLabels,
-  NotesList,
-  notesListLabels,
-  ObservationList,
-  observationListLabels,
-  TaskTimeline,
-  taskTimelineLabels,
   ToolCall,
   toolCallLabels,
   waitingRowLabels,
@@ -32,16 +24,12 @@ const noop = () => {}
 
 const consts: Record<string, unknown> = {
   waitingRowLabels,
-  agentStatusStripLabels,
   backendCardLabels,
   chatComposerLabels,
   chatThreadLabels,
   composerPickerLabels,
   deviceCodeLabels,
   markdownViewLabels,
-  notesListLabels,
-  observationListLabels,
-  taskTimelineLabels,
   toolCallLabels,
 }
 
@@ -69,7 +57,6 @@ describe("agent labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(html(<AgentStatusStrip enabled onEnabledChange={noop} />)).toContain(agentStatusStripLabels.enabledLabel)
     expect(html(<BackendCard name="Local model" status="connected" isDefault />)).toContain(
       backendCardLabels.defaultLabel,
     )
@@ -81,13 +68,6 @@ describe("agent labels", () => {
     expect(
       html(<DeviceCode userCode="ABCD1234" verificationUrl="https://example.com/device" expiresAt={60_000} now={0} />),
     ).toContain(deviceCodeLabels.instruction)
-    expect(html(<NotesList notes={[{ id: "n1", text: "Prefers tea" }]} />)).toContain(notesListLabels.label)
-    expect(html(<ObservationList items={[{ id: "o1", title: "Opened settings" }]} />)).toContain(
-      observationListLabels.label,
-    )
-    expect(html(<TaskTimeline steps={[{ id: "s1", title: "Open the app", status: "done" }]} />)).toContain(
-      taskTimelineLabels.label,
-    )
     expect(html(<ToolCall name="tap" status="ok" args={{ x: 1 }} defaultOpen />)).toContain(toolCallLabels.argsLabel)
   })
 })

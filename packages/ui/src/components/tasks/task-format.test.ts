@@ -10,10 +10,15 @@ import {
   safeOffset,
   summarizeTaskStatuses,
 } from "./task-format"
-import { activityTableLabels } from "./activity-table"
 import { runStripLabels } from "./run-strip"
 
-const when = activityTableLabels.whenLabels
+const when = {
+  today: "Today",
+  tomorrow: "Tomorrow",
+  yesterday: "Yesterday",
+  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+}
 
 const now = Date.UTC(2026, 11, 4, 12, 30)
 const hour = 3_600_000

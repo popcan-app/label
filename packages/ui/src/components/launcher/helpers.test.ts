@@ -1,18 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { nextTile, type GridKey, type TileRect } from "./grid-nav"
-import {
-  canMove,
-  capSections,
-  findApp,
-  moveApp,
-  positionOf,
-  setAppHidden,
-  visibleSections,
-  type LauncherSection,
-} from "./launcher-order"
+import { findApp, positionOf, visibleSections, type LauncherSection } from "./launcher-order"
 import { launcherGridLabels } from "./launcher-grid"
 import { tileActions } from "./tile-actions"
-import { appColor, appColors, appInitial, appInk, appTone, appTones, hashName, isPaint, paintInk } from "./tint"
+import { appColor, appColors, appInitial, appInk, hashName, isPaint, paintInk } from "./tint"
 
 const hex = (digits: string) => `#${digits}`
 
@@ -48,13 +39,6 @@ describe("tint", () => {
     expect(hashName("Parcelo")).toBeGreaterThanOrEqual(0)
   })
 
-  test("tone ignores case and surrounding space and is always a known tone", () => {
-    expect(appTone("  Parcelo ")).toBe(appTone("parcelo"))
-    for (const name of ["", "a", "‮", "<script>", "x".repeat(100_000), "😀"]) {
-      expect(appTones).toContain(appTone(name))
-    }
-  })
-
   test("hash only reads a bounded prefix", () => {
     const prefix = "y".repeat(256)
     expect(hashName(`${prefix}tail-one`)).toBe(hashName(`${prefix}tail-two`))
@@ -70,11 +54,6 @@ describe("tint", () => {
       ["Greenleaf", "Parcelo", "Bankly", "Chatter", "Notes", "Files", "Maps", "Mail"].map(appColor),
     )
     expect(spread.size).toBeGreaterThan(4)
-  })
-
-  test("names spread over several tones", () => {
-    const tones = new Set(["Greenleaf", "Parcelo", "Bankly", "Chatter", "Notes", "Files", "Maps", "Mail"].map(appTone))
-    expect(tones.size).toBeGreaterThan(3)
   })
 
   test.each([
@@ -166,47 +145,7 @@ describe("launcher order", () => {
     expect(positionOf(layout, "nope")).toBeNull()
   })
 
-  test.each<[string, "up" | "down", string[]]>([
-    ["2", "up", ["2,1", "3", ""]],
-    ["1", "down", ["2,1", "3", ""]],
-    ["2", "down", ["1", "2,3", ""]],
-    ["3", "up", ["1,2,3", "", ""]],
-    ["3", "down", ["1,2", "", "3"]],
-  ])("moving %p %p", (id, direction, expected) => {
-    expect(ids(moveApp(layout, id, direction))).toEqual(expected)
-  })
-
-  test("edges and unknown ids return the same value", () => {
-    expect(moveApp(layout, "1", "up")).toBe(layout)
-    expect(moveApp(layout, "nope", "down")).toBe(layout)
-    const last: LauncherSection[] = [{ id: "x", apps: [{ id: "9", name: "Nine" }] }]
-    expect(moveApp(last, "9", "down")).toBe(last)
-  })
-
-  test("moving never mutates the input", () => {
-    const before = JSON.stringify(layout)
-    moveApp(layout, "2", "down")
-    setAppHidden(layout, "1", true)
-    expect(JSON.stringify(layout)).toBe(before)
-  })
-
-  test("canMove follows section boundaries", () => {
-    expect(canMove(layout, "1")).toEqual({ up: false, down: true })
-    expect(canMove(layout, "3")).toEqual({ up: true, down: true })
-    expect(canMove([{ id: "x", apps: [{ id: "9", name: "Nine" }] }], "9")).toEqual({ up: false, down: false })
-    expect(canMove(layout, "nope")).toEqual({ up: false, down: false })
-  })
-
-  test("setAppHidden toggles and is a no-op when unchanged", () => {
-    const hidden = setAppHidden(layout, "2", true)
-    expect(hidden[0]?.apps[1]?.hidden).toBe(true)
-    expect(setAppHidden(hidden, "2", true)).toBe(hidden)
-    expect(setAppHidden(layout, "nope", true)).toBe(layout)
-  })
-
   test("visibleSections drops hidden apps and empty sections and caps tiles", () => {
-    const withHidden = setAppHidden(layout, "1", true)
-    expect(ids(visibleSections(withHidden, 100).sections)).toEqual(["2", "3"])
     const capped = visibleSections(layout, 2)
     expect(ids(capped.sections)).toEqual(["1,2"])
     expect(capped.hidden).toBe(1)
@@ -221,13 +160,6 @@ describe("launcher order", () => {
     const result = visibleSections(layout, cap)
     expect(result.sections.flatMap((s) => s.apps).length).toBe(kept)
     expect(result.hidden).toBe(3 - kept)
-  })
-
-  test("capSections keeps empty sections and hidden apps", () => {
-    const result = capSections(setAppHidden(layout, "1", true), 1)
-    expect(ids(result.sections)).toEqual(["1", "", ""])
-    expect(result.hidden).toBe(2)
-    expect(capSections(layout, 10).sections[0]).toBe(layout[0])
   })
 })
 

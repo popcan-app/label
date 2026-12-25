@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test"
-import { clampPercent, deltaDirection, formatBackupTime } from "./format"
 import { sparklinePath } from "./sparkline"
 import { backupDays, clampDays, dayIndexOf, stripSummary, type BackupAttempt } from "./strip"
 
@@ -144,75 +143,5 @@ describe("sparklinePath", () => {
     const geometry = sparklinePath(values, { maxPoints: 50, width: Number.NaN, height: -3 })
     expect(geometry?.line.split(" L")).toHaveLength(50)
     expect(geometry?.last).toEqual({ x: 120, y: 3 })
-  })
-})
-
-describe("formatBackupTime", () => {
-  const now = Date.UTC(2026, 11, 4, 14, 30)
-
-  test.each([
-    [Date.UTC(2026, 11, 4, 4, 0), "Today 04:00"],
-    [Date.UTC(2026, 11, 3, 23, 59), "Yesterday 23:59"],
-    [Date.UTC(2026, 10, 28, 17, 2), "Nov 28, 17:02"],
-    [Date.UTC(2025, 0, 2, 9, 5), "Jan 2, 2025, 09:05"],
-    [Number.NaN, "—"],
-  ])("%p formats as %p", (at, expected) => {
-    expect(formatBackupTime(at, now)).toBe(expected)
-  })
-
-  test("follows the given time zone and words", () => {
-    const at = Date.UTC(2026, 11, 3, 23, 30)
-    expect(formatBackupTime(at, now, { timeZone: "Asia/Tokyo", today: "Heute" })).toBe("Heute 08:30")
-  })
-
-  test("counts calendar days across a short daylight saving day", () => {
-    const at = Date.UTC(2026, 2, 8, 5, 10)
-    const later = Date.UTC(2026, 2, 9, 4, 30)
-    expect(formatBackupTime(at, later, { timeZone: "America/New_York" })).toBe("Yesterday 00:10")
-  })
-
-  test("uses the locale only for the month name", () => {
-    expect(formatBackupTime(Date.UTC(2026, 10, 28, 17, 2), now, { locale: "de-DE" })).toBe("Nov. 28, 17:02")
-  })
-
-  test.each([
-    [Number.POSITIVE_INFINITY, now, "—"],
-    [1e20, now, "—"],
-    [-1e20, now, "—"],
-    [Date.UTC(2026, 11, 4, 4, 0), 1e20, "Dec 4, 04:00"],
-  ])("out of range %p with now %p gives %p", (at, current, expected) => {
-    expect(formatBackupTime(at, current)).toBe(expected)
-  })
-
-  test("a broken time zone or locale falls back instead of throwing", () => {
-    const at = Date.UTC(2026, 11, 4, 4, 0)
-    expect(formatBackupTime(at, now, { timeZone: "Not/AZone" })).toBe("Today 04:00")
-    expect(formatBackupTime(at, now, { locale: "!!" })).toBe("Today 04:00")
-  })
-
-  test("without a valid now it shows the date", () => {
-    expect(formatBackupTime(Date.UTC(2026, 11, 4, 4, 0), Number.NaN)).toBe("Dec 4, 04:00")
-  })
-})
-
-describe("small helpers", () => {
-  test.each([
-    [1, "up"],
-    [-0.5, "down"],
-    [0, "flat"],
-    [Number.NaN, "flat"],
-  ] as const)("deltaDirection(%p) = %p", (value, expected) => {
-    expect(deltaDirection(value)).toBe(expected)
-  })
-
-  test.each([
-    [46.4, 46],
-    [-3, 0],
-    [250, 100],
-    [Number.NaN, null],
-    [null, null],
-    [undefined, null],
-  ])("clampPercent(%p) = %p", (value, expected) => {
-    expect(clampPercent(value)).toBe(expected)
   })
 })

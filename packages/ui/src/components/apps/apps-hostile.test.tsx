@@ -7,7 +7,6 @@ import { appHeaderLabels } from "./app-header"
 import { AppListItem } from "./app-list"
 import { appStateLabels } from "./app-state"
 import { appTaskCardLabels } from "./app-task"
-import { AppTile } from "./app-tile"
 import { AppUpdateAction, AppUpdateCard, AppUpdateRow } from "./app-update"
 import { LiveScreen } from "./live-screen"
 import { storeBlocks, storeHref, type StoreBlock } from "./store-content"
@@ -112,19 +111,6 @@ describe("what a file or a store says about itself", () => {
 })
 
 describe("states are said right", () => {
-  test("a tile that updates does not call itself ready, nor offer the update", () => {
-    const tile = html(<AppTile name="Attic" state="ready" line="Old" progress={0.3} update onClick={noop} />)
-    expect(tile).toContain("Updating, 30%")
-    expect(tile).not.toContain("Ready, 30%")
-    expect(tile).not.toContain("Update ready")
-    expect(html(<AppTile name="Attic" state="ready" line="Old" progress={null} onClick={noop} />)).toContain("Updating")
-  })
-
-  test("a tile says its state even when a line or a mark covers it", () => {
-    const tile = html(<AppTile name="Attic" state="needs-you" line="Pay?" update onClick={noop} />)
-    expect(tile).toContain('<span class="sr-only">Needs you</span>')
-  })
-
   test("a row with a progress bar still says its state", () => {
     expect(html(<AppListItem name="Attic" state="installing" progress={0.2} onClick={noop} />)).toContain(
       '<span class="sr-only">Installing</span>',

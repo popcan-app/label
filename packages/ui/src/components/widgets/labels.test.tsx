@@ -12,7 +12,6 @@ describe("widgets label consts", () => {
     expect(Object.keys(consts).toSorted()).toEqual([
       "actionFormLabels",
       "addWidgetTileLabels",
-      "devicePickerLabels",
       "walletFaceLabels",
       "widgetCardLabels",
       "widgetChartLabels",
@@ -33,7 +32,6 @@ describe("widgets label consts", () => {
       <area.ActionForm key="f" fields={[]} onSubmit={noop} onCancel={noop} />,
       [area.actionFormLabels.submitLabel, area.actionFormLabels.cancelLabel],
     ],
-    ["DevicePicker", <area.DevicePicker key="d" devices={[]} label="Device" />, [area.devicePickerLabels.empty]],
     [
       "WalletFace",
       <area.WalletFace key="w" name="Card" number="GL 4400 1234 5678" />,

@@ -1,13 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  clampLine,
-  countLines,
-  lineAtOffset,
-  lineMarks,
-  problemCounts,
-  sortProblems,
-  type CodeProblem,
-} from "./code-model"
+import { countLines, sortProblems, type CodeProblem } from "./code-model"
 import {
   fileTreeKeyAction,
   fileTreeMaxDepth,
@@ -145,22 +137,6 @@ describe("code model", () => {
     for (const [text, lines] of cases) expect(countLines(text)).toBe(lines)
   })
 
-  test("finds the line of an offset and clamps hostile offsets", () => {
-    const text = "one\ntwo\nthree"
-    expect(lineAtOffset(text, 0)).toBe(1)
-    expect(lineAtOffset(text, 4)).toBe(2)
-    expect(lineAtOffset(text, 999)).toBe(3)
-    expect(lineAtOffset(text, -3)).toBe(1)
-    expect(lineAtOffset(text, Number.NaN)).toBe(1)
-  })
-
-  test("clampLine rejects lines outside the text", () => {
-    expect(clampLine(2, 3)).toBe(2)
-    expect(clampLine(2.7, 3)).toBe(2)
-    for (const line of [0, 4, -1, Number.NaN, Number.POSITIVE_INFINITY, undefined])
-      expect(clampLine(line, 3)).toBeNull()
-  })
-
   const problems: CodeProblem[] = [
     { id: "1", line: 2, severity: "warning", message: "unused" },
     { id: "2", line: 2, severity: "error", message: "type" },
@@ -169,24 +145,8 @@ describe("code model", () => {
     { id: "5", line: Number.NaN, severity: "error", message: "nan" },
   ]
 
-  test("lineMarks keeps the worst severity per line and drops lines outside the text", () => {
-    expect(lineMarks(problems, 3)).toEqual([
-      { line: 1, severity: "info", count: 1, messages: ["<img src=x>"] },
-      { line: 2, severity: "error", count: 2, messages: ["unused", "type"] },
-    ])
-    const flood = Array.from({ length: 50 }, (_, index) => ({
-      id: String(index),
-      line: 1,
-      severity: "error" as const,
-      message: "m",
-    }))
-    expect(lineMarks(flood, 1, 3)[0]).toMatchObject({ count: 50, messages: ["m", "m", "m"] })
-  })
-
   test("sortProblems orders errors first, then by place, and counts per severity", () => {
     expect(sortProblems(problems).map((problem) => problem.id)).toEqual(["2", "3", "5", "1", "4"])
-    expect(problemCounts(problems)).toEqual({ error: 3, warning: 1, info: 1 })
-    expect(problemCounts([])).toEqual({ error: 0, warning: 0, info: 0 })
   })
 })
 

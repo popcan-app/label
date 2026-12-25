@@ -1,14 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { AgentStatusStrip } from "./agent-status-strip"
 import { BackendCard } from "./backend-card"
 import { canSend, ChatComposer } from "./chat-composer"
 import { ChatThread, type ChatMessage } from "./chat-thread"
 import { DeviceCode } from "./device-code"
-import { NotesList, orderNotes, type AgentNote } from "./notes-list"
-import { ObservationList } from "./observation-list"
-import { TaskTimeline, type TaskStep } from "./task-timeline"
 import { ToolCall } from "./tool-call"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -281,147 +277,5 @@ describe("BackendCard", () => {
 
   test("hostile names are escaped", () => {
     expectEscaped(html(<BackendCard name={hostile} via={hostile} status="error" />))
-  })
-})
-
-describe("AgentStatusStrip", () => {
-  test("switch, states, queue, usage and stop", () => {
-    const markup = html(
-      <AgentStatusStrip
-        enabled
-        onEnabledChange={noop}
-        backend={{ label: "Claude", status: "ok", statusLabel: "Signed in" }}
-        container={{ label: "Container", status: "busy", statusLabel: "Running" }}
-        queue={3}
-        usage={{ value: 19, max: 20, label: "Today", valueText: "$1.90 of $2" }}
-        running
-        onStop={noop}
-      />,
-    )
-    expect(markup).toContain('data-state="on"')
-    expect(markup).toContain('role="switch"')
-    expect(markup).toContain('aria-checked="true"')
-    expect(markup).toMatch(/<label for="[^"]+"/)
-    expect(markup).toContain("Signed in")
-    expect(markup).toContain("3 queued")
-    expect(markup).toContain('data-tone="warn"')
-    expect(markup).toContain('data-slot="inline-confirm"')
-  })
-
-  test("bad queue counts render as zero and stop hides when idle", () => {
-    const markup = html(<AgentStatusStrip enabled={false} onEnabledChange={noop} queue={Number.NaN} onStop={noop} />)
-    expect(markup).toContain("0 queued")
-    expect(markup).not.toContain('data-slot="inline-confirm"')
-  })
-})
-
-const steps: TaskStep[] = [
-  { id: "a", title: "Opening Parcelo", status: "done", detail: "launch app=Parcelo" },
-  { id: "b", title: hostile, status: "running", tool: { name: "ui.tap", status: "running" } },
-  { id: "c", title: "Posting a note", status: "pending" },
-]
-
-describe("TaskTimeline", () => {
-  test("ordered steps with the running one current", () => {
-    const markup = html(<TaskTimeline steps={steps} />)
-    expect(markup).toContain('<ol aria-label="Steps"')
-    expect(markup.match(/data-slot="task-step"/g)?.length).toBe(3)
-    expect(markup.match(/aria-current="step"/g)?.length).toBe(1)
-    expect(markup).toContain('data-slot="tool-call"')
-    expect(markup).toContain(" · Not started")
-    expectEscaped(markup)
-  })
-
-  test("caps to the latest steps", () => {
-    const many = Array.from({ length: 12 }, (_, index): TaskStep => ({
-      id: `s${index}`,
-      title: `Step ${index}`,
-      status: "done",
-    }))
-    const markup = html(<TaskTimeline steps={many} maxSteps={4} onShowEarlier={noop} />)
-    expect(markup.match(/data-slot="task-step"/g)?.length).toBe(4)
-    expect(markup).toContain("8 earlier steps")
-    expect(markup).toContain("Step 11")
-  })
-
-  test("empty", () => {
-    expect(html(<TaskTimeline steps={[]} empty={emptyNode} />)).toContain('data-slot="task-timeline-empty"')
-    expect(html(<TaskTimeline steps={[]} />)).toBe("")
-    expect(html(<TaskTimeline steps={[]} empty={emptyNode} aria-label="Run" />)).toContain('aria-label="Run"')
-  })
-})
-
-describe("ObservationList", () => {
-  const diff = <pre>diff</pre>
-
-  test("rows with a diff toggle, closed by default", () => {
-    const markup = html(
-      <ObservationList
-        items={[
-          { id: "1", title: "Price changed", detail: hostile, diff },
-          { id: "2", title: "Screen changed", tone: "warn" },
-        ]}
-      />,
-    )
-    expect(markup.match(/data-slot="observation"/g)?.length).toBe(2)
-    expect(markup).toMatch(/data-slot="observation-toggle"[^>]*aria-expanded="false"/)
-    expect(markup).toContain("Show changes")
-    expect(markup).not.toContain("<pre>diff</pre>")
-    expectEscaped(markup)
-  })
-
-  test("an open diff renders its slot", () => {
-    const markup = html(<ObservationList items={[{ id: "1", title: "Changed", diff, defaultOpen: true }]} />)
-    expect(markup).toContain("<pre>diff</pre>")
-    expect(markup).toContain("Hide changes")
-  })
-
-  test("caps and pages", () => {
-    const items = Array.from({ length: 9 }, (_, index) => ({ id: `${index}`, title: `Seen ${index}` }))
-    const markup = html(<ObservationList items={items} maxItems={3} onLoadMore={noop} />)
-    expect(markup.match(/data-slot="observation"/g)?.length).toBe(3)
-    expect(markup).toContain('data-slot="observation-list-more"')
-  })
-})
-
-const notes: AgentNote[] = [
-  { id: "1", text: "Prefers Greenleaf" },
-  { id: "2", text: "Old address", cleared: true },
-  { id: "3", text: "Answer in Russian", pinned: true },
-  { id: "4", text: hostile },
-]
-
-describe("NotesList", () => {
-  test("orderNotes puts pinned first and cleared last, stable otherwise", () => {
-    expect(orderNotes(notes).map((note) => note.id)).toEqual(["3", "1", "4", "2"])
-    expect(orderNotes([])).toEqual([])
-  })
-
-  test("pin, clear and restore controls per state", () => {
-    const markup = html(
-      <NotesList notes={notes} onPinChange={noop} onClear={noop} onRestore={noop} onClearAll={noop} />,
-    )
-    expect(markup).toContain('data-state="pinned"')
-    expect(markup).toContain('data-state="cleared"')
-    expect(markup.match(/data-slot="note-pin"/g)?.length).toBe(3)
-    expect(markup.match(/aria-pressed="true"/g)?.length).toBe(1)
-    expect(markup.match(/data-slot="note-clear"/g)?.length).toBe(3)
-    expect(markup).toContain("Restore")
-    expect(markup).toContain("Cleared")
-    expect(markup).toContain('data-slot="inline-confirm"')
-    expectEscaped(markup)
-  })
-
-  test("caps and pages", () => {
-    const many = Array.from({ length: 9 }, (_, index): AgentNote => ({ id: `${index}`, text: `Note ${index}` }))
-    const markup = html(<NotesList notes={many} maxItems={3} onLoadMore={noop} />)
-    expect(markup.match(/data-slot="note"/g)?.length).toBe(3)
-    expect(markup).toContain('data-slot="notes-list-more"')
-    expect(html(<NotesList notes={many} maxItems={3} />)).not.toContain("notes-list-more")
-  })
-
-  test("empty", () => {
-    expect(html(<NotesList notes={[]} empty={emptyNode} onClearAll={noop} />)).toContain('data-slot="notes-list-empty"')
-    expect(html(<NotesList notes={[]} empty={emptyNode} onClearAll={noop} />)).not.toContain("inline-confirm")
   })
 })

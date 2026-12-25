@@ -2,27 +2,14 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
-import {
-  BackupDeviceRow,
-  backupDeviceRowLabels,
-  BackupLegend,
-  backupLegendLabels,
-  BackupStrip,
-  backupStripLabels,
-  BackupTable,
-  backupTableLabels,
-  KpiTile,
-  kpiTileLabels,
-} from "./index"
+import { BackupLegend, backupLegendLabels, BackupStrip, backupStripLabels, KpiTile, kpiTileLabels } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const today = 20_000
 
 const consts: Record<string, unknown> = {
-  backupDeviceRowLabels,
   backupLegendLabels,
   backupStripLabels,
-  backupTableLabels,
   kpiTileLabels,
 }
 
@@ -50,14 +37,10 @@ describe("backups labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(html(<BackupDeviceRow name="Phone" count="1" attempts={[]} today={today} days={7} />)).toContain(
-      backupDeviceRowLabels.stripName("Phone", 7),
-    )
     expect(html(<BackupLegend />)).toContain(backupLegendLabels.weekly)
     expect(
       html(<BackupStrip label="Phone" attempts={[{ day: today, status: "ok" }]} today={today} days={1} />),
     ).toContain(`${backupStripLabels.dayName(0)}: ${backupStripLabels.states.ok}`)
-    expect(html(<BackupTable backups={[]} now={0} />)).toContain(backupTableLabels.emptyTitle)
     expect(html(<KpiTile label="Size" value="1 GB" delta={{ direction: "up", value: "+1" }} />)).toContain(
       kpiTileLabels.directionLabels.up,
     )

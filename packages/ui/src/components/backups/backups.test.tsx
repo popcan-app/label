@@ -1,9 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { BackupDeviceRow } from "./backup-device-row"
 import { BackupLegend, BackupStrip } from "./backup-strip"
-import { BackupTable, type BackupEntry } from "./backup-table"
 import { KpiTile, Sparkline } from "./kpi-tile"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -93,22 +91,6 @@ describe("BackupStrip", () => {
   })
 })
 
-describe("BackupDeviceRow", () => {
-  test("is one pressed button holding a static strip", () => {
-    const markup = html(
-      <BackupDeviceRow name="Phone" count="6 backups" attempts={[]} today={today} selected onSelect={noop} />,
-    )
-    expect(markup).toContain('data-slot="backup-device-row" aria-pressed="true"')
-    expect(markup.match(/<button/g)).toHaveLength(1)
-    expect(markup).toContain('aria-label="Phone, last 30 days: 30 no backup"')
-    expect(markup).toContain(">6 backups<")
-  })
-
-  test("escapes hostile names", () => {
-    expectEscaped(html(<BackupDeviceRow name={hostile + bidi} count="1" attempts={[]} today={today} />))
-  })
-})
-
 describe("KpiTile", () => {
   test("shows label, value, delta direction in text and a labelled sparkline", () => {
     const markup = html(
@@ -170,106 +152,5 @@ describe("KpiTile", () => {
       <KpiTile label={hostile} value={hostile} hint={bidi} delta={{ value: hostile, direction: "down" }} />,
     )
     expectEscaped(markup)
-  })
-})
-
-describe("BackupTable", () => {
-  const now = Date.UTC(2026, 11, 4, 14, 30)
-  const rows: BackupEntry[] = [
-    {
-      id: "a",
-      device: "Phone",
-      name: "Daily",
-      takenAt: Date.UTC(2026, 11, 4, 4, 0),
-      size: 432_013_312,
-      kind: "scheduled",
-    },
-    {
-      id: "b",
-      device: "Tablet",
-      takenAt: Date.UTC(2026, 10, 28, 17, 2),
-      size: 3_328_599_654,
-      kind: "manual",
-      pinned: true,
-    },
-  ]
-
-  test("renders columns, formatted cells and actions", () => {
-    const markup = html(<BackupTable backups={rows} now={now} onRestore={noop} onDownload={noop} onDelete={noop} />)
-    expect(markup).toContain('data-slot="backup-table"')
-    expect(markup).toContain('aria-label="Backups"')
-    for (const header of ["Device", "Taken", "Size", "Kind", "Actions"]) expect(markup).toContain(`>${header}<`)
-    expect(markup).toContain("Today 04:00")
-    expect(markup).toContain("Nov 28, 17:02")
-    expect(markup).toContain("412 MB")
-    expect(markup).toContain("3.1 GB")
-    expect(markup).toContain("Scheduled")
-    expect(markup.match(/aria-label="Restore"/g)).toHaveLength(2)
-    expect(markup.match(/aria-label="Download"/g)).toHaveLength(2)
-    expect(markup.match(/aria-label="Delete"/g)).toHaveLength(2)
-    expect(markup).toContain('title="Unpin it first"')
-    expect(markup).toContain("Pinned, never deleted")
-  })
-
-  test("pin toggles say what they do and pinned rows show the mark first", () => {
-    const markup = html(<BackupTable backups={rows} now={now} onPin={noop} />)
-    expect(markup.match(/aria-label="Pin"/g)).toHaveLength(1)
-    expect(markup.match(/aria-label="Unpin"/g)).toHaveLength(1)
-    expect(markup.indexOf("backup-table-pinned")).toBeLessThan(markup.indexOf(">Tablet<"))
-  })
-
-  test("omits actions without callbacks", () => {
-    const markup = html(<BackupTable backups={rows} now={now} />)
-    expect(markup).not.toContain('aria-label="Restore"')
-    expect(markup).not.toContain('aria-label="Download"')
-  })
-
-  test("a restoring row shows progress and blocks other restores", () => {
-    const markup = html(
-      <BackupTable backups={rows} now={now} restoring={{ id: "a", progress: 46.4 }} onRestore={noop} onDelete={noop} />,
-    )
-    expect(markup).toContain('data-slot="backup-table-restoring"')
-    expect(markup).toContain('role="progressbar"')
-    expect(markup).toContain('aria-valuenow="46"')
-    expect(markup).toContain('aria-live="polite" class="min-w-8')
-    expect(markup).toContain(">46%<")
-    expect(markup.match(/aria-label="Restore"/g)).toHaveLength(1)
-    expect(markup).toMatch(/aria-label="Restore"[^>]*disabled=""|disabled=""[^>]*aria-label="Restore"/)
-  })
-
-  test("indeterminate restore says so in text", () => {
-    const markup = html(<BackupTable backups={rows} now={now} restoring={{ id: "a", progress: Number.NaN }} />)
-    expect(markup).toContain('data-state="indeterminate"')
-    expect(markup).toContain(">Restoring<")
-  })
-
-  test("deleting row shows the confirm busy", () => {
-    const markup = html(<BackupTable backups={rows} now={now} deletingId="a" onDelete={noop} />)
-    expect(markup).toContain('data-slot="inline-confirm" data-state="open"')
-    expect(markup).toContain('aria-busy="true"')
-  })
-
-  test("empty, loading and paging states", () => {
-    expect(html(<BackupTable backups={[]} now={now} />)).toContain("No backups yet")
-    expect(html(<BackupTable backups={[]} now={now} loading />)).toContain('aria-busy="true"')
-    const paged = html(
-      <BackupTable backups={rows} now={now} paging={{ page: 2, pageSize: 2, total: 5, onPageChange: noop }} />,
-    )
-    expect(paged).toContain("3–4 of 5")
-  })
-
-  test("escapes hostile device text and keeps it direction-neutral", () => {
-    const markup = html(
-      <BackupTable
-        backups={[
-          { id: hostile, device: hostile + bidi, name: hostile, takenAt: Number.NaN, size: -1, kind: "manual" },
-        ]}
-        now={now}
-        onDelete={noop}
-      />,
-    )
-    expectEscaped(markup)
-    expect(markup).toContain('dir="auto"')
-    expect(markup).toContain("—")
   })
 })

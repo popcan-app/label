@@ -5,32 +5,18 @@ import * as barrel from "./index"
 import {
   AccessMatrix,
   accessMatrixLabels,
-  AiProviderForm,
-  aiProviderFormLabels,
   CapabilityPicker,
   capabilityPickerLabels,
-  DeviceScopePicker,
-  deviceScopePickerLabels,
   LevelSelect,
   levelSelectLabels,
-  McpEndpoint,
-  mcpEndpointLabels,
-  NewToken,
-  newTokenLabels,
   PasskeyList,
   passkeyListLabels,
   PasswordForm,
   passwordFormLabels,
-  PushSettings,
-  pushSettingsLabels,
   RiskyPill,
   riskyPillLabels,
-  ServerFacts,
-  serverFactsLabels,
   SettingsLayout,
   settingsLayoutLabels,
-  TokenList,
-  tokenListLabels,
   UsageMeter,
   usageMeterLabels,
   settingsMapLabels,
@@ -43,19 +29,12 @@ const now = Date.UTC(2026, 11, 4, 12, 0)
 const consts: Record<string, unknown> = {
   settingsMapLabels,
   accessMatrixLabels,
-  aiProviderFormLabels,
   capabilityPickerLabels,
-  deviceScopePickerLabels,
   levelSelectLabels,
-  mcpEndpointLabels,
-  newTokenLabels,
   passkeyListLabels,
   passwordFormLabels,
-  pushSettingsLabels,
   riskyPillLabels,
-  serverFactsLabels,
   settingsLayoutLabels,
-  tokenListLabels,
   usageMeterLabels,
 }
 
@@ -88,52 +67,24 @@ describe("settings labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(html(<AiProviderForm providers={[{ value: "a", label: "A" }]} onSubmit={noop} />)).toContain(
-      aiProviderFormLabels.provider,
-    )
     expect(html(<CapabilityPicker label="Can" capabilities={[]} />)).toContain(capabilityPickerLabels.emptyText)
     expect(html(<CapabilityPicker label="Can" capabilities={capabilities} defaultValue={["tap"]} />)).toContain(
       capabilityPickerLabels.riskySummary(1, "Tap"),
     )
-    expect(html(<DeviceScopePicker label="Devices" devices={[]} />)).toContain(deviceScopePickerLabels.all)
     expect(html(<AccessMatrix label="Access" capabilities={[]} rows={[]} onLevelChange={noop} />)).toContain(
       accessMatrixLabels.empty,
     )
     expect(html(<LevelSelect label="Camera" value={undefined} options={[]} onValueChange={noop} />)).toContain(
       levelSelectLabels.valueText("Camera", levelSelectLabels.placeholder),
     )
-    expect(html(<McpEndpoint url="https://popcan.example/mcp" />)).toContain(mcpEndpointLabels.urlLabel)
-    expect(
-      html(
-        <NewToken
-          capabilities={capabilities}
-          devices={[]}
-          expiryOptions={[{ value: "30d", label: "30 days" }]}
-          onSubmit={noop}
-        />,
-      ),
-    ).toContain(newTokenLabels.submit)
     const passkeys = html(<PasskeyList passkeys={[]} now={now} />)
     expect(passkeys).toContain(passkeyListLabels.emptyTitle)
     expect(passkeys).toContain(passkeyListLabels.label)
     expect(html(<PasswordForm onSubmit={noop} />)).toContain(passwordFormLabels.submit)
-    expect(html(<PushSettings groups={[]} onCheckedChange={noop} permission="default" />)).toContain(
-      pushSettingsLabels.askTitle,
-    )
     expect(html(<RiskyPill />)).toContain(riskyPillLabels.label)
-    expect(html(<ServerFacts facts={[]} />)).toContain(serverFactsLabels.label)
     expect(
       html(<SettingsLayout sections={[{ id: "x", label: "General" }]} value="x" onValueChange={noop} />),
     ).toContain(settingsLayoutLabels.navLabel)
-    const tokens = html(
-      <TokenList
-        tokens={[{ id: "t", name: "Script", capabilities: ["screen"] }]}
-        capabilities={capabilities}
-        now={now}
-      />,
-    )
-    expect(tokens).toContain(tokenListLabels.neverUsed)
-    expect(tokens).toContain(tokenListLabels.label)
     expect(html(<UsageMeter label="Today" spent={1} />)).toContain(usageMeterLabels.noBudget("$1.00"))
   })
 })

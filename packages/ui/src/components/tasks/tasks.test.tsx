@@ -1,14 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { ActivityTable, type ActivityEntry } from "./activity-table"
-import { HostList } from "./host-list"
 import { KindPicker } from "./kind-picker"
 import { RunStrip, type RunStripRun } from "./run-strip"
 import { RunTimeline, type RunStep } from "./run-timeline"
-import { ScheduleCard } from "./schedule-card"
 import { ScheduleEditor } from "./schedule-editor"
-import { TaskDetail } from "./task-detail"
 import { taskStatuses } from "./task-format"
 import { TaskRow } from "./task-row"
 import { TaskStatusPill } from "./task-status"
@@ -215,51 +211,6 @@ describe("ScheduleEditor", () => {
   })
 })
 
-describe("ScheduleCard", () => {
-  const fields = [{ label: "Device", value: "Tablet 11″" }]
-
-  test("pending offers approve and delete", () => {
-    const markup = html(
-      <ScheduleCard
-        title="Weekly digest"
-        state="pending"
-        fields={fields}
-        onApprove={noop}
-        onPause={noop}
-        onDelete={noop}
-      />,
-    )
-    expect(markup).toContain('data-slot="schedule-card" data-state="pending"')
-    expect(markup).toContain("Needs approval")
-    expect(markup).toContain(">Approve<")
-    expect(markup).not.toContain(">Pause<")
-    expect(markup).toContain('data-slot="inline-confirm-trigger"')
-    expect(markup).toContain('aria-label="Delete"')
-  })
-
-  test("active offers pause, paused offers resume", () => {
-    expect(html(<ScheduleCard title="A" state="active" onPause={noop} onResume={noop} />)).toContain(">Pause<")
-    const paused = html(<ScheduleCard title="A" state="paused" onPause={noop} onResume={noop} />)
-    expect(paused).toContain(">Resume<")
-    expect(paused).not.toContain(">Pause<")
-  })
-
-  test("busy shows progress and blocks other actions", () => {
-    const markup = html(<ScheduleCard title="A" state="pending" busy="approve" onApprove={noop} onDelete={noop} />)
-    expect(markup).toContain('aria-busy="true"')
-    expect(markup).toContain("motion-safe:animate-spin")
-    expect(markup.match(/ disabled=""/g)?.length).toBe(2)
-  })
-
-  test("escapes hostile text", () => {
-    const markup = html(
-      <ScheduleCard title={hostile} summary={hostile} state="active" fields={[{ label: hostile, value: hostile }]} />,
-    )
-    expect(markup).not.toContain("<img")
-    expect(markup).not.toContain("<script")
-  })
-})
-
 describe("RunStrip", () => {
   const runs: RunStripRun[] = Array.from({ length: 40 }, (_, i) => ({
     id: `r${i}`,
@@ -335,92 +286,5 @@ describe("RunTimeline", () => {
 
   test("empty", () => {
     expect(html(<RunTimeline steps={[]} emptyText="No steps yet" />)).toContain("No steps yet")
-  })
-})
-
-describe("TaskDetail", () => {
-  test("has a heading, kind, status and facts", () => {
-    const markup = html(
-      <TaskDetail
-        name="Track parcels"
-        kind="agent"
-        status="waiting"
-        factsLabel="Facts"
-        facts={[{ label: "Device", value: "Daily phone" }]}
-      />,
-    )
-    expect(markup).toMatch(
-      /<section data-slot="task-detail" data-kind="agent" aria-labelledby="([^"]+)"[\s\S]*<h2 id="\1"/,
-    )
-    expect(markup).toContain("AI agent")
-    expect(markup).toContain("Waiting for you")
-    expect(markup).toContain('data-slot="key-value-grid"')
-  })
-})
-
-describe("HostList", () => {
-  test("lists hosts with labelled remove buttons", () => {
-    const markup = html(
-      <HostList label="Allowed hosts" hosts={["example.com", "api.example.org"]} onAdd={noop} onRemove={noop} />,
-    )
-    expect(markup).toContain('role="group"')
-    expect(markup).toContain('aria-label="Remove example.com"')
-    expect(markup).toContain("2 of 50")
-    expect(markup).toContain('<form data-slot="host-list-form"')
-  })
-
-  test("a full list disables adding and says why", () => {
-    const markup = html(<HostList label="Hosts" hosts={["example.com"]} maxHosts={1} onAdd={noop} />)
-    expect(markup).toContain("The list is full. Remove a host first.")
-    expect(markup.match(/ disabled=""/g)?.length).toBe(2)
-  })
-
-  test("empty and read-only", () => {
-    const markup = html(<HostList label="Hosts" hosts={[]} />)
-    expect(markup).toContain("No hosts allowed yet.")
-    expect(markup).not.toContain("<form")
-  })
-
-  test("escapes hostile hosts", () => {
-    const markup = html(<HostList label={hostile} hosts={[hostile]} onRemove={noop} />)
-    expect(markup).not.toContain("<img")
-    expect(markup).not.toContain("<script")
-  })
-})
-
-describe("ActivityTable", () => {
-  const entries: ActivityEntry[] = Array.from({ length: 30 }, (_, i) => ({
-    id: `a${i}`,
-    at: now - i * 60_000,
-    agent: i === 0 ? hostile : "Built-in agent",
-    device: "Daily phone",
-    note: i === 0 ? hostile : "Opened the parcel list",
-    action: "tap text=EX-2041",
-  }))
-
-  test("renders one page with the five columns", () => {
-    const markup = html(
-      <ActivityTable
-        label="Activity"
-        entries={entries}
-        now={now}
-        paging={{ page: 0, pageSize: 10, total: 30, onPageChange: noop }}
-      />,
-    )
-    expect(markup).toContain('data-slot="activity-table"')
-    expect(markup.match(/<th /g)?.length).toBe(5)
-    expect(markup.match(/data-slot="data-table-row"/g)?.length).toBe(10)
-    expect(markup).toContain("Today 12:30")
-    expect(markup).toContain("1–10 of 30")
-    expect(markup).not.toContain("<img")
-    expect(markup).not.toContain("<script")
-  })
-
-  test("empty and loading", () => {
-    const paging = { page: 0, pageSize: 10, total: 0, onPageChange: noop }
-    expect(html(<ActivityTable label="A" entries={[]} now={now} paging={paging} />)).toContain("data-table-empty")
-    expect(html(<ActivityTable label="A" entries={[]} now={now} paging={paging} loading />)).toContain(
-      'aria-busy="true"',
-    )
   })
 })

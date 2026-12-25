@@ -3,18 +3,12 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
 import {
-  ActivityTable,
-  activityTableLabels,
-  HostList,
-  hostListLabels,
   KindPicker,
   kindPickerLabels,
   RunStrip,
   runStripLabels,
   RunTimeline,
   runTimelineLabels,
-  ScheduleCard,
-  scheduleCardLabels,
   ScheduleEditor,
   scheduleEditorLabels,
   TaskKindTag,
@@ -26,16 +20,12 @@ import {
 } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
-const noop = () => {}
 const now = Date.UTC(2026, 11, 4, 12, 30)
 
 const consts: Record<string, unknown> = {
-  activityTableLabels,
-  hostListLabels,
   kindPickerLabels,
   runStripLabels,
   runTimelineLabels,
-  scheduleCardLabels,
   scheduleEditorLabels,
   taskKindTagLabels,
   taskRowLabels,
@@ -69,21 +59,12 @@ describe("tasks labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    const entry = { id: "a", at: now, agent: "Agent", device: "Phone", note: "Note", action: "tap" }
-    const paging = { page: 0, pageSize: 10, total: 1, onPageChange: noop }
-    const activity = html(<ActivityTable label="A" entries={[entry]} now={now} paging={paging} />)
-    expect(activity).toContain(activityTableLabels.time)
-    expect(activity).toContain(activityTableLabels.whenLabels.today)
-    expect(html(<HostList label="Hosts" hosts={[]} />)).toContain(hostListLabels.empty)
     expect(html(<KindPicker aria-label="Kind" />)).toContain(kindPickerLabels.labels.agent)
     expect(html(<RunStrip label="Runs" runs={[{ id: "1", status: "done", label: "Run 1" }]} />)).toContain(
       runStripLabels.statusLabels.done.toLowerCase(),
     )
     expect(html(<RunTimeline steps={[{ id: "1", label: "Step", status: "done" }]} />)).toContain(
       runTimelineLabels.statusLabels.done,
-    )
-    expect(html(<ScheduleCard title="A" state="pending" onApprove={noop} />)).toContain(
-      scheduleCardLabels.states.pending,
     )
     const editor = html(<ScheduleEditor now={now} defaultValue={{ kind: "weekly", days: [1], at: 540 }} />)
     expect(editor).toContain(scheduleEditorLabels.schedule)

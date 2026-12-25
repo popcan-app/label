@@ -1,3 +1,4 @@
+import "@popcan/storybook-kit/dom"
 import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -123,6 +124,7 @@ describe("sidebar parts", () => {
 
   test("a task group without tasks says so", () => {
     expect(rows(<TaskGroup onNew={noop} />)).toContain("No tasks yet")
+    expect(rows(<TaskGroup onNew={noop}>{false}</TaskGroup>)).toContain("No tasks yet")
   })
 
   test("the account row shows the first letter of a name, whatever it is made of", () => {

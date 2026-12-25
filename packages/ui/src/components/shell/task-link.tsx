@@ -1,8 +1,9 @@
 import { CircleAlert, LoaderCircle, Plus } from "lucide-react"
-import { Children, useMemo, type ComponentProps, type MouseEvent, type ReactNode } from "react"
+import { Children, use, useMemo, type ComponentProps, type MouseEvent, type ReactNode } from "react"
 import { IconButton } from "../button"
 import { SourceListGroup, SourceListItem, type SourceListGroupProps } from "../source-list"
 import { StatusDot } from "../status-dot"
+import { SidebarPlaceContext } from "./shell-context"
 
 export type TaskLinkState = "live" | "waiting" | "failed" | "done"
 
@@ -118,22 +119,26 @@ function TaskGroup({
   children,
   ...props
 }: TaskGroupProps) {
+  const { close } = use(SidebarPlaceContext)
   const add = useMemo(
     () => (
       <IconButton
         label={newLabel}
         size="sm"
-        onClick={onNew}
+        onClick={() => {
+          close()
+          onNew()
+        }}
         className="-my-1 -me-1 large:size-9 large:px-0 large:[&_[data-slot=icon-button-label]]:hidden"
       >
         <Plus aria-hidden />
       </IconButton>
     ),
-    [newLabel, onNew],
+    [newLabel, onNew, close],
   )
   return (
     <SourceListGroup data-slot="task-group" label={groupLabel} action={add} {...props}>
-      {Children.count(children) > 0 ? (
+      {Children.toArray(children).length > 0 ? (
         children
       ) : (
         <li className="px-2 py-1.5 text-sm text-muted-foreground">{emptyLabel}</li>

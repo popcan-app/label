@@ -7,6 +7,7 @@ import { AppShell } from "./app-shell"
 import { PageHeader, type PageAction } from "./page-header"
 import { SectionGroup, SectionRow, type ShellSection } from "./section-group"
 import { ShellBar, SidebarTop } from "./shell-top"
+import { TaskGroup } from "./task-link"
 
 let mounted: Mounted | undefined
 
@@ -80,6 +81,18 @@ function Shell({ onSearch = noop }: { onSearch?: () => void }) {
       <button type="button">In the page</button>
     </AppShell>
   )
+}
+
+function TaskShell({ onNew }: { onNew: () => void }) {
+  const tasks = useMemo(
+    () => (
+      <SourceList label="Tasks">
+        <TaskGroup onNew={onNew} />
+      </SourceList>
+    ),
+    [onNew],
+  )
+  return <AppShell sidebar={tasks}>content</AppShell>
 }
 
 const openMenu = async () => {
@@ -164,6 +177,16 @@ describe("AppShell", () => {
     await click(find("button", "Search", drawer()!))
     await settle()
     expect(searched).toBe(1)
+    expect(drawer()).toBeNull()
+  })
+
+  test("a new task started from the menu shuts it", async () => {
+    let started = 0
+    await render(<TaskShell onNew={() => started++} />)
+    await openMenu()
+    await click(find("button", "New task", drawer()!))
+    await settle()
+    expect(started).toBe(1)
     expect(drawer()).toBeNull()
   })
 

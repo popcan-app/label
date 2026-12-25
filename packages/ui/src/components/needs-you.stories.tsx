@@ -1,12 +1,25 @@
 import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Box, Car, KeyRound, MessageCircle, Repeat, ShieldCheck } from "lucide-react"
-import type { ReactNode } from "react"
+import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
-import { NeedsYouCard, NeedsYouItem, type NeedsYouTone } from "./needs-you"
+import { Button } from "./button"
+import { OptionPrompt } from "./inbox/option-prompt"
+import { AppIcon } from "./launcher/app-icon"
+import {
+  NeedsYouAction,
+  NeedsYouCard,
+  NeedsYouItem,
+  NeedsYouRow,
+  type NeedsYouRowProps,
+  NeedsYouStrip,
+  type NeedsYouTone,
+} from "./needs-you"
 
 const carIcon = <Car />
 const shieldIcon = <ShieldCheck />
+
+const noneAnswered: Record<string, string> = {}
 
 const meta = {
   title: "Components/NeedsYouCard",
@@ -78,6 +91,126 @@ export const Items: Story = {
         <NeedsYouItem icon={shieldIcon} title="Disabled request" disabled />
       </li>
     </ul>
+  ),
+}
+
+const market = <AppIcon name="Greenleaf Market" color="green" size="md" />
+const bank = <AppIcon name="Bankly" color="teal" size="md" />
+const shop = <AppIcon name="Test Shop" color="violet" size="md" />
+const coupons = [
+  { value: "BREAD20", label: "BREAD20", description: "20% off fresh bread" },
+  { value: "FREESHIP", label: "FREESHIP", description: "Free delivery" },
+]
+
+type RowWords = Partial<Pick<NeedsYouRowProps, "title" | "detail">>
+
+function StripDemo({
+  answered = noneAnswered,
+  open = false,
+  words,
+}: {
+  answered?: Record<string, string>
+  open?: boolean
+  words?: RowWords
+}) {
+  const [done, setDone] = useState(answered)
+  const settle = useCallback((id: string, answer: string) => setDone((old) => ({ ...old, [id]: answer })), [])
+  const payActions = useMemo(
+    () => (
+      <>
+        <Button variant="ghost" onClick={() => settle("pay", "Denied")}>
+          Deny
+        </Button>
+        <NeedsYouAction onClick={() => settle("pay", "Allowed")}>Allow</NeedsYouAction>
+      </>
+    ),
+    [settle],
+  )
+  const signAction = useMemo(
+    () => <NeedsYouAction onClick={() => settle("sign", "Signed in")}>Open phone</NeedsYouAction>,
+    [settle],
+  )
+  const couponAnswer = useMemo(
+    () => (
+      <OptionPrompt
+        label="Coupon"
+        options={coupons}
+        allowCustom
+        onSubmit={(answer) => settle("coupon", `Answered: ${answer.kind === "option" ? answer.value : answer.text}`)}
+      />
+    ),
+    [settle],
+  )
+  return (
+    <NeedsYouStrip count={3 - Object.keys(done).length}>
+      <NeedsYouRow
+        media={market}
+        title="Pay €24.90 for the weekly basket?"
+        detail="Built-in agent"
+        time="14:12"
+        done={done.pay}
+        actions={payActions}
+        {...words}
+      />
+      <NeedsYouRow
+        media={bank}
+        title="Bankly wants a fingerprint to sign in"
+        detail="Built-in agent, monthly statement"
+        time="14:09"
+        done={done.sign}
+        actions={signAction}
+        {...words}
+      />
+      <NeedsYouRow
+        media={shop}
+        title="Which coupon should I test?"
+        detail="Assistant on the laptop"
+        time="14:03"
+        defaultOpen={open}
+        done={done.coupon}
+        answer={couponAnswer}
+        {...words}
+      />
+    </NeedsYouStrip>
+  )
+}
+
+const wide = [(Story: () => ReactNode) => <div className="max-w-3xl">{Story()}</div>]
+
+export const Strip: Story = { decorators: wide, render: () => <StripDemo /> }
+
+export const StripQuestionOpen: Story = { decorators: wide, render: () => <StripDemo open /> }
+
+export const StripAnswered: Story = {
+  decorators: wide,
+  render: () => <StripDemo open answered={{ pay: "Allowed", coupon: "Answered: BREAD20" }} />,
+}
+
+export const StripEmpty: Story = { decorators: wide, render: () => <NeedsYouStrip count={0} /> }
+
+export const StripLongText: Story = {
+  render: () => (
+    <Narrow width={300}>
+      <StripDemo open words={{ title: `${text.long} ${text.unbroken}`, detail: text.unbroken }} />
+    </Narrow>
+  ),
+}
+
+export const StripRightToLeft: Story = {
+  decorators: wide,
+  render: () => (
+    <div dir="rtl">
+      <StripDemo open words={{ title: "السماح بخطوة الدفع؟", detail: "الوكيل" }} />
+    </div>
+  ),
+}
+
+export const StripLooks: Story = {
+  decorators: wide,
+  render: () => (
+    <LookGrid>
+      <StripDemo answered={{ sign: "Signed in" }} />
+    </LookGrid>
   ),
 }
 

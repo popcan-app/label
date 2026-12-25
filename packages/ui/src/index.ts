@@ -216,10 +216,19 @@ export {
   type CalloutVariant,
 } from "./components/callout"
 export {
+  NeedsYouAction,
   NeedsYouCard,
   NeedsYouItem,
+  NeedsYouRow,
+  needsYouRowLabels,
+  NeedsYouStrip,
+  needsYouStripLabels,
   type NeedsYouCardProps,
   type NeedsYouItemProps,
+  type NeedsYouRowLabels,
+  type NeedsYouRowProps,
+  type NeedsYouStripLabels,
+  type NeedsYouStripProps,
   type NeedsYouTone,
 } from "./components/needs-you"
 export { MoreMenu, type MoreMenuItem, type MoreMenuProps } from "./components/more-menu"

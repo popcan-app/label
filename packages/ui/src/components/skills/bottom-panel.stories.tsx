@@ -1,5 +1,6 @@
 import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
 import { fn } from "storybook/test"
 import { BottomPanel, OutputLog, ProblemList, type OutputLine } from "./bottom-panel"
 import type { CodeProblem } from "./code-model"
@@ -105,6 +106,16 @@ const longProblems = (
     onSelect={fn()}
   />
 )
+
+export const Closable: Story = {
+  args: { problemCount: 2 },
+  render: function Closable(args) {
+    const [open, setOpen] = useState(true)
+    return <BottomPanel {...args} open={open} onOpenChange={setOpen} className={open ? "flex-1" : undefined} />
+  },
+}
+
+export const Closed: Story = { args: { open: false, onOpenChange: fn(), problemCount: 2 } }
 
 export const LongText: Story = {
   args: { defaultValue: "output", output: longBody, problems: longProblems, problemCount: 1 },

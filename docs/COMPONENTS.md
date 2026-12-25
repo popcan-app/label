@@ -72,7 +72,6 @@ What the screens approved on 2026-12-25 share. A piece that one page alone draws
 | `SplitFrame`: setup and sign-in, the question at the start and the stage at the end (above it below 64rem), `step` moves the focus to the new title | ✅     |
 | `SettingsMap`: groups with a search and one page; below 48rem the list with values (`list`) or the page                                             | ✅     |
 | `SettingsGroup` `look="plain"` with `description`: lines between the rows, no box; takes `SettingsRow` and `LinkRow as="div"`                       | ✅     |
-| `WaitingRow`: the question of a task above `ChatComposer`, with its answers                                                                         | ✅     |
 | `NeedsYouRow` `note` (always read in full) and `onOpen` (the title opens the request)                                                               | ✅     |
 | `CallCard` (in the corner with `floating`), `CallHead`, `CallFace` with its ring, `CallSound`, `CallToggle`, `CallActions`, `CallAction`            | ✅     |
 | `TalkTimeline`: messages and calls by day, sending and failed messages, a code to copy, `renderCall` for a recording and its text                   | ✅     |
@@ -101,10 +100,10 @@ through a portal, and every page then needs one. `children` that do not fit besi
 | FileTree, EditorTabs, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList                                   | ✅     |
 | TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                                                  | ✅     |
 | BackupStrip (30 days), KPI tiles                                                                                                 | ✅     |
-| ReplyComposer, OptionPrompt, inbox helpers (`countdown`, `displayText`)                                                          | ✅     |
+| ReplyComposer, inbox helpers (`countdown`, `displayText`)                                                                        | ✅     |
 | ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                                              | ✅     |
 | AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown                                                     | ✅     |
-| AchievementCan (earned, locked, secret around a `can` slot); `<Can>` in `@popcan/can`                                            | ✅     |
+| `<Can>` in `@popcan/can`                                                                                                         | ✅     |
 | DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)                         | ✅     |
 | Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                                                   | ✅     |
 | Vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                                                               | ✅     |
@@ -115,7 +114,7 @@ through a portal, and every page then needs one. `children` that do not fit besi
 | NeedsYouStrip, NeedsYouRow, NeedsYouAction: hairline rows answered in place                                                      | ✅     |
 | CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)                                | ✅     |
 | DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)                              | ✅     |
-| Achievement secret tier: AchievementCard `secret` and `hint`, AchievementCan `hint`                                              | ✅     |
+| Achievement secret tier: AchievementCard `secret` and `hint`                                                                     | ✅     |
 | PermissionsDelta (added with risky pills, removed, unchanged collapsed; app updates, skill and token reviews)                    | ✅     |
 | LevelCard (level number and title, ring and points from props)                                                                   | ✅     |
 | DataDropTarget `error` (rejected drop, dismissible) and `over` (overlay without a drag)                                          | ✅     |
@@ -152,10 +151,10 @@ No component renders mail HTML.
 
 ## 3e. popcan.app (news and hosting)
 
-| Piece                                                                     | Status |
-| ------------------------------------------------------------------------- | ------ |
-| NewsList, NewsCard, NewsArticle (structured blocks, never HTML)           | ✅     |
-| ProviderCard, PlanTable, IntegrationOffNotice; `referralHref`, `safeHref` | ✅     |
+| Piece                                                           | Status |
+| --------------------------------------------------------------- | ------ |
+| NewsList, NewsCard, NewsArticle (structured blocks, never HTML) | ✅     |
+| ProviderCard, PlanTable, IntegrationOffNotice; `safeHref`       | ✅     |
 
 ## 5. Device
 
@@ -239,7 +238,7 @@ WalletDetailHeader and WalletDetailFooter, and StepTrack. ✅
 | KeyValueGrid                                                                                                                             | ✅     |
 | CodeBlock with copy and client tabs, CopyButton, CopyField (masked, reveal)                                                              | ✅     |
 | DiffView and the `diffLines` helper                                                                                                      | ✅     |
-| DiffView word marks (`diffWords`, `wordMarks`) and side-by-side mode (`splitRows`)                                                       | ✅     |
+| DiffView word marks (`wordMarks`) and side-by-side mode (`splitRows`)                                                                    | ✅     |
 | CodeHighlight and `highlightCode` (Lezer, ts/tsx/js/jsx/json/sql/css/shell/python/go/yaml, plain otherwise), used by CodeBlock           | ✅     |
 | JsonViewer                                                                                                                               | ✅     |
 | DropZone with per-file progress, accept/size/count checks                                                                                | ✅     |
@@ -258,7 +257,7 @@ SpendBreakdown are built (section 3a). The mark and wordmark are built ✅ (`@po
 
 The can studio (`Brand/Can` in Storybook, `apps/storybook/src/brand/can/`) is built ✅: the app icon as a 3D can with
 twelve label flavours, soft-touch or gloss label, lid, tab and printed texts, plus the flat app icon it is drawn from.
-Its engine is `@popcan/can`, which also exports `<Can>` for live achievement cans (`Brand/Achievement can`).
+Its engine is `@popcan/can`, which also exports `<Can>` for live achievement cans.
 
 ## 11. Pieces the pages share
 
@@ -280,7 +279,7 @@ and the shared sample devices from `@popcan/storybook-kit`, and what follows.
 | `IconTile` (`tone`, `size`, `icon`; Agent, Inbox, Numbers, Usage)                                                                                                                                                                    | ✅     |
 | `Chip` with `onClick` for picking one of a few things in place                                                                                                                                                                       | ✅     |
 | Stacked bar chart: `WidgetChart` `kind="stacked-bar"` with an accessible table (Usage `SpendChart`)                                                                                                                                  | ✅     |
-| `RouteTestForm` (`devices`, `apps`, `onTest`, `result`) on RoutingCondition `kind` (Network `RouteTest`, `matchRule`)                                                                                                                | ✅     |
+| `RouteTestForm` (`devices`, `apps`, `onTest`, `result`) on RoutingCondition `kind` (Network `RouteTest`)                                                                                                                             | ✅     |
 | Support can art in `@popcan/brand` with the mascot (Support `CanArt`)                                                                                                                                                                | ⬜     |
 | Files: `RenameDialog` on the folder-name rules, `FileActionsMenu` with `onAction(action, entryId)`, delete through `AlertDialog`                                                                                                     | ✅     |
 | FileGrid as one composite widget (grid or listbox) so screen readers switch to focus mode; cells hold several controls today                                                                                                         | ✅     |
@@ -294,7 +293,6 @@ Generic pieces for pages that move work through stages and review what changed b
 | `StageFlow` (`stages` with `label`, `value`, `description`, `tone`; `current`, `numbered`, `label`): stage cards with counts | ✅     |
 | `Callout` `variant="bar"`: a full-width strip with a call to action, for a persistent page bar                               | ✅     |
 | `ChangeGroup` (`title`, `count`) and `ChangeItem` (`kind` added/changed/removed, `title`, `action`, detail as children)      | ✅     |
-| `TextDiff` (`before`, `after`): one changed sentence as `del` and `ins`                                                      | ✅     |
 | `StatusLabel` (`status`, `toned`): a status dot with visible text                                                            | ✅     |
 | `ChipGroup` (`items` with counts, `value`, `onValueChange`, `label`): one-of-many filter chips                               | ✅     |
 | `NoticeList` and `NoticeItem` (`status`, `statusLabel`, `action`, `href` or `onSelect`): sentences that ask for an action    | ✅     |

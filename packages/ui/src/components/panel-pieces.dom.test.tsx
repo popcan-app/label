@@ -1,7 +1,6 @@
 import { click, focused, mount, typeInto, type Mounted } from "@popcan/storybook-kit/dom"
 import { afterEach, describe, expect, mock, test } from "bun:test"
 import { useState } from "react"
-import { WaitingRow } from "./agent/waiting-row"
 import { CallCard, CallFace, CallHead, CallToggle } from "./comms/call-card"
 import { TalkTimeline, type TalkDay } from "./comms/talk-timeline"
 import { ConsentBlock } from "./consent-block"
@@ -15,7 +14,6 @@ let mounted: Mounted | undefined
 const wideMedia = window.matchMedia.bind(window)
 const noop = () => {}
 const icon = <svg />
-const pay = <button type="button">Pay</button>
 
 function narrowScreen() {
   window.matchMedia = ((media: string) => ({
@@ -176,13 +174,6 @@ test("a plain group of settings has no box and keeps its name and description", 
   expect(document.getElementById(group.getAttribute("aria-labelledby") ?? "")?.textContent).toBe("Night work")
   expect(group.textContent).toContain("While you sleep")
   expect(get('[data-slot="settings-group-box"]').className).not.toContain("bg-surface")
-})
-
-test("the answers of a waiting row are named by its question", async () => {
-  mounted = await mount(<WaitingRow title="Pay €24.90?" actions={pay} />)
-  expect(get('[data-slot="waiting-row"]').getAttribute("aria-label")).toBe("Waits for you")
-  const group = get('[role="group"]')
-  expect(document.getElementById(group.getAttribute("aria-labelledby") ?? "")?.textContent).toBe("Pay €24.90?")
 })
 
 describe("the call card", () => {

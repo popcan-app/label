@@ -13,14 +13,14 @@ Status: redesign in progress. Built: foundations (looks, theme, corners, fonts, 
 primitives; every primitive (controls, Select, Slider, overlays, menus, Toast, InlineConfirm, Sheet, ScrollArea); the
 sidebar, the inspector, the command palette, PhoneLayout and AppearancePanel; the device stage and launcher; the Apps section (`components/apps`); data display (DataTable, viewers, DropZone); the section
 areas in their own directories (files, data browser, calendar, vault, skills IDE, tasks, agent, backups, inbox,
-engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, the popcan.app portal: news and hosting); `StorageBar` and the chart colours; `AchievementCan`; `@popcan/can`
+engagement, widgets and wallet, settings, auth, mail/calls/contacts, network, the popcan.app portal: news and hosting); `StorageBar` and the chart colours; `@popcan/can`
 (`<Can>`, `createCanRenderer`, `validateTabIcon`, the measured print and tab constants and the studio engine) and the
 can studio on it (`Brand/Can`, `apps/storybook/src/brand/can`); the brand mark, wordmark and logo lockup
 (`@popcan/brand`, `Brand/Logo`, with its `styles.css`); the skills `CodeEditor` (CodeMirror 6) and `SkillReview`;
 `TextButton`; the wallet area (loyalty cards, offers, tickets, receipts, gift cards, subscriptions, passes, orders,
 promo codes) and `StepTrack`; the page pieces of section 11 of [docs/COMPONENTS.md](docs/COMPONENTS.md): `Panel`,
 `IconTile`, `WidgetLookMenu` and `AddWidgetTile`,
-`LevelSelect` and `AccessMatrix`, `RouteTestForm` and `matchRule`, the file rename, delete and actions pieces with
+`LevelSelect` and `AccessMatrix`, `RouteTestForm`, the file rename, delete and actions pieces with
 FileGrid as a listbox, stacked `SpendBreakdown` and stacked-bar `WidgetChart`; the accessibility pieces in `components/a11y` (`DeviceA11yMirror`, `NumberOverlay`,
 `GridOverlay`, `CaptionsPanel`, `VoiceControl`, `A11yModeBadge`); the shell in `components/shell` (`AppShell`, `PageHeader`, the sidebar parts, `Pages/Shell`). What neither the panel, its cards nor the portal imports was taken out on 2026-12-25. Not built: the mascot and the Support
 can art on it (section 11).

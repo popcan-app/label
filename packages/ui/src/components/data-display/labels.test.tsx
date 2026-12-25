@@ -17,7 +17,6 @@ import {
   dropZoneLabels,
   JsonViewer,
   jsonViewerLabels,
-  textDiffLabels,
 } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -31,7 +30,6 @@ const consts: Record<string, unknown> = {
   diffViewLabels,
   dropZoneLabels,
   jsonViewerLabels,
-  textDiffLabels,
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

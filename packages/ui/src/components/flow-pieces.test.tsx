@@ -5,7 +5,6 @@ import { Callout } from "./callout"
 import { ChangeGroup, ChangeItem } from "./change-list"
 import { ChipGroup } from "./chip-group"
 import { KeyValueGrid } from "./data-display/key-value-grid"
-import { TextDiff } from "./data-display/text-diff"
 import { NoticeItem, NoticeList } from "./notice-list"
 import { StageFlow } from "./stage-flow"
 import { StatusLabel } from "./status-dot"
@@ -78,19 +77,6 @@ describe("ChangeList", () => {
     expect(html(<ChangeItem kind="changed" title="A" />)).toContain('data-tone="warn"')
     expect(html(<ChangeItem kind="removed" title="A" />)).toContain(">Removed<")
     expect(html(<ChangeItem kind="added" title="A" labels={{ added: "Added" }} />)).toContain(">Added<")
-  })
-})
-
-describe("TextDiff", () => {
-  test("marks the old text as deleted and the new as inserted, with spoken labels", () => {
-    const markup = html(<TextDiff before="eight" after="nine" />)
-    expect(markup).toMatch(/<del[^>]*><span class="sr-only">Before: <\/span>eight<\/del>/)
-    expect(markup).toMatch(/<ins[^>]*><span class="sr-only">After: <\/span>nine<\/ins>/)
-  })
-
-  test("renders one side alone and nothing when both are empty", () => {
-    expect(html(<TextDiff after="nine" />)).not.toContain("<del")
-    expect(html(<TextDiff before="" after="" />)).toBe("")
   })
 })
 

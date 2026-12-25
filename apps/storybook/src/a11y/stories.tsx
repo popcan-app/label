@@ -14,11 +14,7 @@ const { default: preview } = (await import(previewPath)) as { default: Parameter
 const root = join(import.meta.dir, "../../../..")
 const patterns = ["packages/*/src/**/*.stories.tsx", "apps/storybook/src/**/*.stories.tsx"]
 
-export const needsCanvas = new Set([
-  "packages/can/src/can.stories.tsx",
-  "apps/storybook/src/brand/can/can.stories.tsx",
-  "apps/storybook/src/brand/can/achievement-can.stories.tsx",
-])
+export const needsCanvas = new Set(["packages/can/src/can.stories.tsx", "apps/storybook/src/brand/can/can.stories.tsx"])
 
 const rendersOnlyInBrowser = /canvas|webgl|getContext/i
 

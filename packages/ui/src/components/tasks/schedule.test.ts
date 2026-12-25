@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test"
 import {
   convertSchedule,
   formatTimeInput,
-  isExactCron,
   MAX_CRON_LENGTH,
   nextRuns,
   parseTimeInput,
@@ -316,15 +315,10 @@ describe("convertSchedule and toCron", () => {
   test("an interval that cron cannot express exactly never runs outside its plan", () => {
     const window = { from: 8 * 60 + 30, to: 20 * 60, days: [1, 2, 3, 4, 5] }
     expect(toCron({ kind: "interval", every: 15, unit: "minutes", window })).toBe("*/15 9-19 * * 1,2,3,4,5")
-    expect(isExactCron({ kind: "interval", every: 15, unit: "minutes", window })).toBe(false)
     expect(toCron({ kind: "interval", every: 2, unit: "hours", window })).toBe("30 8-18/2 * * 1,2,3,4,5")
-    expect(isExactCron({ kind: "interval", every: 2, unit: "hours", window })).toBe(true)
-    expect(isExactCron({ kind: "interval", every: 25, unit: "minutes" })).toBe(false)
-    expect(isExactCron({ kind: "event", event: "boot" })).toBe(false)
-    expect(isExactCron({ kind: "daily", at: 30 })).toBe(true)
   })
 
-  test("cron from an interval matches its runs when exact and is a subset otherwise", () => {
+  test("cron from an interval never runs outside its plan, and matches it when it divides the hour or the day", () => {
     const horizon = 8 * 24 * 60
     const runsOf = (schedule: Schedule) => {
       const runs: number[] = []
@@ -355,7 +349,7 @@ describe("convertSchedule and toCron", () => {
         expect(validateCron(expression).ok).toBe(true)
         const planned = runsOf(schedule)
         const fromCron = runsOf({ kind: "cron", expression })
-        if (isExactCron(schedule)) expect(fromCron).toEqual(planned)
+        if (!window && (unit === "minutes" ? 60 : 24) % every === 0) expect(fromCron).toEqual(planned)
         else {
           const set = new Set(planned)
           expect(fromCron.every((at) => set.has(at))).toBe(true)

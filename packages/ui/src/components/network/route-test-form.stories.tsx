@@ -4,33 +4,13 @@ import { Globe, Lock, X } from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { ExitTag } from "./exit-tag"
-import { matchRule } from "./route-match"
 import { RouteTestForm, type RouteTestResult } from "./route-test-form"
-import { findExit, type RouteExit, type RoutingRule } from "./routing"
+import { findExit, type RouteExit } from "./routing"
 
 const exits: RouteExit[] = [
   { id: "direct", label: "Direct", tone: "ok", icon: <Globe /> },
   { id: "home", label: "Home router", tone: "primary", icon: <Lock /> },
   { id: "block", label: "Block", tone: "danger", icon: <X /> },
-]
-
-const rules: RoutingRule[] = [
-  { id: "r1", enabled: true, conditions: [{ id: "c1", kind: "app", label: "App", value: "Bankly" }], exitId: "direct" },
-  {
-    id: "r2",
-    enabled: true,
-    conditions: [
-      { id: "c1", kind: "app", label: "App", value: "Test Shop" },
-      { id: "c2", kind: "domain", label: "Domain", value: "*.ads.example" },
-    ],
-    exitId: "block",
-  },
-  {
-    id: "r3",
-    enabled: true,
-    conditions: [{ id: "c1", kind: "device", label: "Device", value: "tablet" }],
-    exitId: "home",
-  },
 ]
 
 const devices = [
@@ -123,9 +103,8 @@ function TestingDemo() {
       defaultAddress="x.ads.example"
       result={result}
       onTest={(request) => {
-        const index = matchRule(rules, request)
-        const rule = rules[index]
-        setResult({ rule: rule ? index + 1 : null, exit: exitTag(rule ? rule.exitId : "direct") })
+        const blocked = request.host.endsWith(".ads.example")
+        setResult({ rule: blocked ? 2 : null, exit: exitTag(blocked ? "block" : "direct") })
       }}
     />
   )

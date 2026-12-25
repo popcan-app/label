@@ -19,7 +19,7 @@
 - `@popcan/can` exports TypeScript source: the three.js can (`<Can>`, `createCanRenderer`, `validateTabIcon`, the
   measured print and tab constants) and the engine of the can studio. It depends on `three` and `@types/three` only;
   React is a peer dependency. It is the only package with three.js, and it does not depend on `@popcan/ui`: an app
-  composes `<Can>` into `AchievementCan`'s `can` slot.
+  puts `<Can>` where it shows one.
 - `@popcan/brand` exports TypeScript source: `<PopcanMark>`, `<PopcanWordmark>` and `<PopcanLogo>`. It depends on
   `cn` only (no `@popcan/ui`, so the kit stays product-neutral); colours come from token utilities and
   `currentColor`. React is a peer dependency.

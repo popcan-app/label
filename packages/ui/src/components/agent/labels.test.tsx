@@ -16,14 +16,12 @@ import {
   markdownViewLabels,
   ToolCall,
   toolCallLabels,
-  waitingRowLabels,
 } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
 
 const consts: Record<string, unknown> = {
-  waitingRowLabels,
   backendCardLabels,
   chatComposerLabels,
   chatThreadLabels,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { diffLines, diffStats, diffWords, splitRows, toLines, wordMarks, type DiffLine } from "./diff"
+import { diffLines, diffStats, splitRows, toLines, wordMarks, type DiffLine, type WordMarkLimits } from "./diff"
 
 const shape = (lines: readonly DiffLine[]) =>
   lines.map((line) => `${line.kind === "add" ? "+" : line.kind === "remove" ? "-" : " "}${line.text}`)
@@ -81,20 +81,31 @@ describe("diffStats", () => {
 const cut = (text: string, ranges: readonly { start: number; end: number }[]) =>
   ranges.map((range) => text.slice(range.start, range.end))
 
-describe("diffWords", () => {
+const wordsOf = (before: string, after: string, limits?: WordMarkLimits) => {
+  const marks = wordMarks(
+    [
+      { kind: "remove", text: before },
+      { kind: "add", text: after },
+    ],
+    limits,
+  )
+  return marks.size === 0 ? undefined : { removed: marks.get(0) ?? [], added: marks.get(1) ?? [] }
+}
+
+describe("wordMarks of one pair", () => {
   test("marks only the words that changed", () => {
     const before = "const total = sum(items, 0)"
     const after = "const total = sum(items, 10) + tax"
-    const words = diffWords(before, after)
+    const words = wordsOf(before, after)
     expect(words && cut(before, words.removed)).toEqual(["0"])
     expect(words && cut(after, words.added)).toEqual(["10", " + tax"])
   })
 
   test("gives no marks when the lines share too little or are too long", () => {
-    expect(diffWords("alpha beta gamma", "one two three")).toBeUndefined()
-    expect(diffWords("a ".repeat(500), "b ".repeat(500))).toBeUndefined()
-    expect(diffWords("", "x")).toBeUndefined()
-    expect(diffWords("same", "same")).toEqual({ removed: [], added: [] })
+    expect(wordsOf("alpha beta gamma", "one two three")).toBeUndefined()
+    expect(wordsOf("a ".repeat(500), "b ".repeat(500))).toBeUndefined()
+    expect(wordsOf("", "x")).toBeUndefined()
+    expect(wordsOf("same", "same")).toBeUndefined()
   })
 
   test("never marks past the text, on random input", () => {
@@ -112,7 +123,7 @@ describe("diffWords", () => {
     for (let run = 0; run < 500; run++) {
       const before = word()
       const after = word()
-      const words = diffWords(before, after, { minShared: 0 })
+      const words = wordsOf(before, after, { minShared: 0 })
       if (!words) continue
       expectRanges(before, words.removed)
       expectRanges(after, words.added)

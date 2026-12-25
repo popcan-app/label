@@ -960,7 +960,12 @@ the agent, the maintainer may revisit.
   took only the size of a pane from `AppWindow`; that is in `components/shell/panel-size.ts` now.
 - **A piece stays when Popcan's panel, its cards or the portal imports it**, or when a piece or a story that stays uses
   it. The rest is removed with its stories, tests, words and helpers, about 80 components. The history keeps them.
-- **Kept although nobody imports them yet**: `WaitingRow` and `PublishWarning`, drawn for the present screens; `TextDiff`,
-  shown inside `ChangeItem`; `Separator` and the motion primitives, which are foundations; `OptionPrompt`, on the quiet
-  Home; and `face/fit.ts`, which a script of Popcan runs.
+- **Kept although nobody imports them**: `Separator`, `Tick`, `Pop`, `Presence` and `viewTransition`, which are
+  foundations; `parseWalletPass`, the only safe way into `WalletPassView`; and `face/fit.ts`, which a script of Popcan
+  runs.
+- **`PublishWarning` and `RightsList` are what the panel shows before a page is shared.** `WaitingRow`, `OptionPrompt`,
+  `AchievementCan` and `TextDiff` are removed: the panel asks with its own card of a request, which has forms, codes and
+  payments, and shows achievements with `AchievementCard`.
+- **Helpers that only stories and tests used are gone**: `matchRule` with its address ranges and time windows, because
+  the server alone says which rule a request meets; `matchesHostPattern`, `diffWords`, `isExactCron` and `referralHref`.
 - **Supersedes** the parts of earlier entries that describe the removed pieces.

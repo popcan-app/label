@@ -4,7 +4,6 @@ import { Box, Car, KeyRound, MessageCircle, Repeat, ShieldCheck } from "lucide-r
 import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
 import { Button } from "./button"
-import { OptionPrompt } from "./inbox/option-prompt"
 import { AppIcon } from "./launcher/app-icon"
 import {
   NeedsYouAction,
@@ -97,10 +96,7 @@ export const Items: Story = {
 const market = <AppIcon name="Greenleaf Market" color="green" size="md" />
 const bank = <AppIcon name="Bankly" color="teal" size="md" />
 const shop = <AppIcon name="Test Shop" color="violet" size="md" />
-const coupons = [
-  { value: "BREAD20", label: "BREAD20", description: "20% off fresh bread" },
-  { value: "FREESHIP", label: "FREESHIP", description: "Free delivery" },
-]
+const coupons = ["BREAD20", "FREESHIP"]
 
 type RowWords = Partial<Pick<NeedsYouRowProps, "title" | "detail">>
 
@@ -132,12 +128,13 @@ function StripDemo({
   )
   const couponAnswer = useMemo(
     () => (
-      <OptionPrompt
-        label="Coupon"
-        options={coupons}
-        allowCustom
-        onSubmit={(answer) => settle("coupon", `Answered: ${answer.kind === "option" ? answer.value : answer.text}`)}
-      />
+      <div className="flex flex-wrap gap-1.5">
+        {coupons.map((code) => (
+          <Button key={code} onClick={() => settle("coupon", `Answered: ${code}`)}>
+            {code}
+          </Button>
+        ))}
+      </div>
     ),
     [settle],
   )

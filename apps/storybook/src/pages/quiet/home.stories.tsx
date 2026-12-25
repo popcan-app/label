@@ -9,7 +9,6 @@ import {
   NeedsYouAction,
   NeedsYouRow,
   NeedsYouStrip,
-  OptionPrompt,
   parseWidget,
   WidgetCard,
   WidgetChart,
@@ -39,10 +38,7 @@ const ideas = ["Order the weekly basket", "Where are my parcels", "Show my gym c
 const market = <AppIcon name="Greenleaf Market" color="green" size="md" />
 const bank = <AppIcon name="Bankly" color="teal" size="md" />
 const shop = <AppIcon name="Test Shop" color="violet" size="md" />
-const coupons = [
-  { value: "BREAD20", label: "BREAD20", description: "20% off fresh bread" },
-  { value: "FREESHIP", label: "FREESHIP", description: "Free delivery" },
-]
+const coupons = ["BREAD20", "FREESHIP"]
 
 interface Tile {
   id: string
@@ -191,12 +187,13 @@ function Needs({ initial }: { initial: Record<string, string> }) {
   )
   const coupon = useMemo(
     () => (
-      <OptionPrompt
-        label="Coupon"
-        options={coupons}
-        allowCustom
-        onSubmit={(answer) => settle("coupon", `Answered: ${answer.kind === "option" ? answer.value : answer.text}`)}
-      />
+      <div className="flex flex-wrap gap-1.5">
+        {coupons.map((code) => (
+          <Button key={code} onClick={() => settle("coupon", `Answered: ${code}`)}>
+            {code}
+          </Button>
+        ))}
+      </div>
     ),
     [settle],
   )

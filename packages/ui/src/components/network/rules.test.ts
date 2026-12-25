@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { checkHostname, checkHostPattern, checkIpAddress, matchesHostPattern, type RuleCheck } from "./rules"
+import { checkHostname, checkHostPattern, checkIpAddress, type RuleCheck } from "./rules"
 
 const code = (check: RuleCheck) => (check.ok ? check.value : `!${check.code}`)
 
@@ -56,22 +56,6 @@ describe("checkHostPattern", () => {
     ["*.example.com/x", "!path"],
   ])("%p → %p", (input, expected) => {
     expect(code(checkHostPattern(input))).toBe(expected)
-  })
-})
-
-describe("matchesHostPattern", () => {
-  test.each([
-    ["example.com", "example.com", true],
-    ["EXAMPLE.com.", "example.com", true],
-    ["sub.example.com", "example.com", false],
-    ["sub.example.com", "*.example.com", true],
-    ["a.b.example.com", "*.example.com", true],
-    ["example.com", "*.example.com", false],
-    ["badexample.com", "*.example.com", false],
-    ["example.com.evil.test", "*.example.com", false],
-    ["", "*.example.com", false],
-  ])("%p against %p", (host, pattern, expected) => {
-    expect(matchesHostPattern(host, pattern)).toBe(expected)
   })
 })
 

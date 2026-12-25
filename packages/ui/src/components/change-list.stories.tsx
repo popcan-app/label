@@ -2,7 +2,6 @@ import { LookGrid, many, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { TextButton } from "./text-button"
 import { ChangeGroup, ChangeItem } from "./change-list"
-import { TextDiff } from "./data-display/text-diff"
 
 const open = <TextButton>Open</TextButton>
 
@@ -34,7 +33,7 @@ export const Groups: Story = {
           1,920 words · two illustrations
         </ChangeItem>
         <ChangeItem kind="changed" title="Chapter 2: The market" action={open}>
-          <TextDiff before="The market opens at eight." after="The market opens at nine." />
+          The market opens at nine instead of eight.
         </ChangeItem>
       </ChangeGroup>
       <ChangeGroup title="Appendix" count={1}>
@@ -88,7 +87,7 @@ export const AllLooks: Story = {
       <ChangeGroup title="Chapters" count={2}>
         <ChangeItem kind="added" title="Chapter 4" />
         <ChangeItem kind="changed" title="Chapter 2">
-          <TextDiff before="Opens at eight." after="Opens at nine." />
+          Opens at nine instead of eight.
         </ChangeItem>
       </ChangeGroup>
     </LookGrid>

@@ -10,7 +10,6 @@ const euros = (value: number) => `€${value}`
 describe("engagement label consts", () => {
   test("every one is exported from the area and the kit", () => {
     expect(Object.keys(consts).toSorted()).toEqual([
-      "achievementCanLabels",
       "achievementCardLabels",
       "levelCardLabels",
       "spendBreakdownLabels",
@@ -29,11 +28,6 @@ describe("engagement label consts", () => {
   })
 
   test.each([
-    [
-      "AchievementCan",
-      <area.AchievementCan key="c" name="First boot" tier="gold" state="earned" />,
-      [area.achievementCanLabels.earned, area.achievementCanLabels.tiers.gold],
-    ],
     [
       "AchievementCard",
       <area.AchievementCard key="a" name="First boot" tier="silver" unlocked={false} />,

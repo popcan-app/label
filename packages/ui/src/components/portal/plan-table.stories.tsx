@@ -1,12 +1,11 @@
 import { LookGrid, many, Narrow, sampleProviders, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { PlanTable, type HostingPlan } from "./plan-table"
-import { referralHref } from "./portal-format"
 
 const [larchbox] = sampleProviders
 
 const plans: HostingPlan[] = larchbox.plans.map((plan) =>
-  Object.assign({}, plan, { href: referralHref("https://popcan.app", larchbox.id, plan.id) }),
+  Object.assign({}, plan, { href: `https://popcan.app/r/${larchbox.id}/${plan.id}` }),
 )
 
 const meta = {

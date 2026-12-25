@@ -2,13 +2,12 @@ import { describe, expect, test } from "bun:test"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import * as barrel from "./index"
-import { OptionPrompt, optionPromptLabels, ReplyComposer, replyComposerLabels } from "./index"
+import { ReplyComposer, replyComposerLabels } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
 
 const consts: Record<string, unknown> = {
-  optionPromptLabels,
   replyComposerLabels,
 }
 
@@ -36,9 +35,6 @@ describe("inbox labels", () => {
   })
 
   test("components render their defaults from the consts", () => {
-    expect(
-      html(<OptionPrompt label="Pick one" options={[{ value: "a", label: "First" }]} onSubmit={noop} />),
-    ).toContain(optionPromptLabels.submitLabel)
     expect(html(<ReplyComposer label="Reply" onSend={noop} />)).toContain(replyComposerLabels.sendLabel)
   })
 })

@@ -1,6 +1,7 @@
 import { click, focused, mount, press, settle, type Mounted } from "@popcan/storybook-kit/dom"
 import { afterEach, describe, expect, test } from "bun:test"
-import { act, useState } from "react"
+import { act, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { Field } from "./field"
 import { SegmentedControl, SegmentedControlItem } from "./segmented-control"
 import { AppShell } from "./shell/app-shell"
@@ -100,6 +101,22 @@ describe("SegmentedControl on a narrow screen", () => {
     expect(all('[role="combobox"]')[0]?.textContent).toContain("Year")
   })
 
+  test("the list button keeps the id and the description of the row", async () => {
+    screen(true)
+    mounted = await mount(
+      <SegmentedControl id="view" aria-label="View" aria-describedby="hint" defaultValue="Day">
+        {views.map((name) => (
+          <SegmentedControlItem key={name} value={name}>
+            {name}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>,
+    )
+    const [button] = all('[role="combobox"]')
+    expect(button?.id).toBe("view")
+    expect(button?.getAttribute("aria-describedby")).toBe("hint")
+  })
+
   test("the label of a field names the list button", async () => {
     screen(true)
     mounted = await mount(
@@ -120,6 +137,17 @@ describe("SegmentedControl on a narrow screen", () => {
 const bell = <InboxButton size="lg" count={2} />
 const calls = <PageHeader title="Calls" inbox={bell} />
 const conversation = <PageHeader title="Marta Lind" inbox={bell} onBack={() => {}} />
+
+function Portalled() {
+  const [place, setPlace] = useState<HTMLElement | null>(null)
+  const header = useMemo(() => <div ref={setPlace} />, [])
+  return (
+    <AppShell sidebar="side" header={header}>
+      {place && createPortal(calls, place)}
+    </AppShell>
+  )
+}
+
 const bar = <ShellBar mark="P" onSearch={() => {}} />
 
 describe("one line on top of a narrow screen", () => {
@@ -140,6 +168,15 @@ describe("one line on top of a narrow screen", () => {
     })
     await settle()
     expect(focused()).toBe(menu!)
+  })
+
+  test("a page that puts its header into the shell through a portal has the menu too", async () => {
+    mounted = await mount(<Portalled />)
+    const [menu] = all('[data-slot="page-header"] button[aria-label="Menu"]')
+    expect(menu).toBeDefined()
+    await click(menu!)
+    await settle()
+    expect(all('[data-slot="app-shell-drawer"]')).toHaveLength(1)
   })
 
   test("a page inside has only the way back", async () => {

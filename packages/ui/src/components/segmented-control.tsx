@@ -50,9 +50,18 @@ function SegmentedControl({
 
   if (items && items.length > mostInRow) {
     return (
-      <Select value={value} onValueChange={setValue} disabled={field.disabled} name={props.name}>
+      <Select
+        value={value}
+        onValueChange={setValue}
+        disabled={props.disabled}
+        required={props.required}
+        name={props.name}
+      >
         <SelectTrigger
           data-folded
+          id={props.id}
+          aria-describedby={props["aria-describedby"]}
+          aria-invalid={props["aria-invalid"]}
           aria-label={props["aria-label"]}
           aria-labelledby={props["aria-labelledby"]}
           className={cn("w-full text-base", className)}

@@ -52,8 +52,12 @@ import { fn } from "storybook/test"
 const mainSections: ShellSection[] = [
   { id: "home", label: "Home", icon: <House /> },
   { id: "phone", label: "Phone", icon: <Smartphone />, status: { status: "ok", label: "On" } },
-  { id: "apps", label: "Apps", icon: <LayoutGrid />, count: 3, countLabel: "3 updates" },
+  { id: "apps", label: "Apps", icon: <LayoutGrid />, count: 2, countLabel: "2 updates" },
 ]
+
+const phoneOffSections = mainSections.map((section) =>
+  section.id === "phone" ? { ...section, status: { status: "off" as const, label: "Off" } } : section,
+)
 
 const yours: ShellSection[] = [
   { id: "wallet", label: "Wallet", icon: <CreditCard /> },
@@ -126,18 +130,19 @@ const footer = (
 export interface ShellFrameProps extends Omit<AppShellProps, "sidebar" | "bar" | "sidebarWidth"> {
   mode?: ShellMode
   page: string
+  phoneOn?: boolean
   onPage?: (page: string) => void
   onMode?: (mode: ShellMode) => void
 }
 
 const ignore = fn()
 
-function Everyday({ page, onPage }: { page: string; onPage: (page: string) => void }) {
+function Everyday({ page, phoneOn, onPage }: { page: string; phoneOn: boolean; onPage: (page: string) => void }) {
   const [pinned, setPinned] = useState<readonly string[]>(yours.map(({ id }) => id).filter((id) => id !== "pages"))
   return (
     <SourceList label="Popcan" className="gap-4">
       <SourceListGroup>
-        {mainSections.map((section) => (
+        {(phoneOn ? mainSections : phoneOffSections).map((section) => (
           <SectionRow key={section.id} section={section} selected={section.id === page} onOpen={onPage} />
         ))}
       </SourceListGroup>
@@ -194,6 +199,7 @@ function Develop({ page, onPage }: { page: string; onPage: (page: string) => voi
 function ShellFrame({
   mode = "everyday",
   page,
+  phoneOn = true,
   onPage = ignore,
   onMode = ignore,
   children,
@@ -210,10 +216,14 @@ function ShellFrame({
   const sidebar = useMemo(
     () => (
       <Sidebar variant="quiet" header={top} footer={footer}>
-        {mode === "develop" ? <Develop page={page} onPage={onPage} /> : <Everyday page={page} onPage={onPage} />}
+        {mode === "develop" ? (
+          <Develop page={page} onPage={onPage} />
+        ) : (
+          <Everyday page={page} phoneOn={phoneOn} onPage={onPage} />
+        )}
       </Sidebar>
     ),
-    [mode, page, onPage, top],
+    [mode, page, phoneOn, onPage, top],
   )
   return (
     <AppShell sidebar={sidebar} bar={bar} sidebarWidth={width} onSidebarWidthChange={setWidth} {...props}>

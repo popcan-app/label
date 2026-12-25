@@ -27,6 +27,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Bot } from "lucide-react"
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react"
 import { fn } from "storybook/test"
+import { QuietPage } from "./content"
 
 const agents = [
   { value: "built-in", label: "Built-in agent" },
@@ -301,7 +302,7 @@ function QuietHome({
     [agent],
   )
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <QuietPage page="home">
       <div className="mx-auto grid w-full max-w-225 min-w-0 gap-5 px-4 pt-5 pb-10 md:px-5 md:pt-10">
         <div className="min-w-0">
           <h1 className="text-2xl font-medium tracking-tight [overflow-wrap:anywhere] md:text-3xl">{greeting}</h1>
@@ -336,7 +337,7 @@ function QuietHome({
         {needs ? <Needs initial={answered} /> : <NeedsYouStrip count={0} />}
         <Widgets initial={widgets} startArranging={arranging} />
       </div>
-    </main>
+    </QuietPage>
   )
 }
 

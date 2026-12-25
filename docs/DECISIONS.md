@@ -893,7 +893,7 @@ the agent, the maintainer may revisit.
 - **Everything is added.** `ChatComposer` got a variant, `WidgetCard` the prop `flat`, `Button` the variant `neutral`;
   what is there looks as before, because the panel still runs on it. `Pages/Overview` stays until the panel moves and
   the new page is `Pages/Quiet home`, in a directory of its own without the old shell.
-- **A request is never cut.** The title of a `NeedsYouRow` wraps in full, unlike the prototype: somebody presses Allow
+- **A request is never cut.** The title of a `NeedsYouRow` wraps in full on every width: somebody presses Allow
   on what it says. Only the line with the agent truncates.
 - **An answered row keeps its height.** The outcome takes the line of the detail, and the actions and an open question
   stay as an inert, invisible place. The host removes answered rows when the list is next opened, not under the pointer.
@@ -903,7 +903,7 @@ the agent, the maintainer may revisit.
 - **`widgetAccentColors`** gives widgets that were saved with an accent their flat colour. A widget with a face keeps
   its own palette.
 - **The mosaic counts its own width**, not that of the window: 1 column, 2 from 20rem, 4 from 48rem, so larger text means
-  fewer columns. Rows are at least 124px, as in the prototype, and grow. Gaps are filled (`dense`), so a small card
+  fewer columns. Rows are at least 124px and grow. Gaps are filled (`dense`), so a small card
   may be seen before a wide one that comes first; the cards do not depend on each other's order.
 - **Arrange has buttons, not only dragging.** Earlier, Later and Remove work with one press and from the keyboard. Cards
   are inert meanwhile. All cards in a mosaic share the corner of the face cards.
@@ -921,5 +921,6 @@ the agent, the maintainer may revisit.
 - **Rows of settings with a warning are always shown.** `SetupList` hides only quiet rows behind "N more", and never a
   single one. Opening it moves the focus to the first new row.
 - **Why an app cannot be installed stands in the row**, linked to the disabled button, not in a tooltip.
-- **The quiet pages live in `pages/quiet/`** without a window frame, so the check of one page per section stays true
-  for the present shell. They move into the new frame when it draws the pages.
+- **The quiet pages live in `pages/quiet/`**, so the check of one page per section stays true for the present shell.
+  `shell-frame.tsx` draws the new shell around each of them. Home, Phone and Apps have their title in the content;
+  Develop has only a hidden one.

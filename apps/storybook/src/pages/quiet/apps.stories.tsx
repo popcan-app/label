@@ -14,7 +14,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Plus, Search } from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
-import { QuietContent } from "./content"
+import { QuietContent, QuietPage } from "./content"
 
 type Tab = "all" | "installed" | "updates"
 
@@ -132,76 +132,80 @@ function AppsPage({ startTab = "all", startQuery = "" }: { startTab?: Tab; start
           .filter((section) => section.apps.length > 0)
       : []
   return (
-    <QuietContent title="Apps">
-      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-        <Input
-          type="search"
-          aria-label="Search apps"
-          placeholder="Search Google Play and your apps"
-          start={searchIcon}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="min-w-0 flex-1 basis-60"
-        />
-        <SegmentedControl aria-label="Show" value={tab} onValueChange={(next) => setTab(next as Tab)}>
-          <SegmentedControlItem value="all">All</SegmentedControlItem>
-          <SegmentedControlItem value="installed">Installed</SegmentedControlItem>
-          <SegmentedControlItem value="updates">{`Updates, ${updates.length}`}</SegmentedControlItem>
-        </SegmentedControl>
-        {tab === "updates" ? (
-          <Button onClick={fn()}>Update all</Button>
-        ) : (
-          <Button onClick={fn()}>
-            <Plus aria-hidden />
-            Add
-          </Button>
+    <QuietPage page="apps">
+      <QuietContent title="Apps">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <Input
+            type="search"
+            aria-label="Search apps"
+            placeholder="Search Google Play and your apps"
+            start={searchIcon}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="min-w-0 flex-1 basis-60"
+          />
+          <SegmentedControl aria-label="Show" value={tab} onValueChange={(next) => setTab(next as Tab)}>
+            <SegmentedControlItem value="all">All</SegmentedControlItem>
+            <SegmentedControlItem value="installed">Installed</SegmentedControlItem>
+            <SegmentedControlItem value="updates">{`Updates, ${updates.length}`}</SegmentedControlItem>
+          </SegmentedControl>
+          {tab === "updates" ? (
+            <Button variant="neutral" onClick={fn()}>
+              Update all
+            </Button>
+          ) : (
+            <Button variant="neutral" onClick={fn()}>
+              <Plus aria-hidden />
+              Add
+            </Button>
+          )}
+        </div>
+        {mine.length > 0 && (
+          <section className="min-w-0">
+            <h2 className="text-title font-medium">{tab === "updates" ? "Ready to update" : "On your phone"}</h2>
+            <StoreRowList>
+              {mine.map((app) => (
+                <InstalledAppRow
+                  key={app.name}
+                  name={app.name}
+                  color={app.color}
+                  version={app.version}
+                  nextVersion={app.next}
+                  news={app.news}
+                  facts={[app.size]}
+                  status={app.next ? { kind: "available" } : undefined}
+                  disabledReason={app.reason}
+                  onUpdate={fn()}
+                  onClick={fn()}
+                  menu={menu}
+                />
+              ))}
+            </StoreRowList>
+          </section>
         )}
-      </div>
-      {mine.length > 0 && (
-        <section className="min-w-0">
-          <h2 className="text-title font-medium">{tab === "updates" ? "Ready to update" : "On your phone"}</h2>
-          <StoreRowList>
-            {mine.map((app) => (
-              <InstalledAppRow
-                key={app.name}
-                name={app.name}
-                color={app.color}
-                version={app.version}
-                nextVersion={app.next}
-                news={app.news}
-                facts={[app.size]}
-                status={app.next ? { kind: "available" } : undefined}
-                disabledReason={app.reason}
-                onUpdate={fn()}
-                onClick={fn()}
-                menu={menu}
-              />
-            ))}
-          </StoreRowList>
-        </section>
-      )}
-      {found.map((section) => (
-        <section key={section.title} className="min-w-0">
-          <h2 className="text-title font-medium">{section.title}</h2>
-          <StoreRowList columns={2}>
-            {section.apps.map(({ size, ...app }) => (
-              <StoreRow
-                key={app.name}
-                {...app}
-                facts={[size]}
-                onClick={fn()}
-                onInstall={fn()}
-                onCancel={fn()}
-                onOpenApp={fn()}
-              />
-            ))}
-          </StoreRowList>
-        </section>
-      ))}
-      {mine.length === 0 && found.length === 0 && (
-        <Empty title={`No apps match “${query}”`} description="Check the spelling." />
-      )}
-    </QuietContent>
+        {found.map((section) => (
+          <section key={section.title} className="min-w-0">
+            <h2 className="text-title font-medium">{section.title}</h2>
+            <StoreRowList columns={2}>
+              {section.apps.map(({ size, ...app }) => (
+                <StoreRow
+                  key={app.name}
+                  {...app}
+                  facts={[size]}
+                  onClick={fn()}
+                  onInstall={fn()}
+                  onCancel={fn()}
+                  onOpenApp={fn()}
+                />
+              ))}
+            </StoreRowList>
+          </section>
+        ))}
+        {mine.length === 0 && found.length === 0 && (
+          <Empty title={`No apps match “${query}”`} description="Check the spelling." />
+        )}
+      </QuietContent>
+    </QuietPage>
   )
 }
 

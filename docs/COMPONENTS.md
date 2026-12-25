@@ -201,7 +201,8 @@ itself is one small page. `Pages/Apps` draws every screen from the pieces below 
 ## 5b. Phone, Apps and Develop of the quiet client
 
 New arrangements beside the present ones, drawn by `Pages/Phone`, `Pages/Develop` and `Pages/Apps (quiet)`
-(`apps/storybook/src/pages/quiet/`). Below a window of 1024px the wide arrangement folds; `mode` fixes one of the two.
+(`apps/storybook/src/pages/quiet/`, in the shell of `Pages/Shell`). Below a window of 1024px the wide arrangement
+folds; `mode` fixes one of the two.
 
 | Piece                                                                                                                                                               | Status |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |

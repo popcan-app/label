@@ -33,6 +33,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Play } from "lucide-react"
 import { useMemo, useState } from "react"
 import { fn } from "storybook/test"
+import { QuietPage } from "./content"
 
 type Side = "phone" | "changes" | "skill"
 
@@ -105,7 +106,7 @@ const reviewLines = diffLines(
 ).lines
 
 const runAction = (
-  <Button onClick={fn()}>
+  <Button variant="neutral" onClick={fn()}>
     <Play aria-hidden />
     <span className="truncate">Run</span>
   </Button>
@@ -299,21 +300,29 @@ function DevelopPage({
     ),
     [beside, message],
   )
+  const openFile = (path: string) => {
+    if (sources[path] === undefined) return
+    setTabs((all) => (all.includes(path) ? all : [...all, path]))
+    setFile(path)
+    setPart("editor")
+  }
   return (
-    <main className="relative h-dvh min-w-0">
-      <h1 className="sr-only">Develop</h1>
-      <DevelopFrame
-        part={part}
-        onPartChange={setPart}
-        panelOpen={open}
-        onPanelOpenChange={setOpen}
-        panelSize={{ value: height, onValueChange: setHeight, resetValue: panelReset }}
-        sideSize={{ value: width, onValueChange: setWidth, resetValue: sideReset }}
-        editor={editor}
-        panel={panel}
-        side={side}
-      />
-    </main>
+    <QuietPage mode="develop" page={file} onPage={openFile}>
+      <div className="relative h-full min-w-0">
+        <h1 className="sr-only">Develop</h1>
+        <DevelopFrame
+          part={part}
+          onPartChange={setPart}
+          panelOpen={open}
+          onPanelOpenChange={setOpen}
+          panelSize={{ value: height, onValueChange: setHeight, resetValue: panelReset }}
+          sideSize={{ value: width, onValueChange: setWidth, resetValue: sideReset }}
+          editor={editor}
+          panel={panel}
+          side={side}
+        />
+      </div>
+    </QuietPage>
   )
 }
 

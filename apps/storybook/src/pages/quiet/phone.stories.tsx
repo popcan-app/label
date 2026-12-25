@@ -30,7 +30,7 @@ import {
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { fn } from "storybook/test"
-import { QuietContent } from "./content"
+import { QuietContent, QuietPage } from "./content"
 
 const own: PhoneScreenItem = {
   id: "own",
@@ -70,14 +70,20 @@ const setup: SetupItem[] = [
   { id: "logs", label: "Logs", icon: <FileText /> },
 ].map(({ id, ...item }) => Object.assign(item, { id, href: `#${id}` }))
 
-const signedIn = <Button onClick={fn()}>I have signed in</Button>
+const signedIn = (
+  <Button variant="neutral" onClick={fn()}>
+    I have signed in
+  </Button>
+)
 
 const payment = (
   <>
     <Button variant="ghost" onClick={fn()}>
       Deny
     </Button>
-    <Button onClick={fn()}>Allow</Button>
+    <Button variant="neutral" onClick={fn()}>
+      Allow
+    </Button>
   </>
 )
 
@@ -113,7 +119,7 @@ function PowerRow({ on }: { on: boolean }) {
           </Button>
         </span>
       ) : (
-        <Button onClick={fn()}>
+        <Button variant="neutral" onClick={fn()}>
           <Power aria-hidden />
           Turn on
         </Button>
@@ -150,24 +156,28 @@ function PhonePage({ start = "own", list = screens }: { start?: string; list?: r
     )
   }, [list, chosen])
   return (
-    <QuietContent title="Phone">
-      <PowerRow on />
-      <PhoneScreens list={rows} preview={preview}>
-        {setupList}
-      </PhoneScreens>
-    </QuietContent>
+    <QuietPage page="phone">
+      <QuietContent title="Phone">
+        <PowerRow on />
+        <PhoneScreens list={rows} preview={preview}>
+          {setupList}
+        </PhoneScreens>
+      </QuietContent>
+    </QuietPage>
   )
 }
 
 function PhoneOff() {
   return (
-    <QuietContent title="Phone">
-      <PowerRow on={false} />
-      <Callout tone="neutral" title="It stays off until you turn it on">
-        Also after a restart of the server. Calls inside apps do not ring, and tasks that need the phone wait.
-      </Callout>
-      {setupList}
-    </QuietContent>
+    <QuietPage page="phone" phoneOn={false}>
+      <QuietContent title="Phone">
+        <PowerRow on={false} />
+        <Callout tone="neutral" title="It stays off until you turn it on">
+          Also after a restart of the server. Calls inside apps do not ring, and tasks that need the phone wait.
+        </Callout>
+        {setupList}
+      </QuietContent>
+    </QuietPage>
   )
 }
 

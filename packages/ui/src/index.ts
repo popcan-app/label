@@ -143,6 +143,7 @@ export {
   type SidebarBrandProps,
   type SidebarButtonProps,
   type SidebarProps,
+  type SidebarVariant,
 } from "./components/sidebar"
 export {
   SourceList,
@@ -305,6 +306,7 @@ export * from "./components/portal"
 export * from "./components/wallet"
 export * from "./components/a11y"
 export * from "./components/pages"
+export * from "./components/shell"
 export { alertDialogContentLabels, type AlertDialogContentLabels } from "./components/alert-dialog"
 export { appWindowLabels, type AppWindowLabels } from "./components/app-window"
 export { appearancePanelLabels, type AppearancePanelLabels } from "./components/appearance-panel"

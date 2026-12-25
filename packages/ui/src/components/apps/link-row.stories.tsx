@@ -44,6 +44,16 @@ export const OneRow: Story = {
   render: () => <LinkRow as="div" label="Version 24.13.0 is out" action="See it" className="bg-surface" href="#app" />,
 }
 
+export const Plain: Story = {
+  render: () => (
+    <LinkRowList variant="plain">
+      <LinkRow icon={place} label="Place" value="Riverton" href="#place" />
+      <LinkRow icon={shield} label="Backups" value="Today" warning="Save your backup key" href="#backups" />
+      <LinkRow label={text.long} value={text.unbroken} warning={text.long} onClick={fn()} />
+    </LinkRowList>
+  ),
+}
+
 export const LongText: Story = {
   render: () => (
     <Narrow>

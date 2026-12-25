@@ -20,7 +20,7 @@ Open questions for the maintainer, each with a recommended answer.
 5. **Typeface.** Geist is the default after the demo comparison with Inter, IBM Plex Sans and Onest. **Recommended:**
    keep Geist.
 6. **English defaults for product copy.** AGENTS.md allows English defaults only for generic labels, but the launcher,
-   device forms, activity zone, device stage and AppearancePanel ship English defaults for product text ("Sleep when
+   device stage and AppearancePanel ship English defaults for product text ("Sleep when
    idle", "N more working", "You are in control") through overridable `text`/`labels` objects. **Recommended:** keep
    the defaults while Popcan is English-only (call sites stay small) and make the text objects required when
    localisation starts.

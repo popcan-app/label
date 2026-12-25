@@ -24,8 +24,8 @@ Nothing is copied from the earlier panel; its features and states are the checkl
 ## Stage 3: move Popcan onto the kit
 
 Popcan is written fresh in the repository `popcan-app/popcan`. Its web panel vendors the kit at a pinned
-commit from the start, as below, and builds its screens from the `Pages/*` stories (`apps/storybook/src/pages`),
-which are the design reference. Popcan keeps no Storybook of its own: every story, page stories included, lives here.
+commit from the start, as below. Its screens are designed and built in the panel itself; this repository keeps the
+pieces they share. Popcan keeps no Storybook of its own: every story lives here.
 
 ## How Popcan consumes the kit
 

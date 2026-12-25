@@ -951,3 +951,16 @@ the agent, the maintainer may revisit.
 - **Consent is one box and a disabled action.** The box is for a standing permission; a single request needs none.
 - **The warning before a page is shared is shown each time** and lists every right and every address. Nothing there is
   folded, and one "I understand" covers it.
+
+## 2026-12-25: what the new screens do not use is gone
+
+- **The screens live in the panel.** The `Pages/*` of the old window are removed with `PageShell` and their sample
+  data. `Pages/Shell` and the four pages in `quiet/` stay, because they show how the pieces of the shell stand together.
+- **The old window goes with them**: `AppWindow`, `Toolbar`, `StatusBar`, the Activity zone and its cards. `AppShell`
+  took only the size of a pane from `AppWindow`; that is in `components/shell/panel-size.ts` now.
+- **A piece stays when Popcan's panel, its cards or the portal imports it**, or when a piece or a story that stays uses
+  it. The rest is removed with its stories, tests, words and helpers, about 80 components. The history keeps them.
+- **Kept although nobody imports them yet**: `WaitingRow` and `PublishWarning`, drawn for the present screens; `TextDiff`,
+  shown inside `ChangeItem`; `Separator` and the motion primitives, which are foundations; `OptionPrompt`, on the quiet
+  Home; and `face/fit.ts`, which a script of Popcan runs.
+- **Supersedes** the parts of earlier entries that describe the removed pieces.

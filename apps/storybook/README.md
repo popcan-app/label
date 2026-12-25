@@ -10,6 +10,6 @@ Introduction now, foundations later) and every `packages/*/src/**/*.stories.tsx`
 `@fontsource/unbounded` and `@fontsource/inter`; three.js belongs to `@popcan/can`. See its README and
 `docs/DECISIONS.md`.
 
-`src/pages/` holds the app's screens (`Pages/<Section>`): every section of Popcan's window composed from kit components
-in `PageShell` (the AppWindow with the real sidebar, activity, toolbar and status bar) with invented sample data, so
-a screen can be reviewed whole. `pages.test.tsx` checks that every section has its page and that every story renders.
+`src/pages/` holds the shell of the panel (`Pages/Shell`) and, in `quiet/`, Home, Phone, Apps and Develop standing in
+it, with invented sample data. Every other screen lives in Popcan's panel. `pages.test.tsx` and
+`quiet/quiet-pages.test.tsx` check that every story renders.

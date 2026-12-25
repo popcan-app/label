@@ -162,6 +162,26 @@ export const IconTones: Story = {
   ),
 }
 
+const runNow = <Button variant="ghost">Run now</Button>
+
+export const PlainGroup: Story = {
+  render: () => (
+    <div className="max-w-180 p-4">
+      <SettingsGroup
+        look="plain"
+        title="Night work"
+        description="The server does this while you sleep."
+        action={runNow}
+      >
+        <SettingsRow label="Updates" description="Between 3:00 and 5:00" />
+        <SettingsRow label="Backups">
+          <Switch aria-label="Backups" defaultChecked />
+        </SettingsRow>
+      </SettingsGroup>
+    </div>
+  ),
+}
+
 export const NothingMatches: Story = {
   args: { sections: [], links: [], emptyNav: "No settings match", children: null },
 }

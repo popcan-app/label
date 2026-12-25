@@ -33,6 +33,7 @@ import {
   tokenListLabels,
   UsageMeter,
   usageMeterLabels,
+  settingsMapLabels,
 } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
@@ -40,6 +41,7 @@ const noop = () => {}
 const now = Date.UTC(2026, 11, 4, 12, 0)
 
 const consts: Record<string, unknown> = {
+  settingsMapLabels,
   accessMatrixLabels,
   aiProviderFormLabels,
   capabilityPickerLabels,

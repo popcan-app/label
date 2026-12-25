@@ -52,6 +52,21 @@ export const States: Story = {
   ),
 }
 
+export const Wrapped: Story = {
+  render: (args) => (
+    <Stack>
+      <CopyField
+        {...args}
+        wrap
+        label="Command"
+        value="curl -fsSL https://lab.example.net/install | sh -s -- --name home"
+      />
+      <CopyField {...args} wrap mono={false} label="Address" value="https://lab.example.net" />
+      <CopyField {...args} wrap masked label="Key" value="test-key-not-real-0000" />
+    </Stack>
+  ),
+}
+
 export const LongValue: Story = {
   render: (args) => (
     <Narrow>

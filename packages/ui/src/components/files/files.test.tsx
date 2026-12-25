@@ -137,6 +137,15 @@ describe("BulkBar", () => {
 })
 
 describe("FileList", () => {
+  test("a narrow list gives the room of the dates to the names", () => {
+    const markup = html(<FileList label="Files" entries={entries} now={now} />)
+    expect(markup).toContain("@container/file-list")
+    for (const tag of ["col", "th", "td"]) {
+      const cells = markup.match(new RegExp(`<${tag} [^>]*@max-md/file-list:hidden[^>]*>`, "g")) ?? []
+      expect([tag, cells.length]).toEqual([tag, tag === "td" ? entries.length : 1])
+    }
+  })
+
   test("is a table with sortable headers, checkboxes and made-by marks", () => {
     const markup = html(
       <FileList

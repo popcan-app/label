@@ -226,7 +226,13 @@ function ShellFrame({
     [mode, page, phoneOn, onPage, top],
   )
   return (
-    <AppShell sidebar={sidebar} bar={bar} sidebarWidth={width} onSidebarWidthChange={setWidth} {...props}>
+    <AppShell
+      sidebar={sidebar}
+      bar={props.header ? undefined : bar}
+      sidebarWidth={width}
+      onSidebarWidthChange={setWidth}
+      {...props}
+    >
       {children}
     </AppShell>
   )

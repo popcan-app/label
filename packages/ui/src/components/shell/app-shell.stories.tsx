@@ -114,3 +114,13 @@ export const LongText: Story = {
     children: <p className="p-5 [overflow-wrap:anywhere]">{text.unbroken + text.unbroken}</p>,
   }),
 }
+
+export const NarrowTopPage: Story = {
+  render: demo({ bar: undefined, header: <PageHeader title="Calls and messages" inbox={wideInbox} /> }),
+  decorators: [(Story) => <div className="h-full w-97.5 border-e">{Story()}</div>],
+}
+
+export const NarrowPageInside: Story = {
+  render: demo({ bar: undefined, header: <PageHeader title="Marta Lind" onBack={fn()} inbox={wideInbox} /> }),
+  decorators: [(Story) => <div className="h-full w-97.5 border-e">{Story()}</div>],
+}

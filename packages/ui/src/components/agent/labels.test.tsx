@@ -11,6 +11,8 @@ import {
   chatComposerLabels,
   ChatThread,
   chatThreadLabels,
+  ComposerPicker,
+  composerPickerLabels,
   DeviceCode,
   deviceCodeLabels,
   markdownViewLabels,
@@ -32,6 +34,7 @@ const consts: Record<string, unknown> = {
   backendCardLabels,
   chatComposerLabels,
   chatThreadLabels,
+  composerPickerLabels,
   deviceCodeLabels,
   markdownViewLabels,
   notesListLabels,
@@ -69,6 +72,7 @@ describe("agent labels", () => {
       backendCardLabels.defaultLabel,
     )
     expect(html(<ChatComposer onSend={noop} />)).toContain(chatComposerLabels.sendLabel)
+    expect(html(<ComposerPicker options={[]} value="" onValueChange={noop} />)).toContain(composerPickerLabels.label)
     expect(html(<ChatThread messages={[{ id: "m1", role: "agent", text: "Hello" }]} />)).toContain(
       chatThreadLabels.agentLabel,
     )

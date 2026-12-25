@@ -1,10 +1,55 @@
 import { LookGrid, Narrow, text } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ChevronDown, Smartphone } from "lucide-react"
-import { useState } from "react"
+import { Bot, ChevronDown, Smartphone } from "lucide-react"
+import { useMemo, useRef, useState } from "react"
 import { fn } from "storybook/test"
 import { Button } from "../button"
-import { ChatComposer } from "./chat-composer"
+import { ChatComposer, type ChatComposerProps } from "./chat-composer"
+import { ComposerPicker } from "./composer-picker"
+
+const botIcon = <Bot aria-hidden />
+const agents = [
+  { value: "built-in", label: "Built-in agent" },
+  { value: "coding", label: "Coding assistant" },
+]
+
+const noIdeas: readonly string[] = []
+
+function BorderlessDemo({ ideas = noIdeas, ...props }: ChatComposerProps & { ideas?: readonly string[] }) {
+  const input = useRef<HTMLTextAreaElement>(null)
+  const [value, setValue] = useState(props.defaultValue ?? "")
+  const [agent, setAgent] = useState("built-in")
+  const picker = useMemo(
+    () => <ComposerPicker icon={botIcon} options={agents} value={agent} onValueChange={setAgent} />,
+    [agent],
+  )
+  return (
+    <div className="grid min-w-0 gap-2">
+      <ChatComposer
+        {...props}
+        variant="borderless"
+        inputRef={input}
+        value={value}
+        onValueChange={setValue}
+        context={picker}
+      />
+      <div className="flex min-w-0 flex-wrap gap-1.5">
+        {ideas.map((idea) => (
+          <Button
+            key={idea}
+            variant="quiet"
+            onClick={() => {
+              setValue(idea)
+              input.current?.focus()
+            }}
+          >
+            {idea}
+          </Button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 const deviceChip = (
   <Button size="sm" variant="ghost">
@@ -88,6 +133,55 @@ function ControlledDemo() {
 }
 
 export const Controlled: Story = { render: () => <ControlledDemo /> }
+
+const longTask = `${text.long}. ${text.long}. ${text.long}`
+
+const home = {
+  label: "New task",
+  placeholder: "Ask an agent to do something on your phone",
+  sendLabel: "Start",
+  context: undefined,
+  meta: undefined,
+}
+
+export const Borderless: Story = { args: home, render: (args) => <BorderlessDemo {...args} /> }
+
+export const BorderlessFilledFromOutside: Story = {
+  args: home,
+  render: (args) => <BorderlessDemo {...args} ideas={["Order the weekly basket", "Where are my parcels", longTask]} />,
+}
+
+export const BorderlessLongText: Story = {
+  args: { ...home, defaultValue: `${longTask}\n${text.unbroken}`, busyReason: text.long },
+  render: (args) => (
+    <Narrow width={260}>
+      <BorderlessDemo {...args} />
+    </Narrow>
+  ),
+}
+
+export const BorderlessRunning: Story = {
+  args: { ...home, running: true },
+  render: (args) => <BorderlessDemo {...args} />,
+}
+
+export const BorderlessRightToLeft: Story = {
+  args: { ...home, placeholder: "اطلب من الوكيل", sendLabel: "ابدأ" },
+  render: (args) => (
+    <div dir="rtl">
+      <BorderlessDemo {...args} />
+    </div>
+  ),
+}
+
+export const BorderlessLooks: Story = {
+  args: { ...home, defaultValue: "Where are my parcels" },
+  render: (args) => (
+    <LookGrid>
+      <BorderlessDemo {...args} />
+    </LookGrid>
+  ),
+}
 
 export const AllLooks: Story = {
   args: { defaultValue: "Activate the promo" },

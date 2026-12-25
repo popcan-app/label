@@ -14,7 +14,7 @@ export const splitFrameLabels: SplitFrameLabels = {
 const widths = { sm: "max-w-96", md: "max-w-128" } as const
 
 export interface SplitFrameProps extends Omit<ComponentProps<"div">, "title">, Partial<SplitFrameLabels> {
-  /** Changes with the question: the new one starts at its top and its heading takes the focus. */
+  /** Changes with the question: the new one is built afresh, starts at its top and its heading takes the focus. */
   step: string
   title: ReactNode
   description?: ReactNode
@@ -87,7 +87,7 @@ function SplitFrame({
           data-slot="split-frame-scroll"
           className="flex min-h-0 flex-1 flex-col overflow-y-auto px-14 py-8 [scrollbar-width:thin] max-lg:px-5 max-lg:pt-5"
         >
-          <div className={cn(column, "my-auto grid gap-7 max-lg:mt-0 max-lg:gap-5")}>
+          <div key={step} className={cn(column, "my-auto grid gap-7 max-lg:mt-0 max-lg:gap-5")}>
             <header className="grid min-w-0 gap-2.5">
               <h1
                 ref={heading}

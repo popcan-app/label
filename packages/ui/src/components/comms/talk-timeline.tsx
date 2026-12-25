@@ -68,6 +68,7 @@ export interface TalkTimelineLabels {
   callAgain: string
   more: (kind: string, time: string) => string
   loadEarlier: string
+  clipped: string
   kinds: Record<TalkCallKind, string>
 }
 
@@ -87,6 +88,7 @@ export const talkTimelineLabels: TalkTimelineLabels = {
   callAgain: "Call again",
   more: (kind, time) => `More for ${kind}, ${time}`,
   loadEarlier: "Load earlier",
+  clipped: "Shortened",
   kinds: {
     in: "Incoming call",
     out: "Outgoing call",
@@ -141,6 +143,7 @@ interface ItemProps<Item> {
 function MessageItem({ item, labels, copied, onCopy, onRetry }: ItemProps<TalkMessage> & { onRetry?: () => void }) {
   const out = item.direction === "out"
   const { state } = item
+  const body = plainBody(item.text, 4000)
   return (
     <div
       data-slot="talk-message"
@@ -157,7 +160,8 @@ function MessageItem({ item, labels, copied, onCopy, onRetry }: ItemProps<TalkMe
         >
           <span className="sr-only">{`${out ? labels.you : labels.they}: `}</span>
           <p dir="auto" className="whitespace-pre-wrap">
-            {plainBody(item.text, 4000).text}
+            {body.text}
+            {body.truncated && <span className="text-muted-foreground">{`… ${labels.clipped}`}</span>}
           </p>
         </div>
         <span className="shrink-0 pb-1 text-2xs text-muted-foreground tabular-nums">{item.time}</span>

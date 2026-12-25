@@ -70,6 +70,24 @@ describe("SplitFrame", () => {
   })
 })
 
+function InsideQuestions() {
+  const [step, setStep] = useState(1)
+  return (
+    <SplitFrame step={`q${step}`} title={`Question ${step}`}>
+      <button type="button" onClick={() => setStep(step + 1)}>
+        Next
+      </button>
+    </SplitFrame>
+  )
+}
+
+test("a new question takes the focus from the button inside the one before", async () => {
+  mounted = await mount(<InsideQuestions />)
+  button("Next").focus()
+  await click(button("Next"))
+  expect(focused()?.textContent).toBe("Question 2")
+})
+
 const groups: SettingsMapGroup[] = [
   {
     id: "panel",
@@ -228,6 +246,12 @@ describe("TalkTimeline", () => {
     expect(all('[data-slot="talk-call"]')[1]?.textContent).toContain("Length 1:05")
     expect(all('[data-slot="copy-button"]')).toEqual([])
   })
+})
+
+test("a message that is cut says so", async () => {
+  const items = [{ type: "message", id: "m", direction: "in", text: "a".repeat(4001), time: "9:00" }] as const
+  mounted = await mount(<TalkTimeline days={[{ id: "today", label: "Today", items }]} />)
+  expect(get('[data-slot="talk-message"] p').textContent).toEndWith("a… Shortened")
 })
 
 test("consent is given only with the box ticked", async () => {

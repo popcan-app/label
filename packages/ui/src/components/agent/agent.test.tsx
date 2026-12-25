@@ -65,6 +65,14 @@ const thread: ChatMessage[] = [
 ]
 
 describe("ChatThread", () => {
+  test("what came with a message stands under its text", () => {
+    const markup = html(<ChatThread messages={[{ id: "a", role: "you", text: "Look", footer: <i>list.pdf</i> }]} />)
+    expect(markup.indexOf("<i>list.pdf</i>")).toBeGreaterThan(markup.indexOf("Look"))
+    expect(html(<ChatThread messages={[{ id: "a", role: "you", text: "Look" }]} />)).not.toContain(
+      "chat-message-footer",
+    )
+  })
+
   test("agent text renders **bold** as strong text, never as markup", () => {
     const markup = html(
       <ChatThread

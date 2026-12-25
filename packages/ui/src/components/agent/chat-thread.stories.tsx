@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { MessageSquare } from "lucide-react"
 import { fn } from "storybook/test"
 import { Empty } from "../empty"
+import { Chip } from "../tag"
 import { ChatThread, type ChatMessage } from "./chat-thread"
 
 const messages: ChatMessage[] = [
@@ -54,6 +55,12 @@ const chatIcon = <MessageSquare />
 const empty = <Empty icon={chatIcon} title="No messages yet" description="Ask the agent to do something on a device." />
 
 export const Default: Story = {}
+
+const attached = <Chip>shopping-list.pdf</Chip>
+
+export const WithAFile: Story = {
+  args: { messages: [{ id: "1", role: "you", text: "Order what is on this list.", time: "14:09", footer: attached }] },
+}
 
 export const Typing: Story = { args: { typing: true } }
 

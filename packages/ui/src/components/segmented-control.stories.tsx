@@ -98,3 +98,15 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+export const FourItems: Story = {
+  render: (args) => (
+    <SegmentedControl {...args} aria-label="Range" defaultValue="week">
+      {["Day", "Week", "Month", "Year"].map((name) => (
+        <SegmentedControlItem key={name} value={name.toLowerCase()}>
+          {name}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
+  ),
+}

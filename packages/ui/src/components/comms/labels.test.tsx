@@ -43,12 +43,16 @@ import {
   smsThreadListLabels,
   VoicemailPlayer,
   voicemailPlayerLabels,
+  callCardLabels,
+  talkTimelineLabels,
 } from "./index"
 
 const html = (node: ReactNode) => renderToStaticMarkup(node)
 const noop = () => {}
 
 const consts: Record<string, unknown> = {
+  talkTimelineLabels,
+  callCardLabels,
   accountCardLabels,
   aliasCardLabels,
   callListLabels,

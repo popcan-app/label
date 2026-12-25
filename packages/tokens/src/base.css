@@ -159,6 +159,7 @@
       [data-slot="link-row"],
       [data-slot="chip"],
       [data-slot="tabs-trigger"],
+      [data-slot="app-tab"],
       [data-slot="segmented-control-item"],
       [data-slot="radio-group-item"],
       [role="menuitem"],
@@ -173,7 +174,12 @@
       min-inline-size: 44px !important;
     }
 
-    :where([data-slot="checkbox"], [data-slot="switch"], div[data-slot="radio-group-item"] > [role="radio"])::before {
+    :where(
+      [data-slot="checkbox"],
+      [data-slot="switch"],
+      [data-slot="slider-thumb"],
+      div[data-slot="radio-group-item"] > [role="radio"]
+    )::before {
       inset: calc((100% - 44px) / 2) !important;
     }
   }

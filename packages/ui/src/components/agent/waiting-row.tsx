@@ -12,6 +12,7 @@ export const waitingRowLabels: WaitingRowLabels = {
 export interface WaitingRowProps extends Omit<ComponentProps<"section">, "title" | "children"> {
   /** The question. It wraps and is never cut. */
   title: string
+  /** Wraps too: a limit or a recipient has to be read before the answer. */
   detail?: string
   media?: ReactNode
   /** The answers. A row without them only says what the task waits for. */
@@ -50,7 +51,7 @@ function WaitingRow({
             {title}
           </p>
           {detail && (
-            <p dir="auto" title={detail} className="min-w-0 truncate text-xs text-muted-foreground">
+            <p dir="auto" className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
               {detail}
             </p>
           )}

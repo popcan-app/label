@@ -936,6 +936,8 @@ the agent, the maintainer may revisit.
   their own measure.
 - **One top line on narrow screens.** `AppShell` without `bar` leaves the menu button to `PageHeader`. Search is in the
   open menu, the bell only on pages without Back. `bar` still works.
+- **What `WaitingRow` says wraps.** The drawing cut its second line, but a phone has no other way to read it before the
+  answer.
 - **An event of 30 minutes has one line**, title and time side by side, since two lines do not fit its height.
 - **What the owner must know before an answer is a `note`**, never cut and part of the description of the actions.
 - **While the owner types an answer, the main action of `WaitingRow` turns quiet** (the page passes another button), so

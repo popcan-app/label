@@ -286,7 +286,7 @@ function NeedsYouRow({
                 <button
                   type="button"
                   onClick={onOpen}
-                  className="rounded-xs text-start underline-offset-4 hover:underline"
+                  className="relative rounded-xs text-start underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-1 hover:underline max-md:before:-inset-y-3.5"
                 >
                   {title}
                 </button>

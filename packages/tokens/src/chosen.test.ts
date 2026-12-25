@@ -71,6 +71,7 @@ describe("targets on narrow screens", () => {
     '[data-slot="select-trigger"]',
     '[data-slot="settings-select"]',
     '[data-slot="source-list-item"]',
+    '[data-slot="app-tab"]',
     '[role="menuitem"]',
     '[role="option"]',
   ])("%s is 44px high", (selector) => {

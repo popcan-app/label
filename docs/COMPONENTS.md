@@ -54,6 +54,20 @@ Status: ✅ built, 🟡 next, ⬜ later.
 | Phone layout: list → detail push with back                                                                                                         | ✅     |
 | Appearance panel: look picker, glass toggle                                                                                                        | ✅     |
 
+The quiet shell (`components/shell`), one sidebar and one content area. It is what new pages use; the toolbar, the
+status bar and the Activity zone stay until the panel has moved.
+
+| Piece                                                                                                                                                                       | Status |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `AppShell`: skip link, sidebar (264px, 220 to 380), one main region, inspector, live place for a banner; below 48rem a 48px bar and a sidebar that slides in from the start | ✅     |
+| `Sidebar` `variant="quiet"`; `SidebarTop` (mark, search, bell, mode switch), `ShellBar`, `InboxButton` with a count                                                         | ✅     |
+| `ModeSwitch`: everyday or Develop, two icons in a named radio group                                                                                                         | ✅     |
+| `SectionRow` (count, status dot; `SourceListItem` `size="nav"`), `SectionGroup` with More: every section with a pin toggle                                                  | ✅     |
+| `TaskGroup` ("+", View all, empty) and `TaskLink` (live, waiting, failed, done; `detailed` shows the state as text)                                                         | ✅     |
+| `AccountMenu`: name, server, menu with notes, a slot for one action                                                                                                         | ✅     |
+| `PageHeader`: one line of 52px with title, back, status text, tabs and actions; what does not fit folds into menus (`fitHeader`)                                            | ✅     |
+| `ConnectionBanner`: the server cannot be reached, with a retry                                                                                                              | ✅     |
+
 Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
 canvas: Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
 variables, Backups, Inbox, Skills (a small TypeScript IDE with git), Tasks (scripts and AI agents on a schedule),

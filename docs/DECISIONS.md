@@ -862,3 +862,28 @@ the agent, the maintainer may revisit.
   the objects of those that did not change. `onCopyCode` may be a new function each time.
 - **The logo tile of a wallet card is darker than a card with white text** and lighter than one with dark text, so its
   first letter reaches 4.5:1 too. On a themed card it is the tone itself, which the looks are tested for.
+
+## 2026-12-25: the quiet shell is added beside the old window
+
+- **`components/shell` holds the frame of the redesigned panel**, chosen by the maintainer on 2026-12-23: a sidebar
+  and one content area, no toolbar and no status bar. `AppWindow`, `Toolbar`, `StatusBar` and `ActivityPanel` keep
+  their look and go when the panel no longer uses them. `Pages/Shell` shows the frame; `shell-frame.tsx` beside it is
+  what the other pages move to.
+- **Existing pieces got variants, not twins.** `Sidebar` has `variant="quiet"`, `SourceListItem` has `size="nav"`
+  (30px), the banner is a `Callout` bar, the mode switch a `SegmentedControl`.
+- **The width at which the sidebar gives way is 48rem of the shell itself**, so it follows the text size and the
+  frame, not the screen. The sidebar's own width is in rem too and stays between 220 and 380.
+- **The sidebar that slides in is a modal dialog inside the shell**, not in a portal, so it keeps the direction of
+  the page. It closes on Escape, a press outside, a chosen row, a search and when the sidebar fits again. The focus
+  then goes to the title of the new page, or back to the menu button.
+- **`PageHeader` focuses its title when `pageKey` changes**, never on the first page. Inside `AppShell` the last page
+  is remembered by the shell, so the header itself may be mounted anew. A menu that closes does not take that focus
+  back.
+- **Tabs and actions of `PageHeader` are data**, because they can turn into menu items. Actions are listed by
+  importance: the last ones leave first. The tabs fold into a menu when they would push out the first action. Other
+  controls go in as children and wrap onto a second line.
+- **An open section that is not pinned is shown in the sidebar while it is open**, so the sidebar always says where
+  you are.
+- **A task's state is never colour alone**: a turning mark, a dot and a warning sign, each with a text for screen
+  readers and as a tooltip, and written out in the `detailed` row.
+- **Below 64rem the inspector goes under the content**, in the same scroll, without a toggle.

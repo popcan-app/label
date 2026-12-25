@@ -95,6 +95,17 @@ export const RightToLeft: Story = { args: { dir: "rtl", onBack: fn(), title: "م
 export const LargeText: Story = { globals: { density: "large" } }
 
 export const Looks: Story = {
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          { id: "landmark-main-is-top-level", enabled: false },
+          { id: "landmark-no-duplicate-main", enabled: false },
+          { id: "landmark-unique", enabled: false },
+        ],
+      },
+    },
+  },
   render: (args) => (
     <LookGrid>
       <SplitFrame {...args} className="h-100" />

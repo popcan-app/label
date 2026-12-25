@@ -88,6 +88,8 @@ export const NarrowAndLong: Story = {
   parameters: { bare: true },
 }
 
+export const Quiet: Story = { args: { look: "quiet", children: screen, outline: "agent" } }
+
 export const RightToLeft: Story = {
   render: (args) => (
     <div dir="rtl" className="size-full">

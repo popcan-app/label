@@ -18,6 +18,7 @@ interface MetaLike extends StoryLike {
 }
 
 const dir = import.meta.dir
+const shellPages = new Set(["shell.stories.tsx"])
 const files = readdirSync(dir).filter((f) => f.endsWith(".stories.tsx"))
 const modules = await Promise.all(
   files.map(async (file) => ({ file, mod: (await import(join(dir, file))) as Record<string, unknown> })),
@@ -33,7 +34,7 @@ describe("pages", () => {
       const found = modules.filter(({ mod }) => (mod.default as MetaLike).title === `Pages/${s.label}`)
       expect(found.map((m) => m.file)).toEqual([`${s.id}.stories.tsx`])
     }
-    expect(files).toHaveLength(SECTIONS.length)
+    expect(files.filter((file) => !shellPages.has(file))).toHaveLength(SECTIONS.length)
   })
 
   test("every page is full screen without a docs page", () => {
@@ -56,8 +57,8 @@ describe("pages", () => {
           return null
         }
         const markup = renderToStaticMarkup(createElement(Harness))
-        expect(markup).toContain('data-slot="app-window"')
-        expect(markup).toContain('aria-current="page"')
+        expect(markup).toContain(shellPages.has(file) ? 'data-slot="app-shell"' : 'data-slot="app-window"')
+        expect(markup).toMatch(shellPages.has(file) ? /aria-(current="page"|selected="true")/ : /aria-current="page"/)
       })
     }
   }

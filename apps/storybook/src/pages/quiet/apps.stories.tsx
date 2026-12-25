@@ -148,10 +148,14 @@ function AppsPage({ startTab = "all", startQuery = "" }: { startTab?: Tab; start
           <SegmentedControlItem value="installed">Installed</SegmentedControlItem>
           <SegmentedControlItem value="updates">{`Updates, ${updates.length}`}</SegmentedControlItem>
         </SegmentedControl>
-        <Button onClick={fn()}>
-          <Plus aria-hidden />
-          Add
-        </Button>
+        {tab === "updates" ? (
+          <Button onClick={fn()}>Update all</Button>
+        ) : (
+          <Button onClick={fn()}>
+            <Plus aria-hidden />
+            Add
+          </Button>
+        )}
       </div>
       {mine.length > 0 && (
         <section className="min-w-0">

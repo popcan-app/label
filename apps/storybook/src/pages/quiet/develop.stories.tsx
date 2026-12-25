@@ -281,6 +281,7 @@ function DevelopPage({
                     onCommit={fn()}
                     onPush={fn()}
                     onOpenChange={(path) => {
+                      setTabs((all) => (all.includes(path) ? all : [...all, path]))
                       setFile(path)
                       setPart("editor")
                     }}

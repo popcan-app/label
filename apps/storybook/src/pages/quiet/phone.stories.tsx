@@ -1,16 +1,19 @@
 import {
   Button,
+  Callout,
   PhoneScreens,
   ScreenList,
   ScreenPreview,
   ScreenRequest,
   SetupList,
+  StatusDot,
   type PhoneScreenItem,
   type SetupItem,
 } from "@popcan/ui"
 import { sampleApp, SampleScreen } from "@popcan/storybook-kit"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
+  Accessibility,
   Bell,
   Camera,
   Copy,
@@ -19,6 +22,7 @@ import {
   HardDriveDownload,
   Package,
   Power,
+  RotateCw,
   ShieldCheck,
   Smartphone,
   Store,
@@ -55,6 +59,7 @@ const setup: SetupItem[] = [
   },
   { id: "permissions", label: "Permissions", icon: <ShieldCheck />, value: "New apps ask you" },
   { id: "android", label: "Android", icon: <Smartphone />, value: "Version 16", description: "61 of 128 GB free" },
+  { id: "reading", label: "Reading the screen", icon: <Accessibility />, value: "Hidden" },
   { id: "notifications", label: "Notifications", icon: <Bell />, value: "4 apps are quiet" },
   { id: "new-apps", label: "New apps", icon: <Package />, value: "Google Play and F-Droid" },
   { id: "google", label: "Google services and store", icon: <Store />, value: "On" },
@@ -89,6 +94,36 @@ const requests: Partial<Record<string, ReturnType<typeof ScreenRequest>>> = {
 
 const setupLabels = { more: (count: number) => `${count} more: notifications, camera, copies and others` }
 
+function PowerRow({ on }: { on: boolean }) {
+  return (
+    <div className="-mt-6 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+      <p className="flex min-w-0 flex-1 basis-52 items-center gap-2 text-sm text-muted-foreground">
+        <StatusDot status={on ? "ok" : "off"} label={null} />
+        {on ? "On. Agents work on their own screens." : "Off since today, 14:20"}
+      </p>
+      {on ? (
+        <span className="flex flex-wrap gap-1.5">
+          <Button variant="ghost" className="bg-hover" onClick={fn()}>
+            <RotateCw aria-hidden />
+            Restart
+          </Button>
+          <Button variant="ghost" className="bg-hover" onClick={fn()}>
+            <Power aria-hidden />
+            Turn off
+          </Button>
+        </span>
+      ) : (
+        <Button onClick={fn()}>
+          <Power aria-hidden />
+          Turn on
+        </Button>
+      )}
+    </div>
+  )
+}
+
+const setupList = <SetupList title="Setup" items={setup} labels={setupLabels} />
+
 function PhonePage({ start = "own", list = screens }: { start?: string; list?: readonly PhoneScreenItem[] }) {
   const [chosen, setChosen] = useState(start)
   const rows = useMemo(
@@ -116,9 +151,22 @@ function PhonePage({ start = "own", list = screens }: { start?: string; list?: r
   }, [list, chosen])
   return (
     <QuietContent title="Phone">
+      <PowerRow on />
       <PhoneScreens list={rows} preview={preview}>
-        <SetupList title="Setup" items={setup} labels={setupLabels} />
+        {setupList}
       </PhoneScreens>
+    </QuietContent>
+  )
+}
+
+function PhoneOff() {
+  return (
+    <QuietContent title="Phone">
+      <PowerRow on={false} />
+      <Callout tone="neutral" title="It stays off until you turn it on">
+        Also after a restart of the server. Calls inside apps do not ring, and tasks that need the phone wait.
+      </Callout>
+      {setupList}
     </QuietContent>
   )
 }
@@ -141,3 +189,5 @@ export const SignInRequest: Story = { render: () => <PhonePage start="statement"
 export const PaymentRequest: Story = { render: () => <PhonePage start="basket" /> }
 
 export const NoTasks: Story = { render: () => <PhonePage list={onlyOwn} /> }
+
+export const TurnedOff: Story = { render: () => <PhoneOff /> }

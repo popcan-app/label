@@ -87,14 +87,14 @@ function WidgetMosaic({ arranging = false, labels, className, ...props }: Widget
       const at = cards.indexOf(made.item)
       if (at === made.at) return
       change.current = null
+      made.item.scrollIntoView({ block: "nearest" })
       if (status.current) status.current.textContent = context.labels.movedLabel(made.title, at + 1, cards.length)
       return
     }
     change.current = null
     if (!focusIsLost(el.ownerDocument)) return
     const near =
-      made.next?.querySelector<HTMLElement>('[data-slot="widget-mosaic-remove"]') ??
-      made.next?.querySelector<HTMLElement>("button")
+      made.next?.querySelector<HTMLElement>('[data-tool="remove"]') ?? made.next?.querySelector<HTMLElement>("button")
     ;(near ?? el).focus({ preventScroll: near === undefined })
   })
 
@@ -194,12 +194,7 @@ function WidgetMosaicItem({
           )}
           {tools}
           {onRemove && (
-            <IconButton
-              data-slot="widget-mosaic-remove"
-              label={labels.removeLabel(title)}
-              size="sm"
-              onClick={run(onRemove)}
-            >
+            <IconButton data-tool="remove" label={labels.removeLabel(title)} size="sm" onClick={run(onRemove)}>
               <X aria-hidden />
             </IconButton>
           )}

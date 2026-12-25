@@ -130,6 +130,8 @@ describe("a flat WidgetCard", () => {
     expect(markup).not.toContain("rounded-3xl")
     expect(markup).toContain("[&amp;_:focus-visible]:outline-(--wa-ink)!")
     expect(markup).toContain("[&amp;_:focus-visible]:outline-2!")
+    const ring = html(<WidgetProgress value={59} valueText="59" suffix="%" label="Used" />)
+    expect(ring).toContain("group-data-flat/widget:opacity-100")
   })
 
   test("no small icon stands on the card, and the maker is still read", () => {

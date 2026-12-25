@@ -1,5 +1,5 @@
 import { click, mount, type Mounted } from "@popcan/storybook-kit/dom"
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, mock, test } from "bun:test"
 import { useState } from "react"
 import { AddWidgetTile } from "./add-widget-tile"
 import { WidgetCard } from "./widget-card"
@@ -101,6 +101,23 @@ describe("WidgetMosaic", () => {
     expect(document.activeElement).toBe(button("Remove Steps"))
     await click(button("Remove Parcel"))
     expect(document.activeElement).toBe(document.querySelector('[data-slot="add-widget-tile"]'))
+  })
+
+  test("a moved card is brought back into view", async () => {
+    page = await mount(<Board />)
+    const item = button("Move Card later").closest("li")
+    if (!item) throw new Error("no card")
+    const seen = mock((_options?: unknown) => {})
+    item.scrollIntoView = seen
+    await click(button("Move Card later"))
+    expect(seen.mock.calls).toEqual([[{ block: "nearest" }]])
+  })
+
+  test("every tool keeps the slot that makes it large with large text", async () => {
+    page = await mount(<Board />)
+    const tools = [...document.querySelectorAll('[data-slot="widget-mosaic-tools"] button')]
+    expect(tools).toHaveLength(9)
+    expect(tools.every((tool) => tool.getAttribute("data-slot") === "button")).toBe(true)
   })
 
   test("with nothing left the focus stays in the mosaic", async () => {

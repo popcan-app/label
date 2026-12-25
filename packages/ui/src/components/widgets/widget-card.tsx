@@ -351,7 +351,9 @@ function WidgetProgress({
         {valueText && (
           <span aria-hidden className="relative text-[1.625rem] font-semibold tracking-tight tabular-nums">
             {valueText}
-            {suffix && <small className="text-base font-semibold opacity-70">{suffix}</small>}
+            {suffix && (
+              <small className="text-base font-semibold opacity-70 group-data-flat/widget:opacity-100">{suffix}</small>
+            )}
           </span>
         )}
       </div>

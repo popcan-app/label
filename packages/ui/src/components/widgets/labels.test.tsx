@@ -20,6 +20,7 @@ describe("widgets label consts", () => {
       "widgetGalleryLabels",
       "widgetListLabels",
       "widgetLookMenuLabels",
+      "widgetMosaicLabels",
       "widgetUpdatedLabels",
     ])
     for (const [name, value] of Object.entries(consts)) expect((kit as Record<string, unknown>)[name]).toBe(value)
@@ -57,6 +58,19 @@ describe("widgets label consts", () => {
       "WidgetLookMenu",
       <area.WidgetLookMenu key="m" title="Points" size="s" tone="plain" onSizeChange={noop} onToneChange={noop} />,
       [area.widgetLookMenuLabels.menuLabel("Points")],
+    ],
+    [
+      "WidgetMosaic",
+      <area.WidgetMosaic key="o" arranging>
+        <area.WidgetMosaicItem title="Points" onLater={noop} onRemove={noop}>
+          card
+        </area.WidgetMosaicItem>
+      </area.WidgetMosaic>,
+      [
+        area.widgetMosaicLabels.earlierLabel("Points"),
+        area.widgetMosaicLabels.laterLabel("Points"),
+        area.widgetMosaicLabels.removeLabel("Points"),
+      ],
     ],
     [
       "WidgetGallery",

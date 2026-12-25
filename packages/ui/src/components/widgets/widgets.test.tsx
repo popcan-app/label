@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { appInks, appPaints, cardPaint } from "@popcan/tokens/app-paint"
 import { contrast } from "@popcan/tokens/contrast"
+import { codeColors, sampleOwnColors } from "@popcan/tokens/widget-samples"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { appColors, appInk, paintInk } from "../launcher/tint"
@@ -14,6 +15,7 @@ import {
   WidgetDivider,
   WidgetImage,
   WidgetList,
+  WidgetPicture,
   WidgetProgress,
   WidgetRow,
   WidgetStat,
@@ -22,6 +24,7 @@ import {
   WidgetUpdated,
 } from "./widget-card"
 import { AddWidgetTile } from "./add-widget-tile"
+import { widgetAccentColors, type WidgetColor } from "./flat"
 import { WidgetChart } from "./widget-chart"
 import { WidgetLookMenu } from "./widget-look-menu"
 import { WidgetCode } from "./widget-code"
@@ -83,6 +86,71 @@ describe("WidgetCard", () => {
     expect(markup).not.toContain("<img")
     expect(markup).not.toContain("<script")
     expect(markup).toContain("&lt;script&gt;")
+  })
+})
+
+const paintOf = (color: WidgetColor) => {
+  const markup = html(<WidgetCard title="T" flat={color} />)
+  const [, ground = ""] = /--wa-bg:(#[0-9a-f]{6})/.exec(markup) ?? []
+  const [, panel = ""] = /--wa-panel:(#[0-9a-f]{6})/.exec(markup) ?? []
+  const ink = markup.includes("[--wa-ink:var(--color-app-ink-dark)]") ? appInks.dark : appInks.light
+  return { ground, panel, ink }
+}
+
+const loneIcon = <svg data-icon="" />
+
+describe("a flat WidgetCard", () => {
+  test("text reads at 4.5:1 on the ground and on the panel of every colour", () => {
+    for (const color of [
+      ...appColors,
+      ...sampleOwnColors,
+      codeColors.paper as WidgetColor,
+      codeColors.ink as WidgetColor,
+    ]) {
+      const { ground, panel, ink } = paintOf(color)
+      expect(contrast(ground, ink)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(panel, ink)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  test("a named colour stays as it is", () => {
+    for (const color of appColors) expect(paintOf(color).ground).toBe(appPaints[color])
+    expect(Object.values(widgetAccentColors).every((color) => color in appPaints)).toBe(true)
+  })
+
+  test("every text of the card uses its ink, also where the tone would fade it", () => {
+    const markup = html(<WidgetCard title="T" flat="green" tone="solid" accent="agent" />)
+    expect(markup).toContain("[--wa-muted:var(--wa-ink)]")
+    expect(markup).toContain("[--wa-title:var(--wa-ink)]")
+    expect(markup).toContain('data-tone="flat"')
+    expect(markup).not.toContain("gradient")
+    expect(markup).not.toContain("--color-agent")
+    expect(markup).not.toContain("shadow-tile")
+    expect(markup).toContain("rounded-widget")
+    expect(markup).not.toContain("rounded-3xl")
+    expect(markup).toContain("[&amp;_:focus-visible]:outline-(--wa-ink)!")
+    expect(markup).toContain("[&amp;_:focus-visible]:outline-2!")
+  })
+
+  test("no small icon stands on the card, and the maker is still read", () => {
+    const markup = html(<WidgetCard title="T" flat="green" icon={loneIcon} maker="Built-in agent" updated="14:03" />)
+    expect(markup).not.toContain("data-icon")
+    expect(markup).not.toContain("widget-card-maker")
+    expect(markup).toContain('<span class="sr-only">Made by Built-in agent, updated 14:03</span>')
+    expect(html(<WidgetCard title="T" icon={loneIcon} maker="Built-in agent" />)).toContain("widget-card-maker")
+  })
+
+  test("a colour that is none leaves the card as it was", () => {
+    const plain = html(<WidgetCard title="T" />)
+    for (const color of ["constructor", "__proto__", "url(x)", "#12", "red;background:url(x)"])
+      expect(html(<WidgetCard title="T" flat={color as WidgetColor} />)).toBe(plain)
+  })
+
+  test("a picture runs to the edges of the card and says what it shows", () => {
+    const markup = html(<WidgetPicture label="Steps per hour">bars</WidgetPicture>)
+    expect(markup).toContain('role="img" aria-label="Steps per hour"')
+    expect(markup).toContain("-mx-3.5 mt-auto -mb-3.5")
+    expect(html(<WidgetPicture>words</WidgetPicture>)).not.toContain("role=")
   })
 })
 

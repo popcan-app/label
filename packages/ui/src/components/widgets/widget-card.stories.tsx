@@ -1,4 +1,5 @@
 import { LookGrid, many, Narrow, sampleMatrix, text } from "@popcan/storybook-kit"
+import { sampleOwnColors } from "@popcan/tokens/widget-samples"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
   Camera,
@@ -16,12 +17,14 @@ import {
 import type { ReactNode } from "react"
 import { fn } from "storybook/test"
 import { IconButton } from "../button"
+import { appColors } from "../launcher/tint"
 import {
   WidgetButton,
   WidgetCard,
   WidgetDivider,
   WidgetImage,
   WidgetList,
+  WidgetPicture,
   WidgetProgress,
   WidgetRow,
   WidgetStat,
@@ -308,5 +311,97 @@ export const AllLooks: Story = {
         <WidgetStat value="7" unit="of 10" />
       </WidgetCard>
     </div>
+  ),
+}
+
+const spend = [84, 112, 96, 140, 101, 87]
+const weeks = ["O26", "N2", "N9", "N16", "N23", "Now"]
+
+export const Flat: Story = {
+  render: () => (
+    <div className="grid max-w-2xl grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+      <WidgetCard title="Next event" flat="violet" icon={icons.star} hideHeader maker="Built-in agent">
+        <WidgetStat value="19:00" />
+        <WidgetPicture className="text-sm font-semibold">Dinner with Mira at Café Example</WidgetPicture>
+      </WidgetCard>
+      <WidgetCard title="Grocery spend" flat="indigo" menu={menu} menuShown>
+        <WidgetStat value="€87" caption="of €120 this week" />
+        <WidgetChart kind="bar" values={spend} labels={weeks} label="Grocery spend per week" />
+      </WidgetCard>
+      <WidgetCard title="Parcels" flat="amber">
+        <WidgetList items={parcels} mono />
+      </WidgetCard>
+      <WidgetCard title="Points" flat="green">
+        <WidgetStat value="18,450" unit="pts" delta="+1,200" caption="this week" />
+        <WidgetChart values={trend} label="Points over the last month" bleed />
+      </WidgetCard>
+      <WidgetCard title="Gym entry" flat="teal">
+        <WidgetCode kind="qr" modules={qr} label="Gym entry code" />
+      </WidgetCard>
+      <WidgetCard title="Runs" flat="slate">
+        <WidgetChart
+          kind="stacked-bar"
+          label="Runs per day"
+          series={[
+            { id: "ok", label: "Done", tone: "ok", values: [3, 5, 4] },
+            { id: "bad", label: "Failed", tone: "danger", values: [1, 0, 2] },
+          ]}
+        />
+      </WidgetCard>
+      <WidgetCard title="Promos" flat="pink">
+        <WidgetProgress value={6} max={7} label="Promos activated" valueText="6" suffix="/7" />
+      </WidgetCard>
+      <WidgetCard title="Tier" flat="red">
+        <WidgetTier name="Gold" value={70} label="To Platinum" next="300 points to Platinum" />
+        <WidgetButton variant="ghost">Open the card</WidgetButton>
+      </WidgetCard>
+      <WidgetCard title="Loading" flat="sky" loading />
+      <WidgetCard title="Failed" flat="orange" error="Could not read the app" />
+    </div>
+  ),
+}
+
+export const FlatColors: Story = {
+  render: () => (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
+      {[...appColors, ...sampleOwnColors].map((color) => (
+        <WidgetCard key={color} title={color} flat={color}>
+          <WidgetStat value="42" caption="this week" />
+          <WidgetPicture className="text-xs font-medium">On the panel</WidgetPicture>
+        </WidgetCard>
+      ))}
+    </div>
+  ),
+}
+
+export const FlatLongText: Story = {
+  render: () => (
+    <Narrow width={180}>
+      <WidgetCard title={text.long} flat="indigo" menu={menu} menuShown>
+        <WidgetStat value={text.unbroken} caption={text.long} />
+        <WidgetPicture className="text-sm [overflow-wrap:anywhere]">{text.unbroken}</WidgetPicture>
+      </WidgetCard>
+    </Narrow>
+  ),
+}
+
+export const FlatRightToLeft: Story = {
+  render: () => (
+    <div dir="rtl" className="w-52">
+      <WidgetCard title="الموعد التالي" flat="violet" menu={menu} menuShown>
+        <WidgetStat value="19:00" />
+        <WidgetPicture className="text-sm font-semibold">عشاء مع ميرا</WidgetPicture>
+      </WidgetCard>
+    </div>
+  ),
+}
+
+export const FlatLooks: Story = {
+  render: () => (
+    <LookGrid>
+      <WidgetCard title="Parcels" flat="amber">
+        <WidgetList items={parcels} maxItems={2} />
+      </WidgetCard>
+    </LookGrid>
   ),
 }

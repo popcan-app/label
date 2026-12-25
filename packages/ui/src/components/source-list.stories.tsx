@@ -95,6 +95,10 @@ export const Navigation: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <SourceList {...args}>
+      <SourceListGroup label="Quiet sidebar">
+        <SourceListItem size="nav" icon={icons.palette} label="Wallet" selected onClick={fn()} />
+        <SourceListItem size="nav" icon={icons.drive} label="Files" onClick={fn()} />
+      </SourceListGroup>
       <SourceListGroup label="Settings">
         <SourceListItem size="md" iconTone="neutral" icon={icons.palette} label="Appearance" selected onClick={fn()} />
         <SourceListItem size="md" iconTone="neutral" icon={icons.drive} label="Storage" onClick={fn()} />

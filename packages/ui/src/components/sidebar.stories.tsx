@@ -50,6 +50,8 @@ export const Default: Story = {}
 
 export const BodyOnly: Story = { args: { header: undefined, footer: undefined } }
 
+export const Quiet: Story = { args: { variant: "quiet" } }
+
 export const WithDock: Story = {
   args: {
     footer: undefined,

@@ -69,6 +69,30 @@ status bar and the Activity zone stay until the panel has moved.
 | `PageHeader`: one line of 52px with title, back, status text, tabs and actions; what does not fit folds into menus (`fitHeader`)                                            | ✅     |
 | `ConnectionBanner`: the server cannot be reached, with a retry                                                                                                              | ✅     |
 
+### Pieces of the drawn screens
+
+What the screens approved on 2026-12-25 share. A piece that one page alone draws stays with that page.
+
+| Piece                                                                                                                                               | Status |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `SplitFrame`: setup and sign-in, the question at the start and the stage at the end (above it below 64rem), `step` moves the focus to the new title | ✅     |
+| `SettingsMap`: groups with a search and one page; below 48rem the list with values (`list`) or the page                                             | ✅     |
+| `SettingsGroup` `look="plain"` with `description`: lines between the rows, no box; takes `SettingsRow` and `LinkRow as="div"`                       | ✅     |
+| `WaitingRow`: the question of a task above `ChatComposer`, with its answers                                                                         | ✅     |
+| `NeedsYouRow` `note` (always read in full) and `onOpen` (the title opens the request)                                                               | ✅     |
+| `CallCard` (in the corner with `floating`), `CallHead`, `CallFace` with its ring, `CallSound`, `CallToggle`, `CallActions`, `CallAction`            | ✅     |
+| `TalkTimeline`: messages and calls by day, sending and failed messages, a code to copy, `renderCall` for a recording and its text                   | ✅     |
+| `CopyField` `wrap`: the whole value on as many lines as it takes                                                                                    | ✅     |
+| `ConsentBlock` (text, a box to tick, the action) and `ConsentCheck` (the box alone)                                                                 | ✅     |
+| `PublishWarning` with every right of a page, and `RightsList`                                                                                       | ✅     |
+| `ChatComposer` `variant="line"`: one line for narrow panels                                                                                         | ✅     |
+| `FilePreview` `rows="plain"` and `hideHeader`, `KeyValueList` `look="plain"`                                                                        | ✅     |
+
+One rule for narrow screens, in `base.css` of the tokens: below 48rem every button, field, tab, row and menu item of
+the kit is at least 44px high. A page adds no `max-md:min-h-11` of its own. `SegmentedControl` with more than three
+items becomes a list button there (`fold="never"` keeps the row). `AppShell` without `bar` shows one top line, that of
+`PageHeader`, which takes the menu button and, on top pages, `inbox`.
+
 Sections of the redesigned window, from the maintainer's brief of 2026-12-04 and drawn in the "Popcan screens"
 canvas: Data (SQLite databases of installed apps), Calendar (merged from every device), Passwords and
 variables, Backups, Inbox, Skills (a small TypeScript IDE with git), Tasks (scripts and AI agents on a schedule),

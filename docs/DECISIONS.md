@@ -924,3 +924,28 @@ the agent, the maintainer may revisit.
 - **The quiet pages live in `pages/quiet/`**, so the check of one page per section stays true for the present shell.
   `shell-frame.tsx` draws the new shell around each of them. Home, Phone and Apps have their title in the content;
   Develop has only a hidden one.
+
+## 2026-12-25: pieces for the drawn screens of the panel
+
+- **The chosen part has a colour of its own, `--indicator`**: the surface in light looks, 20% of the text colour in dark
+  ones. It stands at about 1.8:1 against its track there (1.1:1 before) and its text keeps 4.5:1. A switch that is off
+  is hollow with a ring of 3:1, and so is a radio button that is not chosen. `chosen.test.ts` counts all of it.
+- **44px on narrow screens is one rule in the tokens**, by `data-slot` and `data-variant`, not a class in every page.
+  Boxes and switches keep their size and get a larger area to press. A link inside a sentence is left alone.
+- **More than three choices become a list button on narrow screens.** The tabs of `PageHeader` do not: they fold by
+  their own measure.
+- **One top line on narrow screens.** `AppShell` without `bar` leaves the menu button to `PageHeader`. Search is in the
+  open menu, the bell only on pages without Back. `bar` still works.
+- **An event of 30 minutes has one line**, title and time side by side, since two lines do not fit its height.
+- **What the owner must know before an answer is a `note`**, never cut and part of the description of the actions.
+- **While the owner types an answer, the main action of `WaitingRow` turns quiet** (the page passes another button), so
+  Enter and the eye go to the message.
+- **`SettingsMap` stands beside `SettingsLayout`**, which the present page uses until it moves. The host finds the
+  results of the search; the map shows eight and then all.
+- **The call card is parts, not one component with twenty states.** Which part stands when is a matter of the call and
+  stays with the page. Seconds, live regions and the way to answer come from there too.
+- **`TalkTimeline` does not replace `MessageThread` yet.** It has calls, states and codes; the older one stays for the
+  present panel. Times and names of days come ready from the host.
+- **Consent is one box and a disabled action.** The box is for a standing permission; a single request needs none.
+- **The warning before a page is shared is shown each time** and lists every right and every address. Nothing there is
+  folded, and one "I understand" covers it.

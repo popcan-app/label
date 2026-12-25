@@ -69,6 +69,23 @@ describe("StoreRow", () => {
     expect(calls).toEqual(["update"])
   })
 
+  test("Try again repeats what failed", async () => {
+    const calls: string[] = []
+    const row = (update: boolean) => (
+      <StoreRow
+        name="Attic"
+        status={{ kind: "failed", reason: "No connection", update }}
+        onInstall={() => calls.push("install")}
+        onUpdate={() => calls.push("update")}
+      />
+    )
+    mounted = await mount(row(true))
+    await click(button("Try again: Attic")!)
+    await mounted.rerender(row(false))
+    await click(button("Try again: Attic")!)
+    expect(calls).toEqual(["update", "install"])
+  })
+
   test("hostile text stays text without direction marks", async () => {
     mounted = await mount(
       <StoreRow name={"\u202e<img src=x>"} line={"\u202e<script>"} status={{ kind: "available" }} />,

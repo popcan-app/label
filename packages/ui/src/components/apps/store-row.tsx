@@ -119,7 +119,8 @@ export type StoreRowStatus =
   | { kind: "installed" }
   | { kind: "update" }
   | { kind: "blocked"; reason: string }
-  | Extract<AppUpdateStatus, { kind: "waiting" | "downloading" | "installing" | "failed" }>
+  | { kind: "failed"; reason: string; update?: boolean }
+  | Extract<AppUpdateStatus, { kind: "waiting" | "downloading" | "installing" }>
 
 export interface StoreRowLabels {
   install: string
@@ -151,6 +152,7 @@ export type StoreRowProps = AppLook &
 function actionStatus(status: StoreRowStatus): AppUpdateStatus {
   if (status.kind === "installed") return { kind: "done" }
   if (status.kind === "update" || status.kind === "blocked") return { kind: "available" }
+  if (status.kind === "failed") return { kind: "failed", reason: status.reason }
   return status
 }
 
@@ -178,6 +180,7 @@ function StoreRow({
   const reasonId = useId()
   const name = shortText(rawName, 120) ?? ""
   const blocked = status.kind === "blocked"
+  const updates = status.kind === "update" || (status.kind === "failed" && status.update === true)
   const installs = status.kind === "available" || blocked
   const target = (href === undefined ? { onClick } : { href, onClick }) as OpenTarget
   return (
@@ -205,7 +208,7 @@ function StoreRow({
           app={name}
           look="soft"
           status={actionStatus(status)}
-          onUpdate={status.kind === "update" ? onUpdate : (onInstall ?? onUpdate)}
+          onUpdate={updates ? onUpdate : (onInstall ?? onUpdate)}
           onCancel={onCancel}
           onOpen={onOpenApp}
           reasonId={blocked ? reasonId : undefined}

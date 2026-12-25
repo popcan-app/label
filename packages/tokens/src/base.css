@@ -109,6 +109,8 @@
   [data-density="large"]
     :where(
       [data-slot="button"],
+      [data-slot="needs-you-action"],
+      [data-slot="composer-picker"],
       [data-slot="text-button"],
       [data-slot="select-trigger"],
       [data-slot="input"],

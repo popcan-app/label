@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
+import { cardPaint } from "@popcan/tokens/app-paint"
 import { appColors } from "../launcher/tint"
 import { appFill, appInkClass } from "./app-fill"
 import {
@@ -222,6 +223,23 @@ describe("offer images", () => {
 describe("LoyaltyCardFace paint", () => {
   const card = { id: "c", name: "Shop", kind: "Points", balance: "10" }
 
+  test("a paint too light for its ink is moved until the text reads", () => {
+    const sky = hex("1c7ed6")
+    const ground = cardPaint(sky, "light").ground
+    expect(ground).not.toBe(sky)
+    expect(html(<LoyaltyCardFace card={{ ...card, paint: sky }} />)).toContain(`--wf:${ground}`)
+    expect(html(<OfferArt tone="ok" icon={starIcon} badge="New" paint={sky} />)).toContain(`--wf:${ground}`)
+  })
+
+  test("nothing lightens a card under light text or fades its text", () => {
+    const markup = html(<LoyaltyCardFace card={{ ...card, color: "orange" }} />)
+    expect(markup).not.toContain("var(--color-paper)_18%")
+    expect(markup).not.toContain("after:bg-paper")
+    expect(markup).not.toContain("opacity-")
+    const dark = html(<LoyaltyCardFace card={{ ...card, color: "amber" }} />)
+    expect(dark).not.toContain("var(--color-stage)_24%")
+  })
+
   test("a paint colours the face and picks ink for contrast", () => {
     const markup = html(<LoyaltyCardFace card={{ ...card, paint: hex("1b5e20") }} />)
     expect(markup).toContain(`--wf:${hex("1b5e20")}`)
@@ -276,6 +294,7 @@ describe("wallet views", () => {
       />,
     )
     expect(count(markup, "<dt")).toBe(4)
+    expect(markup).not.toContain("from-paper")
     expect(markup).toContain("text-app-ink-dark")
     expect(markup).not.toContain("<img")
   })

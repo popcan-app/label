@@ -21,6 +21,12 @@ describe("app paints", () => {
 })
 
 describe("cardPaint", () => {
+  test("a named app colour reads as it is", () => {
+    const dark = new Set(["amber", "yellow"])
+    for (const [name, color] of Object.entries(appPaints))
+      expect(contrast(color, appInks[dark.has(name) ? "dark" : "light"])).toBeGreaterThanOrEqual(4.5)
+  })
+
   test.each(["light", "dark"] as AppInk[])("%s ink reads at 4.5:1 on the ground and the panel of any colour", (ink) => {
     const bad = [...cube, ...Object.values(appPaints)].filter((color) => {
       const { ground, panel } = cardPaint(color, ink)

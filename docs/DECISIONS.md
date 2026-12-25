@@ -848,3 +848,15 @@ the agent, the maintainer may revisit.
 
 - **`LineSettings` no longer offers to forward calls**, and its forwarding props and texts are gone. Popcan calls
   ring in the panel on every device; no server ever forwarded one, so the row promised something that did not exist.
+
+## 2026-12-25: text on coloured cards reads, and rows of a chat stay drawn
+
+- **Green, orange, sky and gold are darker**, by exactly what `cardPaint` asks for, so white text on them reaches
+  4.5:1 in app icons, tickets and wallet cards alike. A test holds every named colour to that. White text stays.
+- **A card's own paint goes through `cardPaint`** in `WalletFace` and `OfferArt`, as app cards already did.
+- **Light never falls on light text.** A card with white text only gets darker towards its edge, one with dark text
+  only lighter, and small text on a card is not faded. The themed tones keep their old ground.
+- **Lower cards of the "earlier today" stack are covered.** A past event is faded in a list, where nothing is behind
+  it, and solid in the stack.
+- **`ChatThread` draws a row again only for another message object** or other labels. Whoever passes messages keeps
+  the objects of those that did not change. `onCopyCode` may be a new function each time.

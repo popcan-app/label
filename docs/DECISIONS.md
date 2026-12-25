@@ -843,3 +843,8 @@ the agent, the maintainer may revisit.
   `eco`, `always-on` and `on-demand`. Popcan runs one phone that stays on, no page of the panel or the portal used
   them, and their strings were translated for nobody. The entries of 2026-12-04 and 2026-12-05 about them are history.
 - **The News page names the address under cans.page**, as the panel does; there is no relay.
+
+## 2026-12-25: line settings without call forwarding
+
+- **`LineSettings` no longer offers to forward calls**, and its forwarding props and texts are gone. Popcan calls
+  ring in the panel on every device; no server ever forwarded one, so the row promised something that did not exist.

@@ -1322,7 +1322,7 @@ function About() {
         </span>
         <b className="text-base font-semibold">popcan</b>
         <span className="text-sm text-muted-foreground tabular-nums">2026.12.1</span>
-        <span className="text-sm text-muted-foreground">Your phones, your server.</span>
+        <span className="text-sm text-muted-foreground">A virtual phone on your own server. Runs Android apps.</span>
       </div>
       <SettingsGroup title="Details">
         <SettingsRow label="Licences" description="Open-source parts and their licences">

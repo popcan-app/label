@@ -198,6 +198,22 @@ itself is one small page. `Pages/Apps` draws every screen from the pieces below 
 | Store page: `StoreHeader`, `StoreFacts`, `ScreenshotStrip` with a viewer, `StoreText`, `ReleaseNotes`, `RatingSummary`, `ReviewList`, `StoreVersionList`, `StoreNotes`, `RequestedPermissions`, `StoreLinks`, `SignerNote` | ✅     |
 | Files: `ApkDrop`, `ApkCompare` (can replace, older, other signer, other package, new, unreadable)                                                                                                                          | ✅     |
 
+## 5b. Phone, Apps and Develop of the quiet client
+
+New arrangements beside the present ones, drawn by `Pages/Phone`, `Pages/Develop` and `Pages/Apps (quiet)`
+(`apps/storybook/src/pages/quiet/`). Below a window of 1024px the wide arrangement folds; `mode` fixes one of the two.
+
+| Piece                                                                                                                                                               | Status |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `StoreRow` (icon, name, maker, one line, facts; Install, progress, Open, Update, failed, or why it cannot be installed) in `StoreRowList` with one or two `columns` | ✅     |
+| `InstalledAppRow` (version, what is new, Update or "Up to date", `disabledReason`, menu)                                                                            | ✅     |
+| `AppUpdateAction` `look="soft"`, `onOpen` when done, `reasonId` for a reason shown elsewhere                                                                        | ✅     |
+| `SetupList` (rows with `value` and `warning`, `visible`, "N more"; a warning is never hidden), `LinkRow` `value` and `warning`, `LinkRowList` `variant="plain"`     | ✅     |
+| `ScreenList` (own screen and one per task, state in words, one chosen), `ScreenPreview` (request in place, "Open task"), `ScreenRequest`, `PhoneScreens`            | ✅     |
+| `DeviceStage` `look="quiet"`: no dots, shadow or dark ground                                                                                                        | ✅     |
+| `DevelopFrame` (editor, lower panel, side; two dividers; one part at a time when narrow), `DevelopSide` (tabs with counts)                                          | ✅     |
+| `BottomPanel` `open` and `onOpenChange`: closes to its row of tabs; `Splitter` `orientation="horizontal"`                                                           | ✅     |
+
 ## 6. Agents and work
 
 | Piece                                                                                                        | Status |

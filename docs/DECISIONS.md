@@ -907,3 +907,19 @@ the agent, the maintainer may revisit.
   may be seen before a wide one that comes first; the cards do not depend on each other's order.
 - **Arrange has buttons, not only dragging.** Earlier, Later and Remove work with one press and from the keyboard. Cards
   are inert meanwhile. All cards in a mosaic share the corner of the face cards.
+
+## 2026-12-25: pieces for Phone, Apps and Develop
+
+- **Everything is added.** `AppUpdateAction`, `LinkRow`, `LinkRowList`, `DeviceStage`, `BottomPanel` and `Splitter` got
+  an optional look or prop and draw as before without it. The present pages do not change.
+- **The fold is at a window of 1024px, not at a container width**, because the sidebar takes its part of the same
+  window. `mode` on `PhoneScreens`, `ScreenList` and `DevelopFrame` fixes the narrow or the wide arrangement.
+- **Narrow `DevelopFrame` hides the other parts and keeps them mounted**, so an unsaved edit, the cursor and the scroll
+  of the log survive a switch. A closed lower panel is not a part of its own there; choosing it opens it.
+- **`DevelopFrame` takes slots, not data.** Editor tabs, Run, review, runs, problems, git and the rest of the skill
+  come from the present components, and the side has as many tabs as the page needs.
+- **Rows of settings with a warning are always shown.** `SetupList` hides only quiet rows behind "N more", and never a
+  single one. Opening it moves the focus to the first new row.
+- **Why an app cannot be installed stands in the row**, linked to the disabled button, not in a tooltip.
+- **The quiet pages live in `pages/quiet/`** without a window frame, so the check of one page per section stays true
+  for the present shell. They move into the new frame when it draws the pages.

@@ -3,7 +3,7 @@ import type { Decorator, Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { CodeEditor, type CodeEditorProps } from "./code-editor"
-import { problemsToDiagnostics, type CursorPosition } from "./code-editor-model"
+import { problemsToDiagnostics, type CodePlace, type CursorPosition } from "./code-editor-model"
 import type { CodeProblem } from "./code-model"
 
 const source = `import { skill, ui, artifacts } from "@popcan/skill"
@@ -41,6 +41,51 @@ const settings = `{
 const notes = `# Greenleaf skills
 
 Activates **every promotion** that does not need a coupon code. Selectors live in the \`selectors\` artifact so an agent can repair them when the Offers tab changes.`
+
+const compose = `name: notes
+services:
+  web:
+    image: example.org/notes:1.4
+    environment:
+      LOG_LEVEL: info # quiet by default
+    volumes:
+      - ./data:/data
+      - ./files/app.conf:/etc/app.conf
+    restart: unless-stopped
+`
+
+const fields: Record<string, string> = {
+  image: "The program and its version.",
+  environment: "Values the program reads when it starts.",
+  volumes: "Folders and files the program sees.",
+  restart: "What happens when the program ends.",
+}
+
+const wordAt = ({ text: all, offset }: CodePlace) => {
+  const from = all.slice(0, offset).search(/[\w-]*$/)
+  const to = offset + (/^[\w-]*/.exec(all.slice(offset))?.[0].length ?? 0)
+  return { from, to, word: all.slice(from, to) }
+}
+
+const complete = (place: CodePlace) => ({
+  from: wordAt(place).from,
+  options: Object.entries(fields).map(([label, info]) => ({ label, info, apply: `${label}: ` })),
+})
+
+const help = (place: CodePlace) => {
+  const { from, to, word } = wordAt(place)
+  const says = Object.hasOwn(fields, word) ? fields[word] : undefined
+  return says === undefined ? undefined : { from, to, title: word, text: says }
+}
+
+const files = {
+  ini: "[server]\nport = 8080\n; quiet by default\nlevel = info\n\n[store]\npath = /data\n",
+  toml: '# Settings\ntitle = "Notes"\n\n[server]\nport = 8080\nopen = false\n',
+  shell: '#!/bin/sh\nset -eu\n\nif [ -n "$NAME" ]; then\n  echo "Hello $NAME"\nfi\n',
+  nginx: "server {\n  listen 8080;\n  location / {\n    root /srv; # the page\n  }\n}\n",
+  dockerfile: 'FROM alpine:3.25\nRUN apk add --no-cache curl\nCMD ["/bin/sh"]\n',
+  xml: '<config>\n  <port secure="true">8080</port>\n  <!-- quiet -->\n</config>\n',
+} as const
 
 const problems: CodeProblem[] = [
   { id: "p1", line: 12, column: 26, severity: "error", message: "Property 'findAll' does not exist on type 'Ui'." },
@@ -104,6 +149,28 @@ export const Json: Story = {
 export const Markdown: Story = {
   args: { ariaLabel: "greenleaf/README.md", value: notes, language: "markdown" },
   render: (args) => <Controlled {...args} />,
+}
+
+export const Yaml: Story = {
+  args: { ariaLabel: "compose.yaml", value: compose, language: "yaml", complete, help },
+  render: (args) => <Controlled {...args} />,
+}
+
+export const CommonFiles: Story = {
+  render: (args) => (
+    <div className="grid gap-4 overflow-auto p-4">
+      {Object.entries(files).map(([language, value]) => (
+        <CodeEditor
+          {...args}
+          key={language}
+          ariaLabel={language}
+          language={language as keyof typeof files}
+          value={value}
+          className="h-40 rounded-lg"
+        />
+      ))}
+    </div>
+  ),
 }
 
 export const ReadOnly: Story = { args: { readOnly: true, onChange: undefined } }

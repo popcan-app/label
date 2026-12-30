@@ -90,37 +90,37 @@ through a portal, and every page then needs one. `children` that do not fit besi
 
 ## 3a. Section components (from the canvas)
 
-| Piece                                                                                                                            | Status |
-| -------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                                                   | ✅     |
-| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer                           | ✅     |
-| SchemaCards, SqlConsole (read-only copy)                                                                                         | ✅     |
-| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList                        | ✅     |
-| SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag                                                                    | ✅     |
-| FileTree, EditorTabs, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList                                   | ✅     |
-| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                                                  | ✅     |
-| BackupStrip (30 days), KPI tiles                                                                                                 | ✅     |
-| ReplyComposer, inbox helpers (`countdown`, `displayText`)                                                                        | ✅     |
-| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                                              | ✅     |
-| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown                                                     | ✅     |
-| `<Can>` in `@popcan/can`                                                                                                         | ✅     |
-| DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)                         | ✅     |
-| Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                                                   | ✅     |
-| Vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                                                               | ✅     |
-| OutputLog, ProblemList, RunList with RunResultPill, GitStatusMark                                                                | ✅     |
-| BackupLegend, Sparkline (to merge into WidgetChart's spark; new code uses WidgetChart)                                           | ✅     |
-| ScheduleEditor interval window (between two times on chosen days) and "on event" kind                                            | ✅     |
-| Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`                         | ✅     |
-| NeedsYouStrip, NeedsYouRow, NeedsYouAction: hairline rows answered in place                                                      | ✅     |
-| CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)                                | ✅     |
-| DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)                              | ✅     |
-| Achievement secret tier: AchievementCard `secret` and `hint`                                                                     | ✅     |
-| PermissionsDelta (added with risky pills, removed, unchanged collapsed; app updates, skill and token reviews)                    | ✅     |
-| LevelCard (level number and title, ring and points from props)                                                                   | ✅     |
-| DataDropTarget `error` (rejected drop, dismissible) and `over` (overlay without a drag)                                          | ✅     |
-| CodeEditor (CodeMirror 6: diagnostics, read-only cap, save, escape hint), SkillReview (diff, PermissionsDelta, apply or discard) | ✅     |
-| TextButton (inline text action in sentences and cells; `agent-link` token)                                                       | ✅     |
-| DataGrid column menu (Wider, Narrower, Reset width: the single-pointer alternative to dragging)                                  | ✅     |
+| Piece                                                                                                                                                                                  | Status |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| DatabaseStack (app with 1–3 files named, more collapsed), FileTabs, TableChips                                                                                                         | ✅     |
+| DataGrid with typed cells (NULL, text, number, time, JSON, BLOB), keyboard cell selection, ValueViewer                                                                                 | ✅     |
+| SchemaCards, SqlConsole (read-only copy)                                                                                                                                               | ✅     |
+| EventCard with elapsed/approach fill, PastDeck, WeekGrid with now line, MonthGrid, YearGrid, CalendarList                                                                              | ✅     |
+| SecretValue (mask, reveal, copy), OtpCode with ring, ActorTag                                                                                                                          | ✅     |
+| FileTree, EditorTabs, BottomPanel (runs, output, problems), ArtifactList, GitPanel, CommitList                                                                                         | ✅     |
+| TaskRow, KindPicker (script or AI agent), ScheduleEditor, RunStrip, RunTimeline                                                                                                        | ✅     |
+| BackupStrip (30 days), KPI tiles                                                                                                                                                       | ✅     |
+| ReplyComposer, inbox helpers (`countdown`, `displayText`)                                                                                                                              | ✅     |
+| ChatThread with ToolCall blocks, ChatComposer, BackendCard with device-code sign-in                                                                                                    | ✅     |
+| AchievementCard (tiers, progress), LevelRing, SupportAmounts, SpendBreakdown                                                                                                           | ✅     |
+| `<Can>` in `@popcan/can`                                                                                                                                                               | ✅     |
+| DatabaseStackGrid; data-browser helpers (SQLite affinity, cell views, bounded JSON, hex dump, grid keys)                                                                               | ✅     |
+| Calendar helpers: zone-aware date math, `layoutDay` lanes, day buckets, paging                                                                                                         | ✅     |
+| Vault helpers (`otpCountdown`, `splitOtp`, `maskText`, `clipText`)                                                                                                                     | ✅     |
+| OutputLog, ProblemList, RunList with RunResultPill, GitStatusMark                                                                                                                      | ✅     |
+| BackupLegend, Sparkline (to merge into WidgetChart's spark; new code uses WidgetChart)                                                                                                 | ✅     |
+| ScheduleEditor interval window (between two times on chosen days) and "on event" kind                                                                                                  | ✅     |
+| Callout, NeedsYouCard and NeedsYouItem, MoreMenu, SectionHeading, SettingsSelect, `RadioGroupItem` `end`                                                                               | ✅     |
+| NeedsYouStrip, NeedsYouRow, NeedsYouAction: hairline rows answered in place                                                                                                            | ✅     |
+| CalendarSourceToggles, EventDetail and EventDetailDialog (Open on device, disabled with a reason)                                                                                      | ✅     |
+| DataDropTarget, DataGrid column resizing and cell copy, ValueViewer JSON tree (JsonViewer treeview)                                                                                    | ✅     |
+| Achievement secret tier: AchievementCard `secret` and `hint`                                                                                                                           | ✅     |
+| PermissionsDelta (added with risky pills, removed, unchanged collapsed; app updates, skill and token reviews)                                                                          | ✅     |
+| LevelCard (level number and title, ring and points from props)                                                                                                                         | ✅     |
+| DataDropTarget `error` (rejected drop, dismissible) and `over` (overlay without a drag)                                                                                                | ✅     |
+| CodeEditor (CodeMirror 6: diagnostics, completion and help from the caller, folding, search, read-only cap, save, escape hint), SkillReview (diff, PermissionsDelta, apply or discard) | ✅     |
+| TextButton (inline text action in sentences and cells; `agent-link` token)                                                                                                             | ✅     |
+| DataGrid column menu (Wider, Narrower, Reset width: the single-pointer alternative to dragging)                                                                                        | ✅     |
 
 ## 3b. Files
 

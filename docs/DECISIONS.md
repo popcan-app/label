@@ -969,3 +969,15 @@ the agent, the maintainer may revisit.
 - **Helpers that only stories and tests used are gone**: `matchRule` with its address ranges and time windows, because
   the server alone says which rule a request meets; `matchesHostPattern`, `diffWords`, `isExactCron` and `referralHref`.
 - **Supersedes** the parts of earlier entries that describe the removed pieces.
+
+## 2026-12-30: the code editor knows settings files
+
+- **YAML, INI, TOML, shell, nginx, Dockerfile, XML, CSS and Python are the small line-by-line modes** of
+  `@codemirror/legacy-modes`, which the kit has for `CodeHighlight` already. They have no tree, so folding goes by
+  indentation or section. `@codemirror/lang-yaml` would be one more dependency for a better tree only.
+- **Markdown gets colours from a mode of its own**, 40 lines for headings, code, emphasis, links and lists. This replaces
+  "plain, wrapped text for now".
+- **The kit knows no format.** What a field of a file means, and what may stand at a place, the caller says through
+  `complete` and `help`.
+- **`docId` instead of one editor for each file.** Several editors would keep several documents drawn; one editor with a
+  kept state for each file has the same undo and one tree.

@@ -83,6 +83,10 @@ export const WithText: Story = { args: { defaultValue: "Activate the dairy promo
 
 export const Running: Story = { args: { running: true, defaultValue: "" } }
 
+export const RunningWithNextMessage: Story = {
+  args: { running: true, sendWhileRunning: true, defaultValue: "And milk, if there is any" },
+}
+
 export const Stopping: Story = { args: { running: true, stopping: true } }
 
 export const Busy: Story = {

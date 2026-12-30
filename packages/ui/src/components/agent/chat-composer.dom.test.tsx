@@ -22,6 +22,8 @@ const fieldSizing = (own: boolean) =>
   Object.defineProperty(globalThis, "CSS", { configurable: true, value: { supports: () => own } })
 const send = () => get<HTMLButtonElement>('[data-slot="chat-composer-send"]')
 
+const stop = () => document.querySelector<HTMLButtonElement>('[data-slot="chat-composer-stop"]')
+
 describe("a borderless composer", () => {
   test("takes text from outside, keeps it editable and sends it with Enter", async () => {
     const onSend = mock((_text: string) => {})
@@ -94,5 +96,28 @@ describe("a borderless composer", () => {
     expect(send().dataset.variant).toBe("neutral")
     await page.rerender(<ChatComposer onSend={() => {}} />)
     expect(send().dataset.variant).toBe("agent")
+  })
+})
+
+describe("a composer while the agent works", () => {
+  test("has only Stop, and Enter sends nothing", async () => {
+    const onSend = mock((_text: string) => {})
+    page = await mount(<ChatComposer running defaultValue="And milk" onStop={() => {}} onSend={onSend} />)
+    expect(stop()).not.toBeNull()
+    expect(document.querySelector('[data-slot="chat-composer-send"]')).toBeNull()
+    await press("Enter", {}, input())
+    expect(onSend).not.toHaveBeenCalled()
+  })
+
+  test("has Stop and Send where the next message may wait", async () => {
+    const onSend = mock((_text: string) => {})
+    const onStop = mock(() => {})
+    page = await mount(<ChatComposer running sendWhileRunning onStop={onStop} onSend={onSend} />)
+    expect(send().disabled).toBe(true)
+    await typeInto(input(), "And milk")
+    await click(send())
+    expect(onSend.mock.calls).toEqual([["And milk"]])
+    await click(stop()!)
+    expect(onStop).toHaveBeenCalledTimes(1)
   })
 })

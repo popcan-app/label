@@ -45,3 +45,14 @@ test("a row that was not drawn again still copies with the newest callback", asy
     await page.unmount()
   }
 })
+
+test("an answer stands under the question it answers", async () => {
+  const page = await mount(<ChatThread messages={[{ id: "1", role: "you", text: "Friday", about: "Which day?" }]} />)
+  try {
+    const message = page.container.querySelector('[data-role="you"]')
+    expect(message?.firstElementChild?.textContent).toBe("Which day?")
+    expect(message?.textContent).toContain("Friday")
+  } finally {
+    await page.unmount()
+  }
+})

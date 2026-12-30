@@ -62,6 +62,12 @@ export const WithAFile: Story = {
   args: { messages: [{ id: "1", role: "you", text: "Order what is on this list.", time: "14:09", footer: attached }] },
 }
 
+export const AnswerToAQuestion: Story = {
+  args: {
+    messages: [{ id: "1", role: "you", text: "Friday morning", about: "Which delivery do you want?", time: "14:21" }],
+  },
+}
+
 export const Typing: Story = { args: { typing: true } }
 
 export const MarkdownReply: Story = {

@@ -57,6 +57,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+export const ChosenFolders: Story = { args: { selectFolders: true } }
+
 export const Default: Story = {}
 
 function SelectableDemo() {

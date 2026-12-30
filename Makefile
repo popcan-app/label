@@ -1,7 +1,7 @@
 BUN ?= bun
 FORMULA_DIR ?= ../formula
 
-.PHONY: check check-fast install fmt-check lint typecheck test build-storybook storybook fmt formula
+.PHONY: check check-fast install fmt-check lint typecheck test build-storybook storybook fmt holes-npm formula
 
 check: fmt-check lint typecheck test build-storybook formula
 
@@ -34,6 +34,9 @@ storybook: node_modules
 
 fmt: node_modules
 	$(BUN) run fmt
+
+holes-npm:
+	osv-scanner scan source --lockfile bun.lock
 
 formula:
 	@if command -v formula >/dev/null 2>&1; then formula check "$(CURDIR)"; \

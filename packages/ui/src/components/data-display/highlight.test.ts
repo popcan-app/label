@@ -53,6 +53,23 @@ describe("highlightCode", () => {
     ])
   })
 
+  test("names the parts of files that are read line by line", () => {
+    expect(tones(highlightCode("a: 1 # one\nb: |\n  # text\n\nc: true", "yaml")?.lines)).toEqual([
+      "literal:a",
+      "comment:# one",
+      "literal:b",
+      "string:# text",
+      "literal:c",
+      "keyword:true",
+    ])
+    expect(tones(highlightCode("SELECT 'x' FROM docs -- all", "sqlite")?.lines)).toEqual([
+      "keyword:SELECT",
+      "string:'x'",
+      "keyword:FROM",
+      "comment:-- all",
+    ])
+  })
+
   test("falls back to plain for unknown languages and oversized code", () => {
     expect(highlightCode("x", "brainfuck")).toBeUndefined()
     expect(highlightCode("x", undefined)).toBeUndefined()

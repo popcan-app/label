@@ -981,3 +981,8 @@ the agent, the maintainer may revisit.
   `complete` and `help`.
 - **`docId` instead of one editor for each file.** Several editors would keep several documents drawn; one editor with a
   kept state for each file has the same undo and one tree.
+- **Coloured code comes without the editor.** `highlightCode` took its parsers from `@codemirror/lang-*` and
+  `StreamLanguage`, and with them the view, the state and the completion of CodeMirror, so every page with a code block
+  loaded most of an editor. It takes the Lezer parsers of JavaScript and JSON as they are now, and `highlight-lines.ts`
+  runs the modes that read line by line on `@codemirror/streamparser`. The colours are the same; only SQL has another
+  mode, which leaves `value` and `size` plain. The three packages were installed already, below the ones named here.

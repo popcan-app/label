@@ -397,7 +397,8 @@ The maintainer's overrides of 2026-12-05 answer four former questions.
   `ModuleMatrix` or bar widths from the app; the kit does not encode payloads.
 - **The card stack is a radio group.** One card is shown at a time, so `LoyaltyCardStack` is a Radix radio group
   (arrow keys, one tab stop) rather than toggle buttons; the compact faces show no body, so stamps and notes appear
-  on the full `LoyaltyCardFace` only.
+  on the full `LoyaltyCardFace` only. The cards stand below each other with an even gap (since 2027-01-01): as a pile
+  they cut each other's text, and the chosen one left an empty place under it.
 
 ## 2026-12-05: Home, surfaces and the stacked charts
 

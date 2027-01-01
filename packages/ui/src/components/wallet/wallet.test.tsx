@@ -84,6 +84,16 @@ describe("LoyaltyCardStack", () => {
     expect(markup.indexOf('aria-checked="true"')).toBeGreaterThan(markup.indexOf("Alpha"))
   })
 
+  const at = (selectedId?: string) =>
+    html(<LoyaltyCardStack cards={cards} selectedId={selectedId} onSelect={noop} />)
+      .match(/<button[^>]*>/g)
+      ?.map((b) => /class="([^"]*)"/.exec(b)?.[1])
+
+  test("no card covers another, and choosing one moves none", () => {
+    expect(at("b")?.join(" ")).not.toMatch(/(^|[\s:])-?m[tby]-/)
+    expect(at("b")).toEqual(at())
+  })
+
   test("passes the direction to the group", () => {
     expect(html(<LoyaltyCardStack cards={cards} onSelect={noop} dir="rtl" />)).toContain('dir="rtl"')
   })

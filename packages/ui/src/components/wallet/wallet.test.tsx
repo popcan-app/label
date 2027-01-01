@@ -211,7 +211,7 @@ test("a face is one flat colour", () => {
 })
 
 test("a long number breaks between its groups, another one stays as it is", () => {
-  const face = { id: "c", name: "Shop", kind: "Points" }
+  const face = { id: "c", name: "Shop", kind: "Points", balance: "10" }
   const shown = (number: string) => html(<LoyaltyCardFace card={{ ...face, number }} bars={[1, 1, 2, 1]} />)
   expect(shown("2900001234566")).toContain(">2900 0012 3456 6<")
   expect(shown("GL-2210-77")).toContain(">GL-2210-77<")

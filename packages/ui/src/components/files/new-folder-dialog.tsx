@@ -3,7 +3,7 @@ import { Button } from "../button"
 import { Dialog, DialogClose, DialogContent, DialogTrigger, type DialogContentProps } from "../dialog"
 import { Field } from "../field"
 import { Input } from "../input"
-import { checkFolderName, maxFolderNameLength, type FolderNameProblem } from "./folder-name"
+import { checkFolderName, maxFolderNameLength, type FolderNameProblem, type NameRule } from "./folder-name"
 
 export interface NewFolderDialogLabels {
   title: string
@@ -39,6 +39,7 @@ export interface NewFolderDialogProps extends Omit<
   trigger?: ReactNode
   location?: ReactNode
   existingNames?: readonly string[]
+  nameRule?: NameRule
   defaultName?: string
   onCreate: (name: string) => void
   creating?: boolean
@@ -51,6 +52,7 @@ const noNames: readonly string[] = []
 interface FormProps {
   formId: string
   existingNames: readonly string[]
+  nameRule?: NameRule
   defaultName: string
   onCreate: (name: string) => void
   creating: boolean
@@ -58,10 +60,10 @@ interface FormProps {
   labels: NewFolderDialogLabels
 }
 
-function NewFolderForm({ formId, existingNames, defaultName, onCreate, creating, error, labels }: FormProps) {
+function NewFolderForm({ formId, existingNames, nameRule, defaultName, onCreate, creating, error, labels }: FormProps) {
   const [name, setName] = useState(defaultName)
   const [tried, setTried] = useState(false)
-  const problem = checkFolderName(name, existingNames)
+  const problem = checkFolderName(name, existingNames, nameRule)
   const shown: FolderNameProblem | null = problem === "empty" && !tried ? null : problem
   const hasServerError = error !== undefined && error !== null && error !== false && error !== ""
 
@@ -98,6 +100,7 @@ function NewFolderDialog({
   trigger,
   location,
   existingNames = noNames,
+  nameRule,
   defaultName = "",
   onCreate,
   creating = false,
@@ -131,6 +134,7 @@ function NewFolderDialog({
         <NewFolderForm
           formId={formId}
           existingNames={existingNames}
+          nameRule={nameRule}
           defaultName={defaultName}
           onCreate={onCreate}
           creating={creating}

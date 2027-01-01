@@ -35,6 +35,10 @@ describe("checkFolderName", () => {
   })
 
   test("an oversized hostile name is rejected without scanning forever", () => {
+    expect(checkFolderName("a:b?", ["A:B?"], "any")).toBeNull()
+    expect(checkFolderName("a:b?", ["a:b?"], "any")).toBe("exists")
+    expect(checkFolderName("a/b", [], "any")).toBe("invalid")
+    expect(checkFolderName("..", [], "any")).toBe("invalid")
     expect(checkFolderName("<script>".repeat(100_000))).toBe("tooLong")
   })
 })

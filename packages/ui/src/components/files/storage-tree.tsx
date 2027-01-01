@@ -9,6 +9,10 @@ export interface StorageFolder {
   id: string
   name: string
   system?: boolean
+  /** It cannot be used now: shown pale, and still opens */
+  away?: boolean
+  /** A menu at the end of its line */
+  menu?: ReactNode
 }
 
 export interface StorageRoot {
@@ -20,6 +24,12 @@ export interface StorageRoot {
   used?: number
   total?: number
   folders?: readonly StorageFolder[]
+  /** A heading above the first of those that share it */
+  section?: string
+  /** It cannot be used now: shown pale, and still opens */
+  away?: boolean
+  /** A menu at the end of its line */
+  menu?: ReactNode
 }
 
 export interface StorageSelection {
@@ -135,18 +145,28 @@ function StorageTree({
             Number.isFinite(root.total) &&
             root.total > 0
           const groupId = `${base}-${rootIndex}`
+          const heading = root.section !== roots[rootIndex - 1]?.section ? root.section : undefined
           return (
             <li key={root.id} data-slot="storage-tree-item" className="grid min-w-0 gap-0.5">
+              {heading && (
+                <p
+                  data-slot="storage-tree-section"
+                  className="min-w-0 px-2 pt-3 pb-1 text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]"
+                >
+                  {heading}
+                </p>
+              )}
               <div className="flex min-w-0 items-center gap-0.5">
                 <button
                   type="button"
                   data-slot="storage-tree-root"
+                  data-away={root.away || undefined}
                   aria-current={rootSelected ? "page" : undefined}
                   onClick={() => {
                     onSelect({ rootId: root.id })
                     if (!openSet.has(root.id) && folders.length > 0) setOpen([...open, root.id])
                   }}
-                  className={cn(rowClass, "min-h-11.5 flex-1 px-2 py-1.5")}
+                  className={cn(rowClass, "min-h-11.5 flex-1 px-2 py-1.5", root.away && "text-muted-foreground")}
                 >
                   {root.icon && (
                     <span
@@ -188,15 +208,17 @@ function StorageTree({
                     />
                   </button>
                 )}
+                {root.menu}
               </div>
               {isOpen && (
                 <ul id={groupId} data-slot="storage-tree-folders" className="grid min-w-0 gap-px ps-5.5">
                   {shown.map((folder) => (
-                    <li key={folder.id} className="min-w-0">
+                    <li key={folder.id} className="flex min-w-0 items-center gap-0.5">
                       <button
                         type="button"
                         data-slot="storage-tree-folder"
                         data-system={folder.system || undefined}
+                        data-away={folder.away || undefined}
                         aria-current={
                           selected?.rootId === root.id && selected.folderId === folder.id ? "page" : undefined
                         }
@@ -204,6 +226,8 @@ function StorageTree({
                         className={cn(
                           rowClass,
                           "min-h-8 gap-2 px-2 text-sm text-muted-foreground aria-[current=page]:text-foreground",
+                          "flex-1 max-md:min-h-11",
+                          folder.away && "italic",
                         )}
                       >
                         <Folder aria-hidden className="size-3.5 shrink-0" />
@@ -211,6 +235,7 @@ function StorageTree({
                           {folder.name}
                         </span>
                       </button>
+                      {folder.menu}
                     </li>
                   ))}
                   {hidden > 0 && (

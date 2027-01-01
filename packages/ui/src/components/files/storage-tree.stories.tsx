@@ -4,6 +4,7 @@ import { Cloud, Smartphone, Tablet } from "lucide-react"
 import { useState } from "react"
 import { fn } from "storybook/test"
 import { sampleRoots } from "@popcan/storybook-kit"
+import { MoreMenu } from "../more-menu"
 import { StorageTree, type StorageRoot, type StorageSelection } from "./storage-tree"
 
 const icons: Record<string, StorageRoot["icon"]> = {
@@ -72,6 +73,33 @@ export const LongAndMany: Story = {
     </Narrow>
   ),
 }
+
+const placeRoots: StorageRoot[] = [
+  { id: "phone", label: "Phone", icon: icons.phone, tone: "primary", used: 41, total: 64 },
+  {
+    id: "main",
+    label: "Main disk",
+    section: "On your server",
+    used: 212,
+    total: 480,
+    folders: [
+      { id: "documents", name: "Documents" },
+      { id: "music", name: "Music" },
+    ],
+  },
+  {
+    id: "big",
+    label: "Big disk",
+    subtitle: "Not connected",
+    section: "On your server",
+    away: true,
+    menu: <MoreMenu label="Menu of Big disk" />,
+    folders: [{ id: "films", name: "Films", away: true, menu: <MoreMenu label="Menu of Films" /> }],
+  },
+  { id: "photos", label: "photos-files", subtitle: "Used by Photos", section: "Buckets" },
+]
+
+export const Places: Story = { args: { roots: placeRoots, selected: { rootId: "big", folderId: "films" } } }
 
 export const Empty: Story = { args: { roots: [], selected: null } }
 

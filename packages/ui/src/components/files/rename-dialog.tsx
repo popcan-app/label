@@ -3,7 +3,13 @@ import { Button } from "../button"
 import { Dialog, DialogClose, DialogContent, DialogTrigger, type DialogContentProps } from "../dialog"
 import { Field } from "../field"
 import { Input } from "../input"
-import { checkFolderName, folderNameKey, maxFolderNameLength, type FolderNameProblem } from "./folder-name"
+import {
+  checkFolderName,
+  folderNameKey,
+  maxFolderNameLength,
+  type FolderNameProblem,
+  type NameRule,
+} from "./folder-name"
 
 export interface RenameDialogLabels {
   title: string
@@ -39,6 +45,7 @@ export interface RenameDialogProps extends Omit<
   name: string
   folder?: boolean
   existingNames?: readonly string[]
+  nameRule?: NameRule
   onRename: (name: string) => void
   renaming?: boolean
   error?: ReactNode
@@ -51,11 +58,13 @@ export function renameProblem(
   draft: string,
   current: string,
   existing: readonly string[] = [],
+  rule: NameRule = "strict",
 ): FolderNameProblem | "unchanged" | null {
-  const own = folderNameKey(current)
+  const own = folderNameKey(current, rule)
   const problem = checkFolderName(
     draft,
-    existing.filter((other) => folderNameKey(other) !== own),
+    existing.filter((other) => folderNameKey(other, rule) !== own),
+    rule,
   )
   if (problem) return problem
   return draft.trim() === current.trim() ? "unchanged" : null
@@ -76,6 +85,7 @@ function RenameDialog({
   name,
   folder = false,
   existingNames = noNames,
+  nameRule,
   onRename,
   renaming = false,
   error,
@@ -91,7 +101,7 @@ function RenameDialog({
     setDraftFor(name)
     setDraft(name)
   }
-  const problem = renameProblem(draft, name, existingNames)
+  const problem = renameProblem(draft, name, existingNames, nameRule)
   const shown = problem === "unchanged" ? null : problem
   const hasServerError = error !== undefined && error !== null && error !== false && error !== ""
 

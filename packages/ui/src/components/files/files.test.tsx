@@ -86,6 +86,30 @@ describe("StorageTree", () => {
     expect(markup).toMatch(/data-slot="storage-tree-folder" data-system="true" aria-current="page"/)
   })
 
+  test("roots that share a section have one heading, and what is away stays there and can be opened", () => {
+    const places: StorageRoot[] = [
+      { id: "phone", label: "Phone" },
+      { id: "main", label: "Main disk", section: "On your server" },
+      {
+        id: "big",
+        label: "Big disk",
+        section: "On your server",
+        away: true,
+        menu: <button type="button">Menu of Big disk</button>,
+        folders: [{ id: "films", name: "Films", away: true, menu: <button type="button">Menu of Films</button> }],
+      },
+    ]
+    const markup = html(
+      <StorageTree label="Places" roots={places} selected={{ rootId: "big", folderId: "films" }} onSelect={noop} />,
+    )
+    expect(markup.match(/data-slot="storage-tree-section"/g)?.length).toBe(1)
+    expect(markup.indexOf("On your server")).toBeGreaterThan(markup.indexOf("Phone"))
+    expect(markup.match(/data-away="true"/g)?.length).toBe(2)
+    expect(markup).not.toContain('disabled=""')
+    expect(markup).toContain("Menu of Big disk")
+    expect(markup).toContain("Menu of Films")
+  })
+
   test("caps folders and says how many are hidden", () => {
     const many: StorageRoot = {
       id: "m",
@@ -380,6 +404,12 @@ describe("FilePreview", () => {
     expect(markup).toContain('role="note"')
     expect(markup).toContain("Looks like an ID document.")
     expect(markup).toContain('role="img" aria-label="passport-scan.jpg"')
+  })
+
+  test("a file that can be opened has its own button for it", () => {
+    const file = { id: "a", name: "notes.txt", kind: "text" as const, size: 1 }
+    expect(html(<FilePreview entry={file} now={now} onOpen={noop} />)).toContain(">Open<")
+    expect(html(<FilePreview entry={file} now={now} />)).not.toContain(">Open<")
   })
 
   test("apk, audio, pdf and folder bodies", () => {

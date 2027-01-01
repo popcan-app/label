@@ -76,7 +76,13 @@ export {
   type PlaceholderTone,
   type ShownSegment,
 } from "./file-model"
-export { checkFolderName, folderNameKey, maxFolderNameLength, type FolderNameProblem } from "./folder-name"
+export {
+  checkFolderName,
+  folderNameKey,
+  maxFolderNameLength,
+  type FolderNameProblem,
+  type NameRule,
+} from "./folder-name"
 export { columnsFromTops, moveGridIndex, type GridIndexBounds, type GridIndexInput } from "./grid-keys"
 export {
   newFolderDialogLabels,

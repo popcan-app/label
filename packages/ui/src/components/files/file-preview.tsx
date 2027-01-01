@@ -346,6 +346,11 @@ function FilePreview({
               <span className="truncate">{copy.edit}</span>
             </Button>
           ))}
+        {entry.kind !== "folder" && onOpen && (
+          <Button size="sm" variant="primary" onClick={onOpen}>
+            <span className="truncate">{copy.open}</span>
+          </Button>
+        )}
         {entry.kind !== "folder" && onDownload && (
           <Button size="sm" onClick={onDownload}>
             <Download aria-hidden />

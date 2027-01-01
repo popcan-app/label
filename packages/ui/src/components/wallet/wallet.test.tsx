@@ -1,24 +1,33 @@
 import { describe, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
-import { cardPaint } from "@popcan/tokens/app-paint"
+import { appPaints, cardPaint } from "@popcan/tokens/app-paint"
+import { contrast } from "@popcan/tokens/contrast"
 import { appColors } from "../launcher/tint"
 import { appFill, appInkClass } from "./app-fill"
 import {
+  ChallengeRow,
+  CouponTile,
   filterPromoCodes,
   LoyaltyCardFace,
   LoyaltyCardStack,
-  OfferArt,
+  offerColor,
+  offerColors,
   maxLoyaltyCards,
   maxReceiptLines,
-  OfferCard,
+  OfferRow,
+  OfferTile,
   OrderDetail,
   PassView,
   periodPassed,
   PromoCodesPane,
+  PurchaseRow,
+  ReceiptSheet,
   ReceiptView,
+  ShopCardCompact,
   SubscriptionView,
   TicketView,
-  type Offer,
   type PromoCode,
 } from "./index"
 
@@ -37,22 +46,7 @@ const steps = [
   { id: "c", label: "Delivered" },
 ]
 
-const starIcon = <svg />
-
 const count = (markup: string, needle: string) => markup.split(needle).length - 1
-
-const baseOffer: Offer = {
-  id: "o1",
-  kind: "activate",
-  state: "todo",
-  title: "Double points",
-  badge: "x2",
-  text: "Text",
-  until: "Sunday",
-  icon: null,
-  tone: "warn",
-  source: "agent",
-}
 
 const codes: PromoCode[] = [
   { code: "A", what: "a", appName: "App", color: "green", until: "Sun", state: "active", source: "agent" },
@@ -116,118 +110,104 @@ describe("LoyaltyCardStack", () => {
   })
 })
 
-describe("OfferCard", () => {
-  test.each([
-    ["todo", "activate", "Activate"],
-    ["activating", "activate", "Activating"],
-    ["done", "activate", "Activated"],
-    ["later", "activate", "Not yet"],
-    ["todo", "code", "Show code"],
-    ["todo", "coupon", "Show at till"],
-    ["info", "info", "Details"],
-  ] as const)("%s %s shows %s", (state, kind, label) => {
-    const markup = html(<OfferCard offer={{ ...baseOffer, state, kind }} onActivate={noop} onOpen={noop} />)
-    expect(markup).toContain(`>${label}</`)
-    expect(markup).toContain(`data-state="${state}"`)
+const coupon = (state?: "off" | "on", onTurnOn?: () => void) =>
+  html(<CouponTile coupon={{ id: "c", title: "Coffee", state }} onOpen={noop} onTurnOn={onTurnOn} />)
+
+const shopCard = (open: boolean) =>
+  html(<ShopCardCompact name="Greenleaf" bars={[1, 2, 1]} codeOpen={open} onCodeOpenChange={noop} />)
+
+describe("offers of a shop", () => {
+  const offer = { id: "o", title: "Coffee", text: "500 g", price: "€5.49", oldPrice: "€8.99", mark: "-39%" }
+
+  test("the old price is said as the old one, not only struck through", () => {
+    expect(html(<OfferTile offer={offer} />)).toMatch(/sr-only">instead of <\/span><s[^>]*>€8\.99/)
   })
 
-  test("uses a tone token for the art, never a custom property", () => {
-    const markup = html(<OfferCard offer={baseOffer} onActivate={noop} onOpen={noop} />)
-    expect(markup).toContain("bg-warn")
-    expect(markup).not.toContain("--ot")
-  })
-
-  test("the status region stays mounted and only its text changes", () => {
-    const idle = html(<OfferCard offer={baseOffer} onActivate={noop} onOpen={noop} />)
-    expect(idle).toContain('<span role="status" class="sr-only"></span>')
-    const busy = html(<OfferCard offer={{ ...baseOffer, state: "activating" }} onActivate={noop} onOpen={noop} />)
-    expect(busy).toContain('<span role="status" class="sr-only">Activating</span>')
-  })
-
-  test("the open button is described by the offer details and badge", () => {
-    const markup = html(<OfferCard offer={baseOffer} onActivate={noop} onOpen={noop} />)
-    const id = /aria-describedby="([^"]+)"/.exec(markup)?.[1]
-    expect(id).toBeDefined()
-    expect(markup).toContain(`id="${id}"`)
-    expect(markup).toContain(`<span class="sr-only">${baseOffer.badge}</span>`)
-  })
-
-  test("a later offer is muted with token colours, not opacity", () => {
-    const markup = html(<OfferCard offer={{ ...baseOffer, state: "later" }} onActivate={noop} onOpen={noop} />)
-    expect(markup).not.toContain("opacity-")
-    expect(markup).toContain("bg-surface-2")
-  })
-
-  test("renders hostile text as text", () => {
-    const markup = html(
-      <OfferCard
-        offer={{ ...baseOffer, title: hostile, text: hostile, badge: hostile, until: hostile }}
-        onActivate={noop}
-        onOpen={noop}
-      />,
-    )
+  test("without a picture the mark stands large, else the name of the category", () => {
+    const markup = html(<OfferTile offer={offer} />)
+    expect(count(markup, "-39%")).toBe(1)
     expect(markup).not.toContain("<img")
+    expect(html(<OfferTile offer={{ ...offer, mark: undefined, fallback: "Drinks" }} />)).toContain("Drinks")
+  })
+
+  test("nothing stands in for a price, an old price or an end that is missing", () => {
+    const markup = html(<OfferTile offer={{ id: "o", title: "Pears" }} />)
+    expect(markup).not.toContain("<s ")
+    expect(markup).not.toContain("instead of")
+    expect(markup.replace(/<[^>]+>/g, "")).toBe("Pears")
+  })
+
+  test("a picture is lazy, decorative and never markup", () => {
+    const markup = html(<OfferTile offer={{ ...offer, title: hostile, image: hostile }} />)
+    expect(count(markup, "<img")).toBe(1)
+    expect(markup).toContain('alt=""')
+    expect(markup).toContain('loading="lazy"')
+    expect(markup).not.toContain("onerror=alert(1)>")
+  })
+
+  test("a coupon without a colour has the same one each time, readable with white", () => {
+    for (const key of ["a", "b", "c", "offer-17"]) expect(offerColor(key)).toBe(offerColor(key))
+    for (const color of offerColors) expect(contrast(appPaints[color], hex("ffffff"))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  test("only a coupon that is off and can be turned on has the button, and no button stands in another", () => {
+    expect(coupon("off", noop)).toContain('aria-label="Turn on Coffee"')
+    expect(coupon("off")).not.toContain("Turn on")
+    expect(coupon("on", noop)).not.toContain("Turn on")
+    expect(coupon("off", noop)).not.toMatch(/<button(?:(?!<\/button>).)*<button/)
+  })
+
+  test("an ended offer is grey by its text colour, never faded", () => {
+    const markup = html(<OfferRow offer={{ ...offer, ended: true, when: "Ended Dec 31" }} />)
+    expect(markup).toContain("text-muted-foreground")
+    expect(markup).not.toContain("opacity-")
+    expect(markup).not.toContain("text-danger")
+  })
+
+  test("muted and green words read on a tile in every look", () => {
+    const css = readFileSync(join(import.meta.dir, "../../../../tokens/src/tokens.css"), "utf8")
+    const grounds = css.split("}").filter((b) => b.includes("--surface-2:"))
+    expect(grounds.length).toBeGreaterThan(5)
+    for (const block of grounds) {
+      const value = (name: string) => new RegExp(`--${name}: (#[0-9a-f]{6})`).exec(block)?.[1] ?? ""
+      for (const ground of ["surface", "surface-2"])
+        for (const ink of ["muted-foreground", "ok"])
+          expect(contrast(value(ink), value(ground))).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  test("the code of a card in the chat waits for a press", () => {
+    expect(shopCard(false)).toContain('aria-expanded="false"')
+    expect(shopCard(false)).not.toContain("widget-code")
+    expect(shopCard(true)).toContain("widget-code")
+  })
+
+  test("a row of a purchase is a button only when it opens", () => {
+    const purchase = { title: "Greenleaf Harbour", amount: "€18.05" }
+    expect(html(<PurchaseRow purchase={purchase} />)).not.toContain("<button")
+    expect(html(<PurchaseRow purchase={purchase} onOpen={noop} />)).toContain("<button")
+  })
+
+  test("long words break in every new piece", () => {
+    const title = "Donaudampfschifffahrtsgesellschaft".repeat(3)
+    for (const markup of [
+      html(<OfferTile offer={{ id: "o", title }} />),
+      html(<CouponTile coupon={{ id: "o", title }} onOpen={noop} />),
+      html(<ChallengeRow challenge={{ id: "o", title }} onOpen={noop} />),
+      html(<ReceiptSheet title={title} lines={[]} total="€1" />),
+    ])
+      expect(markup).toContain("[overflow-wrap:anywhere]")
+    expect(html(<PurchaseRow purchase={{ title, amount: "€1" }} />)).toContain("truncate")
   })
 })
 
-describe("offer images", () => {
-  test("an image replaces the tone art and keeps the badge", () => {
-    const markup = html(
-      <OfferCard
-        offer={{ ...baseOffer, icon: <svg data-icon="" />, image: "/media/abc" }}
-        onActivate={noop}
-        onOpen={noop}
-      />,
-    )
-    expect(markup).toContain('src="/media/abc"')
-    expect(markup).toContain('alt=""')
-    expect(markup).toContain('referrerPolicy="no-referrer"')
-    expect(markup).toContain("data-image")
-    expect(markup).not.toContain("data-icon")
-    expect(markup).toContain(">x2</span>")
-  })
-
-  test("an image keeps its aspect on a neutral background", () => {
-    const markup = html(<OfferArt tone="ok" icon={starIcon} badge="x2" image="/media/abc" />)
-    expect(markup).toContain("object-contain")
-    expect(markup).not.toContain("object-cover")
-    expect(markup).toContain(' bg-paper"')
-    expect(markup).not.toContain("bg-ok")
-  })
-
-  test("without an image the art keeps its icon", () => {
-    const markup = html(<OfferArt tone="ok" icon={starIcon} badge="New" />)
-    expect(markup).toContain("<svg")
-    expect(markup).not.toContain("<img")
-    expect(markup).not.toContain("data-image")
-    expect(markup).toContain("bg-ok")
-  })
-
-  test("without an image a valid paint fills the art with contrasting ink", () => {
-    const dark = html(<OfferArt tone="ok" icon={starIcon} badge="New" paint={hex("0b3d2e")} />)
-    expect(dark).toContain("data-paint")
-    expect(dark).toContain(`--wf:${hex("0b3d2e")}`)
-    expect(dark).toContain("text-app-ink")
-    expect(dark).not.toContain("text-app-ink-dark")
-    expect(dark).not.toContain("bg-ok")
-    const light = html(<OfferArt tone="ok" icon={starIcon} badge="New" paint={hex("f4d35e")} />)
-    expect(light).toContain("text-app-ink-dark")
-  })
-
-  test("an image or an invalid paint keeps the art's own fill", () => {
-    expect(
-      html(<OfferArt tone="ok" icon={starIcon} badge="x" image="/media/abc" paint={hex("0b3d2e")} />),
-    ).not.toContain("style=")
-    const bad = html(<OfferArt tone="ok" icon={starIcon} badge="x" paint="red;background:url(x)" />)
-    expect(bad).not.toContain("style=")
-    expect(bad).toContain("bg-ok")
-  })
-
-  test("an image source is an attribute, never markup", () => {
-    const markup = html(<OfferArt tone="ok" icon={null} badge="b" image={hostile} />)
-    expect(count(markup, "<img")).toBe(1)
-    expect(markup).not.toContain("onerror=alert(1)>")
-  })
+test("a face is one flat colour", () => {
+  const face = { id: "c", name: "Shop", kind: "Points", balance: "10" }
+  for (const card of [face, { ...face, color: "green" as const }, { ...face, paint: hex("f4d35e") }]) {
+    const markup = html(<LoyaltyCardFace card={card} />)
+    expect(markup).not.toContain("gradient")
+    expect(markup).not.toContain("after:")
+  }
 })
 
 describe("LoyaltyCardFace paint", () => {
@@ -238,7 +218,7 @@ describe("LoyaltyCardFace paint", () => {
     const ground = cardPaint(sky, "light").ground
     expect(ground).not.toBe(sky)
     expect(html(<LoyaltyCardFace card={{ ...card, paint: sky }} />)).toContain(`--wf:${ground}`)
-    expect(html(<OfferArt tone="ok" icon={starIcon} badge="New" paint={sky} />)).toContain(`--wf:${ground}`)
+    expect(html(<OfferTile offer={{ id: "o", title: "New", paint: sky }} />)).toContain(`--wf:${ground}`)
   })
 
   test("nothing lightens a card under light text or fades its text", () => {

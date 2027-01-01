@@ -1,16 +1,17 @@
 import type {
   ActorKind,
   AppColor,
+  CouponTileData,
   LoyaltyCard,
-  Offer,
+  OfferTileData,
   OrderItem,
   PromoCode,
+  PurchaseRowData,
   ReceiptLine,
+  ReceiptSheetLine,
   StepTrackStep,
   TicketField,
 } from "@popcan/ui"
-
-export type SampleWalletArt = "star" | "cup" | "flame" | "gift" | "receipt" | "book" | "percent"
 
 export interface SampleWalletCard extends LoyaltyCard {
   appName: string
@@ -98,152 +99,153 @@ export const sampleWalletCards: readonly SampleWalletCard[] = [
   },
 ]
 
-export type SampleOffer = Omit<Offer, "icon" | "modules"> & { art: SampleWalletArt }
-
-export const sampleWalletOffers: Readonly<Record<string, readonly SampleOffer[]>> = {
-  greenleaf: [
-    {
-      id: "o1",
-      kind: "activate",
-      state: "done",
-      title: "Double points on dairy",
-      badge: "×2 pts",
-      text: "Milk, yoghurt and cheese earn double points.",
-      details:
-        "Every dairy product earns double points when you pay with your Greenleaf card. Points arrive within a day.",
-      until: "Until Sunday",
-      art: "star",
-      tone: "primary",
-      terms: ["Up to 400 extra points a week", "Online orders count too"],
-      source: "agent",
-      sourceDetail: "Offers tab · 08:00",
-    },
-    {
-      id: "o3",
-      kind: "activate",
-      state: "todo",
-      title: "Free coffee over €15",
-      badge: "Free",
-      text: "Spend €15 and get a coffee from the café corner.",
-      details: "Activate once, then any shop over €15 gives you a coffee voucher on the receipt.",
-      until: "No end date",
-      art: "cup",
-      tone: "warn",
-      terms: ["One coffee a day", "Not with other café offers"],
-      source: "agent",
-      sourceDetail: "Offers tab · 08:00",
-    },
-    {
-      id: "o4",
-      kind: "activate",
-      state: "todo",
-      title: "Weekend barbecue bundle",
-      badge: "+300 pts",
-      text: "Sausages, buns and charcoal together.",
-      details: "Buy any three items from the barbecue shelf at the weekend and earn 300 extra points.",
-      until: "Sat–Sun",
-      art: "flame",
-      tone: "danger",
-      terms: ["Three different items", "Points arrive on Monday"],
-      source: "agent",
-      sourceDetail: "Offers tab · 08:00",
-    },
-    {
-      id: "o2",
-      kind: "code",
-      state: "todo",
-      title: "−20% on fresh bread",
-      badge: "−20%",
-      text: "Enter the code at checkout or show it at the till.",
-      details:
-        "Twenty per cent off all bread from the bakery counter. Online, enter the code at checkout; in the shop, show the QR.",
-      code: "BREAD20",
-      until: "Until Dec 8",
-      art: "gift",
-      tone: "warn",
-      terms: ["Bakery counter only", "Once per customer"],
-      source: "mcp",
-      sourceDetail: "From a newsletter in Mail",
-    },
-    {
-      id: "o8",
-      kind: "coupon",
-      state: "todo",
-      title: "€5 off over €40",
-      badge: "€5",
-      text: "Show this coupon at the till. No activation needed.",
-      details: "A paper-style coupon: the cashier scans the code before you pay.",
-      until: "Until Dec 15",
-      art: "receipt",
-      tone: "ok",
-      terms: ["Shop only, not online", "Not on tobacco or gift cards"],
-      source: "agent",
-      sourceDetail: "Coupons tab · yesterday",
-    },
-    {
-      id: "o9",
-      kind: "info",
-      state: "info",
-      title: "Christmas catalogue is out",
-      badge: "New",
-      text: "Prices for the holidays and pre-orders for turkey.",
-      details: "Nothing to activate. The agent saved the catalogue so you can browse it and add items to Shopping.",
-      until: "Dec 1–24",
-      art: "book",
-      tone: "danger",
-      source: "agent",
-      sourceDetail: "Home screen of the app",
-    },
-    {
-      id: "o5",
-      kind: "activate",
-      state: "later",
-      title: "Birthday bonus",
-      badge: "+500 pts",
-      text: "Appears in your birthday month.",
-      details: "The app unlocks it in March. The agent will activate it then.",
-      until: "In March",
-      art: "gift",
-      tone: "agent",
-      source: "agent",
-      sourceDetail: "Offers tab",
-    },
-  ],
-  bean: [
-    {
-      id: "o6",
-      kind: "activate",
-      state: "todo",
-      title: "Double stamp before 10:00",
-      badge: "×2",
-      text: "Weekdays",
-      details: "Two stamps for every drink bought before ten on weekdays.",
-      until: "Weekdays",
-      art: "cup",
-      tone: "warn",
-      source: "agent",
-      sourceDetail: "Rewards tab",
-    },
-  ],
-  bankly: [
-    {
-      id: "o7",
-      kind: "activate",
-      state: "todo",
-      title: "5% back at Greenleaf",
-      badge: "5%",
-      text: "Activate every month",
-      details: "Cashback on card payments at Greenleaf, up to €10 a month.",
-      until: "December",
-      art: "percent",
-      tone: "primary",
-      terms: ["Up to €10 a month"],
-      source: "agent",
-      sourceDetail: "Offers in Bankly",
-    },
-  ],
-  parcelo: [],
+export interface SampleShopOffer extends OfferTileData {
+  category: string
 }
+
+export const sampleShopCategories = [
+  { id: "fruit", name: "Fruit and vegetables", count: 46 },
+  { id: "dairy", name: "Dairy and eggs", count: 52 },
+  { id: "bread", name: "Bread and bakery", count: 24 },
+  { id: "coffee", name: "Coffee and tea", count: 17 },
+  { id: "home", name: "Home and cleaning", count: 15 },
+] as const
+
+export const sampleShopOffers: readonly SampleShopOffer[] = [
+  {
+    id: "coffee",
+    title: "Ground coffee Oakrow",
+    text: "500 g, all roasts",
+    mark: "-39%",
+    price: "€5.49",
+    oldPrice: "€8.99",
+    until: "until Jan 4",
+    personal: true,
+    category: "coffee",
+  },
+  {
+    id: "yoghurt",
+    title: "Strawberry yoghurt Meadow",
+    text: "4 x 125 g",
+    mark: "-40%",
+    price: "€1.19",
+    oldPrice: "€1.99",
+    until: "until Jan 4",
+    personal: true,
+    category: "dairy",
+  },
+  {
+    id: "gel",
+    title: "Laundry gel Brightwell",
+    text: "40 washes",
+    mark: "-50%",
+    price: "€6.99",
+    oldPrice: "€13.99",
+    until: "until Jan 10",
+    category: "home",
+  },
+  {
+    id: "crackers",
+    title: "Rye crackers Northmill",
+    text: "250 g",
+    mark: "-30%",
+    price: "€1.39",
+    oldPrice: "€1.99",
+    until: "until Jan 10",
+    category: "bread",
+  },
+  { id: "pears", title: "Pears", text: "Price for 1 kg", price: "€1.29", until: "until Jan 4", category: "fruit" },
+  {
+    id: "pasta",
+    title: "All pasta Casa Lenta",
+    text: "500 g",
+    mark: "2 for 1",
+    until: "until Jan 10",
+    category: "home",
+  },
+]
+
+export const sampleCoupons: readonly CouponTileData[] = [
+  {
+    id: "c1",
+    title: "Coffee and tea",
+    text: "One pack of your choice",
+    head: "-50%",
+    until: "until Jan 4",
+    state: "off",
+    color: "teal",
+  },
+  {
+    id: "c2",
+    title: "Bread from our bakery",
+    text: "Any loaf",
+    head: "-30%",
+    until: "until Jan 7",
+    state: "on",
+    color: "slate",
+  },
+  {
+    id: "c3",
+    title: "Cheese Meadow",
+    text: "Any one pack",
+    head: "-50%",
+    until: "until Jan 4",
+    state: "on",
+    color: "green",
+  },
+  {
+    id: "c4",
+    title: "Eggs, pack of 10",
+    text: "One pack",
+    head: "-20%",
+    until: "until Jan 7",
+    state: "off",
+    color: "indigo",
+  },
+]
+
+export const samplePurchases: readonly (PurchaseRowData & { id: string })[] = [
+  {
+    id: "p1",
+    day: "Dec 30",
+    weekday: "Wed",
+    title: "Greenleaf Harbour",
+    note: "11 items",
+    amount: "€18.05",
+    saved: "saved €8.40",
+  },
+  {
+    id: "p2",
+    day: "Dec 28",
+    weekday: "Mon",
+    title: "Greenleaf Station",
+    note: "4 items",
+    amount: "€9.42",
+    saved: "saved €1.30",
+  },
+  {
+    id: "p3",
+    day: "Dec 23",
+    weekday: "Wed",
+    title: "Greenleaf Harbour",
+    note: "27 items",
+    amount: "€64.18",
+    saved: "saved €14.85",
+  },
+  { id: "p4", day: "Dec 21", weekday: "Mon", title: "Greenleaf Mill Lane", note: "6 items", amount: "€12.77" },
+]
+
+export const sampleReceiptLines: readonly ReceiptSheetLine[] = [
+  { id: "1", title: "Milk Meadow 2.5%, 1 L", note: "2 x €0.99", amount: "€1.98" },
+  { id: "2", title: "Rye bread Northmill, 800 g", amount: "€1.49", saved: "saved €0.50" },
+  { id: "3", title: "Bananas", note: "1.34 kg x €1.19", amount: "€1.59", saved: "saved €0.40" },
+  { id: "4", title: "Ground coffee Oakrow, 500 g", amount: "€5.49", saved: "saved €3.50" },
+]
+
+export const longShopNames = {
+  german: "Donaudampfschifffahrtsgesellschaftskapitänskaffeemischung mit Haselnussgeschmack, gemahlen",
+  lithuanian: "Nebeprisikiškiakopūsteliaujantiems skirtas ekologiškas pilno grūdo avižinis jogurtas su braškėmis",
+} as const
 
 export const samplePromoCodes: readonly PromoCode[] = [
   {

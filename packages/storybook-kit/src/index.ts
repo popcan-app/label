@@ -23,23 +23,27 @@ export { many, sampleBars, sampleMatrix, text } from "./sample"
 export { Corners, Swatches } from "./swatches"
 export { samplePng, sampleWalletPasses, sampleWidgetNow, sampleWidgets } from "./widgets"
 export {
+  longShopNames,
+  sampleCoupons,
   sampleGiftCards,
   sampleOrders,
   samplePasses,
   samplePromoCodes,
+  samplePurchases,
+  sampleReceiptLines,
   sampleReceipts,
+  sampleShopCategories,
+  sampleShopOffers,
   sampleTickets,
   sampleWalletCards,
-  sampleWalletOffers,
   type SampleGiftCard,
-  type SampleOffer,
   type SampleOrder,
   type SamplePass,
   type SamplePassKind,
   type SampleReceipt,
+  type SampleShopOffer,
   type SampleTicket,
   type SampleTicketArt,
-  type SampleWalletArt,
   type SampleWalletCard,
 } from "./wallet"
 export {

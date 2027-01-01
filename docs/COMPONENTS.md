@@ -220,13 +220,14 @@ figures, scenes, art, photos on glass, maps, `draw` pictures, Phosphor and Mater
 interactive blocks). ✅
 
 Home in the quiet look: WidgetCard `flat` (one colour per card, no gradient, no lone icons, text at 4.5:1 through
-`cardPaint`) with WidgetPicture, and WidgetMosaic with its Arrange state. Wallet cards keep their gradient.
+`cardPaint`) with WidgetPicture, and WidgetMosaic with its Arrange state. Wallet cards are one flat colour too.
 `Pages/Quiet home` puts them together. ✅
 
 Page blocks (`components/pages/`): `Capture`, the camera or file input of a skill page (`document`, `qr`, `photo`);
 the panel uploads the picture and runs the page's action. ✅
 
-The wallet area (`components/wallet/`): LoyaltyCardFace and LoyaltyCardStack, OfferCard, OfferDialog and OfferArt,
+The wallet area (`components/wallet/`): LoyaltyCardFace and LoyaltyCardStack, OfferTile with OfferPicture,
+CouponTile, ChallengeRow, OfferDialog, OfferSheet, OfferRow, ShopCardCompact, PurchaseRow, ReceiptSheet,
 TicketView with TicketNotch, ReceiptView, GiftCardView, SubscriptionView, PassView, OrderDetail, PromoCodesPane,
 WalletDetailHeader and WalletDetailFooter, and StepTrack. ✅
 
@@ -268,7 +269,7 @@ and the shared sample devices from `@popcan/storybook-kit`, and what follows.
 | Piece (page, current local name)                                                                                                                                                                                                     | Status |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
 | Wallet: `LoyaltyCardStack` as a radio group with `selectedId`/`onSelect` and motion primitives (`CardFace`, `CardStack`)                                                                                                             | ✅     |
-| Wallet: `OfferCard` and `OfferDialog` with `onActivate(id)`; offer art tones as tokens, not `[--ot:var(--color-*)]` (`OfferArt`)                                                                                                     | ✅     |
+| Wallet: the offers of a shop (`OfferTile`, `CouponTile`, `ChallengeRow`, `OfferDialog`, `OfferSheet`), its purchases (`PurchaseRow`, `ReceiptSheet`) and its card and offers in a chat (`ShopCardCompact`, `OfferRow`)               | ✅     |
 | Wallet: `TicketView`, `ReceiptView`, `GiftCardView`, `SubscriptionView`, `PassView`, order detail and the codes pane (`TicketDetail`, `ReceiptDetail`, `GiftDetail`, `SubDetail`, `PassDetail`, `OrderDetail`, `CodesMain`, `Notch`) | ✅     |
 | `StepTrack` (`steps`, `current`, `label`) for the wallet order                                                                                                                                                                       | ✅     |
 | One stacked storage bar with legend: SpendBreakdown `variant="stacked"` with a `legend` (Apps, Settings `StorageBar`, Network)                                                                                                       | ✅     |

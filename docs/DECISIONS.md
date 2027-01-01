@@ -987,3 +987,15 @@ the agent, the maintainer may revisit.
   loaded most of an editor. It takes the Lezer parsers of JavaScript and JSON as they are now, and `highlight-lines.ts`
   runs the modes that read line by line on `@codemirror/streamparser`. The colours are the same; only SQL has another
   mode, which leaves `value` and `size` plain. The three packages were installed already, below the ones named here.
+
+## 2027-01-01: the offers and purchases of a shop, and flat wallet faces
+
+- **`WalletFace` is one flat colour**: no gradient and no circle, as widgets already are. Loyalty cards, gift cards,
+  passes and wallet widgets draw through it, so all of them changed at once.
+- **`OfferCard` and `OfferArt` are gone**, with their icon on a tilted square. A product is a tile with its picture and
+  price, a coupon has its own colour, a challenge is a row with progress. Each says only what it has.
+- **Product pictures lie on `bg-picture`**, one light field in every look, and are multiplied with it, since shops send
+  them on white.
+- **The colour of a coupon means nothing.** It is the shop's, else one of five picked by the id, each readable with white.
+- **Texts come ready**: "-39%", "until Jan 4", "saved €8.40". The kit knows no dates, currencies or types of offers.
+- **Supersedes** the offer art of 2026-12-05 and 2026-12-12 and the grounds of cards of 2026-12-25.

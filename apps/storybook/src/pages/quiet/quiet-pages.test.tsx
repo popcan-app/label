@@ -5,6 +5,7 @@ import * as apps from "./apps.stories"
 import * as develop from "./develop.stories"
 import * as home from "./home.stories"
 import * as phone from "./phone.stories"
+import * as wallet from "./wallet.stories"
 
 const pages = {
   "Pages/Apps (quiet)": { stories: apps, slots: ["store-row", "installed-app-row"] },
@@ -13,6 +14,7 @@ const pages = {
     slots: ["editor-tabs", "bottom-panel", "develop-frame-side"],
   },
   "Pages/Phone": { stories: phone, slots: ["screen-list", "screen-preview", "setup-list"] },
+  "Pages/Wallet": { stories: wallet, slots: ["wallet-face", "purchase-row", "coupon-tile", "offer-tile"] },
 }
 
 function expectShell(name: string, markup: string) {

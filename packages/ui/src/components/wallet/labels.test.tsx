@@ -8,31 +8,24 @@ const noop = () => {}
 const consts = labelConsts(area)
 const matrix = [[true]]
 
-const offer: area.Offer = {
-  id: "o",
-  kind: "activate",
-  state: "todo",
-  title: "Offer",
-  badge: "x2",
-  text: "Text",
-  until: "Sunday",
-  icon: null,
-  tone: "primary",
-  source: "agent",
-}
-
 describe("wallet label consts", () => {
   test("every one is exported from the area and the kit", () => {
     expect(Object.keys(consts).toSorted()).toEqual([
+      "challengeRowLabels",
+      "couponTileLabels",
       "giftCardViewLabels",
       "loyaltyCardFaceLabels",
       "loyaltyCardStackLabels",
-      "offerCardLabels",
       "offerDialogLabels",
+      "offerRowLabels",
+      "offerSheetLabels",
+      "offerTileLabels",
       "orderDetailLabels",
       "passViewLabels",
       "promoCodesPaneLabels",
+      "receiptSheetLabels",
       "receiptViewLabels",
+      "shopCardCompactLabels",
       "subscriptionViewLabels",
       "ticketViewLabels",
     ])
@@ -65,13 +58,39 @@ describe("wallet label consts", () => {
       [area.loyaltyCardStackLabels.label],
     ],
     [
-      "OfferCard",
-      <area.OfferCard key="o" offer={offer} onActivate={noop} onOpen={noop} />,
-      [
-        area.offerCardLabels.kindLabels.activate,
-        area.offerCardLabels.activateLabel,
-        area.offerCardLabels.openLabel("Offer"),
-      ],
+      "OfferTile",
+      <area.OfferTile key="o" offer={{ id: "o", title: "Offer", oldPrice: "€2", personal: true }} />,
+      [area.offerTileLabels.personalLabel, area.offerTileLabels.oldPriceLabel],
+    ],
+    [
+      "CouponTile",
+      <area.CouponTile key="c" coupon={{ id: "o", title: "Offer", state: "off" }} onOpen={noop} onTurnOn={noop} />,
+      [area.couponTileLabels.turnOnLabel, area.couponTileLabels.turnOnNameLabel("Offer")],
+    ],
+    [
+      "CouponTile that is on",
+      <area.CouponTile key="c2" coupon={{ id: "o", title: "Offer", state: "on" }} onOpen={noop} />,
+      [area.couponTileLabels.onLabel],
+    ],
+    [
+      "ChallengeRow",
+      <area.ChallengeRow key="h" challenge={{ id: "o", title: "Offer", progress: 20 }} onOpen={noop} />,
+      [area.challengeRowLabels.progressLabel("Offer")],
+    ],
+    [
+      "ReceiptSheet",
+      <area.ReceiptSheet key="r" title="Shop" lines={[]} total="€2" saved="€1" />,
+      [area.receiptSheetLabels.totalLabel, area.receiptSheetLabels.savedLabel],
+    ],
+    [
+      "ShopCardCompact",
+      <area.ShopCardCompact key="s" name="Shop" bars={[1, 2, 1]} codeOpen onCodeOpenChange={noop} />,
+      [area.shopCardCompactLabels.hideCodeLabel, area.shopCardCompactLabels.codeLabel],
+    ],
+    [
+      "OfferRow",
+      <area.OfferRow key="w" offer={{ id: "o", title: "Offer", oldPrice: "€2" }} />,
+      [area.offerRowLabels.oldPriceLabel],
     ],
     [
       "TicketView",

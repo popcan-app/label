@@ -143,12 +143,20 @@ describe("BulkBar", () => {
     expect(html(<BulkBar count={Number.NaN} onClear={noop} />)).toBe("")
   })
 
-  test("is a labelled toolbar with a live count and the given actions", () => {
-    const markup = html(<BulkBar count={3} onDownload={noop} onCopy={noop} onDelete={noop} onClear={noop} />)
+  test("is a single-row labelled toolbar with a live count and compact narrow actions", () => {
+    const markup = html(
+      <BulkBar count={3} onDownload={noop} onCopy={noop} onMove={noop} onDelete={noop} onClear={noop} />,
+    )
     expect(markup).toContain('role="toolbar" aria-label="Selection"')
-    expect(markup).toMatch(/aria-live="polite"[^>]*>3 selected</)
-    expect(markup).toContain("Download")
-    expect(markup).toContain("Copy to…")
+    expect(markup).toContain("@container/bulk-bar")
+    expect(markup).not.toContain("flex-wrap")
+    expect(markup).toMatch(/data-slot="bulk-bar-count"[^>]*aria-live="polite"/)
+    expect(markup).toContain('<span aria-hidden="true" class="hidden @max-lg/bulk-bar:inline">3</span>')
+    expect(markup).toContain('<span class="@max-lg/bulk-bar:sr-only">3 selected</span>')
+    expect(markup).toContain('<span class="truncate @max-lg/bulk-bar:sr-only">Download</span>')
+    expect(markup).toContain('<span class="truncate @max-lg/bulk-bar:sr-only">Copy to…</span>')
+    expect(markup).toContain('<span class="truncate @max-lg/bulk-bar:sr-only">Move to…</span>')
+    expect(markup).toContain('<span class="truncate @max-lg/bulk-bar:sr-only">Delete</span>')
     expect(markup).toContain('data-variant="danger-ghost"')
     expect(markup).toContain('aria-label="Clear selection"')
   })

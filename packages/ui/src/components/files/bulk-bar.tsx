@@ -35,6 +35,9 @@ export interface BulkBarProps extends Omit<ComponentProps<"div">, "children"> {
   labels?: Partial<BulkBarLabels>
 }
 
+const compactButton = "@max-lg/bulk-bar:min-w-6 @max-lg/bulk-bar:px-0 @max-lg/bulk-bar:[&_svg]:size-4"
+const compactLabel = "truncate @max-lg/bulk-bar:sr-only"
+
 function BulkBar({
   count,
   onDownload,
@@ -59,7 +62,7 @@ function BulkBar({
       aria-label={text.toolbar}
       aria-busy={busy || undefined}
       className={cn(
-        "squircle flex min-w-0 flex-wrap items-center gap-1.5 rounded-2xl bg-glass px-2.5 py-2 animate-pop-in motion-safe:backdrop-blur-md",
+        "@container/bulk-bar squircle flex min-w-0 items-center gap-1.5 rounded-2xl bg-glass px-2.5 py-2 animate-pop-in motion-safe:backdrop-blur-md @max-lg/bulk-bar:gap-1",
         className,
       )}
       {...props}
@@ -67,32 +70,42 @@ function BulkBar({
       <span
         data-slot="bulk-bar-count"
         aria-live="polite"
-        className="min-w-0 flex-1 truncate text-sm font-bold tabular-nums"
+        className="min-w-0 flex-1 truncate text-sm font-bold tabular-nums @max-lg/bulk-bar:ps-1"
       >
-        {countLabel(shown)}
+        <span aria-hidden className="hidden @max-lg/bulk-bar:inline">
+          {shown}
+        </span>
+        <span className="@max-lg/bulk-bar:sr-only">{countLabel(shown)}</span>
       </span>
       {onDownload && (
-        <Button size="sm" disabled={busy} onClick={onDownload}>
+        <Button size="sm" disabled={busy} title={text.download} className={compactButton} onClick={onDownload}>
           <Download aria-hidden />
-          <span className="truncate">{text.download}</span>
+          <span className={compactLabel}>{text.download}</span>
         </Button>
       )}
       {onCopy && (
-        <Button size="sm" disabled={busy} onClick={onCopy}>
+        <Button size="sm" disabled={busy} title={text.copy} className={compactButton} onClick={onCopy}>
           <Copy aria-hidden />
-          <span className="truncate">{text.copy}</span>
+          <span className={compactLabel}>{text.copy}</span>
         </Button>
       )}
       {onMove && (
-        <Button size="sm" disabled={busy} onClick={onMove}>
+        <Button size="sm" disabled={busy} title={text.move} className={compactButton} onClick={onMove}>
           <FolderInput aria-hidden />
-          <span className="truncate">{text.move}</span>
+          <span className={compactLabel}>{text.move}</span>
         </Button>
       )}
       {onDelete && (
-        <Button size="sm" variant="danger-ghost" disabled={busy} onClick={onDelete}>
+        <Button
+          size="sm"
+          variant="danger-ghost"
+          disabled={busy}
+          title={text.delete}
+          className={compactButton}
+          onClick={onDelete}
+        >
           <Trash2 aria-hidden />
-          <span className="truncate">{text.delete}</span>
+          <span className={compactLabel}>{text.delete}</span>
         </Button>
       )}
       <IconButton size="sm" label={text.clear} onClick={onClear}>

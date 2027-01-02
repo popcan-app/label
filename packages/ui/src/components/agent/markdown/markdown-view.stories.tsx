@@ -81,7 +81,10 @@ export const Empty: Story = {
 export const LongTextNarrow: Story = {
   render: (args) => (
     <Narrow>
-      <MarkdownView {...args} text={`# ${text.long}\n\n${text.long} ${text.unbroken}\n\n- ${text.unbroken}`} />
+      <MarkdownView
+        {...args}
+        text={`# ${text.long}\n\n${text.long} ${text.unbroken}\n\n- ${text.unbroken}\n\n| Film | Notes | Length |\n| --- | --- | ---: |\n| Lake 2026 | ${text.unbroken} | 62 min |`}
+      />
     </Narrow>
   ),
 }

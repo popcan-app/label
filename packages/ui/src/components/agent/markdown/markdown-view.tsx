@@ -20,6 +20,7 @@ export const markdownViewLabels: MarkdownViewLabels = {
 export type MarkdownHeading = "h2" | "h3" | "h4"
 
 const deeper = { h2: "h3", h3: "h4", h4: "h5" } as const
+const tableAlign = { start: "text-start", center: "text-center", end: "text-end" } as const
 
 export interface MarkdownViewProps extends Omit<ComponentProps<"div">, "children"> {
   text: string
@@ -113,6 +114,63 @@ function drawn(blocks: readonly Block[], options: DrawOptions): ReactNode {
         )
       case "rule":
         return <hr key={key} className="border-border" />
+      case "table": {
+        const columns = Array.from(b.head, (cell, c) => ({
+          key: `col-${c}`,
+          align: tableAlign[b.align[c] ?? "start"],
+          cell,
+        }))
+        const rows = Array.from(b.rows, (cells, r) => ({
+          key: `row-${r}`,
+          cells: Array.from(cells, (cell, c) => ({
+            key: `cell-${r}-${c}`,
+            align: tableAlign[b.align[c] ?? "start"],
+            cell,
+          })),
+        }))
+        return (
+          <div
+            key={key}
+            data-slot="markdown-table"
+            className="max-w-full min-w-0 overflow-x-auto [scrollbar-width:thin]"
+          >
+            <table className="w-full border-collapse text-sm [overflow-wrap:normal]">
+              <thead className="border-b border-border">
+                <tr>
+                  {columns.map((col) => (
+                    <th
+                      key={col.key}
+                      scope="col"
+                      dir="auto"
+                      className={cn(
+                        "px-2.5 py-1.5 font-semibold whitespace-nowrap text-muted-foreground first:ps-0 last:pe-0",
+                        col.align,
+                      )}
+                    >
+                      {inline(col.cell)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {rows.map((row) => (
+                  <tr key={row.key}>
+                    {row.cells.map((cell) => (
+                      <td
+                        key={cell.key}
+                        dir="auto"
+                        className={cn("px-2.5 py-1.5 align-top first:ps-0 last:pe-0", cell.align)}
+                      >
+                        {inline(cell.cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
       default: {
         const items = Array.from(b.items, (inside, n) => ({ key: `item-${n}`, blocks: inside })).map((item) => (
           <li key={item.key} className="min-w-0">

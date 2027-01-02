@@ -61,14 +61,13 @@ test("a picture is its words and HTML is text", () => {
 })
 
 test("blocks are read", () => {
-  expect(kinds(parseMarkdown("# A\ntext\n\n---\n> q\n> r\n\n```js\n*x*\n\n```\nend"))).toEqual([
-    "heading",
-    "paragraph",
-    "rule",
-    "quote",
-    "code",
-    "paragraph",
-  ])
+  expect(
+    kinds(
+      parseMarkdown(
+        "# A\ntext\n\n---\n> q\n> r\n\n| Film | Length |\n| --- | ---: |\n| Lake | 62 min |\n\n```js\n*x*\n\n```\nend",
+      ),
+    ),
+  ).toEqual(["heading", "paragraph", "rule", "quote", "table", "code", "paragraph"])
   expect(parseMarkdown("```\n*x*\n\ny\n```")).toEqual([{ type: "code", text: "*x*\n\ny" }])
 })
 
@@ -123,6 +122,36 @@ test("a fence keeps the language word and nothing after it", () => {
   ])
   expect(parseMarkdown("~~~ shell\nls\n~~~")).toEqual([{ type: "code", text: "ls", lang: "shell" }])
   expect(parseMarkdown("```<script>\nx\n```")).toEqual([{ type: "code", text: "x" }])
+})
+
+test("tables read alignments, escaped pipes and uneven rows, and stay bounded", () => {
+  expect(
+    parseMarkdown(
+      "| Film | Year | Length |\n| :--- | :---: | ---: |\n| **Lake** \\| cut | `2026 \\| 1` | 62 min | extra |\n| Winter |",
+    ),
+  ).toEqual([
+    {
+      type: "table",
+      align: ["start", "center", "end"],
+      head: [[{ type: "text", text: "Film" }], [{ type: "text", text: "Year" }], [{ type: "text", text: "Length" }]],
+      rows: [
+        [
+          [
+            { type: "strong", children: [{ type: "text", text: "Lake" }] },
+            { type: "text", text: " | cut" },
+          ],
+          [{ type: "code", text: "2026 | 1" }],
+          [{ type: "text", text: "62 min" }],
+        ],
+        [[{ type: "text", text: "Winter" }], [], []],
+      ],
+    },
+  ])
+  expect(kinds(parseMarkdown("| Only | One |\n| --- | --- | --- |"))).toEqual(["paragraph"])
+  const at = performance.now()
+  parseMarkdown(`${"|a".repeat(2000)}|\n${"|-".repeat(2000)}|`)
+  parseMarkdown(`| a | b |\n| - | - |\n${"| x |\n".repeat(15_000)}`)
+  expect(performance.now() - at).toBeLessThan(1000)
 })
 
 test("text past the cap is dropped", () => {

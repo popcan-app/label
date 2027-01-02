@@ -37,6 +37,10 @@ const pieces = [
   "1. ",
   "> ",
   "---",
+  "|",
+  "| --- |",
+  ":---:",
+  "\\|",
   "\n",
   "\n\n",
   "  \n",
@@ -74,6 +78,7 @@ function blockLinks(blocks: readonly Block[]): string[] {
   return blocks.flatMap((b) => {
     if (b.type === "quote") return blockLinks(b.blocks)
     if (b.type === "list") return b.items.flatMap((item) => blockLinks(item))
+    if (b.type === "table") return [...b.head, ...b.rows.flat()].flatMap((cell) => links(cell))
     return "children" in b ? links(b.children) : []
   })
 }

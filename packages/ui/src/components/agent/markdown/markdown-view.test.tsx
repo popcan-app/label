@@ -55,6 +55,17 @@ test("an unknown language stays plain text", () => {
   expect(html).toContain("++[&gt;+&lt;-]")
 })
 
+test("tables draw inside a sideways-scrollable container with column alignments", () => {
+  const html = draw("| Film | Length |\n| --- | ---: |\n| **Lake** | 62 min |")
+  expect(html).toContain('data-slot="markdown-table"')
+  expect(html).toContain("overflow-x-auto")
+  expect(html).toContain("<table")
+  expect(html).toContain("<th")
+  expect(html).toContain("text-end")
+  expect(html).toContain("<strong>Lake</strong>")
+  expect(html).toContain("62 min")
+})
+
 test("code blocks take every label and show which one was copied", () => {
   const text = "```ts\nconst a = 1\n```\n\n```\nb\n```"
   const html = renderToStaticMarkup(

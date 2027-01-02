@@ -5,12 +5,15 @@ export type Inline =
   | { type: "strong" | "em" | "del"; children: Inline[] }
   | { type: "link"; href: string; host: string; children: Inline[] }
 
+export type TableAlign = "start" | "center" | "end"
+
 export type Block =
   | { type: "heading"; level: number; children: Inline[] }
   | { type: "paragraph"; children: Inline[] }
   | { type: "code"; text: string; lang?: string }
   | { type: "quote"; blocks: Block[] }
   | { type: "list"; ordered: boolean; start: number; items: Block[][] }
+  | { type: "table"; align: (TableAlign | undefined)[]; head: Inline[][]; rows: Inline[][][] }
   | { type: "rule" }
 
 const MAX_DEPTH = 6
@@ -191,11 +194,57 @@ function parseInline(src: string, depth = 0): Inline[] {
   return new Inlines(src, depth).parse()
 }
 
+const MAX_TABLE_COLS = 64
+const MAX_TABLE_CELLS = 10_000
 const fenceRe = /^ {0,3}(`{3,}|~{3,})([^`]*)$/
 const headingRe = /^ {0,3}(#{1,6})[ \t]+(.*)$/
 const ruleRe = /^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/
 const quoteRe = /^ {0,3}> ?/
 const itemRe = /^( {0,3})([-*+]|(\d{1,9})[.)])( {1,4}|$)/
+const sepLineRe = /^[\s|:-]+$/
+const alignRe = /^:?-+:?$/
+
+function splitCells(raw: string): string[] {
+  const s = raw.trim()
+  const cells: string[] = []
+  let cur = ""
+  let trailingPipe = false
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i] ?? ""
+    if (c === "\\" && i + 1 < s.length) {
+      cur += s[i + 1] === "|" ? "|" : c + (s[i + 1] ?? "")
+      i++
+      trailingPipe = false
+    } else if (c === "|") {
+      cells.push(cur.trim())
+      cur = ""
+      trailingPipe = true
+    } else {
+      cur += c
+      trailingPipe = false
+    }
+  }
+  cells.push(cur.trim())
+  if (s.startsWith("|")) cells.shift()
+  if (trailingPipe && cells.length > 0) cells.pop()
+  return cells
+}
+
+function tableStart(
+  line: string,
+  next: string | undefined,
+): { head: string[]; align: (TableAlign | undefined)[] } | undefined {
+  if (!next || !line.includes("|") || !next.includes("|") || !next.includes("-") || !sepLineRe.test(next))
+    return undefined
+  const sep = splitCells(next)
+  if (sep.length === 0 || sep.length > MAX_TABLE_COLS || !sep.every((c) => alignRe.test(c))) return undefined
+  const head = splitCells(line)
+  if (head.length !== sep.length) return undefined
+  const align = sep.map((c): TableAlign | undefined =>
+    c.startsWith(":") && c.endsWith(":") ? "center" : c.endsWith(":") ? "end" : c.startsWith(":") ? "start" : undefined,
+  )
+  return { head, align }
+}
 
 function headingText(line: string): string {
   const text = line.trimEnd()
@@ -214,6 +263,7 @@ function parseLines(lines: readonly string[], depth: number): Block[] {
   const out: Block[] = []
   let i = 0
   const at = () => lines[i] ?? ""
+  const startsAt = (k: number) => starts(lines[k] ?? "") || tableStart(lines[k] ?? "", lines[k + 1]) !== undefined
   while (i < lines.length) {
     const line = at()
     const fenceMatch = fenceRe.exec(line)
@@ -240,7 +290,7 @@ function parseLines(lines: readonly string[], depth: number): Block[] {
       i++
     } else if (quoteRe.test(line) && depth < MAX_DEPTH) {
       const body: string[] = []
-      for (; i < lines.length && (quoteRe.test(at()) || (!blank(at()) && !starts(at()))); i++)
+      for (; i < lines.length && (quoteRe.test(at()) || (!blank(at()) && !startsAt(i))); i++)
         body.push(at().replace(quoteRe, ""))
       out.push({ type: "quote", blocks: parseLines(body, depth + 1) })
     } else if (item && depth < MAX_DEPTH) {
@@ -256,7 +306,7 @@ function parseLines(lines: readonly string[], depth: number): Block[] {
             if (blank(lines[i + 1]) || !/^\s{2}/.test(lines[i + 1] ?? "")) break
             body.push("")
           } else if (/^\s{2}/.test(at())) body.push(at().replace(new RegExp(`^\\s{1,${Math.max(2, indent)}}`), ""))
-          else if (starts(at()) || blank(lines[i - 1])) break
+          else if (startsAt(i) || blank(lines[i - 1])) break
           else body.push(at())
         }
         items.push(parseLines(body, depth + 1))
@@ -264,9 +314,24 @@ function parseLines(lines: readonly string[], depth: number): Block[] {
       }
       out.push({ type: "list", ordered, start: Number(item[3] ?? 1), items })
     } else {
-      const body = [line.trimStart()]
-      for (i++; i < lines.length && !blank(at()) && !starts(at()); i++) body.push(at().trimStart())
-      out.push({ type: "paragraph", children: parseInline(body.join("\n").trimEnd()) })
+      const table = tableStart(line, lines[i + 1])
+      if (table) {
+        const cols = table.align.length
+        const head = table.head.map((c) => parseInline(c))
+        const rows: Inline[][][] = []
+        for (i += 2; i < lines.length && rows.length * cols < MAX_TABLE_CELLS; i++) {
+          const rowLine = at()
+          if (blank(rowLine) || starts(rowLine) || !rowLine.includes("|")) break
+          const raw = splitCells(rowLine).slice(0, cols)
+          while (raw.length < cols) raw.push("")
+          rows.push(raw.map((c) => parseInline(c)))
+        }
+        out.push({ type: "table", align: table.align, head, rows })
+      } else {
+        const body = [line.trimStart()]
+        for (i++; i < lines.length && !blank(at()) && !startsAt(i); i++) body.push(at().trimStart())
+        out.push({ type: "paragraph", children: parseInline(body.join("\n").trimEnd()) })
+      }
     }
   }
   return out

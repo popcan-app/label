@@ -54,6 +54,7 @@ export {
   safeLink,
   type Block as MarkdownBlock,
   type Inline as MarkdownInline,
+  type TableAlign as MarkdownTableAlign,
 } from "./markdown/markdown"
 export {
   MarkdownView,

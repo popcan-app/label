@@ -15,6 +15,8 @@ export interface AlertDialogContentProps extends Omit<ComponentProps<typeof Aler
   onConfirm: (event: MouseEvent<HTMLButtonElement>) => void
   tone?: "danger" | "primary"
   confirming?: boolean
+  /** Until the question can be answered */
+  confirmDisabled?: boolean
 }
 
 export interface AlertDialogContentLabels {
@@ -33,6 +35,7 @@ function AlertDialogContent({
   onConfirm,
   tone = "danger",
   confirming = false,
+  confirmDisabled = false,
   className,
   children,
   ...props
@@ -57,7 +60,7 @@ function AlertDialogContent({
             <Button disabled={confirming}>{cancelLabel}</Button>
           </AlertDialogPrimitive.Cancel>
           <AlertDialogPrimitive.Action asChild>
-            <Button variant={tone} loading={confirming} onClick={onConfirm}>
+            <Button variant={tone} loading={confirming} disabled={confirmDisabled} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           </AlertDialogPrimitive.Action>

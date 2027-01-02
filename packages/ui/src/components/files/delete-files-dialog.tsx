@@ -19,7 +19,7 @@ export const deleteFilesDialogLabels: DeleteFilesDialogLabels = {
 
 export interface DeleteFilesDialogProps extends Omit<
   AlertDialogContentProps,
-  "title" | "description" | "confirmLabel" | "cancelLabel" | "onConfirm" | "tone" | "confirming" | "children"
+  "title" | "description" | "confirmLabel" | "cancelLabel" | "onConfirm" | "tone" | "confirming"
 > {
   open?: boolean
   defaultOpen?: boolean
@@ -42,6 +42,7 @@ function DeleteFilesDialog({
   deleting = false,
   maxItems = 5,
   labels,
+  children,
   ...props
 }: DeleteFilesDialogProps) {
   const text = { ...deleteFilesDialogLabels, ...labels }
@@ -75,6 +76,7 @@ function DeleteFilesDialog({
             {rest > 0 && <li className="text-muted-foreground tabular-nums">{text.more(rest)}</li>}
           </ul>
         )}
+        {children}
       </AlertDialogContent>
     </AlertDialog>
   )

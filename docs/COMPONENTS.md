@@ -131,6 +131,7 @@ through a portal, and every page then needs one. `children` that do not fit besi
 | Breadcrumbs, BulkBar, FilePreview (image, text with edit, PDF, APK, audio, folder)                   | ✅     |
 | FileIcon, FileThumb, FileActorIcon, FileActorName; helpers (`formatSize`, `fileKindOf`, `sortFiles`) | ✅     |
 | CopyMoveDialog, UploadDialog, NewFolderDialog; FileGrid 2-D arrow keys; BulkBar Move to              | ✅     |
+| FolderPicker (a tree of places and folders as deep as they go, filled by the app as it opens)        | ✅     |
 
 ## 3c. Mail, calls and contacts
 

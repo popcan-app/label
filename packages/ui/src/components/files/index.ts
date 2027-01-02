@@ -83,6 +83,7 @@ export {
   type FolderNameProblem,
   type NameRule,
 } from "./folder-name"
+export { FolderPicker, type FolderPickerProps, type PickerFolder } from "./folder-picker"
 export { columnsFromTops, moveGridIndex, type GridIndexBounds, type GridIndexInput } from "./grid-keys"
 export {
   newFolderDialogLabels,

@@ -91,3 +91,14 @@ export const AllLooks: Story = {
     </LookGrid>
   ),
 }
+
+export const StillCounting: Story = {
+  args: {
+    confirmDisabled: true,
+    children: (
+      <p role="status" className="text-sm text-muted-foreground">
+        Counting the files…
+      </p>
+    ),
+  },
+}

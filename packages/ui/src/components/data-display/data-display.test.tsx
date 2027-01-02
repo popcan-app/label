@@ -57,6 +57,8 @@ describe("DataTable", () => {
     expect(markup).toContain('aria-sort="none"')
     expect(markup).toContain('aria-sort="descending"')
     expect(markup.match(/data-slot="data-table-sort"/g)?.length).toBe(2)
+    // Its margins reach out of the cell, so a width of 100% would cut the word.
+    expect(markup.match(/-mx-1\.5[^"]* max-w-\[calc\(100%\+0\.75rem\)\]/g)?.length).toBe(2)
     expect(markup).toContain('data-sortable="false"')
     expectEscaped(markup)
   })

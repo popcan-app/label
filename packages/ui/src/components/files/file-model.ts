@@ -104,7 +104,8 @@ export function fileKindOf(name: string): FileKind {
 }
 
 export function extensionBadge(name: string): string {
-  return fileExtension(name).slice(0, 3).toUpperCase()
+  const ext = fileExtension(name)
+  return ext.length <= 4 ? ext.toUpperCase() : ""
 }
 
 export function formatSize(bytes: number | undefined): string {

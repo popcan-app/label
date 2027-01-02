@@ -56,8 +56,10 @@ describe("fileExtension and fileKindOf", () => {
     expect(fileKindOf("x".repeat(1_000_000))).toBe("other")
   })
 
-  test("badge is at most three upper-case characters", () => {
-    expect(extensionBadge("notes.markdown")).toBe("MAR")
+  test("badge shows up to four upper-case characters whole and drops longer ones", () => {
+    expect(extensionBadge("compose.yaml")).toBe("YAML")
+    expect(extensionBadge("index.json")).toBe("JSON")
+    expect(extensionBadge("notes.markdown")).toBe("")
     expect(extensionBadge("trip.txt")).toBe("TXT")
     expect(extensionBadge("README")).toBe("")
   })

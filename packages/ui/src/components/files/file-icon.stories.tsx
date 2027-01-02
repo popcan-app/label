@@ -46,6 +46,11 @@ export const Kinds: Story = {
           <FileIcon key={kind} name={names[kind]} kind={kind} size="lg" />
         ))}
       </Row>
+      <Row>
+        {["notes.md", "trip.txt", "compose.yaml", "index.json", "notes.markdown"].map((name) => (
+          <FileIcon key={name} name={name} kind="text" />
+        ))}
+      </Row>
     </div>
   ),
 }

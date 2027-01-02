@@ -484,6 +484,20 @@ describe("FileList images", () => {
   })
 })
 
+describe("FileIcon badges", () => {
+  test("shows four-letter text extensions whole in smaller type and omits longer ones", () => {
+    const yaml = html(<FileIcon name="compose.yaml" kind="text" />)
+    expect(yaml).toContain(">YAML<")
+    expect(yaml).toContain("calc(var(--text-2xs)*0.62)")
+    const txt = html(<FileIcon name="trip.txt" kind="text" />)
+    expect(txt).toContain(">TXT<")
+    expect(txt).toContain("calc(var(--text-2xs)*0.75)")
+    const long = html(<FileIcon name="notes.markdown" kind="text" />)
+    expect(long).not.toContain("MAR")
+    expect(long).not.toContain("bottom-0.5")
+  })
+})
+
 describe("Hostile text", () => {
   test("names, contents and labels are escaped", () => {
     const evil: FileEntry = { id: hostile, name: hostile, kind: "text", madeBy: { kind: "skill", label: hostile } }

@@ -75,7 +75,14 @@ function FileIcon({ name, kind, size = "sm", className, ...props }: FileIconProp
     >
       <Icon className={cn(badge && "-translate-y-1")} />
       {badge && (
-        <span className="absolute inset-x-0 bottom-0.5 text-center text-[length:calc(var(--text-2xs)*0.75)] leading-none font-bold">
+        <span
+          className={cn(
+            "absolute inset-x-0 bottom-0.5 text-center leading-none font-bold",
+            badge.length > 3
+              ? "text-[length:calc(var(--text-2xs)*0.62)] tracking-tight"
+              : "text-[length:calc(var(--text-2xs)*0.75)]",
+          )}
+        >
           {badge}
         </span>
       )}
